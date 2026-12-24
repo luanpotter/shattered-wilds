@@ -1,41 +1,30 @@
 import { Comparing, getRecordValues } from '@shattered-wilds/commons';
 import { AppliedCircumstance } from '@shattered-wilds/d12';
 import { getDialogV2Factory, showNotification } from '../foundry-shim';
+import { CircumstanceDefinition, CircumstanceKind } from '../helpers/circumstances';
 import { processRichText } from '../helpers/rich-text';
 
-type CircumstanceType = 'Condition' | 'Consequence';
-
-interface CircumstanceDefinition<T extends string> {
-	name: T;
-	ranked: boolean;
-	description: string;
-}
-
-/** Asks for a condition or consequence to add; resolves to `undefined` if cancelled. */
-export const addCircumstanceModal = async <T extends string>({
-	type,
-	definitions,
-	existing,
-}: {
-	type: CircumstanceType;
-	definitions: Record<T, CircumstanceDefinition<T>>;
-	existing: T[];
-}): Promise<AppliedCircumstance<T> | undefined> => {
+/** Asks for a circumstance to add; resolves to `undefined` if cancelled. */
+export const addCircumstanceModal = async <T extends string>(
+	{ label, prop, definitions }: CircumstanceKind<T>,
+	existing: AppliedCircumstance<T>[],
+): Promise<AppliedCircumstance<T> | undefined> => {
+	const existingNames = existing.map(c => c.name);
 	const available = getRecordValues(definitions)
-		.filter(def => !existing.includes(def.name))
+		.filter(def => !existingNames.includes(def.name))
 		.sort(Comparing.asc(def => def.name, Comparing.text));
 
 	if (available.length === 0) {
-		showNotification('warn', `All ${type.toLowerCase()}s already applied`);
+		showNotification('warn', `All ${prop} already applied`);
 		return undefined;
 	}
 
-	const form = new CircumstanceForm(type, available);
+	const form = new CircumstanceForm(label, available);
 	const Dialog = getDialogV2Factory();
 
 	return new Promise((resolve, reject) => {
 		const dialog = new Dialog({
-			window: { title: `Add ${type}` },
+			window: { title: `Add ${label}` },
 			content: form.render(),
 			buttons: [
 				{ label: 'Add', action: 'add', callback: () => resolve(form.read()) },
@@ -56,10 +45,10 @@ class CircumstanceForm<T extends string> {
 	private readonly descriptionId: string;
 
 	constructor(
-		private readonly type: CircumstanceType,
+		private readonly label: string,
 		private readonly available: CircumstanceDefinition<T>[],
 	) {
-		const prefix = type.toLowerCase();
+		const prefix = label.toLowerCase();
 		this.selectId = `${prefix}-select`;
 		this.rankId = `${prefix}-rank`;
 		this.rankGroupId = `${prefix}-rank-group`;
@@ -73,7 +62,7 @@ class CircumstanceForm<T extends string> {
 		return `
 			<div style="display: flex; flex-direction: column; gap: 12px; max-width: 400px;">
 				<div>
-					<label for="${this.selectId}" style="display: block; margin-bottom: 4px; font-weight: bold;">${this.type}:</label>
+					<label for="${this.selectId}" style="display: block; margin-bottom: 4px; font-weight: bold;">${this.label}:</label>
 					<select id="${this.selectId}" style="width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
 						${options.join('')}
 					</select>

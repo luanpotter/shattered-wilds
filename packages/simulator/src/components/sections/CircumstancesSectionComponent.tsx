@@ -327,7 +327,7 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 			{cards({
 				label: 'Conditions',
 				items: circumstancesSection.conditions.map(c => {
-					const def = CONDITIONS[c.condition];
+					const def = CONDITIONS[c.name];
 					return { key: def.name, rank: c.rank, ...def };
 				}),
 				handleAdd: handleAddCondition,
@@ -338,7 +338,7 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 			{cards({
 				label: 'Consequences',
 				items: circumstancesSection.consequences.map(c => {
-					const def = CONSEQUENCES[c.consequence];
+					const def = CONSEQUENCES[c.name];
 					return { key: def.name, rank: c.rank, ...def };
 				}),
 				handleAdd: handleAddConsequence,

@@ -5,20 +5,10 @@ import { Consequence } from '../../core/consequences.js';
 import { Resource, ResourceValue } from '../../stats/resources.js';
 import { Comparing, mapEnumToRecord } from '@shattered-wilds/commons';
 
-export type CharacterCondition = {
-	condition: Condition;
-	rank: number;
-};
-
-export type CharacterConsequence = {
-	consequence: Consequence;
-	rank: number;
-};
-
 export class CircumstancesSection {
 	resources: Record<Resource, ResourceValue>;
-	conditions: CharacterCondition[];
-	consequences: CharacterConsequence[];
+	conditions: AppliedCircumstance<Condition>[];
+	consequences: AppliedCircumstance<Consequence>[];
 	otherCircumstances: string[];
 
 	constructor({
@@ -28,8 +18,8 @@ export class CircumstancesSection {
 		otherCircumstances,
 	}: {
 		resources: Record<Resource, ResourceValue>;
-		conditions: CharacterCondition[];
-		consequences: CharacterConsequence[];
+		conditions: AppliedCircumstance<Condition>[];
+		consequences: AppliedCircumstance<Consequence>[];
 		otherCircumstances: string[];
 	}) {
 		this.resources = resources;
@@ -39,35 +29,15 @@ export class CircumstancesSection {
 	}
 
 	static create({ characterSheet }: { characterSheet: CharacterSheet }): CircumstancesSection {
-		const currentResources = characterSheet.circumstances.currentResources;
+		const { currentResources, conditions, consequences, otherCircumstances } = characterSheet.circumstances;
 		const statTree = characterSheet.getStatTree();
 
-		const resources = mapEnumToRecord(Resource, resource => currentResources.get(statTree, resource));
-
-		const conditions = characterSheet.circumstances.conditions
-			.sort(Comparing.asc(c => c.name))
-			.map(c => ({ condition: c.name, rank: c.rank }));
-
-		const consequences = characterSheet.circumstances.consequences
-			.sort(Comparing.asc(c => c.name))
-			.map(c => ({ consequence: c.name, rank: c.rank }));
-
-		const otherCircumstances = characterSheet.circumstances.otherCircumstances;
-
 		return new CircumstancesSection({
-			resources,
-			conditions,
-			consequences,
+			resources: mapEnumToRecord(Resource, resource => currentResources.get(statTree, resource)),
+			conditions: conditions.toSorted(Comparing.asc(c => c.name)),
+			consequences: consequences.toSorted(Comparing.asc(c => c.name)),
 			otherCircumstances,
 		});
-	}
-
-	static serializeConditions(conditions: AppliedCircumstance<Condition>[]): string {
-		return conditions.map(c => `${c.name}:${c.rank}`).join(',');
-	}
-
-	static serializeConsequences(consequences: AppliedCircumstance<Consequence>[]): string {
-		return consequences.map(c => `${c.name}:${c.rank}`).join(',');
 	}
 
 	static serializeOtherCircumstances(circumstances: string[]): string {

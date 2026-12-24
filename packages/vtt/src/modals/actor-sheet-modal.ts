@@ -16,10 +16,10 @@ import {
 	CheckMode,
 	CheckNature,
 	CircumstanceModifier,
+	Circumstances,
 	CircumstancesSection,
 	Condition,
 	CONDITIONS,
-	Consequence,
 	CONSEQUENCES,
 	DerivedStatType,
 	Distance,
@@ -48,6 +48,14 @@ import {
 	parseCharacterProps,
 	parseCharacterSheet,
 } from '../helpers/character.js';
+import {
+	applyRestToProps,
+	CircumstanceKind,
+	CONDITION_KIND,
+	CONSEQUENCE_KIND,
+	getCircumstances,
+	updateCircumstances,
+} from '../helpers/circumstances.js';
 import { syncConditionsToTokens } from '../helpers/conditions.js';
 import { rollDice } from '../helpers/dice.js';
 import {
@@ -778,23 +786,23 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				};
 			}); // Prepare conditions data with ranks
 			const conditions = circumstancesSection.conditions.map(c => {
-				const def = CONDITIONS[c.condition];
+				const def = CONDITIONS[c.name];
 				return {
-					key: c.condition,
-					name: c.condition,
+					key: c.name,
+					name: c.name,
 					rank: c.rank,
 					description: firstParagraph(def.description),
 					ranked: def.ranked,
-					icon: this.getConditionIcon(c.condition),
+					icon: this.getConditionIcon(c.name),
 				};
 			});
 
 			// Prepare consequences data with ranks
 			const consequences = circumstancesSection.consequences.map(c => {
-				const def = CONSEQUENCES[c.consequence];
+				const def = CONSEQUENCES[c.name];
 				return {
-					key: c.consequence,
-					name: c.consequence,
+					key: c.name,
+					name: c.name,
 					rank: c.rank,
 					description: firstParagraph(def.description),
 					ranked: def.ranked,
@@ -947,77 +955,8 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		}
 
-		// Add condition handlers
-		const addConditionBtn = root.querySelector<HTMLButtonElement>('[data-action="add-condition"]');
-		if (addConditionBtn) {
-			addConditionBtn.addEventListener('click', async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				await this.handleAddCondition();
-			});
-		}
-
-		const removeConditionBtns = root.querySelectorAll<HTMLButtonElement>('[data-action="remove-condition"]');
-		removeConditionBtns.forEach(btn => {
-			btn.addEventListener('click', async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				const condition = btn.dataset.condition;
-				if (condition) {
-					await this.handleRemoveCondition(condition);
-				}
-			});
-		});
-
-		const adjustConditionRankBtns = root.querySelectorAll<HTMLButtonElement>('[data-action="adjust-condition-rank"]');
-		adjustConditionRankBtns.forEach(btn => {
-			btn.addEventListener('click', async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				const condition = btn.dataset.condition;
-				const delta = parseInt(btn.dataset.delta || '0');
-				if (condition && delta !== 0) {
-					await this.handleAdjustConditionRank(condition, delta);
-				}
-			});
-		});
-
-		// Add consequence handlers
-		const addConsequenceBtn = root.querySelector<HTMLButtonElement>('[data-action="add-consequence"]');
-		if (addConsequenceBtn) {
-			addConsequenceBtn.addEventListener('click', async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				await this.handleAddConsequence();
-			});
-		}
-
-		const removeConsequenceBtns = root.querySelectorAll<HTMLButtonElement>('[data-action="remove-consequence"]');
-		removeConsequenceBtns.forEach(btn => {
-			btn.addEventListener('click', async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				const consequence = btn.dataset.consequence;
-				if (consequence) {
-					await this.handleRemoveConsequence(consequence);
-				}
-			});
-		});
-
-		const adjustConsequenceRankBtns = root.querySelectorAll<HTMLButtonElement>(
-			'[data-action="adjust-consequence-rank"]',
-		);
-		adjustConsequenceRankBtns.forEach(btn => {
-			btn.addEventListener('click', async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				const consequence = btn.dataset.consequence;
-				const delta = parseInt(btn.dataset.delta || '0');
-				if (consequence && delta !== 0) {
-					await this.handleAdjustConsequenceRank(consequence, delta);
-				}
-			});
-		});
+		this.addCircumstanceListeners(root, CONDITION_KIND);
+		this.addCircumstanceListeners(root, CONSEQUENCE_KIND);
 
 		// Add other circumstances handlers
 		const addOtherCircumstanceBtn = root.querySelector<HTMLButtonElement>('[data-action="add-other-circumstance"]');
@@ -1698,66 +1637,41 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		}
 	}
 
-	private async handleLongRest(): Promise<void> {
+	/** Runs an action on the current actor and reports any failure. */
+	private async withActor(action: string, run: (actor: ActorLike) => Promise<void>): Promise<void> {
 		const actor = this.getCurrentActor();
 		if (!actor) {
 			return showNotification('warn', 'Actor not found');
 		}
 
 		try {
+			await run(actor);
+		} catch (err) {
+			console.error(`Failed to ${action}:`, err);
+			showNotification('error', `Failed to ${action}`);
+		}
+	}
+
+	// Note: Token conditions will be synced automatically when the sheet re-renders after a rest
+	private async handleLongRest(): Promise<void> {
+		await this.withActor('perform long rest', async actor => {
 			await performLongRest(actor);
-
-			// Clear all conditions and adjust Exhaustion
-			const currentProps = parseCharacterProps(actor);
-			const characterSheet = CharacterSheet.from(currentProps);
-			const circumstancesSection = CircumstancesSection.create({ characterSheet });
-
-			// Remove 3 ranks of Exhaustion
-			const newConsequences = circumstancesSection.consequences
-				.map(c => {
-					if (c.consequence === Consequence.Exhaustion) {
-						const newRank = Math.max(0, c.rank - 3);
-						return { ...c, rank: newRank };
-					}
-					return c;
-				})
-				.filter(c => c.rank > 0);
-
-			const updatedProps = {
-				...currentProps,
-				conditions: '', // Clear all conditions
-				consequences: CircumstancesSection.serializeConsequences(
-					newConsequences.map(c => ({ name: c.consequence, rank: c.rank })),
-				),
-			};
-
-			await updateActorProps(actor, updatedProps);
-
-			// Note: Token conditions will be synced automatically when the sheet re-renders
+			await updateActorProps(actor, applyRestToProps(parseCharacterProps(actor), -3));
 
 			showNotification(
 				'info',
 				'Long rest complete: all points refilled, +1 heroism, cleared conditions, -3 exhaustion',
 			);
-		} catch (err) {
-			console.error('Failed to perform long rest:', err);
-			showNotification('error', 'Failed to perform long rest');
-		}
+		});
 	}
 
 	private async handleShortRest(): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
-
-		try {
-			// Restore all resources except heroism
+		await this.withActor('perform short rest', async actor => {
 			const currentProps = parseCharacterProps(actor);
 			const characterSheet = CharacterSheet.from(currentProps);
-			const circumstancesSection = CircumstancesSection.create({ characterSheet });
-			const updatedProps = { ...currentProps };
+			const updatedProps = applyRestToProps(currentProps, 1);
 
+			// Restore all resources except heroism
 			Object.values(Resource).forEach(resource => {
 				if (resource !== Resource.HeroismPoint) {
 					const { max } = characterSheet.getResource(resource);
@@ -1765,268 +1679,69 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				}
 			});
 
-			// Clear all conditions
-			updatedProps.conditions = '';
-
-			// Add 1 rank of Exhaustion
-			const existingExhaustion = circumstancesSection.consequences.find(c => c.consequence === Consequence.Exhaustion);
-			const newConsequences = circumstancesSection.consequences.filter(c => c.consequence !== Consequence.Exhaustion);
-			if (existingExhaustion) {
-				newConsequences.push({ ...existingExhaustion, rank: existingExhaustion.rank + 1 });
-			} else {
-				newConsequences.push({ consequence: Consequence.Exhaustion, rank: 1 });
-			}
-
-			updatedProps.consequences = CircumstancesSection.serializeConsequences(
-				newConsequences.map(c => ({ name: c.consequence, rank: c.rank })),
-			);
-
 			await updateActorProps(actor, updatedProps);
-
-			// Note: Token conditions will be synced automatically when the sheet re-renders
 
 			showNotification(
 				'info',
 				'Short rest complete: all points refilled except heroism, cleared conditions, +1 exhaustion',
 			);
-		} catch (err) {
-			console.error('Failed to perform short rest:', err);
-			showNotification('error', 'Failed to perform short rest');
-		}
+		});
 	}
 
-	private async handleAddCondition(): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
+	private addCircumstanceListeners<T extends string>(root: HTMLElement, kind: CircumstanceKind<T>): void {
+		const key = kind.label.toLowerCase();
 
-		try {
-			const currentProps = parseCharacterProps(actor);
-			const characterSheet = CharacterSheet.from(currentProps);
-			const circumstancesSection = CircumstancesSection.create({ characterSheet });
-
-			const added = await addCircumstanceModal({
-				type: 'Condition',
-				definitions: CONDITIONS,
-				existing: circumstancesSection.conditions.map(c => c.condition),
+		const onClick = (action: string, handle: (btn: HTMLButtonElement) => Promise<void>) => {
+			root.querySelectorAll<HTMLButtonElement>(`[data-action="${action}"]`).forEach(btn => {
+				btn.addEventListener('click', async event => {
+					event.preventDefault();
+					event.stopPropagation();
+					await handle(btn);
+				});
 			});
-			if (!added) {
-				return;
-			}
+		};
+
+		onClick(`add-${key}`, () => this.handleAddCircumstance(kind));
+		onClick(`remove-${key}`, btn => this.handleRemoveCircumstance(kind, btn.dataset[key] as T));
+		onClick(`adjust-${key}-rank`, btn => {
+			return this.handleAdjustCircumstanceRank(kind, btn.dataset[key] as T, Number(btn.dataset.delta));
+		});
+	}
+
+	private async handleAddCircumstance<T extends string>(kind: CircumstanceKind<T>): Promise<void> {
+		await this.withActor(`add ${kind.label.toLowerCase()}`, async actor => {
+			const added = await addCircumstanceModal(kind, getCircumstances(actor, kind));
+			if (!added) return;
+
+			await updateCircumstances(actor, kind, current => [...current, added]);
 
 			const { name, rank } = added;
-			const newConditions = [...circumstancesSection.conditions, { condition: name, rank }];
-
-			const updatedProps = {
-				...currentProps,
-				conditions: CircumstancesSection.serializeConditions(
-					newConditions.map(c => ({ name: c.condition, rank: c.rank })),
-				),
-			};
-
-			await updateActorProps(actor, updatedProps);
-
 			showNotification('info', `Added: ${name}${rank > 0 ? ` (Rank ${rank})` : ''}`);
-		} catch (err) {
-			console.error('Failed to add condition:', err);
-			showNotification('error', 'Failed to add condition');
-		}
+		});
 	}
 
-	private async handleRemoveCondition(conditionKey: string): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
+	private async handleRemoveCircumstance<T extends string>(kind: CircumstanceKind<T>, name: T): Promise<void> {
+		const label = kind.label.toLowerCase();
+		await this.withActor(`remove ${label}`, async actor => {
+			await updateCircumstances(actor, kind, current => current.filter(c => c.name !== name));
 
-		try {
-			const currentProps = parseCharacterProps(actor);
-			const characterSheet = CharacterSheet.from(currentProps);
-			const circumstancesSection = CircumstancesSection.create({ characterSheet });
-
-			const newConditions = circumstancesSection.conditions.filter(c => c.condition !== conditionKey);
-
-			const updatedProps = {
-				...currentProps,
-				conditions: CircumstancesSection.serializeConditions(
-					newConditions.map(c => ({ name: c.condition, rank: c.rank })),
-				),
-			};
-
-			await updateActorProps(actor, updatedProps);
-
-			showNotification('info', `Removed condition: ${conditionKey}`);
-		} catch (err) {
-			console.error('Failed to remove condition:', err);
-			showNotification('error', 'Failed to remove condition');
-		}
+			showNotification('info', `Removed ${label}: ${name}`);
+		});
 	}
 
-	private async handleAdjustConditionRank(conditionKey: string, delta: number): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
-
-		try {
-			const currentProps = parseCharacterProps(actor);
-			const characterSheet = CharacterSheet.from(currentProps);
-			const circumstancesSection = CircumstancesSection.create({ characterSheet });
-
-			// Find the condition being adjusted
-			let wasRemoved = false;
-			const newConditions = circumstancesSection.conditions
-				.map(c => {
-					if (c.condition === conditionKey) {
-						const newRank = Math.max(0, c.rank + delta);
-						if (newRank === 0) {
-							wasRemoved = true;
-							return null; // Mark for removal
-						}
-						return { ...c, rank: newRank };
-					}
-					return c;
-				})
-				.filter(c => c !== null);
-
-			const updatedProps = {
-				...currentProps,
-				conditions: CircumstancesSection.serializeConditions(
-					newConditions.map(c => ({ name: c.condition, rank: c.rank })),
-				),
-			};
-
-			await updateActorProps(actor, updatedProps);
-
-			// Show notification
-			if (wasRemoved) {
-				showNotification('info', `Removed: ${conditionKey}`);
-			} else {
-				const updatedCondition = newConditions.find(c => c.condition === conditionKey);
-				showNotification('info', `Updated ${conditionKey} rank to ${updatedCondition?.rank ?? 0}`);
-			}
-		} catch (err) {
-			console.error('Failed to adjust condition rank:', err);
-			showNotification('error', 'Failed to adjust condition rank');
-		}
-	}
-
-	private async handleAddConsequence(): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
-
-		try {
-			const currentProps = parseCharacterProps(actor);
-			const characterSheet = CharacterSheet.from(currentProps);
-			const circumstancesSection = CircumstancesSection.create({ characterSheet });
-
-			const added = await addCircumstanceModal({
-				type: 'Consequence',
-				definitions: CONSEQUENCES,
-				existing: circumstancesSection.consequences.map(c => c.consequence),
+	private async handleAdjustCircumstanceRank<T extends string>(
+		kind: CircumstanceKind<T>,
+		name: T,
+		delta: number,
+	): Promise<void> {
+		await this.withActor(`adjust ${kind.label.toLowerCase()} rank`, async actor => {
+			const updated = await updateCircumstances(actor, kind, current => {
+				return Circumstances.adjustRank(current, name, delta);
 			});
-			if (!added) {
-				return;
-			}
 
-			const { name, rank } = added;
-			const newConsequences = [...circumstancesSection.consequences, { consequence: name, rank }];
-
-			const updatedProps = {
-				...currentProps,
-				consequences: CircumstancesSection.serializeConsequences(
-					newConsequences.map(c => ({ name: c.consequence, rank: c.rank })),
-				),
-			};
-
-			await updateActorProps(actor, updatedProps);
-
-			showNotification('info', `Added: ${name}${rank > 0 ? ` (Rank ${rank})` : ''}`);
-		} catch (err) {
-			console.error('Failed to add consequence:', err);
-			showNotification('error', 'Failed to add consequence');
-		}
-	}
-
-	private async handleRemoveConsequence(consequenceKey: string): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
-
-		try {
-			const currentProps = parseCharacterProps(actor);
-			const characterSheet = CharacterSheet.from(currentProps);
-			const circumstancesSection = CircumstancesSection.create({ characterSheet });
-
-			const newConsequences = circumstancesSection.consequences.filter(c => c.consequence !== consequenceKey);
-
-			const updatedProps = {
-				...currentProps,
-				consequences: CircumstancesSection.serializeConsequences(
-					newConsequences.map(c => ({ name: c.consequence, rank: c.rank })),
-				),
-			};
-
-			await updateActorProps(actor, updatedProps);
-
-			showNotification('info', `Removed consequence: ${consequenceKey}`);
-		} catch (err) {
-			console.error('Failed to remove consequence:', err);
-			showNotification('error', 'Failed to remove consequence');
-		}
-	}
-
-	private async handleAdjustConsequenceRank(consequenceKey: string, delta: number): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
-
-		try {
-			const currentProps = parseCharacterProps(actor);
-			const characterSheet = CharacterSheet.from(currentProps);
-			const circumstancesSection = CircumstancesSection.create({ characterSheet });
-
-			// Find the consequence being adjusted
-			let wasRemoved = false;
-			const newConsequences = circumstancesSection.consequences
-				.map(c => {
-					if (c.consequence === consequenceKey) {
-						const newRank = Math.max(0, c.rank + delta);
-						if (newRank === 0) {
-							wasRemoved = true;
-							return null; // Mark for removal
-						}
-						return { ...c, rank: newRank };
-					}
-					return c;
-				})
-				.filter(c => c !== null);
-
-			const updatedProps = {
-				...currentProps,
-				consequences: CircumstancesSection.serializeConsequences(
-					newConsequences.map(c => ({ name: c.consequence, rank: c.rank })),
-				),
-			};
-
-			await updateActorProps(actor, updatedProps);
-
-			// Show notification
-			if (wasRemoved) {
-				showNotification('info', `Removed: ${consequenceKey}`);
-			} else {
-				const updatedConsequence = newConsequences.find(c => c.consequence === consequenceKey);
-				showNotification('info', `Updated ${consequenceKey} rank to ${updatedConsequence?.rank ?? 0}`);
-			}
-		} catch (err) {
-			console.error('Failed to adjust consequence rank:', err);
-			showNotification('error', 'Failed to adjust consequence rank');
-		}
+			const adjusted = updated.find(c => c.name === name);
+			showNotification('info', adjusted ? `Updated ${name} rank to ${adjusted.rank}` : `Removed: ${name}`);
+		});
 	}
 
 	private async handleAddOtherCircumstance(value: string): Promise<void> {

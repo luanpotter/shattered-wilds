@@ -53,10 +53,10 @@ export class Circumstances {
 	toProps(): Record<string, string> {
 		const props = {} as Record<string, string>;
 		if (this.conditions.length > 0) {
-			props.conditions = this.conditions.map(c => `${c.name}:${c.rank}`).join(',');
+			props.conditions = Circumstances.serialize(this.conditions);
 		}
 		if (this.consequences.length > 0) {
-			props.consequences = this.consequences.map(c => `${c.name}:${c.rank}`).join(',');
+			props.consequences = Circumstances.serialize(this.consequences);
 		}
 		if (this.otherCircumstances.length > 0) {
 			props.otherCircumstances = this.otherCircumstances.join('\n');
@@ -72,6 +72,18 @@ export class Circumstances {
 			.filter(c => c.length > 0)
 			.map(c => (c.includes(':') ? (c.split(':', 2) as [string, string]) : ([c, '0'] as const)))
 			.map(([c, r]) => ({ name: c as T, rank: parseInt(r) || 0 }));
+	}
+
+	static serialize<T extends string>(circumstances: AppliedCircumstance<T>[]): string {
+		return circumstances.map(c => `${c.name}:${c.rank}`).join(',');
+	}
+
+	/** Changes the rank of a single circumstance, adding or removing it as needed. */
+	static adjustRank<T>(circumstances: AppliedCircumstance<T>[], name: T, delta: number): AppliedCircumstance<T>[] {
+		const current = circumstances.find(c => c.name === name);
+		const others = circumstances.filter(c => c.name !== name);
+		const rank = (current?.rank ?? 0) + delta;
+		return rank > 0 ? [...others, { name, rank }] : others;
 	}
 
 	static from(props: Record<string, string>): Circumstances {

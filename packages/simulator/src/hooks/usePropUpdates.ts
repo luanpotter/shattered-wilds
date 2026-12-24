@@ -1,4 +1,11 @@
-import { AppliedCircumstance, CharacterSheet, Condition, Consequence, Resource } from '@shattered-wilds/d12';
+import {
+	AppliedCircumstance,
+	CharacterSheet,
+	Circumstances,
+	Condition,
+	Consequence,
+	Resource,
+} from '@shattered-wilds/d12';
 
 import { useStore } from '../store';
 import { Character } from '../types/ui';
@@ -59,8 +66,7 @@ export class PropUpdater {
 	};
 
 	serializeConditions = (conditions: AppliedCircumstance<Condition>[]) => {
-		const conditionsProp = conditions.map(c => `${c.name}:${c.rank}`).join(',');
-		this.updateCharacterProp(this.character, 'conditions', conditionsProp);
+		this.updateCharacterProp(this.character, 'conditions', Circumstances.serialize(conditions));
 	};
 
 	filterConditionOut = (condition: Condition) => {
@@ -82,8 +88,7 @@ export class PropUpdater {
 	};
 
 	serializeConsequences = (consequences: AppliedCircumstance<Consequence>[]) => {
-		const consequencesProp = consequences.map(c => `${c.name}:${c.rank}`).join(',');
-		this.updateCharacterProp(this.character, 'consequences', consequencesProp);
+		this.updateCharacterProp(this.character, 'consequences', Circumstances.serialize(consequences));
 	};
 
 	filterConsequenceOut = (consequence: Consequence) => {
@@ -101,15 +106,6 @@ export class PropUpdater {
 	};
 
 	addToConsequenceRank = (consequence: Consequence, delta: number) => {
-		const existing = this.sheet.circumstances.consequences.find(c => c.name === consequence);
-		const newRank = (existing?.rank ?? 0) + delta;
-		if (newRank <= 0) {
-			this.removeConsequence(consequence);
-		} else {
-			const newConsequences = existing
-				? [...this.filterConsequenceOut(consequence), { ...existing, rank: newRank }]
-				: [...this.sheet.circumstances.consequences, { name: consequence, rank: newRank }];
-			this.serializeConsequences(newConsequences);
-		}
+		this.serializeConsequences(Circumstances.adjustRank(this.sheet.circumstances.consequences, consequence, delta));
 	};
 }
