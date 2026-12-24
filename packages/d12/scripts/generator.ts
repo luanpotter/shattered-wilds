@@ -10,7 +10,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'fs';
 import { join, basename } from 'path';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { EnumFieldDescriptor, FieldDescriptor, StringFieldGenerator } from './fields';
 import { filterInstanceOf } from '@shattered-wilds/commons';
 

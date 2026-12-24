@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { LEXICON } from '@shattered-wilds/d12';
 
 const __filename = fileURLToPath(import.meta.url);

@@ -1,5 +1,5 @@
 import { HtmlBasePlugin } from '@11ty/eleventy';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import markdownIt from 'markdown-it';
 import markdownItAnchor from 'markdown-it-anchor';
 import markdownItAttrs from 'markdown-it-attrs';
