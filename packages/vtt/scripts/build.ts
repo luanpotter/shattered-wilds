@@ -29,9 +29,12 @@ function main() {
 	// Bundle compiled JS into a single system.js that inlines workspace deps (e.g., @shattered-wilds/commons)
 	const entry = join(buildDir, 'index.js');
 	// Note: this cannot be output to buildDir, as it would overwrite the compiled system.ts, which is part of the input
-	execSync(`bun build "${entry}" --outfile="${join(systemOut, 'system.js')}" --format=esm --target=browser --minify --sourcemap`, {
-		stdio: 'inherit',
-	});
+	execSync(
+		`bun build "${entry}" --outfile="${join(systemOut, 'system.js')}" --format=esm --target=browser --minify --sourcemap`,
+		{
+			stdio: 'inherit',
+		},
+	);
 
 	// Copy templates
 	safeMkdir(join(systemOut, 'templates'));
@@ -64,5 +67,3 @@ function main() {
 }
 
 main();
-
-

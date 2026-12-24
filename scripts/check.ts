@@ -28,13 +28,16 @@ const parseArgs = (args: string[]): Args => {
 	};
 };
 
-/** Splits a project's `check` script (a chain of `bun run <script>`) so that its parts can run in parallel. */
-const readCheckScripts = async (project: string): Promise<string[]> => {
-	const { scripts } = await Bun.file(join(ROOT, 'packages', project, 'package.json')).json();
+/** Splits a package's `check` script (a chain of `bun run <script>`) so that its parts can run in parallel. */
+const readCheckScripts = async (packageDir: string): Promise<string[]> => {
+	const { scripts } = await Bun.file(join(ROOT, packageDir, 'package.json')).json();
 	return scripts.check.split('&&').map((part: string) => part.trim().replace(/^bun run /, ''));
 };
 
-const CHECK: ProjectChecks = { getScripts: readCheckScripts, alwaysAfterBuild: false };
+const CHECK: ProjectChecks = {
+	getScripts: project => readCheckScripts(`packages/${project}`),
+	alwaysAfterBuild: false,
+};
 
 /** Fixes rewrite the source files, so they must run one at a time, and not during the build. */
 const FIX: ProjectChecks = { getScripts: async () => ['check:fix'], alwaysAfterBuild: true };
@@ -47,15 +50,13 @@ const runMarkdownLint = async (runner: TaskRunner, isFix: boolean): Promise<void
 	const ignored = ['.git', 'node_modules', 'dist', 'build', '_site'].flatMap(dir => ['-o', '-name', dir]).slice(1);
 	const lint = ['markdownlint', ...(isFix ? ['--fix'] : [])];
 	const command = ['find', '.', '(', ...ignored, ')', '-prune', '-o', '-name', '*.md', '-exec', ...lint, '{}', '+'];
-	await runner.run('markdown', { label: 'markdownlint', command });
+	await runner.run('markdown', [{ label: 'markdownlint', command }]);
 };
 
 const runRootChecks = async (runner: TaskRunner, isFix: boolean): Promise<void> => {
-	const prettier = isFix ? 'prettier:fix' : 'prettier';
-	await Promise.all([
-		runner.run('root', { label: prettier, command: ['bun', 'run', prettier] }),
-		runMarkdownLint(runner, isFix),
-	]);
+	const scripts = isFix ? ['check:fix'] : await readCheckScripts('.');
+	const steps = scripts.map(script => ({ label: script, command: ['bun', 'run', script] }));
+	await Promise.all([runner.run('root', steps), runMarkdownLint(runner, isFix)]);
 };
 
 /** Runs everything for the given projects. Returns whether they all built. */

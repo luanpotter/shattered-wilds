@@ -1,0 +1,11 @@
+{
+	"extends": "../tsconfig.json",
+	"compilerOptions": {
+		"types": ["bun"],
+		// read the sources directly, so that type-checking does not depend on commons being built
+		"paths": {
+			"@shattered-wilds/commons": ["../packages/commons/src/index.ts"]
+		}
+	},
+	"include": ["./**/*.ts", "../packages/*/scripts/**/*.ts"]
+}

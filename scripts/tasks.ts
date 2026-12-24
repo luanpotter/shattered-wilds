@@ -135,12 +135,12 @@ export class TaskRunner {
 		return this.failures.length > 0;
 	}
 
-	/** Runs a task with a single step. Returns whether it passed. */
-	async run(name: string, step: Step): Promise<boolean> {
+	/** Runs a task, with all of its steps in parallel. Returns whether they all passed. */
+	async run(name: string, steps: Step[]): Promise<boolean> {
 		const task = this.addTask(name);
-		const passed = await this.runStep(task, step);
+		const results = await Promise.all(steps.map(step => this.runStep(task, step)));
 		this.settleTask(task);
-		return passed;
+		return results.every(passed => passed);
 	}
 
 	skip(name: string, reason: string): void {
@@ -149,7 +149,9 @@ export class TaskRunner {
 
 	/** Installs at the root level, which covers all packages in the workspace. Returns whether it passed. */
 	installDependencies(): Promise<boolean> {
-		return this.run('install', { label: 'bun install', command: ['bun', 'install'] });
+		// on CI, fail if the lockfile is out of date instead of silently updating it
+		const flags = process.env.CI ? ['--frozen-lockfile'] : [];
+		return this.run('install', [{ label: 'bun install', command: ['bun', 'install', ...flags] }]);
 	}
 
 	/** Builds the projects in dependency order, and runs their checks. Returns whether they all built. */
