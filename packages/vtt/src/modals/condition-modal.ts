@@ -29,7 +29,7 @@ export const addConditionModal = async (
 					</div>
 					<div id="rank-input-group" style="display: none;">
 						<label style="display: block; margin-bottom: 4px; font-weight: bold;">Rank:</label>
-						<input type="number" id="rank-input" value="1" min="0" max="10" style="width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
+						<input type="number" id="rank-input" value="1" min="1" max="10" style="width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 4px;">
 					</div>
 					<div id="description-box" style="padding: 8px; background: rgba(0,0,0,0.1); border-radius: 4px; max-height: 200px; overflow-y: auto;">
 						${processRichText(CONDITIONS[availableConditions[0]!.name].description)}
