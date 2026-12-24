@@ -19,11 +19,11 @@ jobs:
         with:
           bun-version: 1.2.23
 
-      - name: Install root dependencies
-        run: bun install
+      - name: Install markdownlint
+        run: npm install -g markdownlint-cli
 
-      - name: Build packages
-        run: ./scripts/build.sh
+      - name: Build packages and run all checks
+        run: ./scripts/check.sh
 
       - name: Zip release artifacts
         run: |

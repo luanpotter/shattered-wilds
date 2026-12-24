@@ -11,17 +11,17 @@ cat > "$HOOKS_DIR/pre-commit" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 REPO_ROOT="$(git rev-parse --show-toplevel)"
-echo "🔍 Running pre-commit linting checks..."
-if "$REPO_ROOT/scripts/lint.sh"; then
+echo "🔍 Running pre-commit checks..."
+if "$REPO_ROOT/scripts/check.sh"; then
     echo "✅ Pre-commit checks passed!"
     exit 0
 else
     echo ""
     echo "❌ Pre-commit checks failed!"
-    echo "Please fix the linting issues before committing."
+    echo "Please fix the issues before committing."
     echo ""
-    echo "You can run the linting script manually with:"
-    echo "  ./scripts/lint.sh"
+    echo "You can run the checks manually with (add --fix to fix issues automatically):"
+    echo "  ./scripts/check.sh"
     echo ""
     echo "Or to skip this check (not recommended):"
     echo "  git commit --no-verify"

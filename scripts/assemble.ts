@@ -1,10 +1,10 @@
 /**
- * Builds all packages in parallel and assembles the deployable site into build/. Run it via ./scripts/build.sh
+ * Assembles the deployable site into build/, from the output of the already built packages.
  */
 
 import { cp, rm } from 'fs/promises';
 import { join } from 'path';
-import { PROJECT_NAMES, ROOT, TaskRunner } from './tasks';
+import { ROOT } from './tasks';
 
 const BUILD_DIR = join(ROOT, 'build');
 
@@ -15,20 +15,12 @@ const OUTPUTS = [
 	{ from: 'packages/vtt/dist', to: 'vtt' },
 ];
 
-await TaskRunner.main('Build complete', async runner => {
-	// cleared upfront so that a failed build never leaves an outdated one behind
+export const clearAssembled = async (): Promise<void> => {
 	await rm(BUILD_DIR, { recursive: true, force: true });
+};
 
-	if (!(await runner.installDependencies())) {
-		return;
-	}
-
-	await runner.runProjects(PROJECT_NAMES);
-	if (runner.hasFailed) {
-		return;
-	}
-
+export const assemble = async (): Promise<void> => {
 	for (const { from, to } of OUTPUTS) {
 		await cp(join(ROOT, from), join(BUILD_DIR, to), { recursive: true });
 	}
-});
+};

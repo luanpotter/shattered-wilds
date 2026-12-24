@@ -1,8 +1,12 @@
 /**
- * Builds, lints, type-checks and tests all packages in parallel. Run it via ./scripts/lint.sh
+ * Builds, lints, type-checks and tests all packages in parallel. Run it via ./scripts/check.sh
+ *
+ * When running for all projects, also assembles the deployable site into build/. That only requires the builds to
+ * pass, so that it can be used locally on work in progress; the script still fails if any of the checks do.
  */
 
 import { join } from 'path';
+import { assemble, clearAssembled } from './assemble';
 import { PROJECT_NAMES, ProjectChecks, ROOT, TaskRunner } from './tasks';
 
 interface Args {
@@ -15,7 +19,7 @@ const parseArgs = (args: string[]): Args => {
 	const unknown = selected.find(arg => !PROJECT_NAMES.includes(arg));
 	if (unknown !== undefined) {
 		console.error(`❌ Unknown argument '${unknown}'`);
-		console.error(`Usage: ./scripts/lint.sh [--fix] [${PROJECT_NAMES.join('|')}...]`);
+		console.error(`Usage: ./scripts/check.sh[--fix] [${PROJECT_NAMES.join('|')}...]`);
 		process.exit(1);
 	}
 	return {
@@ -54,18 +58,30 @@ const runRootChecks = async (runner: TaskRunner, isFix: boolean): Promise<void> 
 	]);
 };
 
-const { isFix, projects } = parseArgs(process.argv.slice(2));
-
-await TaskRunner.main('All checks passed', async runner => {
-	if (!(await runner.installDependencies())) {
-		return;
-	}
-
+/** Runs everything for the given projects. Returns whether they all built. */
+const runAll = async (runner: TaskRunner, { isFix, projects }: Args): Promise<boolean> => {
 	if (isFix) {
 		// these can modify files that the builds read (e.g. docs/), so they cannot run at the same time
 		await runRootChecks(runner, isFix);
-		await runner.runProjects(projects, FIX);
-	} else {
-		await Promise.all([runRootChecks(runner, isFix), runner.runProjects(projects, CHECK)]);
+		return runner.runProjects(projects, FIX);
+	}
+	const [isBuilt] = await Promise.all([runner.runProjects(projects, CHECK), runRootChecks(runner, isFix)]);
+	return isBuilt;
+};
+
+const args = parseArgs(process.argv.slice(2));
+const shouldAssemble = args.projects.length === PROJECT_NAMES.length;
+
+await TaskRunner.main('All checks passed', async runner => {
+	if (shouldAssemble) {
+		// cleared upfront so that a failed build never leaves an outdated one behind
+		await clearAssembled();
+	}
+	if (!(await runner.installDependencies())) {
+		return;
+	}
+	const isBuilt = await runAll(runner, args);
+	if (shouldAssemble && isBuilt) {
+		await assemble();
 	}
 });

@@ -61,8 +61,6 @@ export interface ProjectChecks {
 	alwaysAfterBuild: boolean;
 }
 
-const NO_CHECKS: ProjectChecks = { getScripts: async () => [], alwaysAfterBuild: false };
-
 const secondsSince = (start: number): string => `${((performance.now() - start) / 1000).toFixed(1)}s`;
 
 const statusIcon = (status: Status): string => {
@@ -132,7 +130,7 @@ export class TaskRunner {
 		process.exit(runner.hasFailed ? 1 : 0);
 	}
 
-	get hasFailed(): boolean {
+	private get hasFailed(): boolean {
 		return this.failures.length > 0;
 	}
 
@@ -153,8 +151,8 @@ export class TaskRunner {
 		return this.run('install', { label: 'bun install', command: ['bun', 'install'] });
 	}
 
-	/** Builds the projects in dependency order, and runs their checks (if any). */
-	async runProjects(names: string[], checks: ProjectChecks = NO_CHECKS): Promise<void> {
+	/** Builds the projects in dependency order, and runs their checks. Returns whether they all built. */
+	async runProjects(names: string[], checks: ProjectChecks): Promise<boolean> {
 		const builds = new Map<string, Promise<boolean>>();
 		const runs = names.map(name => {
 			const { promise, resolve } = Promise.withResolvers<boolean>();
@@ -162,6 +160,7 @@ export class TaskRunner {
 			return { task: this.addTask(name), onBuilt: resolve };
 		});
 		await Promise.all(runs.map(({ task, onBuilt }) => this.runProject(task, checks, builds, onBuilt)));
+		return (await Promise.all(builds.values())).every(isBuilt => isBuilt);
 	}
 
 	private async runProject(
