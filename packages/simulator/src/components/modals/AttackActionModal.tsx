@@ -15,7 +15,7 @@ import {
 	Trait,
 	WeaponModeOption,
 } from '@shattered-wilds/d12';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { FaDice, FaFistRaised } from 'react-icons/fa';
 import { FaGear, FaShield } from 'react-icons/fa6';
 
@@ -181,8 +181,9 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 	const attacker = characters.find(c => c.id === attackerId);
 	const defender = characters.find(c => c.id === defenderId);
 
-	const [defenseResult, setDefenseResult] = useState<RollResult | null>(null);
-	const [attackResult, setAttackResult] = useState<RollResult | null>(null);
+	// Actual rolls, which take precedence over the results of automatic mode
+	const [rolledDefense, setRolledDefense] = useState<RollResult | null>(null);
+	const [rolledAttack, setRolledAttack] = useState<RollResult | null>(null);
 	const [selectedDefenseAction, setSelectedDefenseAction] = useState<Action>(Action.BasicDefense);
 
 	// Configurable attack parameters (can be changed via gear icons)
@@ -208,27 +209,6 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 			success: true,
 		};
 	};
-
-	// Automatically set results for automatic mode characters on mount
-	useEffect(() => {
-		if (attacker && defender) {
-			const attackerSheet = CharacterSheet.from(attacker.props);
-			const defenderSheet = CharacterSheet.from(defender.props);
-			const attack = getBasicAttacksFor(attackerSheet)[selectedWeaponModeIndex];
-			const defense = getBasicDefensesForRealm(defenderSheet, Trait.BodyDefense).find(
-				defense => defense.action === Action.BasicDefense,
-			)!;
-
-			if (attack && defender.automaticMode) {
-				const autoResult = getAutomaticResult(defense.check);
-				setDefenseResult(autoResult);
-			}
-			if (attack && attacker.automaticMode) {
-				const autoResult = getAutomaticResult(attack.check);
-				setAttackResult(autoResult);
-			}
-		}
-	}, [attacker, defender, selectedWeaponModeIndex]);
 
 	if (!attacker || !defender) {
 		return <div>Error: Characters not found</div>;
@@ -275,6 +255,9 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 		.filter((cm): cm is NonNullable<typeof cm> => cm !== null)
 		.reduce((check, cm) => check.withAdditionalCM(cm), selectedDefense.check);
 
+	const defenseResult = rolledDefense ?? (defender.automaticMode ? getAutomaticResult(defenseCheck) : null);
+	const attackResult = rolledAttack ?? (attacker.automaticMode ? getAutomaticResult(attackCheck) : null);
+
 	const handleRoll = ({
 		character,
 		check,
@@ -286,19 +269,14 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 		otherResult: RollResult | null;
 		setResult: React.Dispatch<React.SetStateAction<RollResult | null>>;
 	}) => {
-		if (character.automaticMode) {
-			setResult(getAutomaticResult(check));
-		} else {
-			// Open dice roll modal for manual rolling (override)
-			openDiceRollModal({
-				characterId: character.id,
-				check,
-				...(otherResult && { initialTargetDC: otherResult.total }),
-				onDiceRollComplete: (result: { total: number; shifts: number }) => {
-					setResult(result);
-				},
-			});
-		}
+		openDiceRollModal({
+			characterId: character.id,
+			check,
+			...(otherResult && { initialTargetDC: otherResult.total }),
+			onDiceRollComplete: (result: { total: number; shifts: number }) => {
+				setResult(result);
+			},
+		});
 	};
 
 	const handleDefenseRoll = () => {
@@ -306,7 +284,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 			character: defender,
 			check: defenseCheck,
 			otherResult: attackResult,
-			setResult: setDefenseResult,
+			setResult: setRolledDefense,
 		});
 	};
 
@@ -315,16 +293,16 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 			character: attacker,
 			check: attackCheck,
 			otherResult: defenseResult,
-			setResult: setAttackResult,
+			setResult: setRolledAttack,
 		});
 	};
 
 	const handleRollBoth = async () => {
 		const defResult = await rollCheck(defenseCheck, { characterName: defender.props.name });
-		setDefenseResult(defResult);
+		setRolledDefense(defResult);
 
 		const atkResult = await rollCheck(attackCheck, { characterName: attacker.props.name });
-		setAttackResult(atkResult);
+		setRolledAttack(atkResult);
 	};
 
 	const calculateOutcome = () => {
@@ -424,13 +402,12 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 		alignItems: 'stretch',
 	};
 
-	const attackButtonText = `${
-		attacker.automaticMode && attackResult
-			? 'Override Attack'
-			: attacker.automaticMode
-				? 'Use Auto Attack'
-				: `Roll ${selectedAction}`
-	}${defenseResult ? ` (DC ${defenseResult.total})` : ''}`;
+	const defenseButtonText = `${defender.automaticMode ? 'Override' : 'Roll'} ${selectedDefense.name}${
+		attackResult ? ` (DC ${attackResult.total})` : ''
+	}`;
+	const attackButtonText = `${attacker.automaticMode ? 'Override Attack' : `Roll ${selectedAction}`}${
+		defenseResult ? ` (DC ${defenseResult.total})` : ''
+	}`;
 
 	return (
 		<div style={modalStyle}>
@@ -458,17 +435,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 						<Bar />
 						{defenseCheck && <ModifierRow check={defenseCheck} />}
 						<Bar />
-						<Button
-							icon={FaDice}
-							title={`${
-								defender.automaticMode && defenseResult
-									? `Override ${selectedDefense?.name}`
-									: defender.automaticMode
-										? `Use Auto ${selectedDefense?.name}`
-										: `Roll ${selectedDefense?.name}`
-							}${attackResult ? ` (DC ${attackResult.total})` : ''}`}
-							onClick={handleDefenseRoll}
-						/>
+						<Button icon={FaDice} title={defenseButtonText} onClick={handleDefenseRoll} />
 
 						{defenseResult && (
 							<div
@@ -480,8 +447,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 								}}
 							>
 								<strong>
-									{selectedDefense?.name} Result:{' '}
-									{defender.automaticMode ? `Auto: ${defenseResult.total}` : defenseResult.total}
+									{selectedDefense?.name} Result: {rolledDefense ? defenseResult.total : `Auto: ${defenseResult.total}`}
 								</strong>
 								{defenseResult.shifts > 0 && <div>Shifts: {defenseResult.shifts}</div>}
 							</div>
@@ -546,9 +512,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 									borderRadius: '4px',
 								}}
 							>
-								<strong>
-									Attack Result: {attacker.automaticMode ? `Auto: ${attackResult.total}` : attackResult.total}
-								</strong>
+								<strong>Attack Result: {rolledAttack ? attackResult.total : `Auto: ${attackResult.total}`}</strong>
 								{attackResult.shifts > 0 && <div>Shifts: {attackResult.shifts}</div>}
 							</div>
 						)}
