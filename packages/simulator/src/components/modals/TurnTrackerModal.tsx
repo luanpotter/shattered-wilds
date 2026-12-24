@@ -112,7 +112,7 @@ export const TurnTrackerModal: React.FC<TurnTrackerModalProps> = ({ encounterId 
 
 		const confirmed = await displayConfirmationModal({
 			title: 'End Encounter',
-			message: ['Are you sure you want to end this encounter?', 'This will clear all initiative values.'].join('\n\n'),
+			message: 'Are you sure you want to end this encounter? This will clear all initiative values.',
 			confirmText: 'End Encounter',
 		});
 		if (confirmed) {

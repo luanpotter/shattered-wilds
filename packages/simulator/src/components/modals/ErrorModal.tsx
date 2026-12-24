@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { Button } from '../shared/Button';
-import { RichText } from '../shared/RichText';
 
 interface ErrorModalProps {
 	message: string;
@@ -13,9 +12,7 @@ export const ErrorModal: React.FC<ErrorModalProps> = ({ message, onClose }) => {
 		<div
 			style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '16px', height: '100%' }}
 		>
-			<div>
-				<RichText>{message}</RichText>
-			</div>
+			<div>{message}</div>
 			<div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
 				<Button variant='inline' onClick={onClose} title='Close' />
 			</div>

@@ -1,10 +1,9 @@
-import { METADATA_CLASSES, StatTypeName, WIKI, WikiDatum } from '@shattered-wilds/d12';
+import { METADATA_CLASSES, StatTypeName, WikiDatum } from '@shattered-wilds/d12';
 import React from 'react';
 
-import { useModals } from '../../hooks/useModals';
-import { semanticClick } from '../../utils';
 import { Button } from '../shared/Button';
 import { RichText } from '../shared/RichText';
+import { WikiLink } from '../shared/WikiLink';
 
 interface LexiconModalProps {
 	entry: WikiDatum;
@@ -51,7 +50,7 @@ export const LexiconModal: React.FC<LexiconModalProps> = ({ entry, onClose }) =>
 					overflowY: 'scroll',
 				}}
 			>
-				<RichTextWithLinks>{entry.content}</RichTextWithLinks>
+				<RichText>{entry.content}</RichText>
 				{renderExtraContent(entry)}
 			</div>
 			<Button variant='inline' onClick={onClose} title='Close' />
@@ -70,29 +69,6 @@ const Breadcrumb: React.FC<{ entry: WikiDatum }> = ({ entry }) => {
 				<WikiLink slug={groupSlug} title={`← ${group.replace(/_/g, ' ')}`} />
 			</div>
 		)
-	);
-};
-
-const WikiLink: React.FC<{ slug: string; title: string; overrideStyle?: boolean }> = ({
-	slug,
-	title,
-	overrideStyle = false,
-}) => {
-	const { openLexiconModal } = useModals();
-	const entry = WIKI.find(e => e.slug === slug);
-	const style = overrideStyle ? { color: 'inherit', cursor: 'pointer' } : { cursor: 'pointer' };
-	if (!entry) {
-		console.error(`WikiLink entry not found for slug: ${slug}`);
-		return (
-			<a style={style} href={`/wiki/${slug}`}>
-				{title}
-			</a>
-		);
-	}
-	return (
-		<a style={style} {...semanticClick('button', () => openLexiconModal({ entry }))}>
-			{title}
-		</a>
 	);
 };
 
@@ -116,7 +92,7 @@ interface AttributeExtraFields {
 const renderStatExtraContent = (lexicon: WikiDatum & AttributeExtraFields) => {
 	return (
 		<>
-			{lexicon.longDescription ? <RichTextWithLinks>{`${lexicon.longDescription}`}</RichTextWithLinks> : null}
+			{lexicon.longDescription ? <RichText>{lexicon.longDescription}</RichText> : null}
 			{lexicon.parent ? (
 				<p>
 					<strong>{lexicon.title}</strong> is a {lexicon.hierarchy} of{' '}
@@ -141,29 +117,12 @@ const renderStatExtraContent = (lexicon: WikiDatum & AttributeExtraFields) => {
 					<ul>
 						{lexicon.exampleUsages.map((usage, index) => (
 							<li key={index}>
-								<RichTextWithLinks>{usage}</RichTextWithLinks>
+								<RichText>{usage}</RichText>
 							</li>
 						))}
 					</ul>
 				</>
 			) : null}
 		</>
-	);
-};
-
-const RichTextWithLinks: React.FC<{ children: string }> = ({ children }) => {
-	return (
-		<RichText
-			otherComponents={{
-				a: ({ href, children }) => {
-					if (href?.startsWith('/wiki/') === true) {
-						return <WikiLink slug={href?.replace('/wiki/', '') || ''} title={children as string} />;
-					}
-					return <a href={href}>{children}</a>;
-				},
-			}}
-		>
-			{children}
-		</RichText>
 	);
 };

@@ -2,9 +2,8 @@ import { HexCoord } from '@shattered-wilds/commons';
 import { Check, FeatDefinition, FeatSlot, Condition, Consequence, ResourceCost, WikiDatum } from '@shattered-wilds/d12';
 import { ReactNode } from 'react';
 
+import { ConfirmationModal } from '../components/modals/ConfirmationModal';
 import { OmniBoxContext } from '../components/omni/OmniBoxContext';
-import { Button } from '../components/shared/Button';
-import { RichText } from '../components/shared/RichText';
 import { useStore } from '../store';
 import { AttackActionInitialConfig, Modal, ModalPositionType } from '../types/ui';
 import { Mouse } from '../utils/mouse';
@@ -25,7 +24,7 @@ export interface DisplayModalOptions {
 export interface DisplayConfirmationOptions {
 	ownerModalId?: string | null;
 	title?: string;
-	message: string;
+	message: ReactNode;
 	confirmText?: string;
 	cancelText?: string;
 	widthPixels?: number;
@@ -140,23 +139,13 @@ export const useModals = () => {
 
 		return new Promise<boolean>(resolve => {
 			const content = (
-				<div
-					style={{
-						display: 'flex',
-						flexDirection: 'column',
-						justifyContent: 'space-between',
-						gap: '16px',
-						height: '100%',
-					}}
-				>
-					<div>
-						<RichText>{message}</RichText>
-					</div>
-					<div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-						<Button variant='inline' onClick={() => handleCancel(resolve)} title={cancelText} />
-						<Button variant='inline' onClick={() => handleConfirm(resolve)} title={confirmText} />
-					</div>
-				</div>
+				<ConfirmationModal
+					message={message}
+					confirmText={confirmText}
+					cancelText={cancelText}
+					onConfirm={() => handleConfirm(resolve)}
+					onCancel={() => handleCancel(resolve)}
+				/>
 			);
 
 			modalIdRef.current = addTempModal<boolean>({

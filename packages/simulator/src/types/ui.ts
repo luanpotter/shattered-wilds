@@ -161,14 +161,6 @@ export type Modal = BaseModal &
 				onConfirm: (consequence: Consequence, rank: number) => void;
 		  }
 		| {
-				type: 'confirmation';
-				message: string;
-				confirmText?: string;
-				cancelText?: string;
-				onConfirm: () => void;
-				onCancel: () => void;
-		  }
-		| {
 				type: 'error';
 				message: string;
 		  }

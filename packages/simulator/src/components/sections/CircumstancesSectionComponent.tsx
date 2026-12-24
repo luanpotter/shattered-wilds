@@ -192,12 +192,13 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 	};
 
 	const handleEndTurn = async () => {
+		const message = [
+			'Are you sure you want to trigger an **End of Turn**?',
+			'That will restore all your [[Action Points]].',
+		].join('\n\n');
 		const confirmed = await displayConfirmationModal({
 			title: 'End Turn',
-			message: [
-				'Are you sure you want to trigger an **End of Turn**?',
-				'That will restore all your [[Action Points]].',
-			].join('\n\n'),
+			message: <RichText>{message}</RichText>,
 			confirmText: 'End Turn',
 		});
 		if (confirmed) {
@@ -206,15 +207,16 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 	};
 
 	const handleShortRest = async () => {
+		const message = [
+			'Are you sure you want to trigger a **Short Rest**?',
+			'That will:',
+			'- Restore all your [[Vitality Points]], [[Focus Points]], and [[Spirit Points]].',
+			'- Clear all conditions',
+			'- Add 1 rank of [[Exhaustion]]',
+		].join('\n\n');
 		const confirmed = await displayConfirmationModal({
 			title: 'Short Rest',
-			message: [
-				'Are you sure you want to trigger a **Short Rest**?',
-				'That will:',
-				'- Restore all your [[Vitality Points]], [[Focus Points]], and [[Spirit Points]].',
-				'- Clear all conditions',
-				'- Add 1 rank of [[Exhaustion]]',
-			].join('\n\n'),
+			message: <RichText>{message}</RichText>,
 			confirmText: 'Take Short Rest',
 		});
 		if (confirmed) {
@@ -223,16 +225,17 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 	};
 
 	const handleLongRest = async () => {
+		const message = [
+			'Are you sure you want to trigger a Long Rest?',
+			'That will:',
+			'- Restore all your [[Vitality Points]], [[Focus Points]], and [[Spirit Points]].',
+			'- Clear all conditions',
+			'- Remove up to 3 ranks of [[Exhaustion]]',
+			'- Regain 1 [[Heroism Points | Heroism Point]] (if not at max)',
+		].join('\n\n');
 		const confirmed = await displayConfirmationModal({
 			title: 'Long Rest',
-			message: [
-				'Are you sure you want to trigger a Long Rest?',
-				'That will:',
-				'- Restore all your [[Vitality Points]], [[Focus Points]], and [[Spirit Points]].',
-				'- Clear all conditions',
-				'- Remove up to 3 ranks of [[Exhaustion]]',
-				'- Regain 1 [[Heroism Points | Heroism Point]] (if not at max)',
-			].join('\n\n'),
+			message: <RichText>{message}</RichText>,
 			confirmText: 'Take Long Rest',
 		});
 		if (confirmed) {

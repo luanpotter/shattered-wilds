@@ -1,0 +1,66 @@
+import { describe, expect, it } from 'vitest';
+
+import { MarkdownPreProcessor } from './MarkdownPreProcessor.js';
+import { createShortcodes, Shortcode } from './shortcodes.js';
+import { WIKI } from './wiki.js';
+
+const shortcodes: Record<string, Shortcode> = createShortcodes(WIKI, {
+	item: (entry, metadata) => `${entry.slug}(${metadata.map(tag => tag.key.text).join()})`,
+	text: entry => entry.content,
+	list: items => items.join('\n'),
+	classTable: ({ flavors, rows }) => {
+		const header = flavors.map(flavor => flavor.slug).join();
+		const toLine = ({ role, primaryAttribute, cells }: (typeof rows)[number]) => {
+			return `${role.slug} ${primaryAttribute.slug}: ${cells.map(cell => cell.map(c => c.slug).join('+')).join()}`;
+		};
+		return [header, ...rows.map(toLine)].join('\n');
+	},
+});
+
+const run = (name: string, ...args: string[]) => shortcodes[name]!(...args);
+
+describe('shortcodes', () => {
+	it('hides the excluded tags of an item', () => {
+		expect(run('item', 'Melee_Warrior')).toBe('Melee_Warrior(Realm,Primary Attribute)');
+		expect(run('item', 'Melee_Warrior', 'Realm, Primary Attribute')).toBe('Melee_Warrior()');
+	});
+
+	it('sorts and filters lists', () => {
+		const slugs = run('list', 'Cover', 'order').replace(/\([^)]*\)/g, '');
+		const expected = WIKI.filter(e => e.group === 'Cover').sort((a, b) => Number(a.order) - Number(b.order));
+		expect(slugs).toBe(expected.map(e => e.slug).join('\n'));
+
+		const attacks = WIKI.filter(e => e.group === 'Action' && e.type === 'Attack');
+		expect(run('list', 'Action', 'title', 'type', 'Attack').split('\n')).toHaveLength(attacks.length);
+	});
+
+	it('lists the feats for a source', () => {
+		const feats = run('list_feats_for_source', 'General', 'type', 'Major');
+		expect(feats).not.toBe('');
+		expect(feats).not.toContain('Source');
+	});
+
+	it('builds the class table', () => {
+		expect(run('class_table', 'Warrior').split('\n').slice(0, 2)).toEqual([
+			'Martial_Warrior,Survivalist_Warrior,Scoundrel_Warrior',
+			'Melee_Warrior STR: Fighter,Berserker,Swashbuckler',
+		]);
+	});
+
+	it('rejects unknown entries and realms', () => {
+		expect(() => run('item', 'Nope')).toThrow('Missing lexicon entry: Nope');
+		expect(() => run('class_table', 'Nope')).toThrow('Unknown class realm: Nope');
+	});
+
+	it('supports every shortcode in the lexicon', () => {
+		const unknown = new Set<string>();
+		const processor = new MarkdownPreProcessor({
+			renderer: (name, ...args) => {
+				if (name !== 'include' && !shortcodes[name]) unknown.add(name);
+				return shortcodes[name]?.(...args) ?? null;
+			},
+		});
+		WIKI.forEach(e => processor.process(e.content));
+		expect([...unknown]).toEqual([]);
+	});
+});

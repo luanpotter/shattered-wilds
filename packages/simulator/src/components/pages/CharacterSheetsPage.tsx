@@ -99,7 +99,7 @@ export const CharacterSheetsPage: React.FC<CharacterSheetsPageProps> = ({
 				message: [
 					'Some predefined characters have the same name as your existing characters.',
 					'Do you want to proceed? Existing characters will not be duplicated.',
-				].join('\n'),
+				].join(' '),
 				confirmText: 'Override',
 				cancelText: 'Skip Duplicates',
 			});

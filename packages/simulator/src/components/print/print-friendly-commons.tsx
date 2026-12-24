@@ -90,7 +90,7 @@ export const PartialComponent = ({ label, value }: { label: string; value: Value
 export const PrintRichText = ({ children, style }: { children: string; style?: React.CSSProperties }) => {
 	return (
 		<div className='rich-text' style={{ textAlign: 'justify', fontSize: '0.75em', ...style }}>
-			<RichText>{children}</RichText>
+			<RichText wikiLinks='page'>{children}</RichText>
 		</div>
 	);
 };

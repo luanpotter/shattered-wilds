@@ -15,7 +15,6 @@ import {
 	CharacterCreationModal,
 	ClassSetupModal,
 	ColorPickerModal,
-	ConfirmationModal,
 	ConsumeResourceModal,
 	DiceRollModal,
 	EncounterConfigModal,
@@ -223,23 +222,6 @@ export const ModalRenderer: React.FC<ModalRendererProps> = ({ modal, onStartDrag
 					return renderCharacterNotFound(modal.characterId);
 				}
 				return <AddConsequenceModal characterId={modal.characterId} onClose={onClose} onConfirm={modal.onConfirm} />;
-			}
-			case 'confirmation': {
-				return (
-					<ConfirmationModal
-						message={modal.message}
-						{...(modal.confirmText && { confirmText: modal.confirmText })}
-						{...(modal.cancelText && { cancelText: modal.cancelText })}
-						onConfirm={() => {
-							modal.onConfirm();
-							onClose();
-						}}
-						onCancel={() => {
-							modal.onCancel();
-							onClose();
-						}}
-					/>
-				);
 			}
 			case 'error': {
 				return <ErrorModal message={modal.message} onClose={onClose} />;

@@ -194,6 +194,10 @@ body {
 	flex-wrap: wrap;
 }
 
+.item-metadata a {
+	color: inherit;
+}
+
 .item-metadata span {
 	background: var(--bg);
 	padding: 0.25rem 0.5rem;

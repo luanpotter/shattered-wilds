@@ -1,7 +1,7 @@
 import { Personality } from '@shattered-wilds/d12';
 import React from 'react';
 
-import { Bold, PrintRichText } from './print-friendly-commons';
+import { Bold } from './print-friendly-commons';
 
 export const PrintFriendlyPersonality: React.FC<{ personality: Personality }> = ({ personality }) => {
 	if (!personality.hasAny()) {
@@ -43,8 +43,8 @@ const Entry = ({ label, content }: { label: string; content: string | undefined 
 	return (
 		<div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
 			<div style={{ textAlign: 'center', borderBottom: '1px dotted black', margin: '0 1em' }}>{label}</div>
-			<div style={{ padding: '0 16px' }}>
-				<PrintRichText>{content}</PrintRichText>
+			<div style={{ padding: '0 16px', textAlign: 'justify', fontSize: '0.75em', whiteSpace: 'pre-line' }}>
+				{content}
 			</div>
 		</div>
 	);

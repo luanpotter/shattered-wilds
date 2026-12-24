@@ -50,7 +50,7 @@ export const indexOfMatching = <T>(array: readonly T[], predicate: (item: T) => 
 
 export const semanticClick = (
 	role: string,
-	onClick: () => void,
+	onClick: (e: React.SyntheticEvent) => void,
 ): {
 	tabIndex: 0;
 	role: string;
@@ -60,10 +60,10 @@ export const semanticClick = (
 	return {
 		tabIndex: 0,
 		role,
-		onClick: () => onClick(),
+		onClick,
 		onKeyDown: e => {
 			if (e.key === 'Enter' || e.key === ' ') {
-				onClick();
+				onClick(e);
 			}
 		},
 	};
