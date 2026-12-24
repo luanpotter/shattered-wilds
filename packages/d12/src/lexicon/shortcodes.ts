@@ -51,7 +51,8 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 		if (!entry.content) {
 			throw new Error(`Missing content for entry: ${entry.title}`);
 		}
-		const metadata = entry.metadata.filter(tag => !excludedTags.includes(tag.key.text));
+		const excluded = excludedTags.map(tag => tag.toLowerCase());
+		const metadata = entry.metadata.filter(tag => !excluded.includes(tag.key.text.toLowerCase()));
 		return renderer.item(entry, metadata);
 	};
 
@@ -109,7 +110,7 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 				group: 'Feat',
 				sortKeys: ['level', 'isNotCore'],
 				filter: feat => hasSource(feat, source) && matches(feat, pairs),
-				excludedTags: ['Source'],
+				excludedTags: ['source', ...pairs.map(([key]) => key)],
 			});
 		},
 		class_table: realm => {

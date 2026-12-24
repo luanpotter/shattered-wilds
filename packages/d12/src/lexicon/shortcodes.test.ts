@@ -34,6 +34,12 @@ describe('shortcodes', () => {
 		expect(run('list', 'Action', 'title', 'type', 'Attack').split('\n')).toHaveLength(attacks.length);
 	});
 
+	it('hides the tags that a list is filtered by', () => {
+		expect(run('item', 'Strike')).toContain('Type');
+		expect(run('list', 'Action', 'title', 'type', 'Attack')).not.toContain('Type');
+		expect(run('list_feats_for_source', 'General', 'type', 'Major')).not.toContain('Type');
+	});
+
 	it('lists the feats for a source', () => {
 		const feats = run('list_feats_for_source', 'General', 'type', 'Major');
 		expect(feats).not.toBe('');
