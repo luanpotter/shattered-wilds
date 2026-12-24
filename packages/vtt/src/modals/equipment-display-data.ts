@@ -79,11 +79,7 @@ export interface GenericModeDisplay extends ModeDisplayBase {
 }
 
 export type ModeDisplay =
-	| WeaponModeDisplay
-	| ArmorModeDisplay
-	| ShieldModeDisplay
-	| ArcaneModeDisplay
-	| GenericModeDisplay;
+	WeaponModeDisplay | ArmorModeDisplay | ShieldModeDisplay | ArcaneModeDisplay | GenericModeDisplay;
 
 /**
  * Equipment item display data

@@ -90,6 +90,10 @@ export default function (eleventyConfig) {
 	processor.md = md;
 
 	eleventyConfig.setLibrary('md', md);
+	eleventyConfig.setLiquidOptions({
+		// `_includes/docs` is a link to the root `docs`, and Liquid only follows links into the folders listed here
+		root: ['src/_includes', 'src', '../../docs'],
+	});
 	eleventyConfig.addDataExtension('yaml', contents => yaml.load(contents));
 	eleventyConfig.addLiquidFilter('mdb', text => processor.processMarkdown(text, { inline: false }));
 	eleventyConfig.addLiquidFilter('mdi', text => processor.processMarkdown(text, { inline: true }));
