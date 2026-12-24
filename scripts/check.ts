@@ -19,7 +19,7 @@ const parseArgs = (args: string[]): Args => {
 	const unknown = selected.find(arg => !PROJECT_NAMES.includes(arg));
 	if (unknown !== undefined) {
 		console.error(`❌ Unknown argument '${unknown}'`);
-		console.error(`Usage: ./scripts/check.sh[--fix] [${PROJECT_NAMES.join('|')}...]`);
+		console.error(`Usage: ./scripts/check.sh [--fix] [${PROJECT_NAMES.join('|')}...]`);
 		process.exit(1);
 	}
 	return {

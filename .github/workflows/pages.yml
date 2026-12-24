@@ -14,9 +14,9 @@ jobs:
         with:
           node-version: '20'
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v1
+        uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.2.23
+          bun-version-file: .tool-versions
       - name: Install markdownlint
         run: npm install -g markdownlint-cli
       - name: Build static site and run all checks

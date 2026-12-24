@@ -126,7 +126,8 @@ export class TaskRunner {
 		for (const { title, output } of runner.failures) {
 			console.log(`\n❌ ${title}\n\n${output}`);
 		}
-		console.log(`\n${runner.hasFailed ? '❌ Failed' : `🎉 ${successMessage}`} in ${secondsSince(start)}`);
+		const result = runner.hasFailed ? '❌ Failed' : `🎉 ${successMessage}`;
+		console.log(`\n${result} in ${secondsSince(start)} (bun ${Bun.version})`);
 		process.exit(runner.hasFailed ? 1 : 0);
 	}
 
