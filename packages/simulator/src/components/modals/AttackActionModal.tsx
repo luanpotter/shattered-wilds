@@ -432,57 +432,6 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 				: `Roll ${selectedAction}`
 	}${defenseResult ? ` (DC ${defenseResult.total})` : ''}`;
 
-	const Header = ({ text, Icon }: { text: string; Icon: React.ComponentType }) => {
-		return (
-			<>
-				<h4
-					style={{
-						margin: '0',
-						display: 'flex',
-						justifyContent: 'center',
-						alignItems: 'center',
-						gap: '8px',
-					}}
-				>
-					<Icon /> {text}
-				</h4>
-				<Bar />
-			</>
-		);
-	};
-
-	const Element: React.FC<{ items: ({ title: string; value: string } | null)[]; onClick: () => void }> = ({
-		items,
-		onClick,
-	}) => {
-		return (
-			<div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-				<div
-					style={{
-						border: '1px solid var(--text)',
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'center',
-						padding: '2px',
-						cursor: 'pointer',
-					}}
-					{...semanticClick('button', onClick)}
-				>
-					<FaGear style={{ fontSize: '0.75em' }} />
-				</div>
-				<div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-					{items
-						.filter(item => item !== null)
-						.map(({ title, value }) => (
-							<div key={title}>
-								<strong>{title}:</strong> {value}
-							</div>
-						))}
-				</div>
-			</div>
-		);
-	};
-
 	return (
 		<div style={modalStyle}>
 			<div style={{ display: 'flex', gap: '16px' }}>
@@ -555,14 +504,14 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 							describe={action => `${action} [${getApCost(action)} AP]`}
 							onChange={setSelectedAction}
 						/>
-						<Element
+						<EditableItems
 							items={[
 								{ title: 'Weapon', value: attack.weaponModeOption.item.name },
 								{ title: 'Mode', value: attack.weaponModeOption.mode.description },
 							]}
 							onClick={handleChangeWeaponMode}
 						/>
-						<Element
+						<EditableItems
 							items={[
 								{
 									title: 'Range',
@@ -633,6 +582,55 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 				{!defenseResult && !attackResult && <Button onClick={handleRollBoth} title='Roll Both' />}
 				{outcome && <Button onClick={handleExecute} title='Execute' />}
 				<Button onClick={onClose} title='Close' />
+			</div>
+		</div>
+	);
+};
+
+const Header = ({ text, Icon }: { text: string; Icon: React.ComponentType }) => {
+	return (
+		<>
+			<h4
+				style={{
+					margin: '0',
+					display: 'flex',
+					justifyContent: 'center',
+					alignItems: 'center',
+					gap: '8px',
+				}}
+			>
+				<Icon /> {text}
+			</h4>
+			<Bar />
+		</>
+	);
+};
+
+const EditableItems: React.FC<{ items: { title: string; value: string }[]; onClick: () => void }> = ({
+	items,
+	onClick,
+}) => {
+	return (
+		<div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+			<div
+				style={{
+					border: '1px solid var(--text)',
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+					padding: '2px',
+					cursor: 'pointer',
+				}}
+				{...semanticClick('button', onClick)}
+			>
+				<FaGear style={{ fontSize: '0.75em' }} />
+			</div>
+			<div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+				{items.map(({ title, value }) => (
+					<div key={title}>
+						<strong>{title}:</strong> {value}
+					</div>
+				))}
 			</div>
 		</div>
 	);

@@ -3,21 +3,6 @@ import { ArcaneSection, ArcaneSectionDefaults, Bonus, Value } from '@shattered-w
 import { Bold, Dash, PartialComponent, PrintRichText, ValueBox } from './print-friendly-commons';
 
 export const PrintFriendlyArcane = ({ arcaneSection }: { arcaneSection: ArcaneSection }) => {
-	const ColumnItem = ({ label, value }: { label: string; value: Value }) => (
-		<div
-			style={{
-				fontSize: '0.75em',
-				display: 'flex',
-				justifyContent: 'space-between',
-				alignItems: 'center',
-			}}
-		>
-			<span>{label}</span>
-			<Dash />
-			<ValueBox value={value} />
-		</div>
-	);
-
 	const defaultCastingTime = ArcaneSection.allCastingTimeOptions[ArcaneSectionDefaults.INITIAL_CASTING_TIME_INDEX];
 	const defaultFocusCost = ArcaneSection.allFocusCostOptions[ArcaneSectionDefaults.INITIAL_FOCUS_COST_INDEX];
 
@@ -98,3 +83,18 @@ export const PrintFriendlyArcane = ({ arcaneSection }: { arcaneSection: ArcaneSe
 		</div>
 	);
 };
+
+const ColumnItem = ({ label, value }: { label: string; value: Value }) => (
+	<div
+		style={{
+			fontSize: '0.75em',
+			display: 'flex',
+			justifyContent: 'space-between',
+			alignItems: 'center',
+		}}
+	>
+		<span>{label}</span>
+		<Dash />
+		<ValueBox value={value} />
+	</div>
+);

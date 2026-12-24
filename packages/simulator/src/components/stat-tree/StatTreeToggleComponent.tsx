@@ -91,18 +91,7 @@ export const StatTreeToggleComponent: React.FC<StatTreeToggleComponentProps> = (
 	const [selectedBasicAttribute, setSelectedBasicAttribute] = useState<StatType | null>(null);
 
 	const tree = characterSheet.getStatTree();
-
-	const StatValue = ({ node }: { node: StatNode }) => {
-		return (
-			<StatValueComponent
-				characterSheet={characterSheet}
-				tree={tree}
-				node={node}
-				onUpdateCharacterProp={onUpdateCharacterProp}
-				characterId={characterId}
-			/>
-		);
-	};
+	const valueProps = { characterSheet, tree, onUpdateCharacterProp, characterId };
 
 	const createTabPanel = (
 		statNodes: StatNode[],
@@ -144,7 +133,7 @@ export const StatTreeToggleComponent: React.FC<StatTreeToggleComponentProps> = (
 								expandable={true}
 								style={tabStyle}
 							>
-								<StatValue node={statNode} />
+								<StatValueComponent {...valueProps} node={statNode} />
 							</StatBox>
 						);
 					})}
@@ -181,7 +170,7 @@ export const StatTreeToggleComponent: React.FC<StatTreeToggleComponentProps> = (
 			<LevelSection
 				tree={tree}
 				onUpdateCharacterProp={onUpdateCharacterProp}
-				attributeValueNode={<StatValue node={rootNode} />}
+				attributeValueNode={<StatValueComponent {...valueProps} node={rootNode} />}
 				variant='compact'
 			/>
 
@@ -220,7 +209,7 @@ export const StatTreeToggleComponent: React.FC<StatTreeToggleComponentProps> = (
 											borderRadius: '4px',
 										}}
 									>
-										<StatValue node={skill} />
+										<StatValueComponent {...valueProps} node={skill} />
 									</StatBox>
 								))}
 							</div>

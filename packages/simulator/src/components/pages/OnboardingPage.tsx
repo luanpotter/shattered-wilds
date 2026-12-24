@@ -55,79 +55,6 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 
 	const attributesByRealm = Object.fromEntries(StatType.realms.map(getRealmInfo));
 
-	const Bold = ({ children }: { children: React.ReactNode }) => (
-		<strong style={{ fontWeight: 'bold', borderBottom: '1px solid white' }}>{children}</strong>
-	);
-
-	const Bar = () => (
-		<div
-			style={{
-				width: '100%',
-				height: '0',
-				borderBottom: '1px dotted var(--text)',
-			}}
-		/>
-	);
-
-	const Column = ({ idx, children }: { idx: number; children: React.ReactNode }) => (
-		<div
-			style={{
-				display: 'flex',
-				fontSize: '0.9em',
-				flexDirection: 'column',
-				justifyContent: 'space-between',
-				gap: '1rem',
-				borderLeft: idx > 0 ? '1px solid var(--text)' : undefined,
-				height: '100%',
-				padding: '1rem',
-			}}
-		>
-			{children}
-		</div>
-	);
-
-	const Columns = ({ amount, children }: { amount: number; children: React.ReactNode }) => {
-		// Convert children to array for easier manipulation
-		const childArray = React.Children.toArray(children);
-		// Group children into rows
-		const rows: React.ReactNode[][] = [];
-		for (let i = 0; i < childArray.length; i += amount) {
-			rows.push(childArray.slice(i, i + amount));
-		}
-
-		return (
-			<div style={{ display: 'flex', flexDirection: 'column', gap: '2rem 0', width: '100%' }}>
-				{rows.map((row, rowIdx) => {
-					const isFullRow = row.length === amount;
-					return (
-						<div
-							key={rowIdx}
-							style={{
-								display: 'flex',
-								flexDirection: 'row',
-								gap: '0 2rem',
-								justifyContent: isFullRow ? 'center' : 'center',
-								width: '100%',
-							}}
-						>
-							{row.map((child, colIdx) => (
-								<div
-									key={colIdx}
-									style={{
-										flex: isFullRow ? `1 1 0` : `1 1 ${100 / row.length}%`,
-										minWidth: 0,
-									}}
-								>
-									{child}
-								</div>
-							))}
-						</div>
-					);
-				})}
-			</div>
-		);
-	};
-
 	const getClassDefinitionFor = (attribute: StatTypeName, flavor: string): ClassDefinition => {
 		return getRecordValues(CLASS_DEFINITIONS).find(
 			role => role.primaryAttribute.name === attribute && role.flavor === flavor,
@@ -431,6 +358,79 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 		>
 			{steps[step - 1]}
 		</StepWrapper>
+	);
+};
+
+const Bold = ({ children }: { children: React.ReactNode }) => (
+	<strong style={{ fontWeight: 'bold', borderBottom: '1px solid white' }}>{children}</strong>
+);
+
+const Bar = () => (
+	<div
+		style={{
+			width: '100%',
+			height: '0',
+			borderBottom: '1px dotted var(--text)',
+		}}
+	/>
+);
+
+const Column = ({ idx, children }: { idx: number; children: React.ReactNode }) => (
+	<div
+		style={{
+			display: 'flex',
+			fontSize: '0.9em',
+			flexDirection: 'column',
+			justifyContent: 'space-between',
+			gap: '1rem',
+			borderLeft: idx > 0 ? '1px solid var(--text)' : undefined,
+			height: '100%',
+			padding: '1rem',
+		}}
+	>
+		{children}
+	</div>
+);
+
+const Columns = ({ amount, children }: { amount: number; children: React.ReactNode }) => {
+	// Convert children to array for easier manipulation
+	const childArray = React.Children.toArray(children);
+	// Group children into rows
+	const rows: React.ReactNode[][] = [];
+	for (let i = 0; i < childArray.length; i += amount) {
+		rows.push(childArray.slice(i, i + amount));
+	}
+
+	return (
+		<div style={{ display: 'flex', flexDirection: 'column', gap: '2rem 0', width: '100%' }}>
+			{rows.map((row, rowIdx) => {
+				const isFullRow = row.length === amount;
+				return (
+					<div
+						key={rowIdx}
+						style={{
+							display: 'flex',
+							flexDirection: 'row',
+							gap: '0 2rem',
+							justifyContent: 'center',
+							width: '100%',
+						}}
+					>
+						{row.map((child, colIdx) => (
+							<div
+								key={colIdx}
+								style={{
+									flex: isFullRow ? `1 1 0` : `1 1 ${100 / row.length}%`,
+									minWidth: 0,
+								}}
+							>
+								{child}
+							</div>
+						))}
+					</div>
+				);
+			})}
+		</div>
 	);
 };
 

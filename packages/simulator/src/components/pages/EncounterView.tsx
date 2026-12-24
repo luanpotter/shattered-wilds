@@ -109,73 +109,65 @@ export const EncounterView: React.FC<EncounterViewProps> = ({ encounterId, onBac
 		setSelectedIndices(indices);
 	};
 
-	const MapControls = () => {
-		return (
-			<>
-				<Button
-					onClick={() => setSelectedTool('select')}
-					icon={FaMousePointer}
-					tooltip='Select Tool'
-					selected={selectedTool === 'select'}
-				/>
-				<Button
-					onClick={() => setSelectedTool('line')}
-					icon={FaPenAlt}
-					tooltip='Line Tool'
-					selected={selectedTool === 'line'}
-				/>
-				<Button
-					onClick={() => setSelectedTool('area')}
-					icon={FaFillDrip}
-					tooltip='Area Tool'
-					selected={selectedTool === 'area'}
-				/>
-				<Button
-					onClick={() => setSelectedTool('stamp')}
-					icon={FaStamp}
-					tooltip='Stamp Tool'
-					selected={selectedTool === 'stamp'}
-				/>
-				<div style={{ width: '1px', background: 'var(--text)', margin: '0 4px' }} />
-				<button
-					onClick={handleOpenColorPicker}
-					title='Pick Color'
-					style={{
-						width: '32px',
-						height: '32px',
-						backgroundColor: selectedColor,
-						border: '2px solid var(--text)',
-						borderRadius: '4px',
-						cursor: 'pointer',
-						padding: 0,
-					}}
-				/>
-				<div style={{ width: '1px', background: 'var(--text)', margin: '0 4px' }} />
-				<Button onClick={handleMapMode} icon={FaX} tooltip='Return to Encounter mode' />
-			</>
-		);
-	};
-
 	const handleOpenTurnTracker = () => {
 		openTurnTrackerModal({ encounterId });
 	};
 
-	const EncounterControls = () => {
-		return (
-			<>
-				<Button
-					onClick={toggleEditMode}
-					icon={editMode ? FaPlay : FaEdit}
-					title={editMode ? 'Play Mode' : 'Edit Mode'}
-				/>
-				<Button onClick={handleOpenTurnTracker} icon={FaListOl} title='Turn Tracker' />
-				<Button onClick={handleMapMode} icon={FaMap} title='Map' />
-				<Button onClick={handleOpenConfig} icon={FaCog} title='Config' />
-				<Button onClick={handleRecenter} icon={FaCrosshairs} title='Re-center' />
-				<Button onClick={closeAllModals} icon={FaTimes} title='Close All' />
-			</>
-		);
-	};
+	const mapControls = (
+		<>
+			<Button
+				onClick={() => setSelectedTool('select')}
+				icon={FaMousePointer}
+				tooltip='Select Tool'
+				selected={selectedTool === 'select'}
+			/>
+			<Button
+				onClick={() => setSelectedTool('line')}
+				icon={FaPenAlt}
+				tooltip='Line Tool'
+				selected={selectedTool === 'line'}
+			/>
+			<Button
+				onClick={() => setSelectedTool('area')}
+				icon={FaFillDrip}
+				tooltip='Area Tool'
+				selected={selectedTool === 'area'}
+			/>
+			<Button
+				onClick={() => setSelectedTool('stamp')}
+				icon={FaStamp}
+				tooltip='Stamp Tool'
+				selected={selectedTool === 'stamp'}
+			/>
+			<div style={{ width: '1px', background: 'var(--text)', margin: '0 4px' }} />
+			<button
+				onClick={handleOpenColorPicker}
+				title='Pick Color'
+				style={{
+					width: '32px',
+					height: '32px',
+					backgroundColor: selectedColor,
+					border: '2px solid var(--text)',
+					borderRadius: '4px',
+					cursor: 'pointer',
+					padding: 0,
+				}}
+			/>
+			<div style={{ width: '1px', background: 'var(--text)', margin: '0 4px' }} />
+			<Button onClick={handleMapMode} icon={FaX} tooltip='Return to Encounter mode' />
+		</>
+	);
+
+	const encounterControls = (
+		<>
+			<Button onClick={toggleEditMode} icon={editMode ? FaPlay : FaEdit} title={editMode ? 'Play Mode' : 'Edit Mode'} />
+			<Button onClick={handleOpenTurnTracker} icon={FaListOl} title='Turn Tracker' />
+			<Button onClick={handleMapMode} icon={FaMap} title='Map' />
+			<Button onClick={handleOpenConfig} icon={FaCog} title='Config' />
+			<Button onClick={handleRecenter} icon={FaCrosshairs} title='Re-center' />
+			<Button onClick={closeAllModals} icon={FaTimes} title='Close All' />
+		</>
+	);
 
 	return (
 		<div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
@@ -193,9 +185,7 @@ export const EncounterView: React.FC<EncounterViewProps> = ({ encounterId, onBac
 					<Button onClick={onBack} icon={FaArrowLeft} title='Back' />
 					<h2 style={{ margin: 0, fontSize: '1.2rem' }}>{encounter.name}</h2>
 				</div>
-				<div style={{ display: 'flex', gap: '0.5rem' }}>
-					{mapMode === 'map' ? <MapControls /> : <EncounterControls />}
-				</div>
+				<div style={{ display: 'flex', gap: '0.5rem' }}>{mapMode === 'map' ? mapControls : encounterControls}</div>
 			</div>
 
 			<div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>

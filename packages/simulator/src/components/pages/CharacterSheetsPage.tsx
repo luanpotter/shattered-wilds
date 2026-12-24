@@ -146,24 +146,6 @@ export const CharacterSheetsPage: React.FC<CharacterSheetsPageProps> = ({
 		return <FullPageCharacterSheet characterId={selectedCharacterId} onBack={handleBackToList} />;
 	}
 
-	const DropdownButton = ({ onClick, icon: Icon, title }: { onClick: () => void; icon: IconType; title: string }) => {
-		return (
-			<button
-				onClick={onClick}
-				style={{
-					width: '100%',
-					textAlign: 'left',
-					padding: '0.75rem 1rem',
-					border: 'none',
-					backgroundColor: 'transparent',
-					borderBottom: '1px solid var(--text)',
-				}}
-			>
-				<Icon /> {title}
-			</button>
-		);
-	};
-
 	return (
 		<div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
 			<main
@@ -300,5 +282,23 @@ export const CharacterSheetsPage: React.FC<CharacterSheetsPageProps> = ({
 				)}
 			</main>
 		</div>
+	);
+};
+
+const DropdownButton = ({ onClick, icon: Icon, title }: { onClick: () => void; icon: IconType; title: string }) => {
+	return (
+		<button
+			onClick={onClick}
+			style={{
+				width: '100%',
+				textAlign: 'left',
+				padding: '0.75rem 1rem',
+				border: 'none',
+				backgroundColor: 'transparent',
+				borderBottom: '1px solid var(--text)',
+			}}
+		>
+			<Icon /> {title}
+		</button>
 	);
 };

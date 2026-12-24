@@ -133,14 +133,6 @@ const FullPageCharacterSheetContent: React.FC<FullPageCharacterSheetProps> = ({ 
 		equipment: sheet.equipment.warnings().length > 0,
 	};
 
-	const Row = ({ children }: { children: React.ReactNode }) => {
-		return <div style={{ display: 'flex' }}>{children}</div>;
-	};
-
-	const Column = ({ children }: { children: React.ReactNode }) => {
-		return <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>{children}</div>;
-	};
-
 	return (
 		<>
 			<div
@@ -270,4 +262,12 @@ const FullPageCharacterSheetContent: React.FC<FullPageCharacterSheetProps> = ({ 
 			</Column>
 		</>
 	);
+};
+
+const Row = ({ children }: { children: React.ReactNode }) => {
+	return <div style={{ display: 'flex' }}>{children}</div>;
+};
+
+const Column = ({ children }: { children: React.ReactNode }) => {
+	return <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>{children}</div>;
 };

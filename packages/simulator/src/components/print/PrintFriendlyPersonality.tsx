@@ -8,20 +8,6 @@ export const PrintFriendlyPersonality: React.FC<{ personality: Personality }> = 
 		return null;
 	}
 
-	const Entry = ({ label, content }: { label: string; content: string | undefined }) => {
-		if (!content) {
-			return null;
-		}
-		return (
-			<div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-				<div style={{ textAlign: 'center', borderBottom: '1px dotted black', margin: '0 1em' }}>{label}</div>
-				<div style={{ padding: '0 16px' }}>
-					<PrintRichText>{content}</PrintRichText>
-				</div>
-			</div>
-		);
-	};
-
 	return (
 		<div style={{ display: 'flex', gap: '2rem' }}>
 			<div style={{ width: '100%', border: '1px solid black' }}>
@@ -45,6 +31,20 @@ export const PrintFriendlyPersonality: React.FC<{ personality: Personality }> = 
 					<Entry label='Tenet' content={personality.tenet} />
 					<Entry label='Leanings' content={personality.leanings} />
 				</div>
+			</div>
+		</div>
+	);
+};
+
+const Entry = ({ label, content }: { label: string; content: string | undefined }) => {
+	if (!content) {
+		return null;
+	}
+	return (
+		<div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+			<div style={{ textAlign: 'center', borderBottom: '1px dotted black', margin: '0 1em' }}>{label}</div>
+			<div style={{ padding: '0 16px' }}>
+				<PrintRichText>{content}</PrintRichText>
 			</div>
 		</div>
 	);

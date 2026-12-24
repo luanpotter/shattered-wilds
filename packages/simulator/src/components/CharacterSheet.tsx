@@ -45,22 +45,6 @@ export const CharacterSheetModal: React.FC<CharacterSheetModalProps> = ({ charac
 		openFeatsSetupModal({ characterId });
 	};
 
-	const Row = ({ children }: { children: React.ReactNode }) => {
-		return (
-			<div
-				style={{
-					display: 'flex',
-					alignItems: 'center',
-					marginBottom: '4px',
-					gap: '4px',
-					width: '100%',
-				}}
-			>
-				{children}
-			</div>
-		);
-	};
-
 	const sheet = CharacterSheet.from(character.props);
 	const { hasWarnings } = FeatsSection.create(sheet);
 
@@ -122,6 +106,22 @@ export const CharacterSheetModal: React.FC<CharacterSheetModalProps> = ({ charac
 				onUpdateCharacterProp={(key, value) => updateCharacterProp(character, key, value)}
 				characterId={characterId}
 			/>
+		</div>
+	);
+};
+
+const Row = ({ children }: { children: React.ReactNode }) => {
+	return (
+		<div
+			style={{
+				display: 'flex',
+				alignItems: 'center',
+				marginBottom: '4px',
+				gap: '4px',
+				width: '100%',
+			}}
+		>
+			{children}
 		</div>
 	);
 };
