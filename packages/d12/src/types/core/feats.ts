@@ -324,20 +324,24 @@ export class FeatInfo<T extends string | void> {
 		parameters: Record<string, string>,
 		slot: FeatSlot | undefined = undefined,
 	): FeatInfo<string | void> => {
-		// For core feats with user parameter, allow parameter from core prop
-		let parameter: string | void = undefined;
-		if (def.type === FeatType.Core && def.parameter && def.parameter.independentlyChosen && !slot) {
-			const coreKey = FeatInfo.coreFeatPropKey(def.key);
-			if (parameters[coreKey] !== undefined) {
-				parameter = parameters[coreKey];
-			} else {
-				parameter = FeatInfo.parseParameter(def, parameters);
-			}
-		} else {
-			parameter = FeatInfo.parseParameter(def, parameters);
-		}
+		const parameter = FeatInfo.resolveParameter(def, parameters, slot);
 		return new FeatInfo({ feat: def, slot, parameter });
 	};
+
+	private static resolveParameter(
+		def: FeatDefinition<string | void>,
+		parameters: Record<string, string>,
+		slot: FeatSlot | undefined,
+	): string | undefined {
+		// For core feats with user parameter, allow parameter from core prop
+		if (def.type === FeatType.Core && def.parameter?.independentlyChosen && !slot) {
+			const coreParameter = parameters[FeatInfo.coreFeatPropKey(def.key)];
+			if (coreParameter !== undefined) {
+				return coreParameter;
+			}
+		}
+		return FeatInfo.parseParameter(def, parameters);
+	}
 
 	static hydrateFeatDefinitions = (
 		defs: FeatDefinition<string | void>[],

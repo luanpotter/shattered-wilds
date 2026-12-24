@@ -165,39 +165,24 @@ export class DiceRoller<T = void> {
 	async roll(roll: DiceRoll): Promise<RollResults<T>> {
 		const { extra, luck } = roll;
 
-		// Calculate how many dice we need
-		const diceCount = 2 + (extra ? 1 : 0) + (luck ? 1 : 0);
+		// The bonus dice are only valid if they roll up to their max
+		const bonusDice = [
+			extra && { type: 'extra' as const, max: extra.value },
+			luck && { type: 'luck' as const, max: luck.value },
+		].filter(die => die !== undefined);
 
 		// Roll all dice at once
-		const { values, context } = await this.entropyProvider(diceCount);
+		const { values, context } = await this.entropyProvider(2 + bonusDice.length);
+		const [first, second, ...bonusValues] = values;
 
-		// Build dice results
 		const dice: DieResult[] = [
-			{ value: values[0]!, type: 'base' },
-			{ value: values[1]!, type: 'base' },
+			{ value: first!, type: 'base' },
+			{ value: second!, type: 'base' },
+			...bonusDice.map(({ type, max }, idx) => {
+				const value = bonusValues[idx]!;
+				return { value, valid: value <= max, type };
+			}),
 		];
-
-		let rollIndex = 2;
-
-		// Add extra die if configured
-		if (extra) {
-			const extraRoll = values[rollIndex++]!;
-			dice.push({
-				value: extraRoll,
-				valid: extraRoll <= extra.value,
-				type: 'extra',
-			});
-		}
-
-		// Add luck die if configured
-		if (luck) {
-			const luckRoll = values[rollIndex++]!;
-			dice.push({
-				value: luckRoll,
-				valid: luckRoll <= luck.value,
-				type: 'luck',
-			});
-		}
 
 		const results = calculateResults(dice, roll);
 

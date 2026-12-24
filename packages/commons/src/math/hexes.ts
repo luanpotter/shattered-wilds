@@ -318,9 +318,9 @@ export class HexGrid {
 		const y = -x - z;
 
 		// Round each component
-		let rx = Math.round(x);
-		let ry = Math.round(y);
-		let rz = Math.round(z);
+		const rx = Math.round(x);
+		const ry = Math.round(y);
+		const rz = Math.round(z);
 
 		// Fix rounding errors by adjusting the component with the largest diff
 		const xDiff = Math.abs(rx - x);
@@ -328,14 +328,13 @@ export class HexGrid {
 		const zDiff = Math.abs(rz - z);
 
 		if (xDiff > yDiff && xDiff > zDiff) {
-			rx = -ry - rz;
-		} else if (yDiff > zDiff) {
-			ry = -rx - rz;
-		} else {
-			rz = -rx - ry;
+			return { q: -ry - rz, r: rz };
 		}
-
-		return { q: rx, r: rz };
+		if (yDiff > zDiff) {
+			// only y needs adjusting, which is not part of the axial coordinates
+			return { q: rx, r: rz };
+		}
+		return { q: rx, r: -rx - ry };
 	}
 
 	/**

@@ -69,7 +69,7 @@ export const DiceRollEncoder = {
 				targetDC: json.targetDC,
 			};
 		} catch (err) {
-			throw new Error(`Failed to parse dice roll command JSON: ${err}`);
+			throw new Error(`Failed to parse dice roll command JSON: ${err}`, { cause: err });
 		}
 	},
 };
