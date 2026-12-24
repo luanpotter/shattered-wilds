@@ -1,8 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { FaCheck, FaChevronDown, FaPlus, FaTimes } from 'react-icons/fa';
 
 import { Character } from '../../types/ui';
-import { semanticClick } from '../../utils';
 
 interface FilterableCharacterSelectProps {
 	characters: Character[];
@@ -21,7 +20,7 @@ export const FilterableCharacterSelect: React.FC<FilterableCharacterSelectProps>
 }) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [filter, setFilter] = useState('');
-	const inputRef = useRef<HTMLInputElement>(null);
+	const inputId = useId();
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	const filteredCharacters = characters.filter(char => char.props.name.toLowerCase().includes(filter.toLowerCase()));
@@ -45,10 +44,8 @@ export const FilterableCharacterSelect: React.FC<FilterableCharacterSelectProps>
 
 	return (
 		<div ref={containerRef} style={{ position: 'relative' }} onBlur={handleBlur}>
-			<div
-				aria-expanded={isOpen}
-				aria-haspopup='listbox'
-				aria-controls='character-listbox'
+			<label
+				htmlFor={inputId}
 				style={{
 					display: 'flex',
 					flexWrap: 'wrap',
@@ -61,10 +58,6 @@ export const FilterableCharacterSelect: React.FC<FilterableCharacterSelectProps>
 					alignItems: 'center',
 					cursor: 'text',
 				}}
-				{...semanticClick('combobox', () => {
-					setIsOpen(true);
-					inputRef.current?.focus();
-				})}
 			>
 				{selectedCharacters.map(char => (
 					<span
@@ -101,10 +94,19 @@ export const FilterableCharacterSelect: React.FC<FilterableCharacterSelectProps>
 					</span>
 				))}
 				<input
-					ref={inputRef}
+					id={inputId}
 					type='text'
+					role='combobox'
+					aria-label={placeholder}
+					aria-expanded={isOpen}
+					aria-haspopup='listbox'
+					aria-controls='character-listbox'
 					value={filter}
-					onChange={e => setFilter(e.target.value)}
+					onChange={e => {
+						setFilter(e.target.value);
+						setIsOpen(true);
+					}}
+					onClick={() => setIsOpen(true)}
 					onFocus={() => setIsOpen(true)}
 					onKeyDown={e => {
 						if (e.key === 'Enter' && filteredCharacters.length > 0) {
@@ -132,7 +134,7 @@ export const FilterableCharacterSelect: React.FC<FilterableCharacterSelectProps>
 						transition: 'transform 0.2s',
 					}}
 				/>
-			</div>
+			</label>
 
 			{isOpen && (
 				<div
@@ -204,7 +206,7 @@ export const AddCharacterDropdown: React.FC<AddCharacterDropdownProps> = ({
 }) => {
 	const [isOpen, setIsOpen] = useState(false);
 	const [filter, setFilter] = useState('');
-	const inputRef = useRef<HTMLInputElement>(null);
+	const inputId = useId();
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	const filteredCharacters = characters.filter(char => char.props.name.toLowerCase().includes(filter.toLowerCase()));
@@ -223,10 +225,8 @@ export const AddCharacterDropdown: React.FC<AddCharacterDropdownProps> = ({
 
 	return (
 		<div ref={containerRef} style={{ position: 'relative', minWidth: '200px' }} onBlur={handleBlur}>
-			<div
-				aria-expanded={isOpen}
-				aria-haspopup='listbox'
-				aria-controls='add-character-listbox'
+			<label
+				htmlFor={inputId}
 				style={{
 					display: 'flex',
 					alignItems: 'center',
@@ -237,17 +237,22 @@ export const AddCharacterDropdown: React.FC<AddCharacterDropdownProps> = ({
 					backgroundColor: 'var(--background)',
 					cursor: 'text',
 				}}
-				{...semanticClick('combobox', () => {
-					setIsOpen(true);
-					inputRef.current?.focus();
-				})}
 			>
 				<FaPlus size={12} style={{ opacity: 0.7 }} />
 				<input
-					ref={inputRef}
+					id={inputId}
 					type='text'
+					role='combobox'
+					aria-label={placeholder}
+					aria-expanded={isOpen}
+					aria-haspopup='listbox'
+					aria-controls='add-character-listbox'
 					value={filter}
-					onChange={e => setFilter(e.target.value)}
+					onChange={e => {
+						setFilter(e.target.value);
+						setIsOpen(true);
+					}}
+					onClick={() => setIsOpen(true)}
 					onFocus={() => setIsOpen(true)}
 					onKeyDown={e => {
 						if (e.key === 'Enter' && filteredCharacters.length > 0) {
@@ -273,7 +278,7 @@ export const AddCharacterDropdown: React.FC<AddCharacterDropdownProps> = ({
 						transition: 'transform 0.2s',
 					}}
 				/>
-			</div>
+			</label>
 
 			{isOpen && (
 				<div
