@@ -39,7 +39,7 @@ Expected context:
 				<div class="equipment-modes">
 					<h4>Modes</h4>
 					{{#each modes}}
-					{{#if (eq modeType "weapon")}}
+					{{#if (isEqual modeType "weapon")}}
 					<div class="equipment-mode equipment-mode--weapon">
 						<div class="equipment-mode-info">
 							<span class="equipment-mode-type">{{type}}</span>
@@ -57,7 +57,7 @@ Expected context:
 						</button>
 					</div>
 					{{/if}}
-					{{#if (eq modeType "armor")}}
+					{{#if (isEqual modeType "armor")}}
 					<div class="equipment-mode equipment-mode--armor">
 						<div class="equipment-mode-info">
 							<span class="equipment-mode-type">{{type}}</span>
@@ -68,7 +68,7 @@ Expected context:
 						</div>
 					</div>
 					{{/if}}
-					{{#if (eq modeType "shield")}}
+					{{#if (isEqual modeType "shield")}}
 					<div class="equipment-mode equipment-mode--shield">
 						<div class="equipment-mode-info">
 							<span class="equipment-mode-type">{{type}}</span>
@@ -92,7 +92,7 @@ Expected context:
 						</div>
 					</div>
 					{{/if}}
-					{{#if (eq modeType "arcane")}}
+					{{#if (isEqual modeType "arcane")}}
 					<div class="equipment-mode equipment-mode--arcane">
 						<div class="equipment-mode-info">
 							<span class="equipment-mode-type">{{componentType}}</span>
@@ -106,7 +106,7 @@ Expected context:
 						</div>
 					</div>
 					{{/if}}
-					{{#if (eq modeType "generic")}}
+					{{#if (isEqual modeType "generic")}}
 					<div class="equipment-mode equipment-mode--generic">
 						<div class="equipment-mode-info">
 							<span class="equipment-mode-type">{{description}}</span>

@@ -38,14 +38,14 @@ Expected context:
 	{{!-- Action parameters --}}
 	{{#each actionRow.parameters}}
 	<div class="action-parameter">
-		{{#if (eq type "value")}}
+		{{#if (isEqual type "value")}}
 		<div class="parameter-box value-parameter" title="{{{tooltip}}}">
 			{{#each labels}}
 			<span class="parameter-title">{{this}}</span><br/>
 			{{/each}}
 			<div class="parameter-value">{{value}}</div>
 		</div>
-		{{else if (eq type "variable")}}
+		{{else if (isEqual type "variable")}}
 		<div class="parameter-box value-parameter" title="{{{tooltip}}}">
 			{{#each labels}}
 			<span class="parameter-title">{{this}}</span><br/>
@@ -64,7 +64,7 @@ Expected context:
 				</div>
 			</div>
 		</div>
-		{{else if (eq type "check")}}
+		{{else if (isEqual type "check")}}
 		<div class="parameter-box check-parameter clickable"
 			title="{{{tooltip}}}"
 			data-action="roll-check"

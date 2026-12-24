@@ -23,7 +23,7 @@ Expected context:
 		{{#each featsData.featsOrSlotsByLevel}}
 		<div class="feat-level">
 			<h3 class="feat-level-title">Level {{level}}</h3>
-			<div class="feats-grid {{textIf (eq featsOrSlots.length 1) 'single-feat'}}">
+			<div class="feats-grid {{textIf (isEqual featsOrSlots.length 1) 'single-feat'}}">
 				{{#each featsOrSlots}}
 				<div class="feat-box {{textIf warning 'warning'}} {{textIf isEmpty 'empty'}}">
 					<div class="feat-header">

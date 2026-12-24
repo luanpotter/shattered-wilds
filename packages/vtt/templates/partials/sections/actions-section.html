@@ -41,12 +41,12 @@ Expected context:
 				<div class="actions-header-section">
 					<div class="actions-header-controls">
 						{{#each inputs}}
-						{{#if (eq type "fixed")}}
+						{{#if (isEqual type "fixed")}}
 						<div class="header-input">
 							<label class="header-label">{{label}}</label>
 							<span class="header-value" title="{{tooltip}}">{{value}}</span>
 						</div>
-						{{else if (eq type "number")}}
+						{{else if (isEqual type "number")}}
 						<div class="header-input">
 							<label class="header-label">{{label}}</label>
 							<input type="number"
@@ -57,7 +57,7 @@ Expected context:
 								placeholder="0"
 								title="{{tooltip}}">
 						</div>
-						{{else if (eq type "dropdown")}}
+						{{else if (isEqual type "dropdown")}}
 						<div class="header-dropdown">
 							<label class="header-label">{{label}}</label>
 							<select class="header-select"

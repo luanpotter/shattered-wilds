@@ -102,7 +102,7 @@ Expected context:
 				</div>
 				<div class="action-description">
 					{{#if arcaneData.header.selectedSchool}}
-					{{#unless (eq arcaneData.header.selectedSchool "All Schools")}}
+					{{#unless (isEqual arcaneData.header.selectedSchool "All Schools")}}
 					{{{arcaneData.schoolDescription}}}
 					{{else}}
 					{{{arcaneData.fundamentalDescription}}}

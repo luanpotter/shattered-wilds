@@ -40,17 +40,17 @@ const configureHandlebars = async (): Promise<void> => {
 const registerHelpers = async (): Promise<void> => {
 	const Handlebars = Foundry.Handlebars;
 
+	// Helpers are global, so the names must not clash with Foundry's own helpers or with the data of other templates.
 	await Handlebars.registerHelper('processRichText', (input: unknown) => processRichText(`${input}`));
-	await Handlebars.registerHelper('eq', (a: unknown, b: unknown) => a === b);
+	await Handlebars.registerHelper('isEqual', (a: unknown, b: unknown) => a === b);
+	await Handlebars.registerHelper('isNot', (condition: unknown) => !condition);
 
 	// These are for toggling text within a tag, since using blocks like `{{#if}}` there breaks most linters.
-	// Helpers are global, so the names must not clash with Foundry's own helpers or with the data of other templates.
 	await Handlebars.registerHelper('checkedIf', (condition: unknown) => (condition ? 'checked' : ''));
 	await Handlebars.registerHelper('selectedIf', (condition: unknown) => (condition ? 'selected' : ''));
 	await Handlebars.registerHelper('disabledIf', (condition: unknown) => (condition ? 'disabled' : ''));
 	await Handlebars.registerHelper('activeIf', (condition: unknown) => (condition ? 'active' : ''));
 	await Handlebars.registerHelper('textIf', (condition: unknown, text: unknown) => (condition ? text : ''));
-	await Handlebars.registerHelper('isNot', (condition: unknown) => !condition);
 };
 
 const registerPartials = async () => {
