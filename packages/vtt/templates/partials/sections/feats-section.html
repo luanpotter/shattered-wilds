@@ -5,7 +5,7 @@ Expected context:
 - isFeatsTabActive: boolean
 - featsData: The feats data
 --}}
-<div class="tab-panel {{#if isFeatsTabActive}}active{{/if}}" data-tab-panel="feats">
+<div class="tab-panel {{activeIf isFeatsTabActive}}" data-tab-panel="feats">
 	{{#if featsData}}
 	{{#if featsData.isEmpty}}
 	<div class="feats-empty">
@@ -23,9 +23,9 @@ Expected context:
 		{{#each featsData.featsOrSlotsByLevel}}
 		<div class="feat-level">
 			<h3 class="feat-level-title">Level {{level}}</h3>
-			<div class="feats-grid {{#if (eq featsOrSlots.length 1)}}single-feat{{/if}}">
+			<div class="feats-grid {{textIf (eq featsOrSlots.length 1) 'single-feat'}}">
 				{{#each featsOrSlots}}
-				<div class="feat-box {{#if warning}}warning{{/if}} {{#if isEmpty}}empty{{/if}}">
+				<div class="feat-box {{textIf warning 'warning'}} {{textIf isEmpty 'empty'}}">
 					<div class="feat-header">
 						<span class="feat-name">
 							{{#if info}}

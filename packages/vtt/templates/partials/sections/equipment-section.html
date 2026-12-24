@@ -5,7 +5,7 @@ Expected context:
 - isEquipmentTabActive: boolean
 - equipmentData: The equipment data
 --}}
-<div class="tab-panel {{#if isEquipmentTabActive}}active{{/if}}" data-tab-panel="equipment">
+<div class="tab-panel {{activeIf isEquipmentTabActive}}" data-tab-panel="equipment">
 	<div class="equipment-toolbar">
 		<button type="button" class="equipment-add-btn" data-action="add-equipment-item">
 			<i class="fas fa-plus"></i> Add Item

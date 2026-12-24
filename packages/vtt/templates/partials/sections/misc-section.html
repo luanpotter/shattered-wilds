@@ -5,7 +5,7 @@ Expected context:
 - isMiscTabActive: boolean
 - miscData: The misc data
 --}}
-<div class="tab-panel {{#if isMiscTabActive}}active{{/if}}" data-tab-panel="misc">
+<div class="tab-panel {{activeIf isMiscTabActive}}" data-tab-panel="misc">
 	{{#if miscData}}
 	<div class="misc-section">
 		<div class="misc-header">

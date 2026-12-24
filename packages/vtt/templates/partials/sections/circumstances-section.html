@@ -10,7 +10,7 @@ consequences: {key, name, rank, description, ranked, descriptionForRank}[],
 otherCircumstances: string[],
 }
 --}}
-<div class="tab-panel {{#if isCircumstancesTabActive}}active{{/if}}" data-tab-panel="circumstances">
+<div class="tab-panel {{activeIf isCircumstancesTabActive}}" data-tab-panel="circumstances">
 	{{#if circumstanceData}}
 	<div class="circumstances-section">
 		<!-- Resource Points -->

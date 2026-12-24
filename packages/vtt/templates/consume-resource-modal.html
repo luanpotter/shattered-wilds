@@ -8,7 +8,7 @@
 			{{#each resources}}
 			<div class="sw-consume-resource-item" data-resource-index="{{@index}}">
 				<div class="sw-consume-resource-info">
-					<div class="sw-consume-resource-name {{#if insufficient}}insufficient{{/if}}">
+					<div class="sw-consume-resource-name {{textIf insufficient 'insufficient'}}">
 						{{displayName}}
 					</div>
 					<div class="sw-consume-resource-available">
@@ -18,12 +18,12 @@
 
 				<div class="sw-consume-resource-controls">
 					{{#if variable}}
-					<button type="button" class="sw-consume-adjust-btn minus" data-action="adjust-cost" data-index="{{@index}}" data-delta="-1" {{#if (eq adjustedAmount 0)}}disabled{{/if}}>
+					<button type="button" class="sw-consume-adjust-btn minus" data-action="adjust-cost" data-index="{{@index}}" data-delta="-1" {{disabledIf (eq adjustedAmount 0)}}>
 						<i class="fas fa-minus"></i>
 					</button>
 					{{/if}}
 
-					<div class="sw-consume-cost-amount {{#if insufficient}}insufficient{{/if}}">
+					<div class="sw-consume-cost-amount {{textIf insufficient 'insufficient'}}">
 						{{adjustedAmount}}
 					</div>
 
@@ -42,7 +42,7 @@
 		<button type="button" class="sw-consume-modal-btn cancel" data-action="cancel">
 			<i class="fas fa-times"></i> Cancel
 		</button>
-		<button type="button" class="sw-consume-modal-btn confirm" data-action="confirm" {{#unless canAfford}}disabled{{/unless}}>
+		<button type="button" class="sw-consume-modal-btn confirm" data-action="confirm" {{disabledIf (isNot canAfford)}}>
 			<i class="fas fa-check"></i> Consume
 		</button>
 	</div>

@@ -5,7 +5,7 @@ Expected context:
 - isStatsTabActive: boolean
 - statTreeData: The stat tree data
 --}}
-<div class="tab-panel {{#if isStatsTabActive}}active{{/if}}" data-tab-panel="stats">
+<div class="tab-panel {{activeIf isStatsTabActive}}" data-tab-panel="stats">
 	{{#if statTreeData}}
 	<div class="stat-tree-grid">
 		<!-- Level Section -->

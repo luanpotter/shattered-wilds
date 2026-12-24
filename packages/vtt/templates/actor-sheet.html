@@ -57,7 +57,7 @@
 					<input type="checkbox"
 						data-action="toggle-condition"
 						data-condition="{{key}}"
-						{{#if active}}checked{{/if}}>
+						{{checkedIf active}}>
 					<span class="condition-icon">
 						<i class="{{icon}}"></i>
 					</span>
@@ -69,38 +69,38 @@
 			<!-- Tab Navigation -->
 			<div class="tabs-container">
 				<div class="tab-buttons">
-					<button type="button" class="tab-button {{#if isStatsTabActive}}active{{/if}}" data-tab="stats" title="Stats">
+					<button type="button" class="tab-button {{activeIf isStatsTabActive}}" data-tab="stats" title="Stats">
 						<i class="fas fa-sitemap"></i>
 					</button>
-					<button type="button" class="tab-button {{#if isCircumstancesTabActive}}active{{/if}}" data-tab="circumstances" title="Circumstances">
+					<button type="button" class="tab-button {{activeIf isCircumstancesTabActive}}" data-tab="circumstances" title="Circumstances">
 						<i class="fas fa-sliders"></i>
 					</button>
-					<button type="button" class="tab-button {{#if isFeatsTabActive}}active{{/if}}" data-tab="feats" title="Feats">
+					<button type="button" class="tab-button {{activeIf isFeatsTabActive}}" data-tab="feats" title="Feats">
 						<i class="fas fa-star"></i>
 					</button>
-					<button type="button" class="tab-button {{#if isEquipmentTabActive}}active{{/if}}" data-tab="equipment" title="Equipment">
+					<button type="button" class="tab-button {{activeIf isEquipmentTabActive}}" data-tab="equipment" title="Equipment">
 						<i class="fas fa-sword"></i>
 					</button>
-					<button type="button" class="tab-button {{#if isActionsTabActive}}active{{/if}}" data-tab="actions" title="Actions">
+					<button type="button" class="tab-button {{activeIf isActionsTabActive}}" data-tab="actions" title="Actions">
 						<i class="fas fa-fist-raised"></i>
 					</button>
 					{{#if arcaneData}}
-					<button type="button" class="tab-button {{#if isArcaneTabActive}}active{{/if}}" data-tab="arcane" title="Arcane">
+					<button type="button" class="tab-button {{activeIf isArcaneTabActive}}" data-tab="arcane" title="Arcane">
 						<i class="fas fa-magic"></i>
 					</button>
 					{{/if}}
 					{{#if divineData}}
-					<button type="button" class="tab-button {{#if isDivineTabActive}}active{{/if}}" data-tab="divine" title="Divine">
+					<button type="button" class="tab-button {{activeIf isDivineTabActive}}" data-tab="divine" title="Divine">
 						<i class="fas fa-praying-hands"></i>
 					</button>
 					{{/if}}
-					<button type="button" class="tab-button {{#if isPersonalityTabActive}}active{{/if}}" data-tab="personality" title="Personality">
+					<button type="button" class="tab-button {{activeIf isPersonalityTabActive}}" data-tab="personality" title="Personality">
 						<i class="fas fa-theater-masks"></i>
 					</button>
-					<button type="button" class="tab-button {{#if isMiscTabActive}}active{{/if}}" data-tab="misc" title="Misc">
+					<button type="button" class="tab-button {{activeIf isMiscTabActive}}" data-tab="misc" title="Misc">
 						<i class="fas fa-sticky-note"></i>
 					</button>
-					<button type="button" class="tab-button {{#if isDebugTabActive}}active{{/if}}" data-tab="debug" title="Debug">
+					<button type="button" class="tab-button {{activeIf isDebugTabActive}}" data-tab="debug" title="Debug">
 						<i class="fas fa-bug"></i>
 					</button>
 				</div>

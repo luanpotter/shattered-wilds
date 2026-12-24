@@ -8,7 +8,7 @@
 			<label for="equipment-slot">Slot</label>
 			<select id="equipment-slot" class="sw-select sw-select--inline" data-field="slot">
 				{{#each slotTypeOptions}}
-				<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+				<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
 				{{/each}}
 			</select>
 		</div>
@@ -19,7 +19,7 @@
 			<div class="sw-checkbox-list">
 				{{#each traitOptions}}
 				<label class="sw-checkbox-chip">
-					<input type="checkbox" data-action="toggle-trait" data-trait="{{value}}" {{#if checked}}checked{{/if}} />
+					<input type="checkbox" data-action="toggle-trait" data-trait="{{value}}" {{checkedIf checked}} />
 					<span>{{label}}</span>
 				</label>
 				{{/each}}
@@ -57,7 +57,7 @@
 							<label>Type</label>
 							<select class="sw-select" data-mode-field="type" data-mode-index="{{index}}">
 								{{#each typeOptions}}
-								<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+								<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
 								{{/each}}
 							</select>
 						</div>
@@ -76,7 +76,7 @@
 							<label>Type</label>
 							<select class="sw-select" data-mode-field="type" data-mode-index="{{index}}">
 								{{#each typeOptions}}
-								<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+								<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
 								{{/each}}
 							</select>
 						</div>
@@ -95,7 +95,7 @@
 							<label>Type</label>
 							<select class="sw-select" data-mode-field="type" data-mode-index="{{index}}">
 								{{#each typeOptions}}
-								<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+								<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
 								{{/each}}
 							</select>
 						</div>
@@ -110,7 +110,7 @@
 							<label>Type</label>
 							<select class="sw-select" data-mode-field="componentType" data-mode-index="{{index}}">
 								{{#each componentTypeOptions}}
-								<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+								<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
 								{{/each}}
 							</select>
 						</div>
@@ -137,11 +137,11 @@
 		</div>
 	</div>
 
-	<div class="sw-inline-message" data-variant="warning" data-role="validation-message" {{#unless validationMessage}}style="display: none;"{{/unless}}>
+	<div class="sw-inline-message" data-variant="warning" data-role="validation-message" style="{{textIf (isNot validationMessage) 'display: none;'}}">
 		{{validationMessage}}
 	</div>
 
-	<div class="sw-inline-message" data-variant="error" data-role="submission-error" {{#unless submissionError}}style="display: none;"{{/unless}}>
+	<div class="sw-inline-message" data-variant="error" data-role="submission-error" style="{{textIf (isNot submissionError) 'display: none;'}}">
 		{{submissionError}}
 	</div>
 
@@ -152,6 +152,6 @@
 		</button>
 		{{/if}}
 		<button type="button" class="sw-button" data-action="cancel">Cancel</button>
-		<button type="button" class="sw-button sw-button--primary" data-action="submit" {{#unless canSubmit}}disabled{{/unless}}>{{submitLabel}}</button>
+		<button type="button" class="sw-button sw-button--primary" data-action="submit" {{disabledIf (isNot canSubmit)}}>{{submitLabel}}</button>
 	</footer>
 </div>

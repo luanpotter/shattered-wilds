@@ -5,7 +5,7 @@ Expected context:
 - isArcaneTabActive: boolean
 - arcaneData: The arcane data
 --}}
-<div class="tab-panel {{#if isArcaneTabActive}}active{{/if}}" data-tab-panel="arcane">
+<div class="tab-panel {{activeIf isArcaneTabActive}}" data-tab-panel="arcane">
 	{{#if arcaneData}}
 	<div class="actions-section">
 		<!-- Arcane Header Controls -->
@@ -45,7 +45,7 @@ Expected context:
 					<label class="header-label">Somatic</label>
 					<select data-action="select-arcane-somatic-component" class="header-select">
 						{{#each arcaneData.header.somaticComponentOptions}}
-						<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+						<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
 						{{/each}}
 					</select>
 				</div>
@@ -57,7 +57,7 @@ Expected context:
 					<label class="header-label">Verbal</label>
 					<select data-action="select-arcane-verbal-component" class="header-select">
 						{{#each arcaneData.header.verbalComponentOptions}}
-						<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+						<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
 						{{/each}}
 					</select>
 				</div>
@@ -69,7 +69,7 @@ Expected context:
 					<label class="header-label">Focal</label>
 					<select data-action="select-arcane-focal-component" class="header-select">
 						{{#each arcaneData.header.focalComponentOptions}}
-						<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+						<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
 						{{/each}}
 					</select>
 				</div>
@@ -85,9 +85,9 @@ Expected context:
 			<div class="action-cost-box clickable"
 				title="{{arcaneData.costTooltip}}"
 				data-action="consume-spell-cost">
-				<div class="action-cost-title {{#unless arcaneData.canAfford}}insufficient{{/unless}}">COST</div>
+				<div class="action-cost-title {{textIf (isNot arcaneData.canAfford) 'insufficient'}}">COST</div>
 				{{#each arcaneData.costs}}
-				<div class="action-cost-value {{#if insufficient}}insufficient{{/if}}">
+				<div class="action-cost-value {{textIf insufficient 'insufficient'}}">
 					{{value}}
 				</div>
 				{{/each}}
@@ -120,12 +120,12 @@ Expected context:
 					<div class="casting-controls">
 						<select data-action="select-arcane-casting-time" class="casting-select">
 							{{#each arcaneData.header.castingTimeOptions}}
-							<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+							<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
 							{{/each}}
 						</select>
 						<select data-action="select-arcane-focus-cost" class="casting-select">
 							{{#each arcaneData.header.focusCostOptions}}
-							<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+							<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
 							{{/each}}
 						</select>
 					</div>
@@ -139,12 +139,12 @@ Expected context:
 					<div class="filter-controls">
 						<select data-action="select-arcane-school" class="filter-select">
 							{{#each arcaneData.header.schoolOptions}}
-							<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+							<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
 							{{/each}}
 						</select>
 						<select data-action="select-arcane-attack-option" class="filter-select">
 							{{#each arcaneData.header.attackOptions}}
-							<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>
+							<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
 							{{/each}}
 						</select>
 					</div>

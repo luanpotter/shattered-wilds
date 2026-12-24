@@ -5,7 +5,7 @@ Expected context:
 - isDebugTabActive: boolean
 - props: All properties for debugging
 --}}
-<div class="tab-panel {{#if isDebugTabActive}}active{{/if}}" data-tab-panel="debug">
+<div class="tab-panel {{activeIf isDebugTabActive}}" data-tab-panel="debug">
 	<div class="debug-section">
 		<ul>
 			{{#each props as |value key|}}

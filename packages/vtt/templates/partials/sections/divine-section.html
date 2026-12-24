@@ -5,7 +5,7 @@ Expected context:
 - isDivineTabActive: boolean
 - divineData: The divine data
 --}}
-<div class="tab-panel {{#if isDivineTabActive}}active{{/if}}" data-tab-panel="divine">
+<div class="tab-panel {{activeIf isDivineTabActive}}" data-tab-panel="divine">
 	{{#if divineData}}
 	<div class="actions-section">
 		<!-- Divine Header Controls -->

@@ -5,7 +5,7 @@ Expected context:
 - isPersonalityTabActive: boolean
 - personalityData: The personality data
 --}}
-<div class="tab-panel {{#if isPersonalityTabActive}}active{{/if}}" data-tab-panel="personality">
+<div class="tab-panel {{activeIf isPersonalityTabActive}}" data-tab-panel="personality">
 	{{#if personalityData}}
 	{{#if personalityData.isEmpty}}
 	<div class="personality-empty">
