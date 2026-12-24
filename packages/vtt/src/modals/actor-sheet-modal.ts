@@ -55,6 +55,7 @@ import {
 	CONSEQUENCE_KIND,
 	getCircumstances,
 	updateCircumstances,
+	updateOtherCircumstances,
 } from '../helpers/circumstances.js';
 import { syncConditionsToTokens } from '../helpers/conditions.js';
 import { rollDice } from '../helpers/dice.js';
@@ -1582,13 +1583,23 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 	}
 
-	private async handleResourceChange(resource: Resource, delta: number): Promise<void> {
+	/** Runs an action on the current actor and reports any failure. */
+	private async withActor(action: string, run: (actor: ActorLike) => Promise<void>): Promise<void> {
 		const actor = this.getCurrentActor();
 		if (!actor) {
 			return showNotification('warn', 'Actor not found');
 		}
 
 		try {
+			await run(actor);
+		} catch (err) {
+			console.error(`Failed to ${action}:`, err);
+			showNotification('error', `Failed to ${action}`);
+		}
+	}
+
+	private async handleResourceChange(resource: Resource, delta: number): Promise<void> {
+		await this.withActor('update resource', async actor => {
 			const newValue = await changeActorResource(actor, resource, delta);
 
 			// Update the resource value directly in the DOM for instant feedback
@@ -1605,51 +1616,18 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 					resourceValueElement.textContent = `${updatedResourceInfo.current}/${updatedResourceInfo.max}`;
 				}
 			}
-		} catch (err) {
-			console.error('Failed to update resource:', err);
-			showNotification('error', 'Failed to update resource');
-		}
+		});
 	}
 
 	private async handleEndTurn(): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
-
-		try {
+		await this.withActor('end turn', async actor => {
 			// Restore Action Points to max
 			const currentProps = parseCharacterProps(actor);
-			const characterSheet = CharacterSheet.from(currentProps);
-			const { max } = characterSheet.getResource(Resource.ActionPoint);
-
-			const updatedProps = {
-				...currentProps,
-				[Resource.ActionPoint]: max.toString(),
-			};
-
-			await updateActorProps(actor, updatedProps);
+			const { max } = CharacterSheet.from(currentProps).getResource(Resource.ActionPoint);
+			await updateActorProps(actor, { ...currentProps, [Resource.ActionPoint]: max.toString() });
 
 			showNotification('info', 'Turn ended: Action Points restored');
-		} catch (err) {
-			console.error('Failed to end turn:', err);
-			showNotification('error', 'Failed to end turn');
-		}
-	}
-
-	/** Runs an action on the current actor and reports any failure. */
-	private async withActor(action: string, run: (actor: ActorLike) => Promise<void>): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
-
-		try {
-			await run(actor);
-		} catch (err) {
-			console.error(`Failed to ${action}:`, err);
-			showNotification('error', `Failed to ${action}`);
-		}
+		});
 	}
 
 	// Note: Token conditions will be synced automatically when the sheet re-renders after a rest
@@ -1745,102 +1723,33 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 	}
 
 	private async handleAddOtherCircumstance(value: string): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
-
-		try {
-			const currentProps = parseCharacterProps(actor);
-			const characterSheet = CharacterSheet.from(currentProps);
-			const circumstancesSection = CircumstancesSection.create({ characterSheet });
-
-			const newOtherCircumstances = [...circumstancesSection.otherCircumstances, value];
-
-			const updatedProps = {
-				...currentProps,
-				otherCircumstances: CircumstancesSection.serializeOtherCircumstances(newOtherCircumstances),
-			};
-
-			await updateActorProps(actor, updatedProps);
+		await this.withActor('add circumstance', async actor => {
+			await updateOtherCircumstances(actor, current => [...current, value]);
 
 			showNotification('info', 'Added circumstance');
-		} catch (err) {
-			console.error('Failed to add other circumstance:', err);
-			showNotification('error', 'Failed to add circumstance');
-		}
+		});
 	}
 
 	private async handleRemoveOtherCircumstance(index: number): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
-
-		try {
-			const currentProps = parseCharacterProps(actor);
-			const characterSheet = CharacterSheet.from(currentProps);
-			const circumstancesSection = CircumstancesSection.create({ characterSheet });
-
-			const newOtherCircumstances = circumstancesSection.otherCircumstances.filter((_, i) => i !== index);
-
-			const updatedProps = {
-				...currentProps,
-				otherCircumstances: CircumstancesSection.serializeOtherCircumstances(newOtherCircumstances),
-			};
-
-			await updateActorProps(actor, updatedProps);
+		await this.withActor('remove circumstance', async actor => {
+			await updateOtherCircumstances(actor, current => current.toSpliced(index, 1));
 
 			showNotification('info', 'Removed circumstance');
-		} catch (err) {
-			console.error('Failed to remove other circumstance:', err);
-			showNotification('error', 'Failed to remove circumstance');
-		}
+		});
 	}
 
 	private async handleUpdateOtherCircumstance(index: number, value: string): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
-
-		try {
-			const currentProps = parseCharacterProps(actor);
-			const characterSheet = CharacterSheet.from(currentProps);
-			const circumstancesSection = CircumstancesSection.create({ characterSheet });
-
-			const newOtherCircumstances = circumstancesSection.otherCircumstances.map((item, i) =>
-				i === index ? value : item,
-			);
-
-			const updatedProps = {
-				...currentProps,
-				otherCircumstances: CircumstancesSection.serializeOtherCircumstances(newOtherCircumstances),
-			};
-
-			await updateActorProps(actor, updatedProps);
+		await this.withActor('update circumstance', async actor => {
+			await updateOtherCircumstances(actor, current => current.with(index, value));
 
 			showNotification('info', 'Updated circumstance');
-		} catch (err) {
-			console.error('Failed to update other circumstance:', err);
-			showNotification('error', 'Failed to update circumstance');
-		}
+		});
 	}
 
 	private async handleMiscUpdate(value: string): Promise<void> {
-		const actor = this.getCurrentActor();
-		if (!actor) {
-			return showNotification('warn', 'Actor not found');
-		}
-
-		try {
-			const currentProps = parseCharacterProps(actor);
-			const updatedProps = { ...currentProps, misc: value.trim() };
-			await updateActorProps(actor, updatedProps);
-		} catch (err) {
-			console.error('Failed to update misc:', err);
-			showNotification('error', 'Failed to update misc notes');
-		}
+		await this.withActor('update misc notes', async actor => {
+			await updateActorProps(actor, { ...parseCharacterProps(actor), misc: value.trim() });
+		});
 	}
 
 	private async handleRawStatRoll({
@@ -1908,24 +1817,15 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 	}
 
 	private async openEquipmentEditor(itemIndex?: number): Promise<void> {
-		const actorId = this.getCurrentActorId();
-		if (!actorId) {
-			showNotification('warn', 'Actor not found');
-			return;
-		}
-
-		try {
+		await this.withActor('open equipment editor', async actor => {
 			await EquipmentEditorModal.open({
-				actorId,
+				actorId: actor.id,
 				...(itemIndex !== undefined ? { itemIndex } : {}),
 				onUpdate: () => {
 					void this.render(false);
 				},
 			});
-		} catch (error) {
-			console.error('Failed to open equipment editor modal:', error);
-			showNotification('error', 'Failed to open equipment editor');
-		}
+		});
 	}
 
 	private async handleWeaponAttack({

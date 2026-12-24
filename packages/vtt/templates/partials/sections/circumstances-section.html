@@ -103,7 +103,7 @@ otherCircumstances: string[],
 			{{#each circumstanceData.consequences}}
 			<div class="circumstance-card">
 				<div class="circumstance-card-header">
-					<span class="circumstance-card-title">{{name}} ({{rank}})</span>
+					<span class="circumstance-card-title">{{name}}{{#if ranked}} ({{rank}}){{/if}}</span>
 					<button type="button" class="circumstance-remove-btn" data-action="remove-consequence" data-consequence="{{key}}" title="Remove">
 						<i class="fas fa-times"></i>
 					</button>

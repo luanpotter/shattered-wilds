@@ -1,6 +1,7 @@
 import {
 	AppliedCircumstance,
 	Circumstances,
+	CircumstancesSection,
 	Condition,
 	CONDITIONS,
 	Consequence,
@@ -54,6 +55,19 @@ export const updateCircumstances = async <T extends string>(
 		[kind.prop]: Circumstances.serialize(updated),
 	});
 	return updated;
+};
+
+/** Saves the result of `update` to the actor. */
+export const updateOtherCircumstances = async (
+	actor: ActorLike,
+	update: (current: string[]) => string[],
+): Promise<void> => {
+	const props = parseCharacterProps(actor);
+	const updated = update(Circumstances.from(props).otherCircumstances);
+	await updateActorProps(actor, {
+		...props,
+		otherCircumstances: CircumstancesSection.serializeOtherCircumstances(updated),
+	});
 };
 
 /** Clears all conditions and adjusts the Exhaustion rank. */
