@@ -35,12 +35,6 @@ const getEncounterId = (route: RouteState): string | undefined => {
 
 const AppContent = (): React.ReactElement => {
 	const [currentRoute, setCurrentRoute] = useState<RouteState>(() => Navigator.parseRoute());
-	const [initialCharacterId, setInitialCharacterId] = useState<string | undefined>(() =>
-		getCharacterId(Navigator.parseRoute()),
-	);
-	const [initialEncounterId, setInitialEncounterId] = useState<string | undefined>(() =>
-		getEncounterId(Navigator.parseRoute()),
-	);
 	const [dragState, setDragState] = useState<DragState>({ type: 'none' });
 
 	const gridState = useStore(state => state.gridState);
@@ -56,10 +50,7 @@ const AppContent = (): React.ReactElement => {
 	// Handle browser navigation (back/forward buttons)
 	useEffect(() => {
 		const handleHashChange = () => {
-			const route = Navigator.parseRoute();
-			setCurrentRoute(route);
-			setInitialCharacterId(getCharacterId(route));
-			setInitialEncounterId(getEncounterId(route));
+			setCurrentRoute(Navigator.parseRoute());
 		};
 
 		window.addEventListener('hashchange', handleHashChange);
@@ -150,7 +141,7 @@ const AppContent = (): React.ReactElement => {
 	};
 
 	if (currentRoute.route === Route.PrintSheet) {
-		return <PrintFriendlyCharacterSheetPage characterId={initialCharacterId!} />;
+		return <PrintFriendlyCharacterSheetPage characterId={currentRoute.characterId} />;
 	} else if (currentRoute.route === Route.PrintActions) {
 		return <PrintFriendlyActions />;
 	}
@@ -227,13 +218,13 @@ const AppContent = (): React.ReactElement => {
 				>
 					{currentRoute.route === Route.NotFound && <NotFoundPage />}
 					{currentRoute.route === Route.Home && <HomePage />}
-					{currentRoute.route === Route.Encounters && <EncountersPage initialEncounterId={undefined} />}
-					{currentRoute.route === Route.Encounter && <EncountersPage initialEncounterId={initialEncounterId} />}
+					{currentRoute.route === Route.Encounters && <EncountersPage encounterId={undefined} />}
+					{currentRoute.route === Route.Encounter && <EncountersPage encounterId={currentRoute.encounterId} />}
 					{(currentRoute.route === Route.Characters || currentRoute.route === Route.Character) && (
 						<CharacterSheetsPage
 							onNavigateToCharacterSheet={id => Navigator.to(Route.Character, { characterId: id })}
 							onNavigateToOnboarding={() => Navigator.to(Route.Onboarding)}
-							initialCharacterId={initialCharacterId}
+							characterId={getCharacterId(currentRoute)}
 						/>
 					)}
 					{currentRoute.route === Route.Onboarding && (

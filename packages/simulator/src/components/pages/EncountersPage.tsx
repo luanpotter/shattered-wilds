@@ -1,5 +1,5 @@
 import { getRecordValues } from '@shattered-wilds/commons';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { FaDownload, FaEye, FaPlus, FaTrash, FaUpload } from 'react-icons/fa';
 import { FaCirclePlay } from 'react-icons/fa6';
 
@@ -20,17 +20,16 @@ import { FilterableCharacterSelect } from '../shared/FilterableCharacterSelect';
 import { EncounterView } from './EncounterView';
 
 interface EncountersPageProps {
-	initialEncounterId: string | undefined;
+	encounterId: string | undefined;
 }
 
-export const EncountersPage: React.FC<EncountersPageProps> = ({ initialEncounterId }) => {
+export const EncountersPage: React.FC<EncountersPageProps> = ({ encounterId }) => {
 	const { encounters } = useEncounters();
 	const characters = useStore(state => state.characters);
 	const addEncounter = useStore(state => state.addEncounter);
 	const removeEncounter = useStore(state => state.removeEncounter);
 	const { displayConfirmationModal } = useModals();
 
-	const [selectedEncounterId, setSelectedEncounterId] = useState<string | undefined>(initialEncounterId);
 	const [showCreateForm, setShowCreateForm] = useState(false);
 	const [newEncounterName, setNewEncounterName] = useState('');
 	const [selectedCharacterIds, setSelectedCharacterIds] = useState<string[]>([]);
@@ -38,18 +37,12 @@ export const EncountersPage: React.FC<EncountersPageProps> = ({ initialEncounter
 	const [mapHeight, setMapHeight] = useState(10);
 	const [error, setError] = useState<string | null>(null);
 
-	useEffect(() => {
-		setSelectedEncounterId(initialEncounterId);
-	}, [initialEncounterId]);
-
 	const handleViewEncounter = (encounter: Encounter) => {
 		Navigator.to(Route.Encounter, { encounterId: encounter.id });
-		setSelectedEncounterId(encounter.id);
 	};
 
 	const handleBackToList = () => {
 		Navigator.to(Route.Encounters);
-		setSelectedEncounterId(undefined);
 	};
 
 	const handleDeleteEncounter = async (encounter: Encounter) => {
@@ -114,8 +107,8 @@ export const EncountersPage: React.FC<EncountersPageProps> = ({ initialEncounter
 		});
 	};
 
-	if (selectedEncounterId) {
-		return <EncounterView encounterId={selectedEncounterId} onBack={handleBackToList} />;
+	if (encounterId) {
+		return <EncounterView encounterId={encounterId} onBack={handleBackToList} />;
 	}
 
 	return (

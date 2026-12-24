@@ -18,25 +18,19 @@ import { FullPageCharacterSheet } from './FullPageCharacterSheet';
 interface CharacterSheetsPageProps {
 	onNavigateToCharacterSheet: (characterId: string) => void;
 	onNavigateToOnboarding: () => void;
-	initialCharacterId: string | undefined;
+	characterId: string | undefined;
 }
 
 export const CharacterSheetsPage: React.FC<CharacterSheetsPageProps> = ({
 	onNavigateToCharacterSheet,
 	onNavigateToOnboarding,
-	initialCharacterId,
+	characterId,
 }) => {
 	const characters = useStore(state => state.characters);
 
 	const removeCharacter = useStore(state => state.removeCharacter);
 	const addCharacter = useStore(state => state.addCharacter);
 	const { openCharacterCreationModal, displayConfirmationModal } = useModals();
-	const [selectedCharacterId, setSelectedCharacterId] = useState<string | undefined>(initialCharacterId);
-
-	// Update selectedCharacterId when initialCharacterId changes (for URL navigation)
-	useEffect(() => {
-		setSelectedCharacterId(initialCharacterId);
-	}, [initialCharacterId]);
 	const [importError, setImportError] = useState<string | null>(null);
 	const [showCreateDropdown, setShowCreateDropdown] = useState<boolean>(false);
 	const dropdownRef = useRef<HTMLDivElement>(null);
@@ -62,12 +56,10 @@ export const CharacterSheetsPage: React.FC<CharacterSheetsPageProps> = ({
 
 	const handleViewCharacter = (character: Character) => {
 		onNavigateToCharacterSheet(character.id);
-		setSelectedCharacterId(character.id);
 	};
 
 	const handleBackToList = () => {
 		Navigator.to(Route.Characters);
-		setSelectedCharacterId(undefined);
 	};
 
 	const handleEmptyCharacterCreation = () => {
@@ -142,8 +134,8 @@ export const CharacterSheetsPage: React.FC<CharacterSheetsPageProps> = ({
 	};
 
 	// If a character is selected, show the full-page character sheet
-	if (selectedCharacterId) {
-		return <FullPageCharacterSheet characterId={selectedCharacterId} onBack={handleBackToList} />;
+	if (characterId) {
+		return <FullPageCharacterSheet characterId={characterId} onBack={handleBackToList} />;
 	}
 
 	return (
