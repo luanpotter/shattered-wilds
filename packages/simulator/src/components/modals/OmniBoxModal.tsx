@@ -61,20 +61,24 @@ export const OmniBoxModal: React.FC<OmniBoxModalProps> = ({ context, onClose }) 
 			.filter(option => option.label.toLowerCase().includes(q));
 	}, [allOptions, currentContext.type, query]);
 
-	useEffect(() => setSelectedIndex(0), [filteredOptions.length]);
 	useEffect(() => selectedRef.current?.scrollIntoView({ block: 'nearest' }), [selectedIndex]);
+
+	const search = useCallback((newQuery: string) => {
+		setQuery(newQuery);
+		setSelectedIndex(0);
+	}, []);
 
 	const act = useCallback(
 		(option: OmniBoxOption) => {
 			option.action();
 			if (option.type === OmniBoxOptionType.Context) {
 				// context-related options should not close the omni-box
-				setQuery('');
+				search('');
 			} else {
 				onClose();
 			}
 		},
-		[onClose],
+		[onClose, search],
 	);
 
 	const executeSelected = useCallback(() => {
@@ -127,7 +131,7 @@ export const OmniBoxModal: React.FC<OmniBoxModalProps> = ({ context, onClose }) 
 				type='text'
 				placeholder='Type to search...'
 				value={query}
-				onChange={e => setQuery(e.target.value)}
+				onChange={e => search(e.target.value)}
 				onKeyDown={handleKeyDown}
 				onBlur={onClose}
 				style={{
