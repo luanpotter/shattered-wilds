@@ -5,7 +5,6 @@ import {
 	ActionRowVariableBox,
 	ARCANE_SCHOOLS,
 	CharacterSheet,
-	Resource,
 	RESOURCES,
 } from '@shattered-wilds/d12';
 import { processRichText } from './helpers/rich-text';
@@ -21,7 +20,7 @@ const processCosts = ({ characterSheet, actionRow }: { characterSheet: Character
 		return {
 			resource: cost.resource,
 			amount: cost.amount,
-			value: `${cost.amount} ${RESOURCES[cost.resource as Resource].shortCode}`,
+			value: `${cost.amount} ${RESOURCES[cost.resource].shortCode}`,
 			insufficient,
 		};
 	});

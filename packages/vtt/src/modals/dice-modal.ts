@@ -178,20 +178,20 @@ class DiceRollModalImpl extends HandlebarsAppBase {
 		if (!root) return;
 
 		// Wire up form submission
-		const form = root.querySelector('form') as HTMLFormElement | null;
+		const form = root.querySelector<HTMLFormElement>('form');
 		if (form) {
 			form.addEventListener('submit', e => this.handleSubmit(e));
 		}
 
 		// Wire up cancel button
-		const cancelBtn = root.querySelector('[data-action="cancel"]') as HTMLButtonElement | null;
+		const cancelBtn = root.querySelector<HTMLButtonElement>('[data-action="cancel"]');
 		if (cancelBtn) {
 			cancelBtn.addEventListener('click', () => this.handleCancel());
 		}
 
 		// Wire up extra die checkbox to show/hide attribute selection
-		const extraCheckbox = root.querySelector('[name="useExtra"]') as HTMLInputElement | null;
-		const extraSelect = root.querySelector('[name="extraAttribute"]') as HTMLSelectElement | null;
+		const extraCheckbox = root.querySelector<HTMLInputElement>('[name="useExtra"]');
+		const extraSelect = root.querySelector<HTMLSelectElement>('[name="extraAttribute"]');
 		if (extraCheckbox && extraSelect) {
 			const toggleExtraSelect = () => {
 				extraSelect.disabled = !extraCheckbox.checked;

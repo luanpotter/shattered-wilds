@@ -523,7 +523,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 
 		switch (mode.modeType) {
 			case 'weapon': {
-				const weaponMode = mode as WeaponModeFormState;
+				const weaponMode = mode;
 				switch (field) {
 					case 'type':
 						if (isPrimaryWeaponType(rawValue)) {
@@ -540,7 +540,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 				break;
 			}
 			case 'armor': {
-				const armorMode = mode as ArmorModeFormState;
+				const armorMode = mode;
 				switch (field) {
 					case 'type':
 						if (isArmorType(rawValue)) {
@@ -557,7 +557,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 				break;
 			}
 			case 'shield': {
-				const shieldMode = mode as ShieldModeFormState;
+				const shieldMode = mode;
 				switch (field) {
 					case 'type':
 						if (isShieldType(rawValue)) {
@@ -571,7 +571,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 				break;
 			}
 			case 'arcane': {
-				const arcaneMode = mode as ArcaneComponentModeFormState;
+				const arcaneMode = mode;
 				switch (field) {
 					case 'componentType':
 						if (isArcaneComponentType(rawValue)) {
@@ -604,7 +604,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 			const modeTypeSelect = root.querySelector<HTMLSelectElement>('[data-field="newModeType"]');
 			const selectedValue = modeTypeSelect?.value;
 			if (selectedValue && isModeType(selectedValue)) {
-				modeType = selectedValue as ModeType;
+				modeType = selectedValue;
 			}
 		}
 
@@ -728,12 +728,12 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 		if (!root) return;
 
 		const validation = this.validateState(this.#state);
-		const submitBtn = root.querySelector('[data-action="submit"]') as HTMLButtonElement | null;
+		const submitBtn = root.querySelector<HTMLButtonElement>('[data-action="submit"]');
 		if (submitBtn) {
 			submitBtn.disabled = !validation.valid;
 		}
 
-		const validationEl = root.querySelector('[data-role="validation-message"]') as HTMLElement | null;
+		const validationEl = root.querySelector<HTMLElement>('[data-role="validation-message"]');
 		if (validationEl) {
 			if (this.#submitAttempted && !validation.valid) {
 				validationEl.textContent = validation.errors[0] ?? '';
@@ -744,7 +744,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 			}
 		}
 
-		const errorEl = root.querySelector('[data-role="submission-error"]') as HTMLElement | null;
+		const errorEl = root.querySelector<HTMLElement>('[data-role="submission-error"]');
 		if (errorEl) {
 			if (this.#submissionError) {
 				errorEl.textContent = this.#submissionError;

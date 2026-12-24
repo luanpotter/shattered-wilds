@@ -102,9 +102,9 @@ const ArcaneSectionInner: React.FC<{
 		defaultInputValues.selectedFocalComponent,
 	);
 
-	const [spellAugmentationValues, setSpellAugmentationValues] = useState(
+	const [spellAugmentationValues, setSpellAugmentationValues] = useState<Record<string, Record<string, number>>>(
 		'spellAugmentationValues',
-		{} as Record<string, Record<string, number>>,
+		{},
 	);
 
 	const setSpellAugmentationValue = (spellName: string, key: string, value: number) => {

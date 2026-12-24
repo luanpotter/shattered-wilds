@@ -87,7 +87,7 @@ class ConsumeResourceModalImpl extends HandlebarsAppBase {
 
 	private addEventListeners(element: HTMLElement): void {
 		// Adjust cost buttons
-		const adjustButtons = element.querySelectorAll('[data-action="adjust-cost"]') as NodeListOf<HTMLButtonElement>;
+		const adjustButtons = element.querySelectorAll<HTMLButtonElement>('[data-action="adjust-cost"]');
 		adjustButtons.forEach(btn => {
 			btn.addEventListener('click', () => {
 				const index = parseInt(btn.dataset.index || '0');

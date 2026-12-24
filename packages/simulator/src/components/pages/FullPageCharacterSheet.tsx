@@ -107,7 +107,7 @@ const FullPageCharacterSheetContent: React.FC<FullPageCharacterSheetProps> = ({ 
 		{ key: 'debug', icon: FaBug, tooltip: 'Debug' },
 	];
 	const availableKeys = tabs.map(t => t.key);
-	const resolvedTab: TabKey = (availableKeys.includes(activeTab) ? activeTab : 'all') as TabKey;
+	const resolvedTab: TabKey = availableKeys.includes(activeTab) ? activeTab : 'all';
 
 	if (!character || !sheet) {
 		return (

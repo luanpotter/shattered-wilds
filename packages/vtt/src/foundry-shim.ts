@@ -321,9 +321,7 @@ export function createHandlebarsApplicationBase(): (new (
 	const ApplicationV2 = Foundry.foundry.applications.api.ApplicationV2;
 	const HbsMixin = getHandlebarsApplicationMixin();
 
-	return HbsMixin(ApplicationV2) as (new (options?: Record<string, unknown>) => HandlebarsApplicationBase) & {
-		DEFAULT_OPTIONS?: Record<string, unknown>;
-	};
+	return HbsMixin(ApplicationV2);
 }
 
 /**

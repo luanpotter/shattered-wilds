@@ -39,7 +39,7 @@ export const getRecordKeys = <K extends string | number, T>(record: Record<K, T>
  * @returns Array of values with type T[]
  */
 export const getRecordValues = <K extends string | number, T>(record: Record<K, T>): T[] => {
-	return Object.values(record) as T[];
+	return Object.values<T>(record);
 };
 
 /**

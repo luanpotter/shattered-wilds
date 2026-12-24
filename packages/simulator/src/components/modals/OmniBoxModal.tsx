@@ -6,7 +6,6 @@ import {
 	ActionType,
 	CharacterSheet,
 	Trait,
-	WeaponMode,
 	WeaponModeOption,
 	WIKI,
 	WikiDatum,
@@ -432,7 +431,7 @@ const isValidCombination = (action: ActionDefinition, mode: WeaponModeOption): b
 		return true;
 	}
 
-	const weaponMode = mode.mode as WeaponMode;
+	const weaponMode = mode.mode;
 	const weaponRangeTrait = weaponMode.rangeType ?? Trait.Melee;
 
 	return weaponRangeTrait === actionRangeTrait;

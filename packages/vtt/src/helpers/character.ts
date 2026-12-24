@@ -56,7 +56,7 @@ export function getCharacterConditions(actor: ActorLike): Condition[] {
 
 export function getRawCharacterFlags(actor: ActorLike): Record<string, unknown> {
 	try {
-		const flags = actor.flags as Record<string, unknown> | undefined;
+		const flags = actor.flags;
 		return (flags?.['shattered-wilds'] as Record<string, unknown>) || {};
 	} catch (err) {
 		console.warn('Failed to get character props:', err);

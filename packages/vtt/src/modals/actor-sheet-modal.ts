@@ -76,7 +76,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		activeTab: ActionType.Movement as string,
 		showAll: true,
 		selectedRange: null as Distance | null,
-		selectedDefenseRealm: StatType.Body as StatType,
+		selectedDefenseRealm: StatType.Body,
 		selectedPassiveCover: PassiveCoverType.None as PassiveCoverType,
 		heightIncrements: '',
 		selectedWeaponIndex: 0, // Index into weapon modes array (0 = Unarmed)
@@ -253,12 +253,12 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 				// Prepare resources data for template
 				Object.values(Resource).forEach(resource => {
-					resources[resource] = characterSheet!.getResource(resource);
+					resources[resource] = characterSheet.getResource(resource);
 				});
 
 				// Prepare resources array for compact display
 				resourcesArray = Object.values(Resource).map(resource => {
-					const resourceData = characterSheet!.getResource(resource);
+					const resourceData = characterSheet.getResource(resource);
 					const definition = RESOURCES[resource];
 					return {
 						key: resource,
@@ -683,7 +683,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				return {
 					resource: cost.resource,
 					amount: cost.amount,
-					value: `${cost.amount} ${RESOURCES[cost.resource as Resource].shortCode}`,
+					value: `${cost.amount} ${RESOURCES[cost.resource].shortCode}`,
 					insufficient,
 				};
 			});
@@ -861,10 +861,10 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 		// Restore tab state after re-render
 		this.restoreTabState(root);
-		const importBtn = root.querySelector('[data-action="sw-import"]') as HTMLButtonElement | null;
+		const importBtn = root.querySelector<HTMLButtonElement>('[data-action="sw-import"]');
 		if (importBtn) {
 			importBtn.addEventListener('click', async () => {
-				const actor = getActorById(currentActorId!);
+				const actor = getActorById(currentActorId);
 				if (!actor) {
 					return showNotification('warn', 'Actor not found');
 				}
@@ -874,7 +874,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				await this.render(false);
 			});
 		}
-		const exportBtn = root.querySelector('[data-action="sw-export"]') as HTMLButtonElement | null;
+		const exportBtn = root.querySelector<HTMLButtonElement>('[data-action="sw-export"]');
 		if (exportBtn) {
 			exportBtn.addEventListener('click', async () => {
 				const actor = getActorById(currentActorId);
@@ -890,7 +890,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		}
 
 		// Add resource change handlers
-		const resourceBtns = root.querySelectorAll('[data-action="resource-change"]') as NodeListOf<HTMLButtonElement>;
+		const resourceBtns = root.querySelectorAll<HTMLButtonElement>('[data-action="resource-change"]');
 		resourceBtns.forEach(btn => {
 			btn.addEventListener('click', async event => {
 				event.preventDefault();
@@ -904,7 +904,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Add end turn button handler
-		const endTurnBtn = root.querySelector('[data-action="end-turn"]') as HTMLButtonElement | null;
+		const endTurnBtn = root.querySelector<HTMLButtonElement>('[data-action="end-turn"]');
 		if (endTurnBtn) {
 			endTurnBtn.addEventListener('click', async event => {
 				event.preventDefault();
@@ -913,7 +913,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		}
 
-		const longRestBtn = root.querySelector('[data-action="long-rest"]') as HTMLButtonElement | null;
+		const longRestBtn = root.querySelector<HTMLButtonElement>('[data-action="long-rest"]');
 		if (longRestBtn) {
 			longRestBtn.addEventListener('click', async event => {
 				event.preventDefault();
@@ -931,7 +931,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		}
 
 		// Add short rest button handler
-		const shortRestBtn = root.querySelector('[data-action="short-rest"]') as HTMLButtonElement | null;
+		const shortRestBtn = root.querySelector<HTMLButtonElement>('[data-action="short-rest"]');
 		if (shortRestBtn) {
 			shortRestBtn.addEventListener('click', async event => {
 				event.preventDefault();
@@ -949,7 +949,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		}
 
 		// Add condition handlers
-		const addConditionBtn = root.querySelector('[data-action="add-condition"]') as HTMLButtonElement | null;
+		const addConditionBtn = root.querySelector<HTMLButtonElement>('[data-action="add-condition"]');
 		if (addConditionBtn) {
 			addConditionBtn.addEventListener('click', async event => {
 				event.preventDefault();
@@ -958,9 +958,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		}
 
-		const removeConditionBtns = root.querySelectorAll(
-			'[data-action="remove-condition"]',
-		) as NodeListOf<HTMLButtonElement>;
+		const removeConditionBtns = root.querySelectorAll<HTMLButtonElement>('[data-action="remove-condition"]');
 		removeConditionBtns.forEach(btn => {
 			btn.addEventListener('click', async event => {
 				event.preventDefault();
@@ -972,9 +970,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		});
 
-		const adjustConditionRankBtns = root.querySelectorAll(
-			'[data-action="adjust-condition-rank"]',
-		) as NodeListOf<HTMLButtonElement>;
+		const adjustConditionRankBtns = root.querySelectorAll<HTMLButtonElement>('[data-action="adjust-condition-rank"]');
 		adjustConditionRankBtns.forEach(btn => {
 			btn.addEventListener('click', async event => {
 				event.preventDefault();
@@ -988,7 +984,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Add consequence handlers
-		const addConsequenceBtn = root.querySelector('[data-action="add-consequence"]') as HTMLButtonElement | null;
+		const addConsequenceBtn = root.querySelector<HTMLButtonElement>('[data-action="add-consequence"]');
 		if (addConsequenceBtn) {
 			addConsequenceBtn.addEventListener('click', async event => {
 				event.preventDefault();
@@ -997,9 +993,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		}
 
-		const removeConsequenceBtns = root.querySelectorAll(
-			'[data-action="remove-consequence"]',
-		) as NodeListOf<HTMLButtonElement>;
+		const removeConsequenceBtns = root.querySelectorAll<HTMLButtonElement>('[data-action="remove-consequence"]');
 		removeConsequenceBtns.forEach(btn => {
 			btn.addEventListener('click', async event => {
 				event.preventDefault();
@@ -1011,9 +1005,9 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		});
 
-		const adjustConsequenceRankBtns = root.querySelectorAll(
+		const adjustConsequenceRankBtns = root.querySelectorAll<HTMLButtonElement>(
 			'[data-action="adjust-consequence-rank"]',
-		) as NodeListOf<HTMLButtonElement>;
+		);
 		adjustConsequenceRankBtns.forEach(btn => {
 			btn.addEventListener('click', async event => {
 				event.preventDefault();
@@ -1027,14 +1021,12 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Add other circumstances handlers
-		const addOtherCircumstanceBtn = root.querySelector(
-			'[data-action="add-other-circumstance"]',
-		) as HTMLButtonElement | null;
+		const addOtherCircumstanceBtn = root.querySelector<HTMLButtonElement>('[data-action="add-other-circumstance"]');
 		if (addOtherCircumstanceBtn) {
 			addOtherCircumstanceBtn.addEventListener('click', async event => {
 				event.preventDefault();
 				event.stopPropagation();
-				const input = root.querySelector('[data-new-circumstance]') as HTMLInputElement | null;
+				const input = root.querySelector<HTMLInputElement>('[data-new-circumstance]');
 				if (input?.value.trim()) {
 					await this.handleAddOtherCircumstance(input.value.trim());
 					input.value = '';
@@ -1042,9 +1034,9 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		}
 
-		const removeOtherCircumstanceBtns = root.querySelectorAll(
+		const removeOtherCircumstanceBtns = root.querySelectorAll<HTMLButtonElement>(
 			'[data-action="remove-other-circumstance"]',
-		) as NodeListOf<HTMLButtonElement>;
+		);
 		removeOtherCircumstanceBtns.forEach(btn => {
 			btn.addEventListener('click', async event => {
 				event.preventDefault();
@@ -1057,9 +1049,9 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Handle other circumstance input changes
-		const otherCircumstanceInputs = root.querySelectorAll(
+		const otherCircumstanceInputs = root.querySelectorAll<HTMLInputElement>(
 			'.other-circumstance-input[data-circumstance-index]',
-		) as NodeListOf<HTMLInputElement>;
+		);
 		otherCircumstanceInputs.forEach(input => {
 			input.addEventListener('change', async () => {
 				const index = parseInt(input.dataset.circumstanceIndex || '-1');
@@ -1070,7 +1062,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Add stat roll handlers
-		const statButtons = root.querySelectorAll('[data-action="roll-stat"]') as NodeListOf<HTMLElement>;
+		const statButtons = root.querySelectorAll<HTMLElement>('[data-action="roll-stat"]');
 		statButtons.forEach(btn => {
 			btn.addEventListener('click', async event => {
 				const statTypeName = btn.dataset.statType;
@@ -1088,7 +1080,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Add derived stat roll handlers (for initiative)
-		const derivedStatButtons = root.querySelectorAll('[data-action="roll-derived-stat"]') as NodeListOf<HTMLElement>;
+		const derivedStatButtons = root.querySelectorAll<HTMLElement>('[data-action="roll-derived-stat"]');
 		derivedStatButtons.forEach(btn => {
 			btn.addEventListener('click', async event => {
 				const derivedStatKey = btn.dataset.derivedStat;
@@ -1107,7 +1099,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Add equipment toggle handlers
-		const equipmentToggles = root.querySelectorAll('[data-action="toggle-equipment"]') as NodeListOf<HTMLElement>;
+		const equipmentToggles = root.querySelectorAll<HTMLElement>('[data-action="toggle-equipment"]');
 		equipmentToggles.forEach(toggle => {
 			toggle.addEventListener('click', () => {
 				const itemIndex = toggle.dataset.itemIndex;
@@ -1129,7 +1121,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Add weapon attack roll handlers
-		const weaponAttackButtons = root.querySelectorAll('[data-action="roll-weapon-attack"]') as NodeListOf<HTMLElement>;
+		const weaponAttackButtons = root.querySelectorAll<HTMLElement>('[data-action="roll-weapon-attack"]');
 		weaponAttackButtons.forEach(btn => {
 			btn.addEventListener('click', async event => {
 				const sheet = this.getCharacterSheet();
@@ -1149,7 +1141,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Add shield block roll handlers
-		const shieldBlockButtons = root.querySelectorAll('[data-action="roll-shield-block"]') as NodeListOf<HTMLElement>;
+		const shieldBlockButtons = root.querySelectorAll<HTMLElement>('[data-action="roll-shield-block"]');
 		shieldBlockButtons.forEach(btn => {
 			btn.addEventListener('click', async event => {
 				const sheet = this.getCharacterSheet();
@@ -1157,7 +1149,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 					showNotification('warn', 'Character sheet data not found');
 					return;
 				}
-				const parentItem = btn.closest('.equipment-item') as HTMLElement | null;
+				const parentItem = btn.closest<HTMLElement>('.equipment-item');
 				const indexAttr = btn.dataset.itemIndex ?? parentItem?.dataset.itemId;
 				const itemIndex = indexAttr ? parseInt(indexAttr, 10) : NaN;
 				if (Number.isNaN(itemIndex)) {
@@ -1180,7 +1172,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Add shield bash roll handlers
-		const shieldBashButtons = root.querySelectorAll('[data-action="roll-shield-bash"]') as NodeListOf<HTMLElement>;
+		const shieldBashButtons = root.querySelectorAll<HTMLElement>('[data-action="roll-shield-bash"]');
 		shieldBashButtons.forEach(btn => {
 			btn.addEventListener('click', async event => {
 				const useModal = event.shiftKey === false;
@@ -1188,16 +1180,14 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		});
 
-		const addEquipmentButton = root.querySelector('[data-action="add-equipment-item"]') as HTMLButtonElement | null;
+		const addEquipmentButton = root.querySelector<HTMLButtonElement>('[data-action="add-equipment-item"]');
 		if (addEquipmentButton) {
 			addEquipmentButton.addEventListener('click', async () => {
 				await this.openEquipmentEditor();
 			});
 		}
 
-		const editEquipmentButtons = root.querySelectorAll(
-			'[data-action="edit-equipment-item"]',
-		) as NodeListOf<HTMLButtonElement>;
+		const editEquipmentButtons = root.querySelectorAll<HTMLButtonElement>('[data-action="edit-equipment-item"]');
 		editEquipmentButtons.forEach(btn => {
 			btn.addEventListener('click', async () => {
 				const indexAttr = btn.dataset.itemIndex;
@@ -1214,7 +1204,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		// Add Actions-specific event handlers
 		this.addActionsEventHandlers(root);
 
-		const tabButtons = root.querySelectorAll('.tab-button') as NodeListOf<HTMLButtonElement>;
+		const tabButtons = root.querySelectorAll<HTMLButtonElement>('.tab-button');
 		tabButtons.forEach(btn => {
 			btn.addEventListener('click', () => {
 				const tabId = btn.dataset.tab;
@@ -1228,7 +1218,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				btn.classList.add('active');
 
 				// Update tab panels immediately (for instant feedback)
-				const tabPanels = root.querySelectorAll('.tab-panel') as NodeListOf<HTMLElement>;
+				const tabPanels = root.querySelectorAll<HTMLElement>('.tab-panel');
 				tabPanels.forEach(panel => {
 					panel.classList.remove('active');
 					if (panel.dataset.tabPanel === tabId) {
@@ -1254,8 +1244,8 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 	private restoreTabState(root: HTMLElement): void {
 		// Restore the active tab state from our stored value
-		const tabButtons = root.querySelectorAll('.tab-button') as NodeListOf<HTMLButtonElement>;
-		const tabPanels = root.querySelectorAll('.tab-panel') as NodeListOf<HTMLElement>;
+		const tabButtons = root.querySelectorAll<HTMLButtonElement>('.tab-button');
+		const tabPanels = root.querySelectorAll<HTMLElement>('.tab-panel');
 
 		// Update tab buttons
 		tabButtons.forEach(btn => {
@@ -1278,7 +1268,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 	private addActionsEventHandlers(root: HTMLElement): void {
 		// Actions sub-tab switching
-		const actionTabButtons = root.querySelectorAll('.actions-tab-button') as NodeListOf<HTMLButtonElement>;
+		const actionTabButtons = root.querySelectorAll<HTMLButtonElement>('.actions-tab-button');
 		actionTabButtons.forEach(btn => {
 			btn.addEventListener('click', () => {
 				const tabKey = btn.dataset.tab;
@@ -1293,7 +1283,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Show All checkbox
-		const showAllCheckbox = root.querySelector('[data-action="toggle-actions-show-all"]') as HTMLInputElement | null;
+		const showAllCheckbox = root.querySelector<HTMLInputElement>('[data-action="toggle-actions-show-all"]');
 		if (showAllCheckbox) {
 			showAllCheckbox.addEventListener('change', () => {
 				this.#actionsUIState.showAll = showAllCheckbox.checked;
@@ -1303,7 +1293,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		}
 
 		// Action cost consumption
-		const costBoxes = root.querySelectorAll('[data-action="consume-action-cost"]') as NodeListOf<HTMLElement>;
+		const costBoxes = root.querySelectorAll<HTMLElement>('[data-action="consume-action-cost"]');
 		costBoxes.forEach(box => {
 			box.addEventListener('click', async () => {
 				const actionSlug = box.dataset.actionSlug;
@@ -1385,9 +1375,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 		// Generic input update handler for all input types
 		// This uses the input's own setter to update state, keeping the VTT code truly generic
-		const inputElements = root.querySelectorAll('[data-action="update-input"]') as NodeListOf<
-			HTMLInputElement | HTMLSelectElement
-		>;
+		const inputElements = root.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-action="update-input"]');
 		inputElements.forEach(element => {
 			const eventType = element.tagName === 'SELECT' ? 'change' : 'change';
 			element.addEventListener(eventType, () => {
@@ -1431,9 +1419,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Arcane control handlers
-		const arcaneSchoolSelects = root.querySelectorAll(
-			'[data-action="select-arcane-school"]',
-		) as NodeListOf<HTMLSelectElement>;
+		const arcaneSchoolSelects = root.querySelectorAll<HTMLSelectElement>('[data-action="select-arcane-school"]');
 		arcaneSchoolSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				this.#arcaneUIState.selectedSchoolIndex = parseInt(select.value);
@@ -1441,9 +1427,9 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		});
 
-		const arcaneAttackOptionSelects = root.querySelectorAll(
+		const arcaneAttackOptionSelects = root.querySelectorAll<HTMLSelectElement>(
 			'[data-action="select-arcane-attack-option"]',
-		) as NodeListOf<HTMLSelectElement>;
+		);
 		arcaneAttackOptionSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				this.#arcaneUIState.selectedAttackOptionIndex = parseInt(select.value);
@@ -1451,9 +1437,9 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		});
 
-		const arcaneCastingTimeSelects = root.querySelectorAll(
+		const arcaneCastingTimeSelects = root.querySelectorAll<HTMLSelectElement>(
 			'[data-action="select-arcane-casting-time"]',
-		) as NodeListOf<HTMLSelectElement>;
+		);
 		arcaneCastingTimeSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				const newIndex = parseInt(select.value);
@@ -1464,9 +1450,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		});
 
-		const arcaneFocusCostSelects = root.querySelectorAll(
-			'[data-action="select-arcane-focus-cost"]',
-		) as NodeListOf<HTMLSelectElement>;
+		const arcaneFocusCostSelects = root.querySelectorAll<HTMLSelectElement>('[data-action="select-arcane-focus-cost"]');
 		arcaneFocusCostSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				this.#arcaneUIState.selectedFocusCostIndex = parseInt(select.value);
@@ -1474,7 +1458,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		});
 
-		const arcaneRangeInputs = root.querySelectorAll('[data-action="set-arcane-range"]') as NodeListOf<HTMLInputElement>;
+		const arcaneRangeInputs = root.querySelectorAll<HTMLInputElement>('[data-action="set-arcane-range"]');
 		arcaneRangeInputs.forEach(input => {
 			input.addEventListener('change', () => {
 				const value = parseInt(input.value);
@@ -1483,9 +1467,9 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		});
 
-		const arcaneSomaticSelects = root.querySelectorAll(
+		const arcaneSomaticSelects = root.querySelectorAll<HTMLSelectElement>(
 			'[data-action="select-arcane-somatic-component"]',
-		) as NodeListOf<HTMLSelectElement>;
+		);
 		arcaneSomaticSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				this.#arcaneUIState.selectedSomaticComponentIndex = parseInt(select.value);
@@ -1493,9 +1477,9 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		});
 
-		const arcaneVerbalSelects = root.querySelectorAll(
+		const arcaneVerbalSelects = root.querySelectorAll<HTMLSelectElement>(
 			'[data-action="select-arcane-verbal-component"]',
-		) as NodeListOf<HTMLSelectElement>;
+		);
 		arcaneVerbalSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				this.#arcaneUIState.selectedVerbalComponentIndex = parseInt(select.value);
@@ -1503,9 +1487,9 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		});
 
-		const arcaneFocalSelects = root.querySelectorAll(
+		const arcaneFocalSelects = root.querySelectorAll<HTMLSelectElement>(
 			'[data-action="select-arcane-focal-component"]',
-		) as NodeListOf<HTMLSelectElement>;
+		);
 		arcaneFocalSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				this.#arcaneUIState.selectedFocalComponentIndex = parseInt(select.value);
@@ -1514,9 +1498,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Variable parameter inputs (for spell augmentation, etc.)
-		const variableInputs = root.querySelectorAll(
-			'[data-action="set-variable-parameter"]',
-		) as NodeListOf<HTMLInputElement>;
+		const variableInputs = root.querySelectorAll<HTMLInputElement>('[data-action="set-variable-parameter"]');
 		variableInputs.forEach(input => {
 			input.addEventListener('change', () => {
 				const actionSlug = input.dataset.actionSlug;
@@ -1526,14 +1508,14 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 					if (!this.#arcaneUIState.spellAugmentationValues[actionSlug]) {
 						this.#arcaneUIState.spellAugmentationValues[actionSlug] = {};
 					}
-					this.#arcaneUIState.spellAugmentationValues[actionSlug]![parameterKey] = parseInt(input.value) || 0;
+					this.#arcaneUIState.spellAugmentationValues[actionSlug][parameterKey] = parseInt(input.value) || 0;
 					void this.render(false);
 				}
 			});
 		});
 
 		// Arcane spell cost consumption
-		const spellCostBoxes = root.querySelectorAll('[data-action="consume-spell-cost"]') as NodeListOf<HTMLElement>;
+		const spellCostBoxes = root.querySelectorAll<HTMLElement>('[data-action="consume-spell-cost"]');
 		spellCostBoxes.forEach(box => {
 			box.addEventListener('click', async () => {
 				const characterSheet = this.getCharacterSheet();
@@ -1562,9 +1544,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Fundamental spell roll
-		const fundamentalSpellButtons = root.querySelectorAll(
-			'[data-action="fundamental-spell-roll"]',
-		) as NodeListOf<HTMLElement>;
+		const fundamentalSpellButtons = root.querySelectorAll<HTMLElement>('[data-action="fundamental-spell-roll"]');
 		fundamentalSpellButtons.forEach(btn => {
 			btn.addEventListener('click', async (event: MouseEvent) => {
 				const characterSheet = this.getCharacterSheet();
@@ -1589,7 +1569,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 
 		// Unified check roll handler for all action rows (actions, spells, divine channeling)
-		const checkButtons = root.querySelectorAll('[data-action="roll-check"]') as NodeListOf<HTMLElement>;
+		const checkButtons = root.querySelectorAll<HTMLElement>('[data-action="roll-check"]');
 		checkButtons.forEach(btn => {
 			btn.addEventListener('click', async (event: MouseEvent) => {
 				const actionSlug = btn.dataset.actionSlug;
@@ -1910,7 +1890,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 					}
 					return c;
 				})
-				.filter(c => c !== null) as typeof circumstancesSection.conditions;
+				.filter(c => c !== null);
 
 			const updatedProps = {
 				...currentProps,
@@ -2029,7 +2009,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 					}
 					return c;
 				})
-				.filter(c => c !== null) as typeof circumstancesSection.consequences;
+				.filter(c => c !== null);
 
 			const updatedProps = {
 				...currentProps,

@@ -89,7 +89,7 @@ export const TurnTrackerModal: React.FC<TurnTrackerModalProps> = ({ encounterId 
 			// Sort by initiative descending, pick first character as current
 			const sorted = Object.entries(initiatives)
 				.filter(([, init]) => init !== null)
-				.sort((a, b) => (b[1]! as number) - (a[1]! as number));
+				.sort((a, b) => b[1]! - a[1]!);
 			const firstCharacterId = sorted.length > 0 ? sorted[0][0] : undefined;
 
 			const newTracker: TurnTracker = {
@@ -200,7 +200,7 @@ export const TurnTrackerModal: React.FC<TurnTrackerModalProps> = ({ encounterId 
 		updateEncounter({
 			...encounter,
 			turnTracker: {
-				...encounter.turnTracker!, // non-null, checked above
+				...encounter.turnTracker, // non-null, checked above
 				currentTurnCharacterId: prevCharacterId,
 			},
 		});

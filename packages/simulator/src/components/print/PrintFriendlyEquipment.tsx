@@ -37,7 +37,7 @@ export const PrintFriendlyEquipment = ({ characterSheet }: { characterSheet: Cha
 
 			// Single weapon mode - render inline
 			if (weaponModes.length === 1) {
-				const mode = weaponModes[0]!;
+				const mode = weaponModes[0];
 				const parts = [
 					`${mode.type} ${mode.bonus.description}`,
 					mode.range.isMelee() ? undefined : `Range: ${mode.range.description}`,

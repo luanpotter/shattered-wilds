@@ -181,8 +181,7 @@ export const useStore = create<AppState>()(
 			setUIState: <T>(key: string, valueOrUpdater: T | ((prev: T) => T)) =>
 				set(state => {
 					const prev = state.uiState[key] as T;
-					const next =
-						typeof valueOrUpdater === 'function' ? (valueOrUpdater as (prev: T) => T)(prev) : (valueOrUpdater as T);
+					const next = typeof valueOrUpdater === 'function' ? (valueOrUpdater as (prev: T) => T)(prev) : valueOrUpdater;
 					return { uiState: { ...state.uiState, [key]: next } };
 				}),
 		}),

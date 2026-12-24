@@ -15,7 +15,7 @@ export enum CheckNature {
 export type CheckType = `${CheckMode}-${CheckNature}`;
 
 export const CHECK_TYPES = Object.values(CheckMode).flatMap(mode =>
-	Object.values(CheckNature).map(nature => `${mode}-${nature}` as CheckType),
+	Object.values(CheckNature).map((nature): CheckType => `${mode}-${nature}`),
 );
 
 export class Check {

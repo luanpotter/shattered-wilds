@@ -198,8 +198,8 @@ describe('findNearestVertex', () => {
 		it('should find vertex near hex corner', () => {
 			const vertex = pointyGrid.findNearestVertex({ x: 0, y: -5.8 });
 			expect(vertex).not.toBeNull();
-			expect(vertex!.x).toBeCloseTo(0, 1);
-			expect(vertex!.y).toBeCloseTo(-5.77, 1);
+			expect(vertex.x).toBeCloseTo(0, 1);
+			expect(vertex.y).toBeCloseTo(-5.77, 1);
 		});
 	});
 
@@ -211,8 +211,8 @@ describe('findNearestVertex', () => {
 			const expectedY = -radius * Math.sin((30 * Math.PI) / 180);
 			const vertex = flatGrid.findNearestVertex({ x: expectedX, y: expectedY + 0.1 });
 			expect(vertex).not.toBeNull();
-			expect(vertex!.x).toBeCloseTo(expectedX, 1);
-			expect(vertex!.y).toBeCloseTo(expectedY, 1);
+			expect(vertex.x).toBeCloseTo(expectedX, 1);
+			expect(vertex.y).toBeCloseTo(expectedY, 1);
 		});
 	});
 });

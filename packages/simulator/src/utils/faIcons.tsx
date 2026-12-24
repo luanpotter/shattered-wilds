@@ -71,13 +71,13 @@ function levenshtein(a: string, b: string): number {
 		const aCode = a.charCodeAt(i - 1);
 		for (let j = 1; j <= bLen; j++) {
 			const cost = aCode === b.charCodeAt(j - 1) ? 0 : 1;
-			current[j] = Math.min(current[j - 1]! + 1, previous[j]! + 1, previous[j - 1]! + cost);
+			current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + cost);
 		}
 		for (let j = 0; j <= bLen; j++) {
 			previous[j] = current[j]!;
 		}
 	}
-	return previous[bLen]!;
+	return previous[bLen];
 }
 
 function evaluateTerm(term: string, token: string): number | null {

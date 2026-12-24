@@ -16,7 +16,7 @@ export const PrintFriendlyArcane = ({ arcaneSection }: { arcaneSection: ArcaneSe
 				<div style={{ display: 'flex', gap: '0.5rem', margin: '8px', justifyContent: 'center' }}>
 					<PartialComponent label='Base Modifier' value={arcaneSection.baseModifier.value} />
 					{Object.entries(arcaneSection.componentOptions).map(([key, options]) => {
-						const option = options[options.length - 1]!;
+						const option = options[options.length - 1];
 						const modifier = option.toComponentModifier();
 						if (modifier.value.isZero) {
 							return null;

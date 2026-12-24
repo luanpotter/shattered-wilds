@@ -57,7 +57,7 @@ export const FeatParameterSetupModal: React.FC<FeatParameterSetupModalProps> = (
 			return;
 		}
 		setParameterError(null);
-		const info = FeatInfo.hydrateFeatDefinition(baseFeat, { [param.id]: finalParameter as string }, slot);
+		const info = FeatInfo.hydrateFeatDefinition(baseFeat, { [param.id]: finalParameter }, slot);
 		// If this is a user-parametrized core feat, use core prop key
 		if (baseFeat.type === FeatType.Core && baseFeat.parameter && !slot) {
 			const coreProp = FeatInfo.toCoreProp(info);

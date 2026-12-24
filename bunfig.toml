@@ -7,6 +7,7 @@ ignorePatterns = ["_site/"]
 [lint.rules]
 "@typescript-eslint/no-floating-promises" = "error"
 "@typescript-eslint/no-require-imports" = "error"
+"@typescript-eslint/no-unnecessary-type-assertion" = "error"
 
 [[lint.overrides]]
 files = ["packages/simulator/**", "scripts/**"]

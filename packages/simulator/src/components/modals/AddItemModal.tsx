@@ -271,7 +271,7 @@ const ItemForm: React.FC<AddItemModalProps> = ({ characterId, itemIndex, onClose
 							value={mode.weaponType}
 							options={Object.values(PrimaryWeaponType)}
 							disabled={!editMode}
-							onChange={val => updateMode<WeaponModeState>(index, { weaponType: val as PrimaryWeaponType })}
+							onChange={val => updateMode<WeaponModeState>(index, { weaponType: val })}
 						/>
 						<LabeledInput
 							variant='inline'
@@ -299,7 +299,7 @@ const ItemForm: React.FC<AddItemModalProps> = ({ characterId, itemIndex, onClose
 							value={mode.armorType}
 							options={Object.values(ArmorType)}
 							disabled={!editMode}
-							onChange={val => updateMode<ArmorModeState>(index, { armorType: val as ArmorType })}
+							onChange={val => updateMode<ArmorModeState>(index, { armorType: val })}
 						/>
 						<LabeledInput
 							variant='inline'
@@ -327,7 +327,7 @@ const ItemForm: React.FC<AddItemModalProps> = ({ characterId, itemIndex, onClose
 							value={mode.shieldType}
 							options={Object.values(ShieldType)}
 							disabled={!editMode}
-							onChange={val => updateMode<ShieldModeState>(index, { shieldType: val as ShieldType })}
+							onChange={val => updateMode<ShieldModeState>(index, { shieldType: val })}
 						/>
 						<LabeledInput
 							variant='inline'
@@ -348,7 +348,7 @@ const ItemForm: React.FC<AddItemModalProps> = ({ characterId, itemIndex, onClose
 							value={mode.component}
 							options={Object.values(ArcaneSpellComponentType)}
 							disabled={!editMode}
-							onChange={val => updateMode<ArcaneModeState>(index, { component: val as ArcaneSpellComponentType })}
+							onChange={val => updateMode<ArcaneModeState>(index, { component: val })}
 						/>
 						<LabeledInput
 							variant='inline'
@@ -428,7 +428,7 @@ const ItemForm: React.FC<AddItemModalProps> = ({ characterId, itemIndex, onClose
 							value={newModeType}
 							options={Object.values(ModeType)}
 							describe={t => MODE_TYPE_LABELS[t]}
-							onChange={val => setNewModeType(val as ModeType)}
+							onChange={val => setNewModeType(val)}
 						/>
 						<Button variant='inline' title='Add Mode' onClick={addMode} />
 					</div>

@@ -191,7 +191,7 @@ const deserializeResourceCost = (data: unknown): ResourceCost => {
 		throw new Error('Invalid ResourceCost amount during deserialization');
 	}
 	const props: ConstructorParameters<typeof ResourceCost>[0] = {
-		resource: resource as ResourceCost['resource'],
+		resource,
 		amount,
 	};
 	if (typeof variable === 'boolean') {

@@ -204,10 +204,10 @@ export const EncounterConfigModal: React.FC<EncounterConfigModalProps> = ({ enco
 											<div style={{ display: 'flex', gap: '0.5rem' }}>
 												<Button
 													onClick={() => {
-														const newDrawings = encounter.map!.drawings.filter(d => d.type !== type);
+														const newDrawings = encounter.map.drawings.filter(d => d.type !== type);
 														updateEncounter({
 															...encounter,
-															map: { ...encounter.map!, drawings: newDrawings },
+															map: { ...encounter.map, drawings: newDrawings },
 														});
 														setConfirmDeleteDrawingType(null);
 													}}

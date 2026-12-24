@@ -503,7 +503,7 @@ const spreadIfDefined = <K extends keyof EquipmentItemDisplay, V extends Equipme
 	key: K,
 	value: V | undefined,
 ): Partial<EquipmentItemDisplay> => {
-	return value !== undefined ? ({ [key]: value } as Partial<EquipmentItemDisplay>) : {};
+	return value !== undefined ? { [key]: value } : {};
 };
 
 const isNonEmptyString = (value: string | null | undefined): value is string => {

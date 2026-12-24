@@ -228,8 +228,8 @@ class HexSelectTool {
 	private drawingInRect(d: DrawingDocument, rect: { x: number; y: number; width: number; height: number }): boolean {
 		const x0 = d.x;
 		const y0 = d.y;
-		const x1 = d.x + d.shape!.width!;
-		const y1 = d.y + d.shape!.height!;
+		const x1 = d.x + d.shape.width!;
+		const y1 = d.y + d.shape.height!;
 		return x0 >= rect.x && y0 >= rect.y && x1 <= rect.x + rect.width && y1 <= rect.y + rect.height;
 	}
 

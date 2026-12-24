@@ -89,7 +89,7 @@ export class ActionsSection {
 												key,
 												characterSheet,
 												action,
-												parameter: parameter as ActionValueParameter,
+												parameter,
 												inputValues,
 											});
 								}),

@@ -27,7 +27,7 @@ export const FilterableCharacterSelect: React.FC<FilterableCharacterSelectProps>
 
 	const handleBlur = (e: React.FocusEvent) => {
 		// Check if the new focus target is within our container
-		if (containerRef.current && !containerRef.current.contains(e.relatedTarget as Node)) {
+		if (containerRef.current && !containerRef.current.contains(e.relatedTarget)) {
 			setIsOpen(false);
 		}
 	};
@@ -212,7 +212,7 @@ export const AddCharacterDropdown: React.FC<AddCharacterDropdownProps> = ({
 	const filteredCharacters = characters.filter(char => char.props.name.toLowerCase().includes(filter.toLowerCase()));
 
 	const handleBlur = (e: React.FocusEvent) => {
-		if (containerRef.current && !containerRef.current.contains(e.relatedTarget as Node)) {
+		if (containerRef.current && !containerRef.current.contains(e.relatedTarget)) {
 			setIsOpen(false);
 		}
 	};
