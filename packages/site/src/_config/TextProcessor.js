@@ -77,7 +77,7 @@ export class TextProcessor {
 	renderPath = (type, slug, excludeTags = []) => {
 		const entry = this.wiki[slug];
 		if (!entry) {
-			return `<span style='color:red'>[Missing lexicon entry: ${slug}]</span>`;
+			throw new Error(`Missing lexicon entry: ${slug}`);
 		}
 		return this.renderEntry(type, entry, excludeTags);
 	};
@@ -90,13 +90,13 @@ export class TextProcessor {
 		} else if (type === 'item') {
 			const metaHtml = this.renderMetadata(entry, excludeTagsArray);
 			if (!entry.content) {
-				console.error(`Missing content for entry: ${entry.title}`, entry);
+				throw new Error(`Missing content for entry: ${entry.title}`);
 			}
 			const descFirstParagraph = entry.content.split(/\n\n/)[0].trim();
 			const markdown = this.processMarkdown(descFirstParagraph, { inline: true });
 			return `<strong><a href="${entry.url}">${entry.title}</a></strong>: ${metaHtml}${markdown}`;
 		} else {
-			return `<span style='color:red'>[Unknown type: ${type}]</span>`;
+			throw new Error(`Unknown type: ${type}`);
 		}
 	};
 

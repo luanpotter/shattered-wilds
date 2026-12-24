@@ -24,12 +24,7 @@ function main() {
 
 	// Copy manifest
 	cpSync(join(root, 'system.json'), join(systemOut, 'system.json'));
-	// Copy template.json if present
-	try {
-		cpSync(join(root, 'template.json'), join(systemOut, 'template.json'));
-	} catch {
-		/* optional */
-	}
+	cpSync(join(root, 'template.json'), join(systemOut, 'template.json'));
 
 	// Bundle compiled JS into a single system.js that inlines workspace deps (e.g., @shattered-wilds/commons)
 	const entry = join(buildDir, 'index.js');
@@ -48,14 +43,9 @@ function main() {
 
 	// Copy basic assets (reuse root assets)
 	safeMkdir(join(systemOut, 'assets'));
-	const repoRoot = join(root, '..', '..', '..');
-	try {
-		cpSync(join(repoRoot, 'assets', 'd12.svg'), join(systemOut, 'assets', 'd12.svg'));
-		cpSync(join(repoRoot, 'assets', 'crits.svg'), join(systemOut, 'assets', 'crits.svg'));
-	} catch (err) {
-		// assets are optional during CI
-		void err;
-	}
+	const repoRoot = join(root, '..', '..');
+	cpSync(join(repoRoot, 'assets', 'd12.svg'), join(systemOut, 'assets', 'd12.svg'));
+	cpSync(join(repoRoot, 'assets', 'crits.svg'), join(systemOut, 'assets', 'crits.svg'));
 
 	// Create a minimal language file
 	safeMkdir(join(systemOut, 'lang'));

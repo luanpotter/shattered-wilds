@@ -59,19 +59,12 @@ const generateImports = (config: DataTypeConfig): string => {
  */
 export const generateDataType = (config: DataTypeConfig): void => {
 	const yamlFile = `${config.key}.yaml`;
-	const yamlPath = join(DATA_DIR, yamlFile);
-	if (!existsSync(yamlPath)) {
-		console.log(`No ${yamlFile} found, skipping`);
-		return;
-	}
-
-	const yamlContent = readFileSync(yamlPath, 'utf-8');
+	const yamlContent = readFileSync(join(DATA_DIR, yamlFile), 'utf-8');
 	const data = yaml.load(yamlContent) as Record<string, Record<string, Record<string, unknown>>>;
 	const items = data[config.key];
 
 	if (!items) {
-		console.log(`No '${config.key}' key found in ${yamlFile}, skipping`);
-		return;
+		throw new Error(`No '${config.key}' key found in ${yamlFile}`);
 	}
 
 	const keyField = filterInstanceOf(config.fields, EnumFieldDescriptor).find(f => f.key);
@@ -104,34 +97,23 @@ ${entries.join(',\n')},
 };
 
 /**
- * Generate lexicon data from Markdown files in docs/lexicon/
+ * Generate lexicon data from Markdown files in docs/lexicon/, including subfolders
  */
 export const generateLexicon = (): void => {
-	if (!existsSync(DOCS_LEXICON_DIR)) {
-		console.log('No docs/lexicon directory found, skipping lexicon generation');
-		const output = `// AUTO-GENERATED FILE - DO NOT EDIT
-// No docs/lexicon directory found
-
-export const LEXICON: Record<string, string> = {};
-`;
-		writeFileSync(join(GENERATED_DIR, 'lexicon.ts'), output);
-		return;
-	}
-
-	const files = readdirSync(DOCS_LEXICON_DIR).filter(f => f.endsWith('.md'));
+	const files = readdirSync(DOCS_LEXICON_DIR, { encoding: 'utf-8', recursive: true }).filter(f => f.endsWith('.md'));
 	if (files.length === 0) {
-		console.log('No markdown files in lexicon, skipping');
-		return;
+		throw new Error(`No markdown files found in ${DOCS_LEXICON_DIR}`);
 	}
 
 	const entries = files.map(file => {
 		const slug = basename(file, '.md');
 		const content = readFileSync(join(DOCS_LEXICON_DIR, file), 'utf-8').trim();
-		return `\t${StringFieldGenerator.generate(slug, content)}`;
+		// quoted because slugs might not be valid identifiers (e.g. Arcane_&_Divine)
+		return `\t${StringFieldGenerator.generate(JSON.stringify(slug), content)}`;
 	});
 
 	const output = `// AUTO-GENERATED FILE - DO NOT EDIT
-// Generated from docs/lexicon/*.md by scripts/generate-data.ts
+// Generated from docs/lexicon/**/*.md by scripts/generate-data.ts
 
 export const LEXICON: Record<string, string> = {
 ${entries.join(',\n')},

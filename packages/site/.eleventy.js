@@ -51,12 +51,10 @@ export default function (eleventyConfig) {
 		}
 	}
 
-	const isValid = new Set(wikiPages.map(e => e.slug)).size === wikiPages.length;
-	if (!isValid) {
-		console.error(
-			'Duplicate slugs in wikiPages: ',
-			wikiPages.filter((e, i, a) => a.findIndex(t => t.slug === e.slug) !== i),
-		);
+	const slugs = wikiPages.map(e => e.slug);
+	const duplicateSlugs = slugs.filter((slug, idx) => slugs.indexOf(slug) !== idx);
+	if (duplicateSlugs.length > 0) {
+		throw new Error(`Duplicate slugs in wikiPages: ${duplicateSlugs.join(', ')}`);
 	}
 	const wiki = {
 		pages: wikiPages,
