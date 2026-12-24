@@ -51,15 +51,6 @@ const registerHelpers = async (): Promise<void> => {
 	await Handlebars.registerHelper('activeIf', (condition: unknown) => (condition ? 'active' : ''));
 	await Handlebars.registerHelper('textIf', (condition: unknown, text: unknown) => (condition ? text : ''));
 	await Handlebars.registerHelper('isNot', (condition: unknown) => !condition);
-
-	await Handlebars.registerHelper('unless', (...args: unknown[]) => {
-		const condition = args[0];
-		const options = args[1] as { fn: () => string; inverse: () => string };
-		if (!condition) {
-			return options.fn();
-		}
-		return options.inverse();
-	});
 };
 
 const registerPartials = async () => {
