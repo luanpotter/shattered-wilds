@@ -1,5 +1,4 @@
 import { HtmlBasePlugin } from '@11ty/eleventy';
-import eleventyGoogleFonts from 'eleventy-google-fonts';
 import yaml from 'js-yaml';
 import markdownIt from 'markdown-it';
 import markdownItAnchor from 'markdown-it-anchor';
@@ -18,7 +17,6 @@ export default function (eleventyConfig) {
 
 	eleventyConfig.setDataDeepMerge(true);
 	eleventyConfig.addPlugin(HtmlBasePlugin, { baseHref: pathPrefix });
-	eleventyConfig.addPlugin(eleventyGoogleFonts);
 
 	eleventyConfig.addGlobalData('lexiconFiles', lexiconFiles);
 
