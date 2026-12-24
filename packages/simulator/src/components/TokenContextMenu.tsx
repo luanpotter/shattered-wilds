@@ -65,8 +65,6 @@ export const TokenContextMenu: React.FC<TokenContextMenuProps> = ({ character, p
 		minWidth: '200px',
 	};
 
-	const [hoveredItem, setHoveredItem] = useState<string | null>(null);
-
 	useEffect(() => {
 		const handleClickOutside = (e: MouseEvent) => {
 			const target = e.target as HTMLElement;
@@ -79,25 +77,9 @@ export const TokenContextMenu: React.FC<TokenContextMenuProps> = ({ character, p
 		return () => document.removeEventListener('mousedown', handleClickOutside);
 	}, [onClose]);
 
-	const MenuItem = ({
-		icon: Icon,
-		title,
-		onClick,
-	}: {
-		icon: React.ComponentType<{ size: number }>;
-		title: string;
-		onClick: () => void;
-	}) => {
-		return (
-			<BaseMenuItem
-				icon={Icon}
-				title={title}
-				hoveredItem={hoveredItem}
-				setHoveredItem={setHoveredItem}
-				onClick={onClick}
-				onClose={onClose}
-			/>
-		);
+	const selectAction = (action: GridActionSelectionData | undefined) => {
+		onAction(character, action);
+		onClose();
 	};
 
 	return (
@@ -105,24 +87,24 @@ export const TokenContextMenu: React.FC<TokenContextMenuProps> = ({ character, p
 			<MenuItem
 				icon={FaUser}
 				title='See Character Sheet'
-				onClick={() => onAction(character, { action: GridActionTool.OpenCharacterSheet })}
+				onClick={() => selectAction({ action: GridActionTool.OpenCharacterSheet })}
 			/>
 			<MenuItem
 				icon={FaRuler}
 				title='Measure'
-				onClick={() => onAction(character, { action: GridActionTool.MeasureDistance })}
+				onClick={() => selectAction({ action: GridActionTool.MeasureDistance })}
 			/>
-			<MenuItem icon={FaBolt} title='Act' onClick={() => onAction(character, undefined)} />
+			<MenuItem icon={FaBolt} title='Act' onClick={() => selectAction(undefined)} />
 			<Separator />
 
-			<MenuItem icon={FaWalking} title='Stride' onClick={() => onAction(character, { action: Action.Stride })} />
+			<MenuItem icon={FaWalking} title='Stride' onClick={() => selectAction({ action: Action.Stride })} />
 
 			{basicAttacks.map((attack, index) => (
 				<MenuItem
 					key={`attack-${index}`}
 					icon={FaFistRaised}
 					title={`Strike: ${attack.weaponModeOption.description}`}
-					onClick={() => onAction(character, { action: Action.Strike, selectedWeaponModeIndex: index })}
+					onClick={() => selectAction({ action: Action.Strike, selectedWeaponModeIndex: index })}
 				/>
 			))}
 		</div>
@@ -133,14 +115,13 @@ const Separator = () => (
 	<div style={{ height: '1px', backgroundColor: 'var(--text)', margin: '4px 0', opacity: 0.3 }} />
 );
 
-const BaseMenuItem: React.FC<{
+const MenuItem: React.FC<{
 	icon: React.ComponentType<{ size: number }>;
 	title: string;
-	hoveredItem: string | null;
-	setHoveredItem: (item: string | null) => void;
 	onClick: () => void;
-	onClose: () => void;
-}> = ({ icon: Icon, title, hoveredItem, setHoveredItem, onClick, onClose }) => {
+}> = ({ icon: Icon, title, onClick }) => {
+	const [isHovered, setIsHovered] = useState(false);
+
 	const menuItemStyle: React.CSSProperties = {
 		display: 'flex',
 		alignItems: 'center',
@@ -158,14 +139,11 @@ const BaseMenuItem: React.FC<{
 		<div
 			style={{
 				...menuItemStyle,
-				...(hoveredItem === title ? menuItemHoverStyle : {}),
+				...(isHovered ? menuItemHoverStyle : {}),
 			}}
-			onMouseEnter={() => setHoveredItem(title)}
-			onMouseLeave={() => setHoveredItem(null)}
-			{...semanticClick('menuitem', () => {
-				onClick();
-				onClose();
-			})}
+			onMouseEnter={() => setIsHovered(true)}
+			onMouseLeave={() => setIsHovered(false)}
+			{...semanticClick('menuitem', onClick)}
 		>
 			<Icon size={14} />
 			<span>{title}</span>
