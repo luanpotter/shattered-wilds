@@ -26,17 +26,13 @@ export const IconSelectionModal: React.FC<IconSelectionModalProps> = ({ currentI
 					.trim()
 			: '',
 	);
-	const [suggestions, setSuggestions] = useState(getIconSuggestions('', 5));
+	const suggestions = getIconSuggestions(searchQuery, 5);
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	useEffect(() => {
 		inputRef.current?.focus();
 		inputRef.current?.select();
 	}, []);
-
-	useEffect(() => {
-		setSuggestions(getIconSuggestions(searchQuery, 5));
-	}, [searchQuery]);
 
 	const handleIconClick = (iconName: string) => {
 		recordIconUsage(iconName);
