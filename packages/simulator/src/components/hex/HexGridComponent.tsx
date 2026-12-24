@@ -883,6 +883,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 				handleGridRightClick(e);
 			}}
 		>
+			{/* eslint-disable-next-line jsx-a11y/click-events-have-key-events -- the hex grid is mouse-only */}
 			<svg
 				ref={svgRef}
 				width='100%'

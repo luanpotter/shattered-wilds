@@ -11,7 +11,7 @@ const IS_TTY = process.stdout.isTTY === true;
 const SPINNER = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
 const REFRESH_MS = 100;
 
-/** Each process can take up a lot of memory (eslint, tsc, vite), so this is capped even if there are cores to spare. */
+/** Each process can take up a lot of memory (tsc, vite), so this is capped even if there are cores to spare. */
 const MAX_PROCESSES = Math.min(6, Math.max(2, Math.floor(availableParallelism() / 2)));
 
 interface Project {

@@ -9,5 +9,5 @@
     "checkJs": true,
     "allowImportingTsExtensions": true
   },
-  "include": ["eslint.config.ts", "vite.config.ts"]
+  "include": ["vite.config.ts"]
 }

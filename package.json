@@ -10,8 +10,8 @@
 		"build": "bun run --filter='*' build",
 		"dev:site": "bun run --filter='site' dev",
 		"dev:simulator": "./scripts/run-simulator.sh",
-		"lint": "eslint scripts --max-warnings 0",
-		"lint:fix": "eslint scripts --fix --max-warnings 0",
+		"lint": "bun lint --max-warnings 0 scripts",
+		"lint:fix": "bun run lint --fix",
 		"type-check": "tsc --project scripts/tsconfig.json",
 		"prettier:check": "prettier --check \"{.,scripts,packages/*/scripts}/*.{js,jsx,ts,tsx,css,html,json,prettierrc}\" --ignore-path .gitignore",
 		"prettier:fix": "prettier --write \"{.,scripts,packages/*/scripts}/*.{js,jsx,ts,tsx,css,html,json,prettierrc}\" --ignore-path .gitignore",
@@ -20,16 +20,9 @@
 		"clean": "rm -rf build/ node_modules/ && bun run --filter='*' clean"
 	},
 	"devDependencies": {
-		"@eslint/js": "^9.36.0",
-		"@html-eslint/eslint-plugin": "^0.47.0",
-		"@html-eslint/parser": "^0.47.0",
 		"@types/bun": "latest",
-		"eslint": "^9.36.0",
-		"globals": "^15.15.0",
-		"jiti": "^2.6.1",
 		"prettier": "^3.6.2",
-		"typescript": "^5.9.3",
-		"typescript-eslint": "^8.45.0"
+		"typescript": "^5.9.3"
 	},
 	"engines": {
 		"bun": ">=1.5.0"
