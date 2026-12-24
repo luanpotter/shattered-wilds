@@ -4,7 +4,7 @@ import { CLASS_DEFINITIONS, CLASS_FLAVORS, CLASS_REALMS, CLASS_ROLES } from '@sh
 const wikiLink = (page, display = page) => `<a href="/wiki/${slugify(page)}/">${display}</a>`;
 
 /**
- * Renders the Role x Flavor matrix of classes for a given realm (Warrior, Caster, or Mystic).`
+ * Renders the Role x Flavor matrix of classes for a given realm (Warrior, Caster, or Mystic).
  */
 export const renderClassTable = realm => {
 	if (!(realm in CLASS_REALMS)) {

@@ -217,7 +217,7 @@ export const CLASS_FLAVORS: Record<ClassFlavor, ClassFlavorDefinition> = {
 		name: ClassFlavor.Naturalist,
 		realm: ClassRealm.Caster,
 		description:
-			'The _Naturalist Caster_ is able to use the natural world around them to assist with the execution of **Somatic Spell Components**. In contrast, they are unable to use **Verbal** or **Focal** components.',
+			'The _Naturalist Caster_ is able to use the natural world around them to assist with the execution of **Focal Spell Components**. In contrast, they are unable to use **Somatic** or **Verbal** components.',
 	},
 	[ClassFlavor.Musicist]: {
 		name: ClassFlavor.Musicist,
@@ -229,7 +229,7 @@ export const CLASS_FLAVORS: Record<ClassFlavor, ClassFlavorDefinition> = {
 		name: ClassFlavor.Devout,
 		realm: ClassRealm.Mystic,
 		description:
-			'The _Devout Mystic_ is able to channel their faith and devotion into their spells, gaining unique benefits from their connection to the divine. They are unable to use **Somatic** or **Focal** components.',
+			'The _Devout Mystic_ is able to channel their faith and devotion into their spells, gaining unique benefits from their connection to the divine.',
 	},
 	[ClassFlavor.Mixed]: {
 		name: ClassFlavor.Mixed,
