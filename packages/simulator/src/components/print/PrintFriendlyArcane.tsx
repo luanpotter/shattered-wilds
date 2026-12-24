@@ -1,4 +1,5 @@
 import { ArcaneSection, ArcaneSectionDefaults, Bonus, Value } from '@shattered-wilds/d12';
+import { Fragment } from 'react';
 
 import { Bold, Dash, PartialComponent, PrintRichText, ValueBox } from './print-friendly-commons';
 
@@ -21,13 +22,13 @@ export const PrintFriendlyArcane = ({ arcaneSection }: { arcaneSection: ArcaneSe
 							return null;
 						}
 						return (
-							<>
+							<Fragment key={key}>
 								<span>+</span>
-								<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }} key={key}>
-									<PartialComponent key={key} label={option.name} value={modifier.value} />
+								<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+									<PartialComponent label={option.name} value={modifier.value} />
 									{option.cost && <PrintRichText style={{ fontSize: '0.5em' }}>{`[${option.cost}]`}</PrintRichText>}
 								</div>
-							</>
+							</Fragment>
 						);
 					})}
 					<span>=</span>

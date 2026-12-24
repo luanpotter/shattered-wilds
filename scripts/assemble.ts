@@ -4,6 +4,7 @@
 
 import { cp, rm } from 'fs/promises';
 import { join } from 'path';
+
 import { ROOT } from './tasks';
 
 const BUILD_DIR = join(ROOT, 'build');
