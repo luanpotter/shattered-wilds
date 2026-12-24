@@ -9,7 +9,7 @@
 	"scripts": {
 		"build": "bun run --filter='*' build",
 		"dev:site": "bun run --filter='site' dev",
-		"dev:simulator": "bun run --filter='simulator' dev",
+		"dev:simulator": "./scripts/run-simulator.sh",
 		"lint": "eslint scripts --max-warnings 0",
 		"lint:fix": "eslint scripts --fix --max-warnings 0",
 		"type-check": "tsc --project scripts/tsconfig.json",
