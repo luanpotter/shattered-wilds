@@ -11,6 +11,7 @@ import {
 	PREDEFINED_ARCANE_SPELLS,
 	CLASS_DEFINITIONS,
 	CLASS_FLAVORS,
+	CLASS_REALMS,
 	CLASS_ROLES,
 	CONSEQUENCES,
 	FEATS,
@@ -334,6 +335,25 @@ const flavors = Object.values(CLASS_FLAVORS).map(def => {
 	});
 });
 
+const realms = Object.values(CLASS_REALMS).map(def => {
+	const slug = slugify(def.name);
+	const group = {
+		group: 'Class Realms',
+		groupSlug: 'Classes',
+		globalDataKey: 'realms',
+	};
+	return buildWiki({
+		// wiki parameters
+		group,
+		slug,
+		title: def.name,
+		content: def.description,
+
+		// other parameters
+		name: def.name,
+	});
+});
+
 const resources = Object.values(RESOURCES).map(resource => {
 	const slug = slugify(resource.fullName);
 	const group = {
@@ -500,6 +520,7 @@ export const WIKI = [
 	...feats,
 	...flavors,
 	...lexicon,
+	...realms,
 	...resources,
 	...roles,
 	...schools,
