@@ -22,7 +22,7 @@ import {
 	Trait,
 	WeaponMode,
 } from '@shattered-wilds/d12';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 
 import { useStore } from '../../store';
 import { Button } from '../shared/Button';
@@ -160,7 +160,15 @@ interface AddItemModalProps {
 	onClose: () => void;
 }
 
-export const AddItemModal: React.FC<AddItemModalProps> = ({ characterId, itemIndex, onClose }) => {
+export const AddItemModal: React.FC<AddItemModalProps> = props => {
+	const editMode = useStore(state => state.editMode);
+
+	// Toggling edit mode recreates the form of an existing item, discarding any unsaved changes
+	const key = typeof props.itemIndex === 'number' ? `existing-${editMode}` : 'new';
+	return <ItemForm key={key} {...props} />;
+};
+
+const ItemForm: React.FC<AddItemModalProps> = ({ characterId, itemIndex, onClose }) => {
 	const characters = useStore(state => state.characters);
 	const updateCharacterProp = useStore(state => state.updateCharacterProp);
 	const editMode = useStore(state => state.editMode);
@@ -187,36 +195,14 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ characterId, itemInd
 		setTraits(prev => (prev.includes(t) ? prev.filter(x => x !== t) : [...prev, t]));
 	};
 
-	// Load from template
-	useEffect(() => {
-		if (typeof itemIndex === 'number') return;
-		if (!template) return;
-
-		const item = BASIC_EQUIPMENT[template].generator();
+	const handleTemplateChange = (newTemplate: BasicEquipmentType) => {
+		const item = BASIC_EQUIPMENT[newTemplate].generator();
+		setTemplate(newTemplate);
 		setName(item.name);
 		setSlot(item.slot);
 		setTraits(item.traits);
 		setModes(item.modes.length ? item.modes.map(modeToState) : [createDefaultWeaponMode()]);
-	}, [template, itemIndex]);
-
-	const didResetOnViewRef = useRef(false);
-
-	// If switching to view mode mid-edit, reset fields to last saved data
-	useEffect(() => {
-		if (editMode) {
-			didResetOnViewRef.current = false;
-			return;
-		}
-		if (typeof itemIndex !== 'number') return;
-		if (didResetOnViewRef.current) return;
-		const current = equipment.items[itemIndex];
-		if (!current) return;
-
-		setName(current.name);
-		setTraits(current.traits);
-		setModes(current.modes.length ? current.modes.map(modeToState) : []);
-		didResetOnViewRef.current = true;
-	}, [editMode, itemIndex, equipment.items]);
+	};
 
 	const addMode = () => {
 		let newMode: ModeState;
@@ -403,7 +389,7 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ characterId, itemInd
 						options={Object.values(BasicEquipmentType)}
 						describe={t => t}
 						placeholder='Start from scratch'
-						onChange={setTemplate}
+						onChange={handleTemplateChange}
 					/>
 				)}
 				<LabeledDropdown
