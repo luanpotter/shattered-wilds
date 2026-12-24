@@ -1,3 +1,4 @@
+import { Comparing } from '@shattered-wilds/commons';
 import { CheckNature, CheckType } from './check.js';
 import { DiceRoll } from './dice.js';
 
@@ -85,7 +86,7 @@ const getSelectedDiceValues = (dice: DieResult[]): number[] => {
 	const validDice = getValidDice(dice);
 	return validDice
 		.map(die => die.value)
-		.sort((a, b) => b - a)
+		.sort(Comparing.desc())
 		.slice(0, 2);
 };
 

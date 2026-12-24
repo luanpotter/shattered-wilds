@@ -1,4 +1,4 @@
-import { getRecordValues } from '@shattered-wilds/commons';
+import { Comparing, getRecordValues } from '@shattered-wilds/commons';
 import { Consequence, CONSEQUENCES } from '@shattered-wilds/d12';
 import { getDialogV2Factory, showNotification } from '../foundry-shim';
 import { processRichText } from '../helpers/rich-text';
@@ -8,7 +8,7 @@ export const addConsequenceModal = async (
 ): Promise<{ consequence?: string; rank?: number } | undefined> => {
 	const availableConsequences = getRecordValues(CONSEQUENCES)
 		.filter(def => !existingConsequences.has(def.name))
-		.sort((a, b) => a.name.localeCompare(b.name));
+		.sort(Comparing.asc(def => def.name, Comparing.text));
 
 	if (availableConsequences.length === 0) {
 		showNotification('warn', 'All consequences already applied');

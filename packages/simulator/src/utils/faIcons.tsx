@@ -1,6 +1,7 @@
 // Font Awesome 6 icon search and rendering utility
 // Icon names are the react-icons export names (e.g., 'FaStar', 'FaFire')
 
+import { Comparing } from '@shattered-wilds/commons';
 import { IconType } from 'react-icons';
 import * as Fa6Icons from 'react-icons/fa6';
 
@@ -182,7 +183,7 @@ export function getIconSuggestions(query: string, limit = 5): IconResult[] {
 		return recents.map(toResult);
 	}
 
-	scored.sort((a, b) => a.score - b.score);
+	scored.sort(Comparing.asc(item => item.score));
 	const selected = scored.slice(0, limit).map(item => item.entry);
 	searchCache.set(cacheKey, selected);
 	return selected.map(toResult);

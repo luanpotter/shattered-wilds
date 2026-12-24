@@ -1,4 +1,4 @@
-import { getRecordValues } from '@shattered-wilds/commons';
+import { Comparing, getRecordValues } from '@shattered-wilds/commons';
 import { Condition, CONDITIONS } from '@shattered-wilds/d12';
 import { getDialogV2Factory, showNotification } from '../foundry-shim';
 import { processRichText } from '../helpers/rich-text';
@@ -8,7 +8,7 @@ export const addConditionModal = async (
 ): Promise<{ condition?: string; rank?: number } | undefined> => {
 	const availableConditions = getRecordValues(CONDITIONS)
 		.filter(def => !existingConditions.has(def.name))
-		.sort((a, b) => a.name.localeCompare(b.name));
+		.sort(Comparing.asc(def => def.name, Comparing.text));
 
 	if (availableConditions.length === 0) {
 		showNotification('warn', 'All conditions already applied');

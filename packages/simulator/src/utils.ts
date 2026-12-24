@@ -1,3 +1,5 @@
+import { Comparing } from '@shattered-wilds/commons';
+
 import { Character } from './types/ui';
 
 /**
@@ -13,7 +15,7 @@ export const findNextCharacterNumber = (characters: Character[]): number => {
 			return match ? parseInt(match[1], 10) : null;
 		})
 		.filter((num): num is number => num !== null) // Filter out non-matches
-		.sort((a, b) => a - b); // Sort numerically
+		.sort(Comparing.asc());
 
 	// Find the first gap in the sequence starting from 1
 	let nextNumber = 1;

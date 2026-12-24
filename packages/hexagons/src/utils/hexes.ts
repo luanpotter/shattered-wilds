@@ -1,4 +1,4 @@
-import { findVertexPathAStar, vertexKey, verticesEqual } from '@shattered-wilds/commons';
+import { Comparing, findVertexPathAStar, vertexKey, verticesEqual } from '@shattered-wilds/commons';
 import type { Point } from '@shattered-wilds/commons';
 
 /**
@@ -33,7 +33,7 @@ export const getHexVertices = (point: PIXI.IPointData): Point[] => {
 	}
 
 	if (neighbors.length !== 6) return [];
-	neighbors.sort((a, b) => a.angle - b.angle);
+	neighbors.sort(Comparing.asc(neighbor => neighbor.angle));
 
 	const vertices: Point[] = [];
 	for (let i = 0; i < 6; i++) {

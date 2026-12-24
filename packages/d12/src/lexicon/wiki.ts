@@ -1,4 +1,4 @@
-import { getEnumKeys, slugify } from '@shattered-wilds/commons';
+import { Comparing, getEnumKeys, slugify } from '@shattered-wilds/commons';
 
 import { CONDITIONS, COVER_TYPES, LEXICON, UPBRINGING_DEFINITIONS } from '../generated/index.js';
 import {
@@ -540,4 +540,4 @@ export const WIKI = [
 ]
 
 	.filter(e => e.slug)
-	.sort((a, b) => a.title.localeCompare(b.title));
+	.sort(Comparing.asc(e => e.title, Comparing.text));

@@ -1,3 +1,5 @@
+import { Comparing } from '@shattered-wilds/commons';
+
 export enum Route {
 	Home = 'home',
 	NotFound = '404',
@@ -127,7 +129,7 @@ function matchRoute(hash: string, route: Route): Record<string, string> | true |
 // Order matters for matching - more specific routes first (longer paths)
 const MATCH_ORDER: Route[] = Object.values(Route)
 	.filter(r => r !== Route.NotFound)
-	.sort((a, b) => ROUTES[b].path.length - ROUTES[a].path.length);
+	.sort(Comparing.desc(r => ROUTES[r].path.length));
 
 // Routes that have no parameters
 type RoutesWithParams = {

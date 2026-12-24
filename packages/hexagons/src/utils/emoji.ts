@@ -1,3 +1,4 @@
+import { Comparing } from '@shattered-wilds/commons';
 import emojiData from 'emojilib/dist/emoji-en-US.json';
 
 const VARIATION_SELECTOR_REGEX = /[\uFE0E\uFE0F]/g;
@@ -217,7 +218,7 @@ export function getEmojiSuggestions(query: string, limit = 5): EmojiResult[] {
 		searchCache.set(cacheKey, recents);
 		return recents.map(toResult);
 	}
-	scored.sort((a, b) => a.score - b.score);
+	scored.sort(Comparing.asc(item => item.score));
 	const selected = scored.slice(0, limit).map(item => item.entry);
 	searchCache.set(cacheKey, selected);
 	return selected.map(toResult);
