@@ -29,7 +29,6 @@
 		"markdown-it": "^14.1.0",
 		"markdown-it-anchor": "^9.2.0",
 		"markdown-it-attrs": "^4.2.0",
-		"markdown-it-wikilinks": "^1.4.0",
 		"typescript": "^5.7.2"
 	},
 	"dependencies": {

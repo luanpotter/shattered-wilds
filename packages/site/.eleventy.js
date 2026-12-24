@@ -4,9 +4,9 @@ import yaml from 'js-yaml';
 import markdownIt from 'markdown-it';
 import markdownItAnchor from 'markdown-it-anchor';
 import markdownItAttrs from 'markdown-it-attrs';
-import markdownItWiki from 'markdown-it-wikilinks';
 import { parseLexicon } from './src/_config/lexicon.js';
 import { TextProcessor } from './src/_config/TextProcessor.js';
+import { wikiLinks } from './src/_config/wikiLinks.js';
 import { WIKI } from '@shattered-wilds/d12';
 
 export default function (eleventyConfig) {
@@ -78,16 +78,10 @@ export default function (eleventyConfig) {
 	eleventyConfig.addPassthroughCopy('src/bundle.css');
 	eleventyConfig.addPassthroughCopy('assets', { expand: true });
 
-	const wikiOptions = {
-		baseURL: '/wiki/',
-		makeAllLinksAbsolute: true,
-		uriSuffix: '',
-	};
-
 	const md = markdownIt({ html: true })
 		.use(markdownItAnchor)
 		.use(markdownItAttrs)
-		.use(markdownItWiki, wikiOptions)
+		.use(wikiLinks)
 		.use(md => {
 			const refine = (tokens, idx) => {
 				return processor.mdPreProcessor.process(tokens[idx].content);
