@@ -797,7 +797,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 					rank: c.rank,
 					description: firstParagraph(def.description),
 					ranked: def.ranked,
-					descriptionForRank: def.descriptionForRank,
+					rankDescription: def.descriptionForRank?.(c.rank),
 				};
 			});
 

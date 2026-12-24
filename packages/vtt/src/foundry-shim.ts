@@ -238,6 +238,7 @@ export interface FoundryConfig {
 
 export interface Handlebars {
 	registerHelper(name: string, fn: (...args: unknown[]) => unknown): void;
+	registerPartial(name: string, template: string): void;
 }
 
 export interface TokenFactory {
@@ -284,10 +285,7 @@ interface FoundryGlobals {
 	CONFIG: FoundryConfig;
 	ActorSheet: ActorSheetBaseFactory;
 	DocumentSheetConfig: DocumentSheetConfigLike;
-	Handlebars: {
-		registerHelper(name: string, fn: (...args: unknown[]) => unknown): Promise<void>;
-		registerPartial(name: string, template: string): Promise<void>;
-	};
+	Handlebars: Handlebars;
 }
 
 export const Foundry = globalThis as unknown as FoundryGlobals;

@@ -9,11 +9,13 @@
 		"build:pack": "bun scripts/build.ts",
 		"lint": "eslint . --ext .ts,.tsx,.js,.cjs,.html --config ../../eslint.config.ts --max-warnings 0",
 		"lint:fix": "eslint . --ext .ts,.tsx,.js,.cjs,.html --fix --config ../../eslint.config.ts --max-warnings 0",
+		"test": "vitest run",
+		"test:watch": "vitest",
 		"type-check": "tsc --noEmit --incremental false --project tsconfig.json",
 		"prettier:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx,css,html}\" --ignore-path .gitignore",
 		"prettier:fix": "prettier --write \"src/**/*.{js,jsx,ts,tsx,css,html}\" --ignore-path .gitignore",
-		"check": "bun run lint && bun run type-check && bun run prettier:check",
-		"check:fix": "bun run lint:fix && bun run type-check && bun run prettier:fix",
+		"check": "bun run lint && bun run type-check && bun run test && bun run prettier:check",
+		"check:fix": "bun run lint:fix && bun run type-check && bun run test && bun run prettier:fix",
 		"clean": "rm -rf build/ dist/ node_modules/"
 	},
 	"dependencies": {
@@ -21,6 +23,8 @@
 		"@shattered-wilds/d12": "workspace:*"
 	},
 	"devDependencies": {
-		"typescript": "^5.9.3"
+		"handlebars": "^4.7.8",
+		"typescript": "^5.9.3",
+		"vitest": "^3.2.4"
 	}
 }

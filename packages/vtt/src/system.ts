@@ -11,7 +11,7 @@ import {
 import { registerInitiativeHooks } from './helpers/initiative.js';
 import { configureDefaultTokenBars } from './token-bars.js';
 import { registerConditionStatusEffects } from './helpers/conditions.js';
-import { processRichText } from './helpers/rich-text.js';
+import { registerHelpers, registerPartials } from './helpers/handlebars.js';
 
 Foundry.Hooks.once('init', async () => {
 	getDocumentSheetConfig().registerSheet(Foundry.Actor, 'shattered-wilds', SWActorSheetV2, {
@@ -33,57 +33,8 @@ Foundry.Hooks.once('init', async () => {
 });
 
 const configureHandlebars = async (): Promise<void> => {
-	await registerHelpers();
-	await registerPartials();
-};
-
-const registerHelpers = async (): Promise<void> => {
-	const Handlebars = Foundry.Handlebars;
-
-	// Helpers are global, so the names must not clash with Foundry's own helpers or with the data of other templates.
-	await Handlebars.registerHelper('processRichText', (input: unknown) => processRichText(`${input}`));
-	await Handlebars.registerHelper('isEqual', (a: unknown, b: unknown) => a === b);
-	await Handlebars.registerHelper('isNot', (condition: unknown) => !condition);
-
-	// These are for toggling text within a tag, since using blocks like `{{#if}}` there breaks most linters.
-	await Handlebars.registerHelper('checkedIf', (condition: unknown) => (condition ? 'checked' : ''));
-	await Handlebars.registerHelper('selectedIf', (condition: unknown) => (condition ? 'selected' : ''));
-	await Handlebars.registerHelper('disabledIf', (condition: unknown) => (condition ? 'disabled' : ''));
-	await Handlebars.registerHelper('activeIf', (condition: unknown) => (condition ? 'active' : ''));
-	await Handlebars.registerHelper('textIf', (condition: unknown, text: unknown) => (condition ? text : ''));
-};
-
-const registerPartials = async () => {
-	const Handlebars = Foundry.Handlebars;
-
-	const partials = [
-		'action-row',
-		'sections/stats-section',
-		'sections/circumstances-section',
-		'sections/feats-section',
-		'sections/equipment-section',
-		'sections/actions-section',
-		'sections/arcane-section',
-		'sections/divine-section',
-		'sections/personality-section',
-		'sections/misc-section',
-		'sections/debug-section',
-	];
-
-	for (const partial of partials) {
-		try {
-			const response = await fetch(`systems/shattered-wilds/templates/partials/${partial}.html`);
-			if (response.ok) {
-				const template = await response.text();
-				await Handlebars.registerPartial(partial, template);
-				console.log(`Registered ${partial} partial`);
-			} else {
-				console.error(`Failed to fetch ${partial} partial:`, response.status);
-			}
-		} catch (err) {
-			console.error(`Failed to register ${partial} partial:`, err);
-		}
-	}
+	registerHelpers(Foundry.Handlebars);
+	await registerPartials(Foundry.Handlebars);
 };
 
 // Hook for when actors are created to set up default token bars

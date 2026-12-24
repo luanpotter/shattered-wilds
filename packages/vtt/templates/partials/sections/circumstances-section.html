@@ -6,7 +6,7 @@ Expect context:
 - circumstanceData: {
 resources: {key, shortName, fullName, color, current, max, progress}[],
 conditions: {key, name, rank, description, ranked, icon}[],
-consequences: {key, name, rank, description, ranked, descriptionForRank}[],
+consequences: {key, name, rank, description, ranked, rankDescription}[],
 otherCircumstances: string[],
 }
 --}}
@@ -118,9 +118,9 @@ otherCircumstances: string[],
 						<i class="fas fa-plus"></i>
 					</button>
 				</div>
-				{{#if descriptionForRank}}
+				{{#if rankDescription}}
 				<div class="circumstance-rank-description">
-					{{descriptionForRank rank}}
+					{{rankDescription}}
 				</div>
 				{{/if}}
 				{{/if}}
