@@ -40,6 +40,8 @@ const PRESET_COLORS = [
 	{ label: 'Light Gray', value: '#cccccc' },
 ];
 
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
+
 // Helper to convert CSS variable to hex if needed
 const resolveColor = (color: string): string => {
 	if (color.startsWith('var(')) {
@@ -154,42 +156,36 @@ const rgbToHsv = (r: number, g: number, b: number): { h: number; s: number; v: n
 };
 
 export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({ currentColor, onSelect, onClose }) => {
-	const resolvedInitial = resolveColor(currentColor);
-	const initialRgb = hexToRgb(resolvedInitial);
-	const initialHsv = rgbToHsv(initialRgb.r, initialRgb.g, initialRgb.b);
+	const [hsv, setHsv] = useState(() => {
+		const { r, g, b } = hexToRgb(resolveColor(currentColor));
+		return rgbToHsv(r, g, b);
+	});
+	// What is typed in the hex input, while it is not a valid color yet
+	const [hexDraft, setHexDraft] = useState<string | null>(null);
 
-	const [hue, setHue] = useState(initialHsv.h);
-	const [saturation, setSaturation] = useState(initialHsv.s);
-	const [value, setValue] = useState(initialHsv.v);
-	const [rgb, setRgb] = useState(initialRgb);
-	const [hexInput, setHexInput] = useState(resolvedInitial);
+	const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
+	const currentHex = rgbToHex(rgb.r, rgb.g, rgb.b);
 
 	const svPickerRef = useRef<HTMLDivElement>(null);
 	const hueSliderRef = useRef<HTMLDivElement>(null);
 	const [isDraggingSV, setIsDraggingSV] = useState(false);
 	const [isDraggingHue, setIsDraggingHue] = useState(false);
 
-	// Update RGB when HSV changes
-	useEffect(() => {
-		const newRgb = hsvToRgb(hue, saturation, value);
-		setRgb(newRgb);
-		setHexInput(rgbToHex(newRgb.r, newRgb.g, newRgb.b));
-	}, [hue, saturation, value]);
-
 	const updateFromSVPicker = useCallback((clientX: number, clientY: number) => {
 		if (!svPickerRef.current) return;
 		const rect = svPickerRef.current.getBoundingClientRect();
 		const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
 		const y = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-		setSaturation(x);
-		setValue(1 - y);
+		setHsv(({ h }) => ({ h, s: x, v: 1 - y }));
+		setHexDraft(null);
 	}, []);
 
 	const updateFromHueSlider = useCallback((clientX: number) => {
 		if (!hueSliderRef.current) return;
 		const rect = hueSliderRef.current.getBoundingClientRect();
 		const x = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-		setHue(x);
+		setHsv(({ s, v }) => ({ h: x, s, v }));
+		setHexDraft(null);
 	}, []);
 
 	// Mouse handlers for SV picker
@@ -231,45 +227,30 @@ export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({ currentColor
 		};
 	}, [isDraggingSV, isDraggingHue, updateFromSVPicker, updateFromHueSlider]);
 
+	const selectRgb = ({ r, g, b }: { r: number; g: number; b: number }) => {
+		setHsv(rgbToHsv(r, g, b));
+		setHexDraft(null);
+	};
+
 	const handleRgbChange = (channel: 'r' | 'g' | 'b', valueStr: string) => {
 		const val = Math.max(0, Math.min(255, parseInt(valueStr) || 0));
-		const newRgb = { ...rgb, [channel]: val };
-		setRgb(newRgb);
-		const newHsv = rgbToHsv(newRgb.r, newRgb.g, newRgb.b);
-		setHue(newHsv.h);
-		setSaturation(newHsv.s);
-		setValue(newHsv.v);
+		selectRgb({ ...rgb, [channel]: val });
 	};
 
 	const handleHexChange = (hex: string) => {
-		setHexInput(hex);
-		if (/^#[0-9a-fA-F]{6}$/.test(hex)) {
-			const newRgb = hexToRgb(hex);
-			setRgb(newRgb);
-			const newHsv = rgbToHsv(newRgb.r, newRgb.g, newRgb.b);
-			setHue(newHsv.h);
-			setSaturation(newHsv.s);
-			setValue(newHsv.v);
+		if (HEX_COLOR.test(hex)) {
+			selectRgb(hexToRgb(hex));
+		} else {
+			setHexDraft(hex);
 		}
 	};
 
-	const handlePresetClick = (color: string) => {
-		const newRgb = hexToRgb(color);
-		setRgb(newRgb);
-		const newHsv = rgbToHsv(newRgb.r, newRgb.g, newRgb.b);
-		setHue(newHsv.h);
-		setSaturation(newHsv.s);
-		setValue(newHsv.v);
-		setHexInput(color);
-	};
-
 	const handleConfirm = () => {
-		onSelect(rgbToHex(rgb.r, rgb.g, rgb.b));
+		onSelect(currentHex);
 		onClose();
 	};
 
-	const currentHex = rgbToHex(rgb.r, rgb.g, rgb.b);
-	const hueColor = rgbToHex(...(Object.values(hsvToRgb(hue, 1, 1)) as [number, number, number]));
+	const hueColor = rgbToHex(...(Object.values(hsvToRgb(hsv.h, 1, 1)) as [number, number, number]));
 
 	return (
 		<div style={{ display: 'flex', flexDirection: 'column', gap: '16px', height: '100%' }}>
@@ -293,8 +274,8 @@ export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({ currentColor
 					<div
 						style={{
 							position: 'absolute',
-							left: `${saturation * 100}%`,
-							top: `${(1 - value) * 100}%`,
+							left: `${hsv.s * 100}%`,
+							top: `${(1 - hsv.v) * 100}%`,
 							width: '12px',
 							height: '12px',
 							border: '2px solid white',
@@ -338,7 +319,7 @@ export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({ currentColor
 				<div
 					style={{
 						position: 'absolute',
-						left: `${hue * 100}%`,
+						left: `${hsv.h * 100}%`,
 						top: '50%',
 						width: '6px',
 						height: '24px',
@@ -393,7 +374,7 @@ export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({ currentColor
 					<span style={{ fontSize: '12px' }}>Hex:</span>
 					<input
 						type='text'
-						value={hexInput}
+						value={hexDraft ?? currentHex}
 						onChange={e => handleHexChange(e.target.value)}
 						style={{ width: '80px' }}
 						aria-label='Hex color'
@@ -408,7 +389,7 @@ export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({ currentColor
 					{PRESET_COLORS.map(preset => (
 						<button
 							key={preset.value}
-							onClick={() => handlePresetClick(preset.value)}
+							onClick={() => selectRgb(hexToRgb(preset.value))}
 							onDoubleClick={() => {
 								onSelect(preset.value);
 								onClose();
