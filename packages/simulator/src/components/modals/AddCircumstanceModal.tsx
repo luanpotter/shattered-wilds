@@ -1,3 +1,4 @@
+import { Prose } from '@shattered-wilds/commons';
 import { useState } from 'react';
 
 import { Button } from '../shared/Button';
@@ -8,7 +9,7 @@ import { RichText } from '../shared/RichText';
 interface CircumstanceDefinition {
 	name: string;
 	ranked: boolean;
-	description: string;
+	description: Prose;
 }
 
 interface AddCircumstanceModalProps<T extends string> {

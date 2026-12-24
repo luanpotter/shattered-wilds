@@ -1,3 +1,4 @@
+import { prose } from '@shattered-wilds/commons';
 import { ArcaneSection, ArcaneSectionDefaults, Bonus, Value } from '@shattered-wilds/d12';
 import { Fragment } from 'react';
 
@@ -26,7 +27,9 @@ export const PrintFriendlyArcane = ({ arcaneSection }: { arcaneSection: ArcaneSe
 								<span>+</span>
 								<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
 									<PartialComponent label={option.name} value={modifier.value} />
-									{option.cost && <PrintRichText style={{ fontSize: '0.5em' }}>{`[${option.cost}]`}</PrintRichText>}
+									{option.cost && (
+										<PrintRichText style={{ fontSize: '0.5em' }}>{prose`[${`${option.cost}`}]`}</PrintRichText>
+									)}
 								</div>
 							</Fragment>
 						);
@@ -56,7 +59,7 @@ export const PrintFriendlyArcane = ({ arcaneSection }: { arcaneSection: ArcaneSe
 								<ColumnItem key={idx} label={option.name} value={option.modifier} />
 							))}
 						<PrintRichText style={{ textAlign: 'center' }}>
-							(_You can only spend [[FP]] up the [[AP]] used._)
+							{prose`(_You can only spend [[FP]] up the [[AP]] used._)`}
 						</PrintRichText>
 					</div>
 					<div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>

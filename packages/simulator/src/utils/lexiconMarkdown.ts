@@ -1,4 +1,4 @@
-import { firstParagraph } from '@shattered-wilds/commons';
+import { Prose } from '@shattered-wilds/commons';
 import {
 	ClassTable,
 	createShortcodes,
@@ -13,7 +13,7 @@ import {
 const LEXICON_FILE = /^docs\/lexicon\/(\w+)\.md$/;
 
 /** Expands the shortcodes and wiki links in game text to markdown, which can include some HTML. */
-export const toLexiconMarkdown = (content: string): string => preProcessor.process(content);
+export const toLexiconMarkdown = (content: Prose): string => preProcessor.process(`${content}`);
 
 const renderLink = ({ text, slug }: WikiMetadataComponent): string => (slug ? `[${text}](/wiki/${slug})` : text);
 
@@ -30,7 +30,7 @@ const renderMetadata = (metadata: WikiMetadata[]): string => {
 
 const renderItem = (entry: WikiDatum, metadata: WikiMetadata[]): string => {
 	const link = renderLink({ text: entry.title, slug: entry.slug });
-	const summary = firstParagraph(entry.content).replace(/\n/g, ' ');
+	const summary = `${entry.content.firstParagraph()}`.replace(/\n/g, ' ');
 	return `**${link}**: ${renderMetadata(metadata)}${summary}`;
 };
 

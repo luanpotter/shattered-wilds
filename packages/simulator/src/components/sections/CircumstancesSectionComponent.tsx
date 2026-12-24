@@ -1,4 +1,4 @@
-import { firstParagraph, slugify } from '@shattered-wilds/commons';
+import { Prose, prose, slugify } from '@shattered-wilds/commons';
 import {
 	CharacterSheet,
 	CircumstancesSection,
@@ -107,7 +107,7 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 			key: string;
 			name: string;
 			ranked: boolean;
-			description: string;
+			description: Prose;
 			rank: number;
 			descriptionForRank?: ((rank: number) => string) | undefined;
 		}[];
@@ -122,11 +122,11 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 					return {
 						key: item.key,
 						title: `${item.name}${item.ranked ? ` (${item.rank})` : ''}`,
-						tooltip: item.description,
+						tooltip: `${item.description}`,
 						href: `/wiki/${slugify(item.name)}`,
 						children: (
 							<div style={{ textAlign: 'justify' }}>
-								<RichText>{firstParagraph(item.description)}</RichText>
+								<RichText>{item.description.firstParagraph()}</RichText>
 								{item.ranked && (
 									<>
 										<Bar />
@@ -192,10 +192,11 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 	};
 
 	const handleEndTurn = async () => {
-		const message = [
-			'Are you sure you want to trigger an **End of Turn**?',
-			'That will restore all your [[Action Points]].',
-		].join('\n\n');
+		const message = prose`
+			Are you sure you want to trigger an **End of Turn**?
+
+			That will restore all your [[Action Points]].
+		`;
 		const confirmed = await displayConfirmationModal({
 			title: 'End Turn',
 			message: <RichText>{message}</RichText>,
@@ -207,13 +208,14 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 	};
 
 	const handleShortRest = async () => {
-		const message = [
-			'Are you sure you want to trigger a **Short Rest**?',
-			'That will:',
-			'- Restore all your [[Vitality Points]], [[Focus Points]], and [[Spirit Points]].',
-			'- Clear all conditions',
-			'- Add 1 rank of [[Exhaustion]]',
-		].join('\n\n');
+		const message = prose`
+			Are you sure you want to trigger a **Short Rest**?
+
+			That will:
+			- Restore all your [[Vitality Points]], [[Focus Points]], and [[Spirit Points]].
+			- Clear all conditions
+			- Add 1 rank of [[Exhaustion]]
+		`;
 		const confirmed = await displayConfirmationModal({
 			title: 'Short Rest',
 			message: <RichText>{message}</RichText>,
@@ -225,14 +227,15 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 	};
 
 	const handleLongRest = async () => {
-		const message = [
-			'Are you sure you want to trigger a Long Rest?',
-			'That will:',
-			'- Restore all your [[Vitality Points]], [[Focus Points]], and [[Spirit Points]].',
-			'- Clear all conditions',
-			'- Remove up to 3 ranks of [[Exhaustion]]',
-			'- Regain 1 [[Heroism Points | Heroism Point]] (if not at max)',
-		].join('\n\n');
+		const message = prose`
+			Are you sure you want to trigger a Long Rest?
+
+			That will:
+			- Restore all your [[Vitality Points]], [[Focus Points]], and [[Spirit Points]].
+			- Clear all conditions
+			- Remove up to 3 ranks of [[Exhaustion]]
+			- Regain 1 [[Heroism Points | Heroism Point]] (if not at max)
+		`;
 		const confirmed = await displayConfirmationModal({
 			title: 'Long Rest',
 			message: <RichText>{message}</RichText>,

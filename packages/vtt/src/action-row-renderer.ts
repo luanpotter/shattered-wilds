@@ -47,13 +47,10 @@ export const prepareActionRow = (
 
 	const parameters = boxMapping({ actionRow, variableValues: options.variableValues || {} });
 
-	// Show only first paragraph of description
-	const firstParagraph = actionRow.description.split('\n\n')[0] || actionRow.description;
-
 	return {
 		slug: actionRow.slug,
 		name: actionRow.title,
-		description: processRichText(firstParagraph),
+		description: processRichText(`${actionRow.description.firstParagraph()}`),
 		traits: actionRow.traits.map(trait => {
 			const type = Object.hasOwn(ARCANE_SCHOOLS, trait) ? 'school' : 'trait';
 			return { type, value: trait };

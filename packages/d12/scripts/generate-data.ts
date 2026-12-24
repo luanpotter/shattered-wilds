@@ -6,14 +6,14 @@
 import { Fields } from './fields.js';
 import { cleanGeneratedDir, generateDataType, generateIndex, generateLexicon } from './generator.js';
 
-const { str, bonus, bool, enumField } = Fields;
+const { str, prose, bonus, bool, enumField } = Fields;
 
 const conditions = {
 	key: 'conditions',
 	exportName: 'CONDITIONS',
 	className: 'ConditionDefinition',
 	module: 'core/conditions.js',
-	fields: [enumField('name', 'Condition', { key: true }), bool('ranked'), str('description')],
+	fields: [enumField('name', 'Condition', { key: true }), bool('ranked'), prose('description')],
 };
 
 const covers = {
@@ -29,7 +29,7 @@ const upbringings = {
 	exportName: 'UPBRINGING_DEFINITIONS',
 	className: 'UpbringingDefinition',
 	module: 'core/races.js',
-	fields: [enumField('name', 'Upbringing', { key: true }), str('description')],
+	fields: [enumField('name', 'Upbringing', { key: true }), prose('description')],
 };
 
 const types = [

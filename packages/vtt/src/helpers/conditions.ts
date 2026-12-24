@@ -76,7 +76,7 @@ export function registerConditionStatusEffects(): void {
 		id: `sw-${condition.toLowerCase().replace(/\s+/g, '-')}`,
 		name: condition,
 		img: getConditionIcon(condition),
-		description: CONDITIONS[condition].description,
+		description: `${CONDITIONS[condition].description}`,
 	}));
 
 	CONFIG.statusEffects = [...(CONFIG.statusEffects || []), ...swStatusEffects];

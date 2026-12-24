@@ -1,3 +1,4 @@
+import { prose } from '@shattered-wilds/commons';
 import { CharacterSheet } from '../../character/character-sheet.js';
 import { Trait } from '../../core/traits.js';
 import { CheckFactory } from '../../engine/check-factory.js';
@@ -64,8 +65,9 @@ export class DivineSection {
 			slug: 'Divine_Channeling',
 			title: 'Pure Divine Channeling',
 			traits: [Trait.Channel],
-			description:
-				'A plea to the forces of the beyond to grant a desired effect. The vaguer the request, the more likely it is for it to succeed in some form or another.',
+			description: prose`
+				A plea to the forces of the beyond to grant a desired effect. The vaguer the request, the more likely it is for it to succeed in some form or another.
+			`,
 			cost,
 			boxes: [ActionRowBox.fromCheck({ key, check, targetDC: undefined, errors: [] })],
 		});

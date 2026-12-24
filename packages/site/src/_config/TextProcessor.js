@@ -16,7 +16,7 @@ export class TextProcessor {
 	}
 
 	renderItem = (entry, metadata) => {
-		const descFirstParagraph = entry.content.split(/\n\n/)[0].trim();
+		const descFirstParagraph = entry.content.firstParagraph();
 		const markdown = this.processMarkdown(descFirstParagraph, { inline: true });
 		return `<strong><a href="${entry.url}">${entry.title}</a></strong>: ${this.renderMetadata(metadata)}${markdown}`;
 	};
@@ -38,6 +38,6 @@ export class TextProcessor {
 			return undefined;
 		}
 		const render = inline ? 'renderInline' : 'render';
-		return this.md[render](this.mdPreProcessor.process(value));
+		return this.md[render](this.mdPreProcessor.process(`${value}`));
 	};
 }

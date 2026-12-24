@@ -1,3 +1,4 @@
+import { Prose } from '@shattered-wilds/commons';
 import { METADATA_CLASSES, MetadataClass } from '@shattered-wilds/d12';
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
@@ -22,7 +23,7 @@ const SCHEMA: typeof defaultSchema = {
 };
 
 interface RichTextProps {
-	children: string;
+	children: Prose;
 	/** Whether wiki links open as a modal or as a page. */
 	wikiLinks?: 'modal' | 'page';
 }

@@ -1,4 +1,4 @@
-import { firstParagraph, lastOrNull, numberToOrdinal, slugify } from '@shattered-wilds/commons';
+import { lastOrNull, numberToOrdinal, slugify } from '@shattered-wilds/commons';
 import { CharacterSheet } from '../../character/character-sheet.js';
 import {
 	ARCANE_SPELL_COMPONENTS,
@@ -279,7 +279,7 @@ export class ArcaneSection {
 				slug,
 				title: spell.name,
 				traits: [spell.school, ...spell.traits],
-				description: firstParagraph(spell.description),
+				description: spell.description.firstParagraph(),
 				cost: undefined, // we only show the cost boxes on the fundamental spell row
 				boxes: [
 					...augmentations.map(aug => aug.toBox()),

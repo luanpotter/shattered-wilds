@@ -1,3 +1,4 @@
+import { Prose } from '@shattered-wilds/commons';
 import { Bonus, Distance, Value } from '@shattered-wilds/d12';
 import React from 'react';
 
@@ -87,7 +88,7 @@ export const PartialComponent = ({ label, value }: { label: string; value: Value
 	</div>
 );
 
-export const PrintRichText = ({ children, style }: { children: string; style?: React.CSSProperties }) => {
+export const PrintRichText = ({ children, style }: { children: Prose; style?: React.CSSProperties }) => {
 	return (
 		<div className='rich-text' style={{ textAlign: 'justify', fontSize: '0.75em', ...style }}>
 			<RichText wikiLinks='page'>{children}</RichText>

@@ -1,3 +1,4 @@
+import { Prose } from '@shattered-wilds/commons';
 import { CharacterSheet } from '../../character/character-sheet.js';
 import { ArcaneSpellSchool } from '../../core/arcane.js';
 import { Trait } from '../../core/traits.js';
@@ -160,7 +161,7 @@ export class ActionRow {
 	cost: ActionRowCost | undefined;
 	title: string;
 	traits: (Trait | ArcaneSpellSchool)[] = [];
-	description: string;
+	description: Prose;
 	boxes: ActionRowBox[];
 
 	constructor({
@@ -175,7 +176,7 @@ export class ActionRow {
 		cost: ActionRowCost | undefined;
 		title: string;
 		traits: (Trait | ArcaneSpellSchool)[];
-		description: string;
+		description: Prose;
 		boxes: ActionRowBox[];
 	}) {
 		this.slug = slug;

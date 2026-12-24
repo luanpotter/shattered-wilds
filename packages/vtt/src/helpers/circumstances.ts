@@ -1,3 +1,4 @@
+import { Prose } from '@shattered-wilds/commons';
 import {
 	AppliedCircumstance,
 	Circumstances,
@@ -14,7 +15,7 @@ import { updateActorProps } from './resources.js';
 export interface CircumstanceDefinition<T extends string> {
 	name: T;
 	ranked: boolean;
-	description: string;
+	description: Prose;
 }
 
 /** A family of circumstances that can be applied to a character. */

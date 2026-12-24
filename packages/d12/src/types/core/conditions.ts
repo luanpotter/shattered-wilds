@@ -1,3 +1,4 @@
+import { Prose } from '@shattered-wilds/commons';
 export enum Condition {
 	Blessed = 'Blessed',
 	Blinded = 'Blinded',
@@ -15,9 +16,9 @@ export enum Condition {
 export class ConditionDefinition {
 	name: Condition;
 	ranked: boolean;
-	description: string;
+	description: Prose;
 
-	constructor({ name, ranked, description }: { name: Condition; ranked: boolean; description: string }) {
+	constructor({ name, ranked, description }: { name: Condition; ranked: boolean; description: Prose }) {
 		this.name = name;
 		this.ranked = ranked;
 		this.description = description;

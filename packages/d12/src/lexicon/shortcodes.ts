@@ -48,7 +48,7 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 	};
 
 	const renderItem = (entry: WikiDatum, excludedTags: string[]): string => {
-		if (!entry.content) {
+		if (!`${entry.content}`) {
 			throw new Error(`Missing content for entry: ${entry.title}`);
 		}
 		const excluded = excludedTags.map(tag => tag.toLowerCase());

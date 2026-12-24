@@ -1,4 +1,3 @@
-import { firstParagraph } from '@shattered-wilds/commons';
 import {
 	ActionRow,
 	ActionRowCheckBox,
@@ -792,7 +791,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 					key: c.name,
 					name: c.name,
 					rank: c.rank,
-					description: firstParagraph(def.description),
+					description: def.description.firstParagraph(),
 					ranked: def.ranked,
 					icon: this.getConditionIcon(c.name),
 				};
@@ -805,7 +804,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 					key: c.name,
 					name: c.name,
 					rank: c.rank,
-					description: firstParagraph(def.description),
+					description: def.description.firstParagraph(),
 					ranked: def.ranked,
 					rankDescription: def.descriptionForRank?.(c.rank),
 				};

@@ -1,4 +1,4 @@
-import { Comparing, firstParagraph, getRecordValues, joinHumanReadableList } from '@shattered-wilds/commons';
+import { Comparing, getRecordValues, joinHumanReadableList, Prose, prose } from '@shattered-wilds/commons';
 import {
 	CLASS_DEFINITIONS,
 	CLASS_FLAVORS,
@@ -44,11 +44,11 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 		onNavigateToCharacterSheets();
 	};
 
-	const getAttributeInfo = (attribute: StatType): { key: string; description: string } => {
+	const getAttributeInfo = (attribute: StatType): { key: string; description: Prose } => {
 		return { key: attribute.name, description: attribute.description };
 	};
 
-	const getRealmInfo = (realm: StatType): [StatTypeName, { key: string; description: string }[]] => {
+	const getRealmInfo = (realm: StatType): [StatTypeName, { key: string; description: Prose }[]] => {
 		return [realm.name, StatType.childrenOf(realm).map(getAttributeInfo)];
 	};
 
@@ -96,11 +96,13 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 		return {
 			key: def.name,
 			typicalUpbringings: joinHumanReadableList(typicalUpbringings),
-			description: [
-				`**Modifiers**: ${modifiersToString(def.modifiers)}`,
-				`**Size**: ${def.size}`,
-				`**Typical Upbringings**: ${typicalUpbringings.join(', ')}`,
-			].join('\n\n'),
+			description: prose`
+				**Modifiers**: ${modifiersToString(def.modifiers)}
+
+				**Size**: ${def.size}
+
+				**Typical Upbringings**: ${typicalUpbringings.join(', ')}
+			`,
 		};
 	});
 
@@ -109,7 +111,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 		.map(def => {
 			return {
 				key: def.name,
-				description: firstParagraph(def.description),
+				description: def.description.firstParagraph(),
 			};
 		});
 
@@ -122,7 +124,13 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 						<Column key={characterClass.key} idx={idx}>
 							<Bold>{characterClass.key}</Bold>
 							<div>
-								<RichText>{`**Role**: ${characterClass.role}\n\n**Flavor**: ${characterClass.flavor}`}</RichText>
+								<RichText>
+									{prose`
+										**Role**: ${characterClass.role}
+
+										**Flavor**: ${characterClass.flavor}
+									`}
+								</RichText>
 							</div>
 							<Bar />
 							<RichText>{characterClass.description}</RichText>
@@ -141,26 +149,32 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 	const steps = [
 		<div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', alignItems: 'center' }} key={1}>
 			<RichText>
-				Welcome, **Hero**, to **Shattered Wilds**, a work-in-progress base setting for a new **TTRPG** system based on
-				**D12** dice rolls. Heavily inspired by **D&D 5e**, accidentally similar to **Pathfinder 2e**, with some
-				elements of **Fate**, **D&D 3.5**, and some original ideas.
+				{prose`
+					Welcome, **Hero**, to **Shattered Wilds**, a work-in-progress base setting for a new **TTRPG** system based on
+					**D12** dice rolls. Heavily inspired by **D&D 5e**, accidentally similar to **Pathfinder 2e**, with some
+					elements of **Fate**, **D&D 3.5**, and some original ideas.
+				`}
 			</RichText>
 			<RichText>
-				In **Shattered Wilds**, the world is ever-shifting. Not fast enough that you could see - but within a few weeks
-				or months, routes between settlements could be lost; rivers could change course, mountains could start to emerge
-				or dwindle back into the ground; forests could wander, and trails could lead to new places and ruins that had
-				not been seen for ages. The only constants are the settlements, villages, towns, cities or any sufficient
-				congregation of people - those are stable and do not move. But the routes between them are always changing,
-				compasses are useless (always spinning seemingly at random), and maps become outdated quickly after they are
-				drawn.
+				{prose`
+					In **Shattered Wilds**, the world is ever-shifting. Not fast enough that you could see - but within a few weeks
+					or months, routes between settlements could be lost; rivers could change course, mountains could start to emerge
+					or dwindle back into the ground; forests could wander, and trails could lead to new places and ruins that had
+					not been seen for ages. The only constants are the settlements, villages, towns, cities or any sufficient
+					congregation of people - those are stable and do not move. But the routes between them are always changing,
+					compasses are useless (always spinning seemingly at random), and maps become outdated quickly after they are
+					drawn.
+				`}
 			</RichText>
 			<RichText>
-				Travel, therefore, is a risky proposition. The **Wilds**, when uncharted, are perilous, presenting harsh
-				conditions for the unprepared, and filled with dangerous creatures - both beasts and people - and of course, the
-				**Hollow**. Adventurers double as cartographers, and venture forth into the wild to establish new temporary
-				routes, to allow for bursts of commerce and passage for the common folk, at least for a brief period of time.
-				Some strong enough to withstand the **Wilds** choose to live by themselves; others form parties to explore and
-				learn more about the world.
+				{prose`
+					Travel, therefore, is a risky proposition. The **Wilds**, when uncharted, are perilous, presenting harsh
+					conditions for the unprepared, and filled with dangerous creatures - both beasts and people - and of course, the
+					**Hollow**. Adventurers double as cartographers, and venture forth into the wild to establish new temporary
+					routes, to allow for bursts of commerce and passage for the common folk, at least for a brief period of time.
+					Some strong enough to withstand the **Wilds** choose to live by themselves; others form parties to explore and
+					learn more about the world.
+				`}
 			</RichText>
 			<StepButton onClick={nextStep()} text='Venture the Wilds' />
 		</div>,
@@ -319,7 +333,11 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 				You chose <strong>{options['race']}</strong> as your race. Now choose your <strong>Upbringing</strong>:
 			</p>
 			<RichText>
-				{`While typical upbringings for **${options['race']}** are ${races.find(r => r.key === (options['race'] ?? Race.Human))!.typicalUpbringings},\n\nyou can pick any option according to your character's backstory.`}
+				{prose`
+					While typical upbringings for **${options['race']}** are ${races.find(r => r.key === (options['race'] ?? Race.Human))!.typicalUpbringings},
+
+					you can pick any option according to your character's backstory.
+				`}
 			</RichText>
 			<div style={{ height: '2rem' }} />
 			<Columns amount={3}>
@@ -337,7 +355,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 		<>
 			<p>Perfect! Here&apos;s your character summary:</p>
 			<div style={{ textAlign: 'center', margin: '2rem 0' }}>
-				<RichText>{`Level 0 [[${options['race']}]] ([[${options['upbringing']}]]) [[${options['class']}]]`}</RichText>
+				<RichText>{prose`Level 0 [[${options['race']}]] ([[${options['upbringing']}]]) [[${options['class']}]]`}</RichText>
 			</div>
 			<div>
 				Now you just have to name your character! You can always change it later:

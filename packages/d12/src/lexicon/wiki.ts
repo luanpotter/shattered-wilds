@@ -1,4 +1,4 @@
-import { Comparing, getEnumKeys, slugify } from '@shattered-wilds/commons';
+import { Comparing, getEnumKeys, Prose, prose, slugify } from '@shattered-wilds/commons';
 
 import { CONDITIONS, COVER_TYPES, LEXICON, UPBRINGING_DEFINITIONS } from '../generated/index.js';
 import {
@@ -36,7 +36,7 @@ export interface WikiDatum {
 	groupSlug: string;
 	globalDataKey: string;
 	title: string;
-	content: string;
+	content: Prose;
 	metadata: Array<WikiMetadata>;
 	[key: string]: unknown;
 }
@@ -52,7 +52,7 @@ const buildWiki = ({
 	slug: string;
 	group: WikiGroup;
 	title: string;
-	content: string;
+	content: Prose;
 	metadata?: Array<WikiMetadata | undefined>;
 	[key: string]: unknown;
 }): WikiDatum => {
@@ -114,7 +114,7 @@ const arcane = Object.values(PREDEFINED_ARCANE_SPELLS).map((def, idx) => {
 		group,
 		slug,
 		title: `${def.name}`,
-		content: `${def.description}`,
+		content: def.description,
 		order: idx,
 		metadata: [
 			WikiMetadataFrom.school(def.school),
@@ -172,7 +172,7 @@ const conditions = Object.values(CONDITIONS).map(def => {
 		group,
 		slug,
 		title: `${def.name}`,
-		content: `${def.description}`,
+		content: def.description,
 	});
 });
 
@@ -189,7 +189,7 @@ const consequences = Object.values(CONSEQUENCES).map(def => {
 		globalDataKey: 'consequences',
 		slug,
 		title: `${def.name}`,
-		content: `${def.description}`,
+		content: def.description,
 	});
 });
 
@@ -205,7 +205,7 @@ const covers = Object.values(COVER_TYPES).map(def => {
 		group,
 		slug,
 		title: `Passive Cover - ${def.type}`,
-		content: `${def.bonus.description} (${def.examples})`,
+		content: prose`${def.bonus.description} (${def.examples})`,
 		order: -def.bonus.value,
 	});
 });
@@ -256,7 +256,7 @@ export const equipment = Object.values(BASIC_EQUIPMENT).map(def => {
 		slug,
 		title: `${item.name}`,
 		url: `/wiki/${slug}/`,
-		content: item.description,
+		content: prose`${item.description}`,
 		metadata: [
 			{
 				metadataClass: MetadataClass.Type,
@@ -425,7 +425,7 @@ const schools = Object.values(ARCANE_SCHOOLS).map(def => {
 		slug,
 		title: `${def.name}`,
 		url: `/wiki/${slug}/`,
-		content: `${def.description}`,
+		content: def.description,
 	});
 });
 

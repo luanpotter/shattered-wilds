@@ -1,3 +1,4 @@
+import { Prose } from '@shattered-wilds/commons';
 import { METADATA_CLASSES, StatTypeName, WikiDatum } from '@shattered-wilds/d12';
 import React from 'react';
 
@@ -80,13 +81,13 @@ const renderExtraContent = (entry: WikiDatum) => {
 };
 
 interface AttributeExtraFields {
-	longDescription?: string;
+	longDescription?: Prose;
 	hierarchy?: string;
 	childHierarchy?: string;
 	parent?: string;
 	parentSlug?: string;
 	children?: StatTypeName[];
-	exampleUsages?: string[];
+	exampleUsages?: Prose[];
 }
 
 const renderStatExtraContent = (lexicon: WikiDatum & AttributeExtraFields) => {

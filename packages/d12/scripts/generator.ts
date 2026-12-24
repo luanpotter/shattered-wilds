@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'fs';
 import { join, basename } from 'path';
 import * as yaml from 'js-yaml';
-import { EnumFieldDescriptor, FieldDescriptor, StringFieldGenerator } from './fields';
+import { EnumFieldDescriptor, FieldDescriptor, ProseFieldGenerator } from './fields';
 import { filterInstanceOf } from '@shattered-wilds/commons';
 
 const DATA_DIR = join(import.meta.dirname, '../data');
@@ -37,9 +37,10 @@ interface DataTypeConfig {
 	fields: FieldDescriptor[];
 }
 
-/** Modules for shared types that are not defined alongside the data type's class. */
-const SHARED_TYPE_MODULES: Record<string, string> = {
-	Bonus: 'stats/value.js',
+/** Modules for shared imports that are not defined alongside the data type's class. */
+const SHARED_MODULES: Record<string, string> = {
+	Bonus: '../types/stats/value.js',
+	prose: '@shattered-wilds/commons',
 };
 
 /**
@@ -48,9 +49,9 @@ const SHARED_TYPE_MODULES: Record<string, string> = {
  */
 const generateImports = (config: DataTypeConfig): string => {
 	const names = [config.className, ...config.fields.map(f => f.import()).filter(item => item !== undefined)];
-	const byModule = Object.groupBy(new Set(names), name => SHARED_TYPE_MODULES[name] ?? config.module);
+	const byModule = Object.groupBy(new Set(names), name => SHARED_MODULES[name] ?? `../types/${config.module}`);
 	return Object.entries(byModule)
-		.map(([module, items = []]) => `import { ${items.join(', ')} } from '../types/${module}';`)
+		.map(([module, items = []]) => `import { ${items.join(', ')} } from '${module}';`)
 		.join('\n');
 };
 
@@ -109,13 +110,15 @@ export const generateLexicon = (): void => {
 		const slug = basename(file, '.md');
 		const content = readFileSync(join(DOCS_LEXICON_DIR, file), 'utf-8').trim();
 		// quoted because slugs might not be valid identifiers (e.g. Arcane_&_Divine)
-		return `\t${StringFieldGenerator.generate(JSON.stringify(slug), content)}`;
+		return `\t${ProseFieldGenerator.generate(JSON.stringify(slug), content)}`;
 	});
 
 	const output = `// AUTO-GENERATED FILE - DO NOT EDIT
 // Generated from docs/lexicon/**/*.md by scripts/generate-data.ts
 
-export const LEXICON: Record<string, string> = {
+import { Prose, prose } from '@shattered-wilds/commons';
+
+export const LEXICON: Record<string, Prose> = {
 ${entries.join(',\n')},
 };
 `;

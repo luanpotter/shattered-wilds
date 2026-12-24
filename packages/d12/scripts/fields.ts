@@ -13,21 +13,33 @@ const safeWrapStringValue = (value: string): string => {
 	return `${tick}${escapeTemplateString(String(value).trim())}${tick}`;
 };
 
-export const StringFieldGenerator = {
-	generate(name: string, value: unknown): string {
-		return `${name}: ${safeWrapStringValue(String(value))}`;
-	},
-};
-
 export class StringFieldDescriptor implements FieldDescriptor {
 	constructor(public name: string) {}
 
 	generate(value: unknown): string {
-		return StringFieldGenerator.generate(this.name, value);
+		return `${this.name}: ${safeWrapStringValue(String(value))}`;
 	}
 
 	import(): string | undefined {
 		return undefined;
+	}
+}
+
+export const ProseFieldGenerator = {
+	generate(name: string, value: unknown): string {
+		return `${name}: prose${safeWrapStringValue(String(value))}`;
+	},
+};
+
+export class ProseFieldDescriptor implements FieldDescriptor {
+	constructor(public name: string) {}
+
+	generate(value: unknown): string {
+		return ProseFieldGenerator.generate(this.name, value);
+	}
+
+	import(): string | undefined {
+		return 'prose';
 	}
 }
 
@@ -85,6 +97,7 @@ export class BonusFieldDescriptor implements FieldDescriptor {
 
 export const Fields = {
 	str: (name: string) => new StringFieldDescriptor(name),
+	prose: (name: string) => new ProseFieldDescriptor(name),
 	num: (name: string) => new NumberFieldDescriptor(name),
 	bool: (name: string) => new BooleanFieldDescriptor(name),
 	enumField: (name: string, enumName: string, { key = false }: { key: boolean }) =>

@@ -25,7 +25,6 @@ import Block from '../shared/Block';
 import { LabeledCheckbox } from '../shared/LabeledCheckbox';
 import LabeledDropdown from '../shared/LabeledDropdown';
 import LabeledInput from '../shared/LabeledInput';
-import { RichText } from '../shared/RichText';
 import { Tabs } from '../shared/Tabs';
 
 interface ActionsSectionProps {
@@ -198,7 +197,9 @@ const ActionsSectionInner: React.FC<ActionsSectionInnerProps> = ({ characterId, 
 				<div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
 					{actions.length === 0 && (
 						<div style={{ display: 'flex', justifyContent: 'center' }}>
-							<RichText>_No actions available. Select `Show All` to see all actions._</RichText>
+							<em>
+								No actions available. Select <code>Show All</code> to see all actions.
+							</em>
 						</div>
 					)}
 					{actions.map(action => {

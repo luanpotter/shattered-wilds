@@ -1,3 +1,4 @@
+import { Prose } from '@shattered-wilds/commons';
 import { Size } from './size.js';
 import { StatType } from '../stats/stat-type.js';
 import { Bonus } from '../stats/value.js';
@@ -22,9 +23,9 @@ export enum Upbringing {
 
 export class UpbringingDefinition {
 	name: Upbringing;
-	description: string;
+	description: Prose;
 
-	constructor({ name, description }: { name: Upbringing; description: string }) {
+	constructor({ name, description }: { name: Upbringing; description: Prose }) {
 		this.name = name;
 		this.description = description;
 	}

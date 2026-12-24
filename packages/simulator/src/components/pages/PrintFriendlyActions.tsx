@@ -1,4 +1,4 @@
-import { firstParagraph, getRecordValues } from '@shattered-wilds/commons';
+import { getRecordValues } from '@shattered-wilds/commons';
 import { ACTIONS, ActionType, PREDEFINED_ARCANE_SPELLS } from '@shattered-wilds/d12';
 
 import { Blocks, Bold, InfoBox, PrintRichText } from '../print/print-friendly-commons';
@@ -51,7 +51,7 @@ export const PrintFriendlyActions = () => {
 											<InfoBox key={trait}>{trait}</InfoBox>
 										))}
 									</div>
-									<PrintRichText>{firstParagraph(action.description)}</PrintRichText>
+									<PrintRichText>{action.description.firstParagraph()}</PrintRichText>
 								</div>
 							))}
 						</div>
@@ -84,7 +84,7 @@ export const PrintFriendlyActions = () => {
 											<InfoBox key={augmentation.type}>{augmentation.description}</InfoBox>
 										))}
 									</div>
-									<PrintRichText>{firstParagraph(spell.description)}</PrintRichText>
+									<PrintRichText>{spell.description.firstParagraph()}</PrintRichText>
 								</div>
 							))}
 						</div>

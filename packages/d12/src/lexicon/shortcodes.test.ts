@@ -6,7 +6,7 @@ import { WIKI } from './wiki.js';
 
 const shortcodes: Record<string, Shortcode> = createShortcodes(WIKI, {
 	item: (entry, metadata) => `${entry.slug}(${metadata.map(tag => tag.key.text).join()})`,
-	text: entry => entry.content,
+	text: entry => `${entry.content}`,
 	list: items => items.join('\n'),
 	classTable: ({ flavors, rows }) => {
 		const header = flavors.map(flavor => flavor.slug).join();
@@ -66,7 +66,7 @@ describe('shortcodes', () => {
 				return shortcodes[name]?.(...args) ?? null;
 			},
 		});
-		WIKI.forEach(e => processor.process(e.content));
+		WIKI.forEach(e => processor.process(`${e.content}`));
 		expect([...unknown]).toEqual([]);
 	});
 });

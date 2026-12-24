@@ -66,7 +66,7 @@ export class ResourceInput extends SectionInput {
 		super({
 			key,
 			label: RESOURCES[resource].shortName,
-			tooltip: RESOURCES[resource].description,
+			tooltip: `${RESOURCES[resource].description}`,
 		});
 		this.resource = resource;
 	}
