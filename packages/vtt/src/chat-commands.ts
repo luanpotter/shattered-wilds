@@ -55,7 +55,7 @@ function parseD12Command(command: string, chatData: Record<string, unknown>): bo
 			return false;
 		}
 
-		executeD12Roll(diceRoll);
+		void executeD12Roll(diceRoll); // reports its own errors
 		return true;
 	} catch (err) {
 		console.error('Failed to parse /d12 command:', err);

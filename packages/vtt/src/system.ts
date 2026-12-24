@@ -126,7 +126,7 @@ Foundry.Hooks.once('ready', () => {
 			if (actorId) {
 				const actor = getActorById(actorId);
 				if (actor?.sheet?.render) {
-					actor.sheet?.render(true);
+					void actor.sheet.render(true);
 					return; // do not call legacy sheet
 				}
 			}

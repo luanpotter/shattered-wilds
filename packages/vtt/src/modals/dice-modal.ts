@@ -268,6 +268,6 @@ export function createDiceRollModal(options: DiceRollModalOptions): DiceRollModa
 export class DiceRollModal {
 	static async open(options: DiceRollModalOptions): Promise<void> {
 		const modal = createDiceRollModal(options);
-		modal.render(true);
+		await modal.render(true);
 	}
 }

@@ -1,7 +1,7 @@
 import { getDialogV2Factory } from '../foundry-shim';
 
 export async function confirmAction({ title, message }: { title: string; message: string }): Promise<boolean> {
-	return new Promise(resolve => {
+	return new Promise((resolve, reject) => {
 		const DialogV2 = getDialogV2Factory();
 		const content = `<div><p>${message}</p></div>`;
 		const dialog = new DialogV2({
@@ -23,12 +23,12 @@ export async function confirmAction({ title, message }: { title: string; message
 			],
 			close: () => resolve(false),
 		});
-		dialog.render(true);
+		dialog.render(true).catch(reject);
 	});
 }
 
 export async function promptText({ title, label }: { title: string; label: string }): Promise<string | null> {
-	return new Promise(resolve => {
+	return new Promise((resolve, reject) => {
 		const DialogV2 = getDialogV2Factory();
 		const content = `<form><div class="form-group"><label>${label}</label><input type="text" name="text" autofocus /></div></form>`;
 		const dialog = new DialogV2({
@@ -56,6 +56,6 @@ export async function promptText({ title, label }: { title: string; label: strin
 				{ label: 'Cancel', action: 'cancel', callback: () => resolve(null) },
 			],
 		});
-		dialog.render(true);
+		dialog.render(true).catch(reject);
 	});
 }

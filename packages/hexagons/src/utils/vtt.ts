@@ -1,7 +1,7 @@
 import { FederatedPointerEvent } from 'pixi.js';
 
 export const rerenderSceneControls = (): void => {
-	ui.controls?.render({ force: true });
+	void ui.controls?.render({ force: true });
 };
 
 export const isHexGrid = (): boolean => {

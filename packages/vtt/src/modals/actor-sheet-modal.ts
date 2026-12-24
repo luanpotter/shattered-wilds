@@ -246,8 +246,10 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				// Sync resources to actor system data for token bars
 				await syncResourcesToSystemData(actor, characterSheet);
 
-				// Sync conditions to token status effects
-				syncConditionsToTokens(actor, characterSheet);
+				// Sync conditions to token status effects; the sheet does not need to wait for it, nor break if it fails
+				syncConditionsToTokens(actor, characterSheet).catch(err => {
+					console.warn('Failed to sync conditions to tokens:', err);
+				});
 
 				// Prepare resources data for template
 				Object.values(Resource).forEach(resource => {
@@ -869,7 +871,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 				await importActorPropsFromShareString(actor);
 				// Re-render the sheet to show updated data
-				this.render(false);
+				await this.render(false);
 			});
 		}
 		const exportBtn = root.querySelector('[data-action="sw-export"]') as HTMLButtonElement | null;
@@ -1286,7 +1288,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				this.#actionsUIState.activeTab = tabKey;
 
 				// Re-render to update content (preserve main tab state)
-				this.render(false);
+				void this.render(false);
 			});
 		});
 
@@ -1296,7 +1298,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			showAllCheckbox.addEventListener('change', () => {
 				this.#actionsUIState.showAll = showAllCheckbox.checked;
 				// Re-render to update filtered actions
-				this.render(false);
+				void this.render(false);
 			});
 		}
 
@@ -1424,7 +1426,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				}
 
 				// Re-render to update content
-				this.render(false);
+				void this.render(false);
 			});
 		});
 
@@ -1435,7 +1437,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		arcaneSchoolSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				this.#arcaneUIState.selectedSchoolIndex = parseInt(select.value);
-				this.render(false);
+				void this.render(false);
 			});
 		});
 
@@ -1445,7 +1447,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		arcaneAttackOptionSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				this.#arcaneUIState.selectedAttackOptionIndex = parseInt(select.value);
-				this.render(false);
+				void this.render(false);
 			});
 		});
 
@@ -1458,7 +1460,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				this.#arcaneUIState.selectedCastingTimeIndex = newIndex;
 				// Reset focus cost index when casting time changes (available options may have changed)
 				this.#arcaneUIState.selectedFocusCostIndex = 0;
-				this.render(false);
+				void this.render(false);
 			});
 		});
 
@@ -1468,7 +1470,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		arcaneFocusCostSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				this.#arcaneUIState.selectedFocusCostIndex = parseInt(select.value);
-				this.render(false);
+				void this.render(false);
 			});
 		});
 
@@ -1477,7 +1479,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			input.addEventListener('change', () => {
 				const value = parseInt(input.value);
 				this.#arcaneUIState.selectedRange = Distance.of(value);
-				this.render(false);
+				void this.render(false);
 			});
 		});
 
@@ -1487,7 +1489,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		arcaneSomaticSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				this.#arcaneUIState.selectedSomaticComponentIndex = parseInt(select.value);
-				this.render(false);
+				void this.render(false);
 			});
 		});
 
@@ -1497,7 +1499,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		arcaneVerbalSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				this.#arcaneUIState.selectedVerbalComponentIndex = parseInt(select.value);
-				this.render(false);
+				void this.render(false);
 			});
 		});
 
@@ -1507,7 +1509,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		arcaneFocalSelects.forEach(select => {
 			select.addEventListener('change', () => {
 				this.#arcaneUIState.selectedFocalComponentIndex = parseInt(select.value);
-				this.render(false);
+				void this.render(false);
 			});
 		});
 
@@ -1525,7 +1527,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 						this.#arcaneUIState.spellAugmentationValues[actionSlug] = {};
 					}
 					this.#arcaneUIState.spellAugmentationValues[actionSlug]![parameterKey] = parseInt(input.value) || 0;
-					this.render(false);
+					void this.render(false);
 				}
 			});
 		});

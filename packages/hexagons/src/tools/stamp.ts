@@ -125,7 +125,7 @@ class HexStampTool {
 						lastIcon = icon;
 						recordEmojiUsage(icon);
 						await this.createIconDrawing(center, vertices, icon);
-						dialog.close();
+						await dialog.close();
 					},
 				},
 				{

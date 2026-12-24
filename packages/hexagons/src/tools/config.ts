@@ -7,7 +7,7 @@ export const ConfigModal = {
 		const lineColor = HexagonsSettings.get('lineColor');
 		const fillColor = HexagonsSettings.get('fillColor');
 		const lineWidth = HexagonsSettings.get('lineWidth');
-		new foundry.applications.api.DialogV2({
+		void new foundry.applications.api.DialogV2({
 			window: {
 				title: 'Hexagons Configuration',
 				icon: 'fas fa-gear',

@@ -41,7 +41,7 @@ export const addConsequenceModal = async (
 
 	const Dialog = getDialogV2Factory();
 
-	const result = await new Promise<{ consequence?: string; rank?: number }>(resolve => {
+	const result = await new Promise<{ consequence?: string; rank?: number }>((resolve, reject) => {
 		const dialogOptions = {
 			window: { title: 'Add Consequence' },
 			content,
@@ -73,7 +73,7 @@ export const addConsequenceModal = async (
 		};
 
 		const dialog = new Dialog(dialogOptions);
-		dialog.render(true);
+		dialog.render(true).catch(reject);
 
 		// Setup dynamic behavior after a short delay to ensure DOM is ready
 		setTimeout(() => {

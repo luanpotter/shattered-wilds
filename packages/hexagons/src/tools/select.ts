@@ -168,7 +168,7 @@ class HexSelectTool {
 						x: latticeInfo.origin.x + offsetX,
 						y: latticeInfo.origin.y + offsetY,
 					};
-					drawing.update(newOrigin);
+					void drawing.update(newOrigin);
 				} else {
 					// Icon: move center to center of nearest hex
 					const center = vertices.reduce((acc, v) => ({ x: acc.x + v.x, y: acc.y + v.y }), { x: 0, y: 0 });
@@ -179,7 +179,7 @@ class HexSelectTool {
 						x: center.x / vertices.length - width / 2,
 						y: center.y / vertices.length - height / 2,
 					};
-					drawing.update(newOrigin);
+					void drawing.update(newOrigin);
 				}
 			}
 		}

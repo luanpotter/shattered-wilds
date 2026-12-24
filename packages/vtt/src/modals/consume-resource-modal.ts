@@ -108,7 +108,7 @@ class ConsumeResourceModalImpl extends HandlebarsAppBase {
 		const confirmBtn = element.querySelector('[data-action="confirm"]') as HTMLButtonElement;
 		if (confirmBtn) {
 			confirmBtn.addEventListener('click', () => {
-				this.handleConfirm();
+				void this.handleConfirm(); // reports its own errors
 			});
 		}
 	}
@@ -123,7 +123,7 @@ class ConsumeResourceModalImpl extends HandlebarsAppBase {
 		this.adjustedCosts[index]!.adjustedAmount = newAmount;
 
 		// Re-render to update the display
-		this.render(false);
+		void this.render(false);
 	}
 
 	private async handleConfirm(): Promise<void> {

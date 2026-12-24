@@ -5,6 +5,7 @@ ignorePatterns = ["_site/"]
 
 # The recommended JavaScript and TypeScript rules are on by default, so only the additional rules are listed here.
 [lint.rules]
+"@typescript-eslint/no-floating-promises" = "error"
 "@typescript-eslint/no-require-imports" = "error"
 
 [[lint.overrides]]

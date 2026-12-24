@@ -188,7 +188,7 @@ export class TaskRunner {
 		}
 
 		const build = runScript('build');
-		build.then(onBuilt);
+		void build.then(onBuilt);
 
 		if ((alwaysAfterBuild || checkAfterBuild) && !(await build)) {
 			this.settleTask(task);
