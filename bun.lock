@@ -13,9 +13,6 @@
     "packages/commons": {
       "name": "@shattered-wilds/commons",
       "version": "0.1.0",
-      "dependencies": {
-        "type-comparator": "^0.2.10",
-      },
       "devDependencies": {
         "typescript": "^7.1.2",
         "vitest": "^5.1.2",
@@ -26,7 +23,6 @@
       "version": "0.1.0",
       "dependencies": {
         "@shattered-wilds/commons": "workspace:*",
-        "type-comparator": "^0.2.10",
       },
       "devDependencies": {
         "js-yaml": "^5.6.1",
@@ -76,7 +72,6 @@
         "@shattered-wilds/commons": "workspace:*",
         "@shattered-wilds/d12": "workspace:*",
         "simpledotcss": "^2.3.8",
-        "type-comparator": "^0.2.10",
       },
       "devDependencies": {
         "@11ty/eleventy": "^3.2.0",
@@ -1131,8 +1126,6 @@
     "trough": ["trough@2.2.0", "", {}, "sha512-tmMpK00BjZiUyVyvrBK7knerNgmgvcV/KLVyuma/SC+TQN167GrMRciANTz09+k3zW8L8t60jWO1GpfkZdjTaw=="],
 
     "type-check": ["type-check@0.4.0", "", { "dependencies": { "prelude-ls": "^1.2.1" } }, "sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew=="],
-
-    "type-comparator": ["type-comparator@0.2.10", "", {}, "sha512-XpvFRAn5soNMb/HLG1suuk4lsN8CLVHK3o/xcuZBDQR8p9ObfvJp7IyST7WtTIpYL5JDJO2IYwhsOf/+OgQKlw=="],
 
     "typescript": ["typescript@7.1.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.1.2", "@typescript/typescript-android-arm64": "7.1.2", "@typescript/typescript-darwin-arm64": "7.1.2", "@typescript/typescript-darwin-x64": "7.1.2", "@typescript/typescript-freebsd-arm64": "7.1.2", "@typescript/typescript-freebsd-x64": "7.1.2", "@typescript/typescript-linux-arm": "7.1.2", "@typescript/typescript-linux-arm64": "7.1.2", "@typescript/typescript-linux-loong64": "7.1.2", "@typescript/typescript-linux-mips64el": "7.1.2", "@typescript/typescript-linux-ppc64": "7.1.2", "@typescript/typescript-linux-riscv64": "7.1.2", "@typescript/typescript-linux-s390x": "7.1.2", "@typescript/typescript-linux-x64": "7.1.2", "@typescript/typescript-netbsd-arm64": "7.1.2", "@typescript/typescript-netbsd-x64": "7.1.2", "@typescript/typescript-openbsd-arm64": "7.1.2", "@typescript/typescript-openbsd-x64": "7.1.2", "@typescript/typescript-sunos-x64": "7.1.2", "@typescript/typescript-win32-arm64": "7.1.2", "@typescript/typescript-win32-x64": "7.1.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog=="],
 

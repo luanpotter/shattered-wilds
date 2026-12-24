@@ -1,10 +1,9 @@
-import { map, asc } from 'type-comparator';
 import { AppliedCircumstance } from '../../character/circumstances.js';
 import { CharacterSheet } from '../../character/character-sheet.js';
 import { Condition } from '../../core/conditions.js';
 import { Consequence } from '../../core/consequences.js';
 import { Resource, ResourceValue } from '../../stats/resources.js';
-import { mapEnumToRecord } from '@shattered-wilds/commons';
+import { Comparing, mapEnumToRecord } from '@shattered-wilds/commons';
 
 export type CharacterCondition = {
 	condition: Condition;
@@ -46,11 +45,11 @@ export class CircumstancesSection {
 		const resources = mapEnumToRecord(Resource, resource => currentResources.get(statTree, resource));
 
 		const conditions = characterSheet.circumstances.conditions
-			.sort(map(c => c.name, asc))
+			.sort(Comparing.asc(c => c.name))
 			.map(c => ({ condition: c.name, rank: c.rank }));
 
 		const consequences = characterSheet.circumstances.consequences
-			.sort(map(c => c.name, asc))
+			.sort(Comparing.asc(c => c.name))
 			.map(c => ({ consequence: c.name, rank: c.rank }));
 
 		const otherCircumstances = characterSheet.circumstances.otherCircumstances;

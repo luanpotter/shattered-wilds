@@ -1,4 +1,4 @@
-import { queue, map, asc } from 'type-comparator';
+import { Comparing } from '@shattered-wilds/commons';
 import { MarkdownPreProcessor } from '@shattered-wilds/d12';
 import { renderClassTable } from './classTable.js';
 
@@ -69,7 +69,7 @@ export class TextProcessor {
 		const items = Object.values(this.wiki)
 			.filter(e => e.group === group)
 			.filter(filter)
-			.sort(queue(sortKeys.map(sortKey => map(e => e[sortKey], asc))))
+			.sort(Comparing.by(...sortKeys.map(sortKey => Comparing.asc(e => e[sortKey]))))
 			.map(e => this.renderEntry('item', e, excludedTags));
 		return `<ul>${items.map(e => `<li>${e}</li>`).join('')}</ul>`;
 	};

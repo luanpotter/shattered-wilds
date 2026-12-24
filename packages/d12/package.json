@@ -30,8 +30,7 @@
 		"clean": "rm -rf build/ dist/ node_modules/"
 	},
 	"dependencies": {
-		"@shattered-wilds/commons": "workspace:*",
-		"type-comparator": "^0.2.10"
+		"@shattered-wilds/commons": "workspace:*"
 	},
 	"devDependencies": {
 		"js-yaml": "^5.6.1",

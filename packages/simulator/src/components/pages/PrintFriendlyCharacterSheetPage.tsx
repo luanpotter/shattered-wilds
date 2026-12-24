@@ -1,3 +1,4 @@
+import { Comparing } from '@shattered-wilds/commons';
 import {
 	ArcaneSection,
 	ArcaneSectionDefaults,
@@ -5,11 +6,9 @@ import {
 	DerivedStatType,
 	DivineSection,
 	Exhaustion,
-	FeatInfo,
 	FeatsSection,
 	StatType,
 } from '@shattered-wilds/d12';
-import { asc, map } from 'type-comparator';
 
 import { useStore } from '../../store';
 import { Blocks, Bold, PartialComponent, PrintRichText, ValueBox } from '../print/print-friendly-commons';
@@ -53,7 +52,7 @@ export const CharacterSheetPrintContent = ({ characterId, sheet }: { characterId
 		.map(f => f.info)
 		.filter(info => info != null)
 		.filter(info => !info.feat.hideForPrint)
-		.sort(map((info: FeatInfo<void>) => (info.feat.isGeneral ? 0 : 1), asc));
+		.sort(Comparing.desc(info => info.feat.isGeneral));
 
 	const arcaneSection = maybeCreateArcaneSection({ characterId, sheet });
 	const divineSection = DivineSection.create({ characterId, characterSheet: sheet });

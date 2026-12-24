@@ -29,7 +29,6 @@
 	"dependencies": {
 		"@shattered-wilds/commons": "workspace:*",
 		"@shattered-wilds/d12": "workspace:*",
-		"simpledotcss": "^2.3.8",
-		"type-comparator": "^0.2.10"
+		"simpledotcss": "^2.3.8"
 	}
 }

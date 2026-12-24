@@ -1,4 +1,4 @@
-import { firstParagraph, getRecordValues, joinHumanReadableList } from '@shattered-wilds/commons';
+import { Comparing, firstParagraph, getRecordValues, joinHumanReadableList } from '@shattered-wilds/commons';
 import {
 	CLASS_DEFINITIONS,
 	CLASS_FLAVORS,
@@ -14,7 +14,6 @@ import {
 } from '@shattered-wilds/d12';
 import React, { useState } from 'react';
 import { FaArrowLeft } from 'react-icons/fa';
-import { map, desc } from 'type-comparator';
 
 import CritsImage from '../../assets/crits.svg';
 import { useStore } from '../../store';
@@ -106,7 +105,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 	});
 
 	const upbringings = getRecordValues(UPBRINGING_DEFINITIONS)
-		.sort(map(c => c.name, desc))
+		.sort(Comparing.desc(c => c.name))
 		.map(def => {
 			return {
 				key: def.name,

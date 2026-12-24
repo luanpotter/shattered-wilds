@@ -28,9 +28,6 @@
     "check:fix": "bun run lint:fix && bun run type-check && bun run test && bun run prettier:fix",
     "clean": "rm -rf build/ dist/ node_modules/"
   },
-  "dependencies": {
-    "type-comparator": "^0.2.10"
-  },
   "devDependencies": {
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"

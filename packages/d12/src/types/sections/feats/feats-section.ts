@@ -1,4 +1,4 @@
-import * as TypeComparator from 'type-comparator';
+import { Comparing } from '@shattered-wilds/commons';
 import { FeatDefinition, FeatInfo, FEATS, FeatSlot, FeatType } from '../../core/feats.js';
 import { CharacterSheet } from '../../character/character-sheet.js';
 
@@ -97,11 +97,6 @@ export class FeatsSection {
 	}
 
 	availableFeatsForSlot(slot: FeatSlot, sheet: CharacterSheet): FeatDefinition<string | void>[] {
-		const comparator = TypeComparator.queue([
-			TypeComparator.map((x: FeatDefinition<string | void>) => x.level, TypeComparator.desc),
-			TypeComparator.map((x: FeatDefinition<string | void>) => x.type === FeatType.Major, TypeComparator.desc),
-			TypeComparator.map((x: FeatDefinition<string | void>) => (x.isGeneral ? 1 : 0), TypeComparator.asc),
-		]);
 		return (
 			Object.values(FEATS)
 				// fits the slot
@@ -110,7 +105,13 @@ export class FeatsSection {
 				.filter(feat => sheet.fitsFeat(feat))
 				// not already slotted
 				.filter(feat => feat.parameter || !this.hasFeat(feat))
-				.sort(comparator)
+				.sort(
+					Comparing.by(
+						Comparing.desc(feat => feat.level),
+						Comparing.desc(feat => feat.type === FeatType.Major),
+						Comparing.asc(feat => feat.isGeneral),
+					),
+				)
 		);
 	}
 

@@ -1,3 +1,4 @@
+import { Comparing } from '@shattered-wilds/commons';
 import { CharacterSheet, CheckFactory, Resource } from '@shattered-wilds/d12';
 import React, { useCallback, useMemo, useState } from 'react';
 import { FaBackward, FaDice, FaForward, FaPlay, FaStop } from 'react-icons/fa6';
@@ -89,7 +90,7 @@ export const TurnTrackerModal: React.FC<TurnTrackerModalProps> = ({ encounterId 
 			// Sort by initiative descending, pick first character as current
 			const sorted = Object.entries(initiatives)
 				.filter(([, init]) => init !== null)
-				.sort((a, b) => b[1]! - a[1]!);
+				.sort(Comparing.desc(([, init]) => init, Comparing.nullsLast()));
 			const firstCharacterId = sorted.length > 0 ? sorted[0][0] : undefined;
 
 			const newTracker: TurnTracker = {
