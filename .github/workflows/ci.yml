@@ -1,8 +1,7 @@
 name: CI
 
 on:
-  push:
-    branches: [ master ]
+  # NOTE: Pushes to master are already covered by pages.yml
   pull_request:
     branches: [ master ]
 
