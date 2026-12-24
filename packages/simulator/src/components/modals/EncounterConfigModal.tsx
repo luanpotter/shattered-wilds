@@ -1,5 +1,5 @@
 import { HexCoord } from '@shattered-wilds/commons';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { FaTrash } from 'react-icons/fa';
 
 import { useEncounters } from '../../hooks/useEncounters';
@@ -19,15 +19,7 @@ export const EncounterConfigModal: React.FC<EncounterConfigModalProps> = ({ enco
 	const { updateEncounter, findEncounter } = useEncounters();
 	const encounter = findEncounter(encounterId);
 
-	const [name, setName] = useState(encounter?.name ?? '');
 	const [confirmDeleteDrawingType, setConfirmDeleteDrawingType] = useState<Drawing['type'] | null>(null);
-
-	// Sync local name state if encounter name changes externally
-	useEffect(() => {
-		if (encounter) {
-			setName(encounter.name);
-		}
-	}, [encounter]);
 
 	if (!encounter) {
 		return <div>Encounter not found</div>;
@@ -39,11 +31,6 @@ export const EncounterConfigModal: React.FC<EncounterConfigModalProps> = ({ enco
 		.filter((c): c is NonNullable<typeof c> => c !== undefined);
 
 	const availableCharacters = characters.filter(c => !encounter.characterPositions[c.id]);
-
-	const handleNameChange = (newName: string) => {
-		setName(newName);
-		updateEncounter({ ...encounter, name: newName });
-	};
 
 	const handleRemoveCharacter = (characterId: string) => {
 		const newPositions = { ...encounter.characterPositions };
@@ -69,8 +56,8 @@ export const EncounterConfigModal: React.FC<EncounterConfigModalProps> = ({ enco
 				<span style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Encounter Name</span>
 				<input
 					type='text'
-					value={name}
-					onChange={e => handleNameChange(e.target.value)}
+					value={encounter.name}
+					onChange={e => updateEncounter({ ...encounter, name: e.target.value })}
 					style={{
 						width: '100%',
 						padding: '0.5rem',

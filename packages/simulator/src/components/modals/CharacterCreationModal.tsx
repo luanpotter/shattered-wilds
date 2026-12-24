@@ -1,5 +1,5 @@
 import { HexCoord } from '@shattered-wilds/commons';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 
 import { useStore } from '../../store';
 import { findNextCharacterNumber } from '../../utils';
@@ -13,13 +13,7 @@ interface CharacterCreationModalProps {
 export const CharacterCreationModal: React.FC<CharacterCreationModalProps> = ({ hexPosition, onClose }) => {
 	const addCharacter = useStore(state => state.addCharacter);
 	const characters = useStore(state => state.characters);
-	const [characterName, setCharacterName] = useState('');
-
-	// Set default name on mount - use utility function to find next available number
-	useEffect(() => {
-		const nextNumber = findNextCharacterNumber(characters);
-		setCharacterName(`Character ${nextNumber}`);
-	}, [characters]);
+	const [characterName, setCharacterName] = useState(() => `Character ${findNextCharacterNumber(characters)}`);
 
 	const handleCreateCharacter = () => {
 		if (characterName.trim()) {
