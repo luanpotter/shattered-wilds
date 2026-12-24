@@ -14,11 +14,7 @@ The first major decision in picking your **Class** is whether you will be a **Wa
 
 There are 9 Warrior classes, which are divided in a `3x3` matrix of **Roles** and **Flavors**. Each **Role** will define a **Core Major Feat** while each **Flavor** will define a **Core Minor Feat**. On top of that, they will each define their own track of future **Feats** to be picked from. Starting at Level 2, a character's **Class Feats** list will include all options from both their **Role** or **Flavor** tracks.
 
-| Role / Flavor | Martial     | Survivalist     | Scoundrel        |
-|---------------|-------------|-----------------|------------------|
-| Melee (STR)   | [[Fighter]] | [[Berserker]]   | [[Swashbuckler]] |
-| Ranged (DEX)  | [[Marksman]]| [[Hunter]]      | [[Rogue]]        |
-| Tank (CON)    | [[Guardian]]| [[Barbarian]]   | [[Scout]]        |
+{% class_table "Warrior" %}
 
 The **Role** will also define your **Primary Attribute** ([[STR]], [[DEX]] or [[CON]]) for the **Core Class Modifier**.
 
@@ -80,11 +76,7 @@ The **Role** will also define your **Primary Attribute** ([[STR]], [[DEX]] or [[
 
 There are a total of 12 **Caster** classes, which are divided in a 3x4 matrix depending on their **Role** (**Primary Attribute** and source of their powers) and **Flavor** (manifestation of that power).
 
-| Role / Flavor  | Arcanist     | Mechanist     | Naturalist     | Musicist        |
-|----------------|--------------|---------------|----------------|-----------------|
-| Erudite (INT)  | [[Wizard]]   | [[Engineer]]  | [[Alchemist]]  | [[Storyteller]] |
-| Intuitive (WIS)| [[Mage]]     | [[Artificer]] | [[Druid]]      | [[Minstrel]]    |
-| Innate (CHA)   | [[Sorcerer]] | [[Machinist]] | [[Shaman]]     | [[Bard]]        |
+{% class_table "Caster" %}
 
 The **Core Major Feat** for all **Casters** is:
 
@@ -161,11 +153,7 @@ Unlike the **Arcane**, the **Divine** is a much softer magical system, by which 
 
 There are a total of 9 **Mystic** classes, which are divided in a 3x3 matrix depending on their **Role** (which determines their **Primary Attribute**) and **Flavor** (wether they purely dedicate to their channeling or have some mixed martial characteristics).
 
-| Role / Flavor | Devout       | Mixed         | Crusader    |
-|---------------|--------------|---------------|-------------|
-| Disciple (DIV)| [[Cleric]]   | [[Warlock]]   | [[Paladin]] |
-| Adept (FOW)   | [[Sage]]     | [[Monk]]      | [[Ranger]]  |
-| Inspired (LCK)| [[Wanderer]] | [[Wayfarer]]  | [[Warden]]  |
+{% class_table "Mystic" %}
 
 The realm of the **Divine** can produce effects much different than that of the **Arcane**, such as:
 

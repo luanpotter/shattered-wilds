@@ -135,6 +135,9 @@ export const WikiMetadataFrom = {
 			if (source in CLASS_ROLES) {
 				return roleOrFlavorSlug(CLASS_ROLES[source as ClassRole]);
 			}
+			if (source in CLASS_REALMS) {
+				return slugify(source);
+			}
 			if (source === 'General') {
 				return 'Feat';
 			}

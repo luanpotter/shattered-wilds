@@ -1,5 +1,6 @@
 import { queue, map, asc } from 'type-comparator';
 import { MarkdownPreProcessor } from '@shattered-wilds/d12';
+import { renderClassTable } from './classTable.js';
 
 export class TextProcessor {
 	constructor(wiki) {
@@ -34,6 +35,7 @@ export class TextProcessor {
 				const order = ['level', 'isNotCore'];
 				return this.renderListWithSortAndFilter('Feat', order, filterFeat, ['Source']);
 			},
+			class_table: renderClassTable,
 		};
 
 		this.mdPreProcessor = new MarkdownPreProcessor({

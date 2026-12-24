@@ -1,0 +1,42 @@
+---js
+{
+    permalink: "/{{ pagination.items[0].url }}/index.html",
+    pagination: {
+        data: "realms",
+        alias: "lexicon",
+        size: 1,
+    }
+}
+---
+
+{% include 'wiki-header.liquid' %}
+
+{{ lexicon.content | mdb }}
+
+<h2>Classes</h2>
+
+{% class_table lexicon.name %}
+
+<h2>Roles</h2>
+
+{% assign realmRoles = roles | where: "realm", lexicon.name | sort: "order" %}
+<ul>
+{% for role in realmRoles %}
+  <li>{% item role.slug, "Realm" %}</li>
+{% endfor %}
+</ul>
+
+<h2>Flavors</h2>
+
+{% assign realmFlavors = flavors | where: "realm", lexicon.name | sort: "order" %}
+<ul>
+{% for flavor in realmFlavors %}
+  <li>{% item flavor.slug, "Realm" %}</li>
+{% endfor %}
+</ul>
+
+{% if lexicon.hasFeats %}
+<h2>Feats</h2>
+
+{% list_feats_for_source lexicon.name %}
+{% endif %}

@@ -311,7 +311,7 @@ const feats = Object.values(FEATS).map(feat => {
 	});
 });
 
-const flavors = Object.values(CLASS_FLAVORS).map(def => {
+const flavors = Object.values(CLASS_FLAVORS).map((def, idx) => {
 	const title = `${def.name} ${def.realm}`;
 	const slug = slugify(title);
 
@@ -328,6 +328,7 @@ const flavors = Object.values(CLASS_FLAVORS).map(def => {
 		url: `/wiki/${slug}/`,
 		content: def.description,
 		metadata: [WikiMetadataFrom.realm(def.realm)],
+		order: idx,
 
 		// other parameters
 		name: def.name,
@@ -348,9 +349,17 @@ const realms = Object.values(CLASS_REALMS).map(def => {
 		slug,
 		title: def.name,
 		content: def.description,
+		metadata: [
+			{
+				metadataClass: MetadataClass.Type,
+				key: { text: 'Realm' },
+				value: { text: def.realm.name, slug: slugify(def.realm.name) },
+			},
+		],
 
 		// other parameters
 		name: def.name,
+		hasFeats: Object.values(FEATS).some(feat => feat.sources.includes(def.name)),
 	});
 });
 
@@ -377,7 +386,7 @@ const resources = Object.values(RESOURCES).map(resource => {
 	});
 });
 
-const roles = Object.values(CLASS_ROLES).map(def => {
+const roles = Object.values(CLASS_ROLES).map((def, idx) => {
 	const title = `${def.name} ${def.realm}`;
 	const slug = slugify(title);
 
@@ -394,6 +403,7 @@ const roles = Object.values(CLASS_ROLES).map(def => {
 		url: `/wiki/${slug}/`,
 		content: def.description,
 		metadata: [WikiMetadataFrom.realm(def.realm), WikiMetadataFrom.attribute(def.primaryAttribute)],
+		order: idx,
 
 		// other parameters
 		name: def.name,
