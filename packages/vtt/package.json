@@ -5,7 +5,7 @@
 	"description": "Shattered Wilds Foundry VTT v13 system",
 	"type": "module",
 	"scripts": {
-		"build": "bun run clean && tsc --project tsconfig.json && bun run build:pack",
+		"build": "rm -rf build/ dist/ && tsc --project tsconfig.json && bun run build:pack",
 		"build:pack": "bun scripts/build.ts",
 		"lint": "eslint . --ext .ts,.tsx,.js,.cjs,.html --config ../../eslint.config.ts --max-warnings 0",
 		"lint:fix": "eslint . --ext .ts,.tsx,.js,.cjs,.html --fix --config ../../eslint.config.ts --max-warnings 0",
@@ -21,6 +21,6 @@
 		"@shattered-wilds/d12": "workspace:*"
 	},
 	"devDependencies": {
-		"typescript": "~5.7.2"
+		"typescript": "^5.9.3"
 	}
 }

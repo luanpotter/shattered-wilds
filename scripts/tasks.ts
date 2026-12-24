@@ -17,17 +17,17 @@ const MAX_PROCESSES = Math.min(6, Math.max(2, Math.floor(availableParallelism() 
 interface Project {
 	/** Projects that must be built before anything else can run. */
 	dependsOn: string[];
-	/** Whether the build changes files that the checks read (generated sources, or `clean`), so they cannot overlap. */
+	/** Whether the build changes files that the checks read (i.e. generated sources), so they cannot overlap. */
 	checkAfterBuild: boolean;
 }
 
 const PROJECTS: Record<string, Project> = {
 	commons: { dependsOn: [], checkAfterBuild: false },
 	d12: { dependsOn: ['commons'], checkAfterBuild: true },
-	hexagons: { dependsOn: ['commons'], checkAfterBuild: true },
+	hexagons: { dependsOn: ['commons'], checkAfterBuild: false },
 	simulator: { dependsOn: ['commons', 'd12'], checkAfterBuild: false },
 	site: { dependsOn: ['commons', 'd12'], checkAfterBuild: false },
-	vtt: { dependsOn: ['commons', 'd12'], checkAfterBuild: true },
+	vtt: { dependsOn: ['commons', 'd12'], checkAfterBuild: false },
 };
 
 export const PROJECT_NAMES = Object.keys(PROJECTS);
