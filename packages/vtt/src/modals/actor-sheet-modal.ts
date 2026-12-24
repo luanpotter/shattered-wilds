@@ -58,8 +58,7 @@ import {
 } from '../helpers/resources.js';
 import { prepareInputForTemplate } from '../input-renderer.js';
 import { configureDefaultTokenBars } from '../token-bars.js';
-import { addConditionModal } from './condition-modal.js';
-import { addConsequenceModal } from './consequence-modal.js';
+import { addCircumstanceModal } from './circumstance-modal.js';
 import { ConsumeResourceModal } from './consume-resource-modal.js';
 import { prepareEquipmentDisplayData } from './equipment-display-data.js';
 import { EquipmentEditorModal } from './equipment-editor-modal.js';
@@ -1807,18 +1806,17 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			const characterSheet = CharacterSheet.from(currentProps);
 			const circumstancesSection = CircumstancesSection.create({ characterSheet });
 
-			const existingConditions = new Set(circumstancesSection.conditions.map(c => c.condition));
-
-			const result = await addConditionModal(existingConditions);
-			if (!result?.condition) {
+			const added = await addCircumstanceModal({
+				type: 'Condition',
+				definitions: CONDITIONS,
+				existing: circumstancesSection.conditions.map(c => c.condition),
+			});
+			if (!added) {
 				return;
 			}
 
-			const conditionKey = result.condition as Condition;
-			const conditionDef = CONDITIONS[conditionKey];
-			const rank = conditionDef.ranked ? Math.max(1, result.rank ?? 1) : 0;
-
-			const newConditions = [...circumstancesSection.conditions, { condition: conditionKey, rank }];
+			const { name, rank } = added;
+			const newConditions = [...circumstancesSection.conditions, { condition: name, rank }];
 
 			const updatedProps = {
 				...currentProps,
@@ -1829,7 +1827,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 			await updateActorProps(actor, updatedProps);
 
-			showNotification('info', `Added: ${conditionKey}${rank > 0 ? ` (Rank ${rank})` : ''}`);
+			showNotification('info', `Added: ${name}${rank > 0 ? ` (Rank ${rank})` : ''}`);
 		} catch (err) {
 			console.error('Failed to add condition:', err);
 			showNotification('error', 'Failed to add condition');
@@ -1925,19 +1923,17 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			const characterSheet = CharacterSheet.from(currentProps);
 			const circumstancesSection = CircumstancesSection.create({ characterSheet });
 
-			// Get list of consequences not already applied
-			const existingConsequences = new Set(circumstancesSection.consequences.map(c => c.consequence));
-
-			const result = await addConsequenceModal(existingConsequences);
-			if (!result?.consequence) {
+			const added = await addCircumstanceModal({
+				type: 'Consequence',
+				definitions: CONSEQUENCES,
+				existing: circumstancesSection.consequences.map(c => c.consequence),
+			});
+			if (!added) {
 				return;
 			}
 
-			const consequenceKey = result.consequence as Consequence;
-			const consequenceDef = CONSEQUENCES[consequenceKey];
-			const rank = consequenceDef.ranked ? Math.max(1, result.rank ?? 1) : 0;
-
-			const newConsequences = [...circumstancesSection.consequences, { consequence: consequenceKey, rank }];
+			const { name, rank } = added;
+			const newConsequences = [...circumstancesSection.consequences, { consequence: name, rank }];
 
 			const updatedProps = {
 				...currentProps,
@@ -1948,7 +1944,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 			await updateActorProps(actor, updatedProps);
 
-			showNotification('info', `Added: ${consequenceKey}${rank > 0 ? ` (Rank ${rank})` : ''}`);
+			showNotification('info', `Added: ${name}${rank > 0 ? ` (Rank ${rank})` : ''}`);
 		} catch (err) {
 			console.error('Failed to add consequence:', err);
 			showNotification('error', 'Failed to add consequence');
