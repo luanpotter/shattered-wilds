@@ -261,14 +261,11 @@ export const AddItemModal: React.FC<AddItemModalProps> = ({ characterId, itemInd
 	}, [name, modes.length]);
 
 	const handleConfirm = () => {
-		const item = buildItem();
-		if (typeof itemIndex === 'number') {
-			equipment.items[itemIndex] = item;
-		} else {
-			equipment.items.push(item);
-		}
 		if (character) {
-			updateCharacterProp(character, 'equipment', equipment.toProp());
+			// replaces the existing item, or adds a new one at the end
+			const index = itemIndex ?? equipment.items.length;
+			const items = equipment.items.toSpliced(index, 1, buildItem());
+			updateCharacterProp(character, 'equipment', new Equipment(items).toProp());
 		}
 		onClose();
 	};
