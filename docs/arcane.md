@@ -10,7 +10,7 @@ Within the domain of the **Arcane**, the bodies of **Beings** are not just mater
 
 Casting a spell typically will require (see **Fundamental Arcane Spell** below):
 
-* a certain amount of **AP** ([[Action_Points | Action Points]]) and **FP** ([[Focus_Points | Focus Points]]) to be spent;
+* a certain amount of **AP** ([[Action Points]]) and **FP** ([[Focus Points]]) to be spent;
 * executing some non-zero amount of **Spell Components**;
 * rolling a [[Check]] using the Spellcaster's Base Attribute:
 
@@ -53,7 +53,7 @@ That does not mean your influence cannot expand further; however it will get har
 
 ## Basic Spell Attacks
 
-Regardless of specific narrative flavor (see **Predefined Spells** below for inspiration), a **Caster** can use a **Fundamental Arcane Spell** (2 [[Action_Points | AP]], 1 [[Focus_Points | FP]]), range of 1 **Range Increment**, with **Spell DC 15** to harm an enemy within 1m as a Basic Attack against a target's Body or Soul ([[Vitality_Points | VP]] or [[Spirit_Points | SP]] damage). The most typical **Augmentations** for a Basic Spell Attack are _Range_, _Multi-target_, and _Casting Time_.
+Regardless of specific narrative flavor (see **Predefined Spells** below for inspiration), a **Caster** can use a **Fundamental Arcane Spell** (2 [[Action Points | AP]], 1 [[Focus Points | FP]]), range of 1 **Range Increment**, with **Spell DC 15** to harm an enemy within 1m as a Basic Attack against a target's Body or Soul ([[Vitality Points | VP]] or [[Spirit Points | SP]] damage). The most typical **Augmentations** for a Basic Spell Attack are _Range_, _Multi-target_, and _Casting Time_.
 
 ## Shifts
 
@@ -65,7 +65,7 @@ As a concrete example, imagine a **Caster** chooses to expand the _Area_ of a _P
 
 **Spell Components** are the mechanisms used to produce the necessary conditions (vibrations or shockwaves) for the spell to work; they can be in the form of **Verbal** (sounds), **Somatic** (movements, typically hand gestures, but can also tool-assisted) or **Focal** (using an [[Imbued Item]] that uses power from the **Aether** to enact subtle vibrations on the **Material Plane**). Every spell needs at least one **Component** to be cast, regardless of any other conditions.
 
-Different **Flavors** of **Casters** have different access to different types of components; the [[Arcanists]] being the more versatile, being able to use all three, but to a lesser potential than the specialists in each type.
+Different **Flavors** of **Casters** have different access to different types of components; the [[Arcanist Caster | Arcanists]] being the more versatile, being able to use all three, but to a lesser potential than the specialists in each type.
 
 | Components | Arcanist | Mechanistic | Naturalist | Musicist |
 |------------|----------|-------------|------------|----------|
@@ -99,7 +99,7 @@ The execution of Somatic components require a baseline freedom of movement; so t
 
 The **Focal Component** is an [[Imbued Item]] that uses power from the **Aether** to manipulate the vibrations on the **Material Plane** to assist in creating **Arcane Spell Components**. Essentially it is using Divine power to assist on the executing of casting Arcane Spells. **Wands**, **Staves** and other types of [[Imbued Item | Imbued Items]] can be considered **Foci**, with different bonuses (similar to weapon bonuses).
 
-However, as any [[Imbued Item]], using a **Focal Component** requires spending a certain number of [[Spirit_Points | Spirit Points]] to activate (typically 1 [[Spirit_Points | SP]]). Essentially, the **Caster** is connecting (a very weak form of **Channeling**) to the **Focal Component** to activate it in the correct way. That still requires mental concentration, as the **Foci** need to be instructed on the exact nature of the required vibrations, and therefore cannot be used by non-Casters. That also cannot be done while [[Distraught]], as it does require [[Channeling]].
+However, as any [[Imbued Item]], using a **Focal Component** requires spending a certain number of [[Spirit Points]] to activate (typically 1 [[Spirit Points | SP]]). Essentially, the **Caster** is connecting (a very weak form of **Channeling**) to the **Focal Component** to activate it in the correct way. That still requires mental concentration, as the **Foci** need to be instructed on the exact nature of the required vibrations, and therefore cannot be used by non-Casters. That also cannot be done while [[Distraught]], as it does require [[Channeling]].
 
 Therefore, as with other [[Imbued Item | Imbued Items]], the usages of a **Focal Component** require touching, concentrating, and possibly very minor manipulation of the **Focus**; and the [[Disarm]] action can be used to try to remove the **Focal Component** from a **Caster**'s hand.
 
@@ -128,13 +128,13 @@ The typical casting time of the Fundamental Arcane Spell is **2AP**. The table b
 | 3  | +2                    |
 | 4  | +4                    |
 
-Extending the casting time over longer periods has severe diminishing returns, and would be impractical during an **Encounter**. When casting a Spell with no time sensitivity, the **Caster** can choose to cast as a **Ritual**, taking about 15 minutes for a maximum of `+6` [[Circumstance_Modifier | CM]].
+Extending the casting time over longer periods has severe diminishing returns, and would be impractical during an **Encounter**. When casting a Spell with no time sensitivity, the **Caster** can choose to cast as a **Ritual**, taking about 15 minutes for a maximum of `+6` [[Circumstance Modifier | CM]].
 
 That means a Level 1 **Caster**, with typically a `+3` primary attribute bonus, `+3` component bonus and `+6` _Casting Time_ augmentation, can reasonably guarantee (with miniscule chance of failure) the cast of a **Fundamental Arcane Spell** with no other augmentations through a **Ritual**.
 
 ### Focus Cost
 
-The typical focus cost of the Fundamental Arcane Spell is **1 [[Focus_Points | FP]]**. Each additional [[Focus_Points | FP]] will add a `+2` modifier, up to twice the number of [[Action_Points | AP]] used (one can't just cram that much focus into too little time). If the spell is being cast as a **Ritual**, there is no limit on the amount of [[Focus_Points | FP]] that can be spent.
+The typical focus cost of the Fundamental Arcane Spell is **1 [[Focus Points | FP]]**. Each additional [[Focus Points | FP]] will add a `+2` modifier, up to twice the number of [[Action Points | AP]] used (one can't just cram that much focus into too little time). If the spell is being cast as a **Ritual**, there is no limit on the amount of [[Focus Points | FP]] that can be spent.
 
 ### Duration
 
@@ -142,15 +142,15 @@ Depending on the the **School**, duration of the spell works in different ways:
 
 * **Conjuration**: Creating matter is always instantaneous and permanent, requires no **Concentration** after the fact. There is no _Duration_ augmentations.
 * **Evocation**: Creating energy is permanent, but energy naturally dissipates over time, depending on the amount. **Concentration** can be held to prevent dissipation, and _Duration_ can be augmented to retard the decay. As a rule of thumb, dissipation over a few turns should be negligible; over 15 minutes should be noticeable, but stronger energies will have a higher dissipation rate.
-* **Transmutation**: Transmuting matter can be either temporary or permanent; if temporary, it can be held with **Concentration**, and extra modifiers can be added for lingering effect. For a `+12` [[Circumstance_Modifier | CM]], the transmutation can be made permanent, in which case no further **Concentration** is required.
+* **Transmutation**: Transmuting matter can be either temporary or permanent; if temporary, it can be held with **Concentration**, and extra modifiers can be added for lingering effect. For a `+12` [[Circumstance Modifier | CM]], the transmutation can be made permanent, in which case no further **Concentration** is required.
 * **Transfiguration**: Unlike inanimate matter, the body can _never_ be altered permanently. Any changes are always temporary and require **Concentration** to maintain, but a large modifier can be added to make it linger.
 * **Telekinesis**/**Command**: Control spells always last as long as **Concentration**. There is no _Duration_ augmentation.
 
 ### Range
 
-The typical range you can influence is determined by your [[Influence Range]]. That does not mean you cannot influence more distant targets; for each additional **Range Increment** you add, the **Caster** will have a `-3` [[Circumstance_Modifier | CM]] to the **Spell Check**. This is equivalent of a **Ranged Weapon Attack** with a weapon with **Range Increment** equal to your [[Influence Range]].
+The typical range you can influence is determined by your [[Influence Range]]. That does not mean you cannot influence more distant targets; for each additional **Range Increment** you add, the **Caster** will have a `-3` [[Circumstance Modifier | CM]] to the **Spell Check**. This is equivalent of a **Ranged Weapon Attack** with a weapon with **Range Increment** equal to your [[Influence Range]].
 
-Regardless of range, you must be able to clearly see the target area in order to assess environmental conditions for the Spell. If you are only able to partially see the target area, you will receive a `-6` [[Circumstance_Modifier | CM]] to the **Spell Check**. If you cannot see the area at all, you will need a reasonable justification for knowing the exact conditions (very hard to justify) and will receive at least a `-12` [[Circumstance_Modifier | CM]] to the **Spell Check**.
+Regardless of range, you must be able to clearly see the target area in order to assess environmental conditions for the Spell. If you are only able to partially see the target area, you will receive a `-6` [[Circumstance Modifier | CM]] to the **Spell Check**. If you cannot see the area at all, you will need a reasonable justification for knowing the exact conditions (very hard to justify) and will receive at least a `-12` [[Circumstance Modifier | CM]] to the **Spell Check**.
 
 Note that the range increment penalties are merely a linear approximation for battlefield-relevant ranges, for the benefit of the reader. Unreasonably larger ranges will incur exponential penalties, to the discretion of the DM.
 
@@ -185,4 +185,4 @@ While the Player can control the exact effect they aim to achieve, the DM has th
 
 ## Predefined Spells
 
-The [[Predefined_Arcane_Spells | Predefined Arcane Spells]] page contains a list of suggested spells for each **School**.
+The [[Predefined Arcane Spells]] page contains a list of suggested spells for each **School**.

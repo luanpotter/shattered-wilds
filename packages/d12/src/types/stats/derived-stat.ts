@@ -56,7 +56,7 @@ All movement forms can move at least 1 hex, regardless of the character's calcul
 
 > Initiative = [[Awareness]] + [[Agility]]
 
-The Initiative Check is a special type of [[Contested Check]] that is fully resisted. As a courtesy to the _Players_, ties are decided in their favor.`,
+The Initiative Check is a special type of [[Check | Contested Check]] that is fully resisted. As a courtesy to the _Players_, ties are decided in their favor.`,
 		formula: F.variable(1, StatType.Awareness).add(F.variable(1, StatType.Agility)),
 	}),
 	[DerivedStatType.InfluenceRange]: new DerivedStat({

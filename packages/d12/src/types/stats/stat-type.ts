@@ -86,30 +86,21 @@ export class StatType {
 		parent: StatType.Level,
 		name: StatTypeName.Body,
 		description: `The realm of physical capabilities, representing the character's physique.`,
-		exampleUsages: [
-			`Determines [[Vitality_Points | Vitality Points]].`,
-			`Is used for **Basic Body Defense** resisted checks.`,
-		],
+		exampleUsages: [`Determines [[Vitality Points]].`, `Is used for **Basic Body Defense** resisted checks.`],
 	});
 	static readonly Mind = StatType.build({
 		hierarchy: StatHierarchy.Realm,
 		parent: StatType.Level,
 		name: StatTypeName.Mind,
 		description: `The realm of mental capabilities, representing your character's intellect.`,
-		exampleUsages: [
-			`Determines [[Focus_Points | Focus Points]].`,
-			`Is used for **Basic Mind Defense** resisted checks.`,
-		],
+		exampleUsages: [`Determines [[Focus Points]].`, `Is used for **Basic Mind Defense** resisted checks.`],
 	});
 	static readonly Soul = StatType.build({
 		hierarchy: StatHierarchy.Realm,
 		parent: StatType.Level,
 		name: StatTypeName.Soul,
 		description: `The realm of spiritual capabilities, representing your character's life force, connection to the **Aether** and the link to their own physical being.`,
-		exampleUsages: [
-			`Determines [[Spirit_Points | Spirit Points]].`,
-			`Is used for **Basic Soul Defense** resisted checks.`,
-		],
+		exampleUsages: [`Determines [[Spirit Points]].`, `Is used for **Basic Soul Defense** resisted checks.`],
 	});
 	static readonly STR = StatType.build({
 		hierarchy: StatHierarchy.Attribute,
@@ -201,7 +192,7 @@ On top of these types of actions, the different Skills can still be used for oth
 			`Can be used instead of [[STR]] to perform an attack with the [[Charge]] action.`,
 			`A Contested Check can be used to resist certain [[Transfiguration]] Arcane Spells.`,
 			`A Contested Check can be used to resist a [[Disarm]] Special Attack.`,
-			`A Contested Check can be used to resist a [[Drag_Grappler | Drag Grappler]] Special Attack.`,
+			`A Contested Check can be used to resist a [[Drag Grappler]] Special Attack.`,
 		],
 	});
 	static readonly Stance = StatType.build({
@@ -262,9 +253,9 @@ On top of these types of actions, the different Skills can still be used for oth
 		hierarchy: StatHierarchy.Skill,
 		parent: StatType.CON,
 		name: StatTypeName.Toughness,
-		description: `Tough skin, resistance to fall damage; damage reduction through [[Shrug_Off | Shrug Off]].`,
+		description: `Tough skin, resistance to fall damage; damage reduction through [[Shrug Off]].`,
 		exampleUsages: [
-			`A Check can be used to perform the [[Shrug_Off | Shrug Off]] action.`,
+			`A Check can be used to perform the [[Shrug Off]] action.`,
 			`A Contested Check can be used to resist certain Transfiguration Arcane Spells.`,
 			`A Contested Check can be used to resist fall damage.`,
 		],
@@ -275,8 +266,8 @@ On top of these types of actions, the different Skills can still be used for oth
 		name: StatTypeName.Stamina,
 		description: `Breath, how much exertion can be sustained in a short period of time; continued athleticism.`,
 		exampleUsages: [
-			`A Check can be used to perform a [[Catch_Breath | Catch Breath]] action.`,
-			`A Check is required to avoid losing a [[Vitality_Points | VP]] when performing the [[Run]] action.`,
+			`A Check can be used to perform a [[Catch Breath]] action.`,
+			`A Check is required to avoid losing a [[Vitality Points | VP]] when performing the [[Run]] action.`,
 			`A Check can be used to push your limits in physical activities, such as running, climbing, etc.`,
 		],
 	});
@@ -298,7 +289,7 @@ On top of these types of actions, the different Skills can still be used for oth
 		exampleUsages: [
 			`A Check can be used to assess, analyze, and understand the activation mechanism of an unfamiliar device or trap.`,
 			`A Check can be used to decipher an unknown language, code, or cypher that the character is aware of.`,
-			`A Check might be required to proc a particularly complex trigger for the [[Action_Prepare_Action | Prepare Action]] action.`,
+			`A Check might be required to proc a particularly complex trigger for the [[Prepare Action]] action.`,
 		],
 	});
 	static readonly Knowledge = StatType.build({
@@ -306,7 +297,7 @@ On top of these types of actions, the different Skills can still be used for oth
 		parent: StatType.INT,
 		name: StatTypeName.Knowledge,
 		description: `Consolidated knowledge and lore about the world and how it works; learned information and academic understanding; "book smarts".`,
-		longDescription: `**Note**: before using a **Knowledge Check**, one should always consider if they might want to use the [[Write_History | Write History]] action instead.`,
+		longDescription: `**Note**: before using a **Knowledge Check**, one should always consider if they might want to use the [[Write History]] action instead.`,
 		exampleUsages: [
 			`A Check can be used to recall specific historical events, geographical information, or cultural details.`,
 			`A Check can be used to recall details about creatures, plants, or magical phenomena encountered in the world.`,
@@ -466,9 +457,9 @@ On top of these types of actions, the different Skills can still be used for oth
 		hierarchy: StatHierarchy.Skill,
 		parent: StatType.LCK,
 		name: StatTypeName.Fortune,
-		description: `Personal luck for one's own actions; used for the [[Luck_Die | Luck Die]] mechanic.`,
+		description: `Personal luck for one's own actions; used for the [[Luck Die]] mechanic.`,
 		exampleUsages: [
-			`Can be used for the [[Luck_Die | Luck Die]] mechanic.`,
+			`Can be used for the [[Luck Die]] mechanic.`,
 			`A Check can be used when a character is actively trying to achieve a lucky outcome, such as gambling, games of chance, rolling dice, etc.`,
 		],
 	});
@@ -476,9 +467,9 @@ On top of these types of actions, the different Skills can still be used for oth
 		hierarchy: StatHierarchy.Skill,
 		parent: StatType.LCK,
 		name: StatTypeName.Karma,
-		description: `Things just don't seem to go well for people who wrong ones with high Karma; used for the [[Karmic_Resistance | Karmic Resistance]] reaction.`,
+		description: `Things just don't seem to go well for people who wrong ones with high Karma; used for the [[Karmic Resistance]] reaction.`,
 		exampleUsages: [
-			`Use for the [[Karmic_Resistance | Karmic Resistance]] reaction.`,
+			`Use for the [[Karmic Resistance]] reaction.`,
 			`A Check can be used to decide Luck-based aspects related to others.`,
 		],
 	});
@@ -486,9 +477,9 @@ On top of these types of actions, the different Skills can still be used for oth
 		hierarchy: StatHierarchy.Skill,
 		parent: StatType.LCK,
 		name: StatTypeName.Serendipity,
-		description: `The Luck for the world itself; an uncanny ability to be favored by external chance and coincidences; synchronism; used for the [[Write_History | Write History]] action.`,
+		description: `The Luck for the world itself; an uncanny ability to be favored by external chance and coincidences; synchronism; used for the [[Write History]] action.`,
 		exampleUsages: [
-			`Can be used for the [[Write_History | Write History]] action.`,
+			`Can be used for the [[Write History]] action.`,
 			`A Check can be used to determine the outcome of external random events (not caused by the character or others), such as the weather.`,
 		],
 	});

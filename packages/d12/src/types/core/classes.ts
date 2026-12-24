@@ -180,7 +180,7 @@ export const CLASS_FLAVORS: Record<ClassFlavor, ClassFlavorDefinition> = {
 		name: ClassFlavor.Martial,
 		realm: ClassRealm.Warrior,
 		description:
-			'The _Martial Warrior_ focus on combat training, the art of the war, and discipline. They can [[Exert_Authority | exert their authority]] on the battlefield and control the flow of battle.',
+			'The _Martial Warrior_ focus on combat training, the art of the war, and discipline. They can [[Exert Authority | exert their authority]] on the battlefield and control the flow of battle.',
 	},
 	[ClassFlavor.Survivalist]: {
 		name: ClassFlavor.Survivalist,

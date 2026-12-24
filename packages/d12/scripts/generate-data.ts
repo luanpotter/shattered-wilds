@@ -12,6 +12,7 @@ const conditions = {
 	key: 'conditions',
 	exportName: 'CONDITIONS',
 	className: 'ConditionDefinition',
+	module: 'core/conditions.js',
 	fields: [enumField('name', 'Condition', { key: true }), bool('ranked'), str('description')],
 };
 
@@ -19,6 +20,7 @@ const covers = {
 	key: 'covers',
 	exportName: 'COVER_TYPES',
 	className: 'PassiveCoverDefinition',
+	module: 'core/cover.js',
 	fields: [enumField('type', 'PassiveCoverType', { key: true }), str('examples'), bonus('bonus')],
 };
 
@@ -26,6 +28,7 @@ const upbringings = {
 	key: 'upbringings',
 	exportName: 'UPBRINGING_DEFINITIONS',
 	className: 'UpbringingDefinition',
+	module: 'core/races.js',
 	fields: [enumField('name', 'Upbringing', { key: true }), str('description')],
 };
 

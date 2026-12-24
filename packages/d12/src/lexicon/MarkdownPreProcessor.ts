@@ -1,3 +1,8 @@
+import { slugify } from '@shattered-wilds/commons';
+
+/** Matches `[[Page]]` and `[[Page | Display]]`. */
+const WIKI_LINKS = /\[\[([^|\]\n]+)(?:\|([^\]\n]+))?\]\]/g;
+
 export type TextPostRenderer = (tagName: string, ...args: string[]) => string | null;
 
 export class MarkdownPreProcessor {
@@ -8,10 +13,8 @@ export class MarkdownPreProcessor {
 	}
 
 	wikiLinks = (value: string): string => {
-		return value.replace(/\[\[([^\]]*)\]\]/g, (_, r) => {
-			const [link, text] = r.includes(' | ') ? r.split(' | ') : [r, r];
-			const url = `/wiki/${link.replace(' ', '_')}`;
-			return `[${text}](${url})`;
+		return value.replace(WIKI_LINKS, (_, page: string, display: string = page) => {
+			return `[${display.trim()}](/wiki/${slugify(page.trim())})`;
 		});
 	};
 

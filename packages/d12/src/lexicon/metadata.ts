@@ -6,8 +6,10 @@ import {
 	CLASS_REALMS,
 	CLASS_ROLES,
 	ClassFlavor,
+	ClassFlavorDefinition,
 	ClassRealm,
 	ClassRole,
+	ClassRoleDefinition,
 	Trait,
 	TRAITS,
 	ActionType,
@@ -47,6 +49,9 @@ export interface WikiMetadataComponent {
 	text: string;
 	slug?: string | undefined;
 }
+
+type RoleOrFlavorDefinition = ClassRoleDefinition | ClassFlavorDefinition;
+const roleOrFlavorSlug = ({ name, realm }: RoleOrFlavorDefinition): string => slugify(`${name} ${realm}`);
 
 export const WikiMetadataFrom = {
 	type: (type: ActionType | FeatType): WikiMetadata => {
@@ -106,7 +111,7 @@ export const WikiMetadataFrom = {
 			key: { text: 'Role' },
 			value: {
 				text: `${role} (${CLASS_ROLES[role].realm})`,
-				slug: slugify(role),
+				slug: roleOrFlavorSlug(CLASS_ROLES[role]),
 			},
 		};
 	},
@@ -117,7 +122,7 @@ export const WikiMetadataFrom = {
 			key: { text: 'Flavor' },
 			value: {
 				text: `${flavor} (${CLASS_FLAVORS[flavor].realm})`,
-				slug: slugify(flavor),
+				slug: roleOrFlavorSlug(CLASS_FLAVORS[flavor]),
 			},
 		};
 	},
@@ -125,12 +130,10 @@ export const WikiMetadataFrom = {
 	source: (source: FeatSource): WikiMetadata => {
 		const sourceToSlug = (source: FeatSource): string | undefined => {
 			if (source in CLASS_FLAVORS) {
-				const flavor = CLASS_FLAVORS[source as ClassFlavor];
-				return slugify(`${flavor.name} ${flavor.realm}`);
+				return roleOrFlavorSlug(CLASS_FLAVORS[source as ClassFlavor]);
 			}
 			if (source in CLASS_ROLES) {
-				const role = CLASS_ROLES[source as ClassRole];
-				return slugify(`${role.name} ${role.realm}`);
+				return roleOrFlavorSlug(CLASS_ROLES[source as ClassRole]);
 			}
 			if (source === 'General') {
 				return 'Feat';

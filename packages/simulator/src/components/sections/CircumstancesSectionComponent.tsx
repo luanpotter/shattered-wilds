@@ -231,7 +231,7 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 				'- Restore all your [[Vitality Points]], [[Focus Points]], and [[Spirit Points]].',
 				'- Clear all conditions',
 				'- Remove up to 3 ranks of [[Exhaustion]]',
-				'- Regain 1 [[Heroism Point]] (if not at max)',
+				'- Regain 1 [[Heroism Points | Heroism Point]] (if not at max)',
 			].join('\n\n'),
 			confirmText: 'Take Long Rest',
 		});

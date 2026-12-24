@@ -32,8 +32,27 @@ interface DataTypeConfig {
 	key: string;
 	exportName: string;
 	className: string;
+	/** Module (relative to src/types) that defines the class and its enums. */
+	module: string;
 	fields: FieldDescriptor[];
 }
+
+/** Modules for shared types that are not defined alongside the data type's class. */
+const SHARED_TYPE_MODULES: Record<string, string> = {
+	Bonus: 'stats/value.js',
+};
+
+/**
+ * Import from the defining modules rather than the types.js barrel, as the barrel
+ * itself depends on the generated files, which would create an import cycle.
+ */
+const generateImports = (config: DataTypeConfig): string => {
+	const names = [config.className, ...config.fields.map(f => f.import()).filter(item => item !== undefined)];
+	const byModule = Object.groupBy(new Set(names), name => SHARED_TYPE_MODULES[name] ?? config.module);
+	return Object.entries(byModule)
+		.map(([module, items = []]) => `import { ${items.join(', ')} } from '../types/${module}';`)
+		.join('\n');
+};
 
 /**
  * Generic data generator for enum-keyed types
@@ -69,12 +88,10 @@ export const generateDataType = (config: DataTypeConfig): void => {
 		return `\t[${keyField.enumName}.${enumKey}]: new ${config.className}({\n${fields},\n\t})`;
 	});
 
-	const imports = [config.className, ...config.fields.map(f => f.import()).filter(item => item !== undefined)];
-
 	const output = `// AUTO-GENERATED FILE - DO NOT EDIT
 // Generated from data/${yamlFile} by scripts/generate-data.ts
 
-import { ${imports.join(', ')} } from '../types/types.js';
+${generateImports(config)}
 
 export const ${config.exportName}: Record<${keyField.enumName}, ${config.className}> = {
 ${entries.join(',\n')},

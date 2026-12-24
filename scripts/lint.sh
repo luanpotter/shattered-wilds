@@ -14,13 +14,13 @@ while [[ $# -gt 0 ]]; do
             FIX_MODE=true
             shift
         ;;
-        simulator|site|commons|vtt|hexagons)
+        simulator|site|commons|d12|vtt|hexagons)
             PROJECTS_TO_RUN+=("$1")
             shift
         ;;
         *)
-            echo "❌ Error: Unknown argument '$1'. Valid arguments are: --fix, simulator, site, commons, vtt, hexagons"
-            echo "Usage: $0 [--fix] [simulator|site|commons|vtt|hexagons...]"
+            echo "❌ Error: Unknown argument '$1'. Valid arguments are: --fix, simulator, site, commons, d12, vtt, hexagons"
+            echo "Usage: $0 [--fix] [simulator|site|commons|d12|vtt|hexagons...]"
             exit 1
         ;;
     esac
@@ -85,20 +85,7 @@ run_project_checks() {
         eval "$status_var_name=true"
     fi
     
-    # Run tests for commons package
-    if [ "$project_name" = "commons" ]; then
-        print_status "36" "🧪 Running tests..." 1
-        TEST_OUTPUT=$(bun run test 2>&1)
-        if [ $? -eq 0 ]; then
-            print_status "32" "✅ $project_name tests passed" 1
-        else
-            print_status "31" "❌ $project_name tests failed" 1
-            echo "$TEST_OUTPUT"
-            eval "$status_var_name=true"
-        fi
-    fi
-    
-    # Run check or check:fix based on mode
+    # Run check or check:fix based on mode (both include tests, for projects that have them)
     if [ "$FIX_MODE" = true ]; then
         print_status "36" "🔧 Running check:fix..." 1
         CHECK_OUTPUT=$(bun run check:fix 2>&1)
@@ -172,6 +159,7 @@ fi
 SIMULATOR_FAILED=false
 SITE_FAILED=false
 COMMONS_FAILED=false
+D12_FAILED=false
 VTT_FAILED=false
 HEXAGONS_FAILED=false
 
@@ -180,6 +168,12 @@ if should_run_project "commons"; then
     run_project_checks "commons" "packages/commons" "COMMONS_FAILED"
 else
     print_status "33" "⏭️  Skipping commons project"
+fi
+
+if should_run_project "d12"; then
+    run_project_checks "d12" "packages/d12" "D12_FAILED"
+else
+    print_status "33" "⏭️  Skipping d12 project"
 fi
 
 if should_run_project "hexagons"; then
@@ -283,6 +277,16 @@ else
     print_status "33" "⏭️  Commons: Skipped"
 fi
 
+if should_run_project "d12"; then
+    if [ "$D12_FAILED" = true ]; then
+        print_status "31" "❌ D12: Failed"
+    else
+        print_status "32" "✅ D12: Passed"
+    fi
+else
+    print_status "33" "⏭️  D12: Skipped"
+fi
+
 if should_run_project "hexagons"; then
     if [ "$HEXAGONS_FAILED" = true ]; then
         print_status "31" "❌ Hexagons: Failed"
@@ -310,7 +314,7 @@ else
 fi
 
 # Exit with error if any project failed
-if [ "$SIMULATOR_FAILED" = true ] || [ "$SITE_FAILED" = true ] || [ "$COMMONS_FAILED" = true ] || [ "$VTT_FAILED" = true ] || [ "$HEXAGONS_FAILED" = true ] || [ "$MARKDOWN_FAILED" = true ]; then
+if [ "$SIMULATOR_FAILED" = true ] || [ "$SITE_FAILED" = true ] || [ "$COMMONS_FAILED" = true ] || [ "$D12_FAILED" = true ] || [ "$VTT_FAILED" = true ] || [ "$HEXAGONS_FAILED" = true ] || [ "$MARKDOWN_FAILED" = true ]; then
     echo ""
     print_status "31" "❌ Linting failed! Please fix the issues above."
     exit 1

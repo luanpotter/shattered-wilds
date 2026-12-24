@@ -26,7 +26,7 @@
 		"prettier:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx,css,html}\" --ignore-path .gitignore",
 		"prettier:fix": "prettier --write \"src/**/*.{js,jsx,ts,tsx,css,html}\" --ignore-path .gitignore",
 		"check": "bun run lint && bun run type-check && bun run test && bun run prettier:check",
-		"check:fix": "bun run lint:fix && bun run type-check && bun run prettier:fix",
+		"check:fix": "bun run lint:fix && bun run type-check && bun run test && bun run prettier:fix",
 		"clean": "rm -rf build/ dist/ node_modules/"
 	},
 	"dependencies": {
