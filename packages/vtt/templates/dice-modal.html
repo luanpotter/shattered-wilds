@@ -14,7 +14,7 @@
 			{{#if canUseExtra}}
 			<div class="option-group">
 				<label class="checkbox-container">
-					<input type="checkbox" name="useExtra">
+					<input type="checkbox" name="useExtra" />
 					<span class="checkmark"></span>
 					Use Extra Die
 				</label>
@@ -34,7 +34,7 @@
 			{{#if canUseLuck}}
 			<div class="option-group">
 				<label class="checkbox-container">
-					<input type="checkbox" name="useLuck">
+					<input type="checkbox" name="useLuck" />
 					<span class="checkmark"></span>
 					Use Luck Die
 				</label>
@@ -47,14 +47,14 @@
 			<!-- Circumstance Modifier Section -->
 			<div class="option-group">
 				<label for="circumstanceModifier">Circumstance Modifier:</label>
-				<input type="number" name="circumstanceModifier" value="0" step="1">
+				<input type="number" name="circumstanceModifier" value="0" step="1" />
 				<small class="help-text">Additional bonus/penalty to the roll</small>
 			</div>
 
 			<!-- Target DC Section -->
 			<div class="option-group">
 				<label for="targetDC">Target DC (optional):</label>
-				<input type="number" name="targetDC" placeholder="Leave empty for no target" min="1" step="1" value="{{targetDC}}">
+				<input type="number" name="targetDC" placeholder="Leave empty for no target" min="1" step="1" value="{{targetDC}}" />
 				<small class="help-text">Difficulty Class to beat</small>
 			</div>
 		</div>
