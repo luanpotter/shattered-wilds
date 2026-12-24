@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { FEATS, FeatDefinition, FeatInfo } from './feats.js';
+import { Feat, FEATS, FeatDefinition, FeatInfo } from './feats.js';
 
 describe('FEATS parameter binding and hydration', () => {
 	it('every feat can be hydrated', () => {
@@ -24,5 +24,14 @@ describe('FEATS parameter binding and hydration', () => {
 				expect(info.feat).toBe(def);
 			}
 		}
+	});
+
+	it('uses the general description until the parameter is chosen', () => {
+		const def = FEATS[Feat.SignatureSpell];
+		const describeFeat = (parameters: Record<string, string>) => {
+			return `${FeatInfo.hydrateFeatDefinition(def, parameters).description}`;
+		};
+		expect(describeFeat({})).toBe(`${def.description}`);
+		expect(describeFeat({ [FeatInfo.coreFeatPropKey(Feat.SignatureSpell)]: 'Fireball' })).toContain('**Fireball**');
 	});
 });

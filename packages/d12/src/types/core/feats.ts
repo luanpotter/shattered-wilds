@@ -256,7 +256,11 @@ export class FeatInfo<T extends string | void> {
 	}
 
 	get description(): Prose {
-		return this.feat?.fullDescription?.(this) ?? prose`${this.feat.description}${this.parameterSuffix()}`;
+		// The parameter might not have been chosen yet
+		if (this.parameter && this.feat.fullDescription) {
+			return this.feat.fullDescription(this);
+		}
+		return prose`${this.feat.description}${this.parameterSuffix()}`;
 	}
 
 	toProp(): [string, string] | undefined {
