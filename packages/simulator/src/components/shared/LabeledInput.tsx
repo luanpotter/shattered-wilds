@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+
+import { useDraftInput } from '../../hooks/useDraftInput';
 
 interface LabeledInputProps {
 	variant?: 'normal' | 'inline';
@@ -25,21 +27,8 @@ const LabeledInput: React.FC<LabeledInputProps> = ({
 	onClick,
 	buttons,
 }) => {
-	const useLocalState = Boolean(onBlur && !onChange);
-	const [localValue, setLocalValue] = useState(value);
+	const draftInput = useDraftInput({ value, onChange, onBlur });
 
-	// Sync local value when prop changes (e.g., switching characters)
-	useEffect(() => {
-		if (useLocalState) {
-			setLocalValue(value);
-		}
-	}, [value, useLocalState]);
-
-	const displayValue = useLocalState ? localValue : value;
-	const handleChange = useLocalState ? setLocalValue : onChange;
-	const handleBlur = useLocalState
-		? () => onBlur?.(localValue)
-		: (e: React.FocusEvent<HTMLInputElement>) => onBlur?.(e.target.value);
 	const inlineLabelStyle: React.CSSProperties = {
 		display: 'flex',
 		fontSize: '0.9em',
@@ -92,10 +81,10 @@ const LabeledInput: React.FC<LabeledInputProps> = ({
 				disabled={disabled && !onClick}
 				readOnly={disabled}
 				type='text'
-				value={displayValue}
+				value={draftInput.value}
 				placeholder={placeholder}
-				onChange={e => handleChange?.(e.target.value)}
-				onBlur={handleBlur}
+				onChange={e => draftInput.onChange?.(e.target.value)}
+				onBlur={e => draftInput.onBlur?.(e.target.value)}
 				style={variant === 'inline' ? inlineStyle : normalStyle}
 			/>
 			{buttons}

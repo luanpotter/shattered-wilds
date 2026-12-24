@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
+
+import { useDraftInput } from '../../hooks/useDraftInput';
 
 interface LabeledTextAreaProps {
 	label?: string | undefined;
@@ -19,21 +21,7 @@ const LabeledTextArea: React.FC<LabeledTextAreaProps> = ({
 	onChange,
 	onBlur,
 }) => {
-	// Match LabeledInput behavior: local state when only onBlur is provided
-	const useLocalState = Boolean(onBlur && !onChange);
-	const [localValue, setLocalValue] = useState(value);
-
-	useEffect(() => {
-		if (useLocalState) {
-			setLocalValue(value);
-		}
-	}, [value, useLocalState]);
-
-	const displayValue = useLocalState ? localValue : value;
-	const handleChange = useLocalState ? setLocalValue : onChange;
-	const handleBlur = useLocalState
-		? () => onBlur?.(localValue)
-		: (e: React.FocusEvent<HTMLTextAreaElement>) => onBlur?.(e.target.value);
+	const draftInput = useDraftInput({ value, onChange, onBlur });
 
 	const normalLabelStyle: React.CSSProperties = {
 		display: 'block',
@@ -56,9 +44,9 @@ const LabeledTextArea: React.FC<LabeledTextAreaProps> = ({
 		<textarea
 			rows={rows}
 			disabled={disabled}
-			value={displayValue}
-			onChange={e => handleChange?.(e.target.value)}
-			onBlur={handleBlur}
+			value={draftInput.value}
+			onChange={e => draftInput.onChange?.(e.target.value)}
+			onBlur={e => draftInput.onBlur?.(e.target.value)}
 			style={textAreaStyle}
 		/>
 	);
