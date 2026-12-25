@@ -1,0 +1,1 @@
+For roleplaying purposes, your character should have at least one **Vice** - an indulgence, temptation, flaw, or urge that they have a hard time resisting. The DM might ask for a [[Discipline]] Check whenever your character finds themselves tempted by their **Vice**.

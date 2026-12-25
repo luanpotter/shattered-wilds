@@ -1,0 +1,1 @@
+As opposed to **Aversions**, **Tenets** are rules and edicts that a character must always follow. These are most typically due to moral reasons, strongly held personal beliefs, or imposed by their **Protean**. Tenets can be optional, if you feel it is more suited for your character to not have any strong moral convictions.
