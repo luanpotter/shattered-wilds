@@ -13,7 +13,7 @@ Traits are keywords added to actions to describe some specific aspect of their n
 
 ## Types
 
-For simplicity, actions are categorized into 4 types: Movement, Attack, Defense, Support, Luck and Meta. This is mostly for organization rather than mechanical purposes.
+For simplicity, actions are categorized into 6 types: Movement, Attack, Defense, Support, Heroic, and Meta. This is mostly for organization rather than mechanical purposes.
 
 ### Type: Movement
 
@@ -45,7 +45,7 @@ Ranged attacks will typically have to contend with a few categories of [[Circums
 
 #### Range Increments
 
-A ranged (or thrown) weapon will be listed with its base range in hexes (for example, a thrown **Dagger** has a base range of `3m`, while a **Bow** has a base range of `12m`). However it is entirely possible to attempt to hit a target further than the base range. To do so, apply a **Range Increment** [[Circumstance Modifier | CM]] based on the number of range increments in excess of the base range. The range increment is equal to `min(1, floor([base range] / 2))`, and each range increment will incur a `-3` [[Circumstance Modifier | CM]] to the **Attack Check**.
+A ranged (or thrown) weapon will be listed with its base range in hexes (for example, a thrown **Dagger** has a base range of `3m`, while a **Bow** has a base range of `12m`). However it is entirely possible to attempt to hit a target further than the base range. To do so, apply a **Range Increment** [[Circumstance Modifier | CM]] based on the number of range increments in excess of the base range. The range increment is equal to `max(1, floor([base range] / 2))`, and each range increment will incur a `-3` [[Circumstance Modifier | CM]] to the **Attack Check**.
 
 So for example, attempting to throw a **Javelin** (range: `6` hexes, increment: `3` hexes) against a target 10 hexes away will incur a `-6` penalty.
 
