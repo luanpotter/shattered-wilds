@@ -563,9 +563,9 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Attack,
 		name: 'Opportunity Attack',
 		description: prose`
-			Triggered by an opponent either (1) leaving your threat area or (2) performing a [[Concentrate]] action on your threat area. You can choose what kind of **Melee Basic Attack** to perform as your Opportunity Attack (this will cost the same amount of [[Action Points | AP]] as that action would (at least \`1\`)).
+			Triggered by an opponent either (1) leaving your threat area or (2) performing a [[Concentrate]] action on your threat area. You can choose any **Melee Body Attack** to perform as your Opportunity Attack (this will cost the same amount of [[Action Points | AP]] as that action would (at least \`1\`)).
 		`,
-		traits: [Trait.Reaction, Trait.Melee],
+		traits: [Trait.Reaction, Trait.BodyAttack, Trait.Melee],
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1, variable: true })],
 	}),
 
