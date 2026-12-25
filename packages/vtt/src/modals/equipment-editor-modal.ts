@@ -215,7 +215,7 @@ function createStateFromItem(item: Item): EquipmentFormState {
 		name: item.name,
 		slot: item.slot,
 		traits: [...item.traits],
-		modes: item.modes.length > 0 ? item.modes.map(modeToFormState) : [createDefaultModeState(ModeType.Weapon)],
+		modes: item.modes.map(modeToFormState),
 	};
 }
 
