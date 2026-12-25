@@ -1,6 +1,6 @@
 The **Arcane** is a science about the laws of physics, the art of controlling the world by recreating vibrations or shockwaves in reality by precise movements and sounds in order to produce certain effects based on the current state of the world. It requires a strong level of focus and mental acuity to concoct the exact movements for any desired outcome given any current circumstances.
 
-While creating the necessary movements and sounds can be assisted through the use of mechanical devices or instruments, it appears that their primordial source must be tied to a **Soul**, and thus cannot be completely automated. In fact, the [[Influence Range]] of your Soul determines the extent to which you can easily affect around you. Some sequences of movements can be combined by crafting mechanical devices (the specialty of the Mechanistic caster), but those must still be executed by the caster. Also since the exact movements depend on the circumstances, it cannot be fully prepared ahead of time, requiring intense focus during the moment of casting.
+While creating the necessary movements and sounds can be assisted through the use of mechanical devices or instruments, it appears that their primordial source must be tied to a **Soul**, and thus cannot be completely automated. In fact, the [[Influence Range]] of your Soul determines the extent to which you can easily affect the world around you. Some sequences of movements can be combined by crafting mechanical devices (the specialty of the Mechanistic caster), but those must still be executed by the caster. Also, since the exact movements depend on the circumstances, it cannot be fully prepared ahead of time, requiring intense focus during the moment of casting.
 
 You can think of Arcane as a spell system where the Player chooses the desired effect, and the DM tells them how hard it will be (as opposed to the [Divine](/rules/divine) spell system, where the Player rolls a Check and the DM tells them the effect).
 
@@ -57,15 +57,15 @@ Regardless of specific narrative flavor (see **Predefined Spells** below for ins
 
 ## Shifts
 
-For spells being used as attacks, **Shifts** deal extra damage as usual. Otherwise, depending on DM, they can be used to increase the potency of the desired effect. However, Spells are all or nothing - if the **Check** fails, no effect happens. So the caster must chose their essential Augmentations carefully. This is because it is impossibly unlikely that a randomly incorrect sequence of movements will produce a (different) valid **Arcane Spell**. Think of it as typing in the letters for a poem; while there are infinitely many poems that one could write, depending on their creativity and desired effect, if they mistype one letter from an otherwise valid poem, it is exceedingly unlikely that the result will be a different valid poem with a different effect.
+For spells being used as attacks, **Shifts** deal extra damage as usual. Otherwise, depending on DM, they can be used to increase the potency of the desired effect. However, Spells are all or nothing - if the **Check** fails, no effect happens. So the caster must choose their essential Augmentations carefully. This is because it is impossibly unlikely that a randomly incorrect sequence of movements will produce a (different) valid **Arcane Spell**. Think of it as typing in the letters for a poem; while there are infinitely many poems that one could write, depending on their creativity and desired effect, if they mistype one letter from an otherwise valid poem, it is exceedingly unlikely that the result will be a different valid poem with a different effect.
 
 As a concrete example, imagine a **Caster** chooses to expand the _Area_ of a _Poison Cloud_ by `1` Hex, bringing the final augmentation modifier from `-8` to `-12`. If they roll a `26` (`-12` = `14`), the spell fails, and nothing happens. But if they stick to the plan of just a single Hex, and roll a `29` (`-8` = `21`), they get `1` **Shift** over the **Base DC** `15`, and the DM might decide that the poison cloud ended up being more beneficial than expected in some way.
 
 ## Components
 
-**Spell Components** are the mechanisms used to produce the necessary conditions (vibrations or shockwaves) for the spell to work; they can be in the form of **Verbal** (sounds), **Somatic** (movements, typically hand gestures, but can also tool-assisted) or **Focal** (using an [[Imbued Item]] that uses power from the **Aether** to enact subtle vibrations on the **Material Plane**). Every spell needs at least one **Component** to be cast, regardless of any other conditions.
+**Spell Components** are the mechanisms used to produce the necessary conditions (vibrations or shockwaves) for the spell to work; they can be in the form of **Verbal** (sounds), **Somatic** (movements, typically hand gestures, but can also be tool-assisted) or **Focal** (using an [[Imbued Item]] that uses power from the **Aether** to enact subtle vibrations on the **Material Plane**). Every spell needs at least one **Component** to be cast, regardless of any other conditions.
 
-Different **Flavors** of **Casters** have different access to different types of components; the [[Arcanist Caster | Arcanists]] being the more versatile, being able to use all three, but to a lesser potential than the specialists in each type.
+Different **Flavors** of **Casters** have access to different types of components; the [[Arcanist Caster | Arcanists]] being the most versatile, is able to use all three, but to a lesser potential than the specialists in each type.
 
 | Components | Arcanist | Mechanistic | Naturalist | Musicist |
 |------------|----------|-------------|------------|----------|
@@ -79,9 +79,9 @@ It is important to note that the difficulty in executing **Spell Components** is
 
 The **Verbal Component** can include shouting, chanting, singing, or music produced by the caster via their body or instruments. Typically, this will be done in the form of incomprehensible shouting and chanting of specific sounds, not matching any specific language. **Musicists** are able to use instruments (often accompanied by singing) to replace their **Verbal Component**.
 
-**Basic Chanting**: +1
-**Typical One-Handed Instrument**: +2 (**Musicists** only)
-**Typical Two-Handed Instrument**: +3 (**Musicists** only)
+* **Basic Chanting**: +1
+* **Typical One-Handed Instrument**: +2 (**Musicists** only)
+* **Typical Two-Handed Instrument**: +3 (**Musicists** only)
 
 The execution of **Verbal Components** requires a baseline freedom of speech; so they cannot be performed while under the [[Silenced]] condition.
 
@@ -93,29 +93,29 @@ The **Somatic Component** can include hand gestures, body movements, or tool-ass
 * **Typical One-Handed Tool Use**: +2 (**Mechanistics** only)
 * **Typical Two-Handed Tool Use**: +3 (**Mechanistics** only)
 
-The execution of Somatic components require a baseline freedom of movement; so they cannot be performed while under the [[Immobilized]] condition.
+The execution of **Somatic Components** requires a baseline freedom of movement; so they cannot be performed while under the [[Immobilized]] condition.
 
 ### Focal
 
-The **Focal Component** is an [[Imbued Item]] that uses power from the **Aether** to manipulate the vibrations on the **Material Plane** to assist in creating **Arcane Spell Components**. Essentially it is using Divine power to assist on the executing of casting Arcane Spells. **Wands**, **Staves** and other types of [[Imbued Item | Imbued Items]] can be considered **Foci**, with different bonuses (similar to weapon bonuses).
+The **Focal Component** is an [[Imbued Item]] that uses power from the **Aether** to manipulate the vibrations on the **Material Plane** to assist in creating **Arcane Spell Components**. Essentially it is using Divine power to assist in the execution of casting Arcane Spells. **Wands**, **Staves** and other types of [[Imbued Item | Imbued Items]] can be considered **Foci**, with different bonuses (similar to weapon bonuses).
 
 However, as any [[Imbued Item]], using a **Focal Component** requires spending a certain number of [[Spirit Points]] to activate (typically 1 [[Spirit Points | SP]]). Essentially, the **Caster** is connecting (a very weak form of **Channeling**) to the **Focal Component** to activate it in the correct way. That still requires mental concentration, as the **Foci** need to be instructed on the exact nature of the required vibrations, and therefore cannot be used by non-Casters. That also cannot be done while [[Distraught]], as it does require [[Channel | Channeling]].
 
-Therefore, as with other [[Imbued Item | Imbued Items]], the usages of a **Focal Component** require touching, concentrating, and possibly very minor manipulation of the **Focus**; and the [[Disarm]] action can be used to try to remove the **Focal Component** from a **Caster**'s hand.
+Therefore, as with other [[Imbued Item | Imbued Items]], the usage of a **Focal Component** requires touching, concentrating, and possibly very minor manipulation of the **Focus**; and the [[Disarm]] action can be used to try to remove the **Focal Component** from a **Caster**'s hand.
 
 * **Typical One-Handed Wand**: +2
 * **Typical Two-Handed Staff**: +3
 * **Custom Focus**: +4 (**Naturalists** only)
 
-As **Imbued Items**, **Wands** and **Staves**, even the simpler +1/+2 versions are not as trivial to find as **Mundane Items**, but a seasoned **Arcanist** such as a **Hero** can be considered to have found one if desired. **Custom Foci** can only be created by **Naturalists** (using their **Core Minor Feat**, [[Focal Connection]]), but are personally bound to their creators.
+As **Imbued Items**, **Wands** and **Staves**, even the simpler +1/+2 versions, are not as trivial to find as **Mundane Items**, but a seasoned **Arcanist** such as a **Hero** can be considered to have found one if desired. **Custom Foci** can only be created by **Naturalists** (using their **Core Minor Feat**, [[Focal Connection]]), but are personally bound to their creators.
 
 ### Scrolls
 
-While not exactly a Component per se, **Scrolls** can be crafted by really powerful Arcanists that are able capture the essence of the immutable parts of instructions for a very specific effect. Distinguishing the correct instructions that are truly generic to include in the **Scroll** and how to express them in an intuitive manner is part of the difficulty in creating such a powerful item. They can be used by any **Caster**, but using them still requires figuring out the rest of the **Components** given the current state of the world (so they cannot be used by non-Casters). Heroes might often find specific **Scrolls** written in the past during their adventures. Casting a Spell using a **Scroll** will provide a bonus to the Check, but the **Scrolls** are tied to very specific outcomes, and not customizable.
+While not exactly a Component per se, **Scrolls** can be crafted by really powerful Arcanists that are able to capture the essence of the immutable parts of instructions for a very specific effect. Distinguishing the correct instructions that are truly generic to include in the **Scroll** and how to express them in an intuitive manner is part of the difficulty in creating such a powerful item. They can be used by any **Caster**, but using them still requires figuring out the rest of the **Components** given the current state of the world (so they cannot be used by non-Casters). Heroes might often find specific **Scrolls** written in the past during their adventures. Casting a Spell using a **Scroll** will provide a bonus to the Check, but the **Scrolls** are tied to very specific outcomes, and not customizable.
 
 ## Augmentations
 
-Every spell is essentially a specialization of the **Fundamental Arcane Spell**, with a specific choice of **School** (**Verb** + **Noun**) and a set of **Augmentations** depending on the desired effect. Each **Augmentation** will add either a positive or a negative modifier to the Check, to the discretion of the DM. Below some traditional augmentations are listed, but circumstances might require additional ones.
+Every spell is essentially a specialization of the **Fundamental Arcane Spell**, with a specific choice of **School** (**Verb** + **Noun**) and a set of **Augmentations** depending on the desired effect. Each **Augmentation** will add either a positive or a negative modifier to the Check, at the discretion of the DM. Below, some traditional augmentations are listed, but circumstances might require additional ones.
 
 ### Casting Time
 
@@ -130,7 +130,7 @@ The typical casting time of the Fundamental Arcane Spell is **2AP**. The table b
 
 Extending the casting time over longer periods has severe diminishing returns, and would be impractical during an **Encounter**. When casting a Spell with no time sensitivity, the **Caster** can choose to cast as a **Ritual**, taking about 15 minutes for a maximum of `+6` [[Circumstance Modifier | CM]].
 
-That means a Level 1 **Caster**, with typically a `+3` primary attribute bonus, `+3` component bonus and `+6` _Casting Time_ augmentation, can reasonably guarantee (with miniscule chance of failure) the cast of a **Fundamental Arcane Spell** with no other augmentations through a **Ritual**.
+That means a Level 1 **Caster**, with typically a `+3` primary attribute bonus, `+3` component bonus and `+6` _Casting Time_ augmentation, can reasonably guarantee (with minuscule chance of failure) the cast of a **Fundamental Arcane Spell** with no other augmentations through a **Ritual**.
 
 ### Focus Cost
 
@@ -138,21 +138,21 @@ The typical focus cost of the Fundamental Arcane Spell is **1 [[Focus Points | F
 
 ### Duration
 
-Depending on the the **School**, duration of the spell works in different ways:
+Depending on the **School**, the duration of the spell works in different ways:
 
-* **Conjuration**: Creating matter is always instantaneous and permanent, requires no **Concentration** after the fact. There is no _Duration_ augmentations.
+* **Conjuration**: Creating matter is always instantaneous and permanent, and requires no **Concentration** after the fact. There are no _Duration_ augmentations.
 * **Evocation**: Creating energy is permanent, but energy naturally dissipates over time, depending on the amount. **Concentration** can be held to prevent dissipation, and _Duration_ can be augmented to retard the decay. As a rule of thumb, dissipation over a few turns should be negligible; over 15 minutes should be noticeable, but stronger energies will have a higher dissipation rate.
-* **Transmutation**: Transmuting matter can be either temporary or permanent; if temporary, it can be held with **Concentration**, and extra modifiers can be added for lingering effect. For a `+12` [[Circumstance Modifier | CM]], the transmutation can be made permanent, in which case no further **Concentration** is required.
+* **Transmutation**: Transmuting matter can be either temporary or permanent; if temporary, it can be held with **Concentration**, and extra modifiers can be added for a lingering effect. For a `+12` [[Circumstance Modifier | CM]], the transmutation can be made permanent, in which case no further **Concentration** is required.
 * **Transfiguration**: Unlike inanimate matter, the body can _never_ be altered permanently. Any changes are always temporary and require **Concentration** to maintain, but a large modifier can be added to make it linger.
 * **Telekinesis**/**Command**: Control spells always last as long as **Concentration**. There is no _Duration_ augmentation.
 
 ### Range
 
-The typical range you can influence is determined by your [[Influence Range]]. That does not mean you cannot influence more distant targets; for each additional **Range Increment** you add, the **Caster** will have a `-3` [[Circumstance Modifier | CM]] to the **Spell Check**. This is equivalent of a **Ranged Weapon Attack** with a weapon with **Range Increment** equal to your [[Influence Range]].
+The typical range you can influence is determined by your [[Influence Range]]. That does not mean you cannot influence more distant targets; for each additional **Range Increment** you add, the **Caster** will have a `-3` [[Circumstance Modifier | CM]] to the **Spell Check**. This is equivalent to a **Ranged Weapon Attack** with a weapon with **Range Increment** equal to your [[Influence Range]].
 
 Regardless of range, you must be able to clearly see the target area in order to assess environmental conditions for the Spell. If you are only able to partially see the target area, you will receive a `-6` [[Circumstance Modifier | CM]] to the **Spell Check**. If you cannot see the area at all, you will need a reasonable justification for knowing the exact conditions (very hard to justify) and will receive at least a `-12` [[Circumstance Modifier | CM]] to the **Spell Check**.
 
-Note that the range increment penalties are merely a linear approximation for battlefield-relevant ranges, for the benefit of the reader. Unreasonably larger ranges will incur exponential penalties, to the discretion of the DM.
+Note that the range increment penalties are merely a linear approximation for battlefield-relevant ranges, for the benefit of the reader. Unreasonably larger ranges will incur exponential penalties, at the discretion of the DM.
 
 Also remember that the **Caster** can use **Telekinesis** to impulse objects outside of their [[Influence Range]], but control is lost at that point.
 
@@ -166,7 +166,7 @@ Depending on the nature of the Spell, it might affect a certain area, volume or 
 | Volume      | 1-10L        | -2 / Portion   |
 | Target      | 1 Being      | -12 / Being    |
 
-Note that the area and volume increment costs are merely linear approximations for _small areas and volumes_, for the benefit of the reader. Unreasonably larger effects the increment cost will become exponential (to DM discretion).
+Note that the area and volume increment costs are merely linear approximations for _small areas and volumes_, for the benefit of the reader. Unreasonably larger effects will incur exponentially larger increments (at DM's discretion).
 
 ### Power/Material/Complexity/Specificity
 

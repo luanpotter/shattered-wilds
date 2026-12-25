@@ -548,7 +548,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [StaticFeatSource.General],
 		level: 1,
 		description: prose`
-			You are acquainted with a specific trade, allowing you to perform basic tasks associated with it, such as a Blacksmith, Bookbinder, Carpenter, Cartographer, Chandler, Clothier, Cook, Farmer, Fisher, Fletcher, Herbalist, Jeweler, Locksmith, Mason, Miner, Potter, Tanner, Weaver, Weaver, Woodcutter, etc. You can pick this Feat multiple times for different trades.
+			You are acquainted with a specific trade, allowing you to perform basic tasks associated with it, such as a Blacksmith, Bookbinder, Carpenter, Cartographer, Chandler, Clothier, Cook, Farmer, Fisher, Fletcher, Herbalist, Jeweler, Locksmith, Mason, Miner, Potter, Tanner, Weaver,Woodcutter, etc. You can pick this Feat multiple times for different trades.
 		`,
 		fullDescription: info => {
 			return prose`You are acquainted with the **${info.parameter}** trade, allowing you to perform basic tasks associated with it.`;
@@ -606,7 +606,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [StaticFeatSource.General],
 		level: 1,
 		description: prose`
-			You are particularly good at basic (up-to triple-digit) arithmetic in your head, and you can quickly estimate the number of items in a reasonably-sized group with relative accuracy at only a glance.
+			You are particularly good at basic (up to triple-digit) arithmetic in your head, and you can quickly estimate the number of items in a reasonably-sized group with relative accuracy at only a glance.
 		`,
 	}),
 	[Feat.UnreliableMemory]: new FeatDefinition<void>({
@@ -955,7 +955,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		description: prose`
 			While performing a **Ranged Attack** with a weapon you are familiar with, you can spend 1 [[Spirit Points | SP]] to ignore the [[Concentrate]] trait.
 
-			You are "familiar" with a weapon that you have used at least twice each in at least two encounters in at least two distinct days; or you can spend a 1 hour during your daily downtime for at least a few days getting accustomed to it - to DM's discretion.
+			You are "familiar" with a weapon that you have used at least twice each in at least two encounters in at least two distinct days; or you can spend 1 hour during your daily downtime for at least a few days getting accustomed to it - at the DM's discretion.
 		`,
 	}),
 	[Feat.BallisticReconstruction]: new FeatDefinition<void>({
@@ -986,7 +986,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassRole.Tank],
 		level: 2,
 		description: prose`
-			You only need to spend 1 [[Action Points | AP]] (instead of 2) to perform a **Shield Bash** .
+			You only need to spend 1 [[Action Points | AP]] (instead of 2) to perform a **Shield Bash**.
 		`,
 	}),
 	[Feat.ArmorFamiliarity]: new FeatDefinition<void>({
@@ -1089,7 +1089,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassFlavor.Martial],
 		level: 5,
 		description: prose`
-			You can roll an [[Intuition]] Check to inspect a creature you can see clearly for a couple minutes in order to asses their approximate threat or power level; some notion of their combat capabilities; or other noticeable tactical or military information. You can ask for specific details (to the DM's discretion), or just seek for a general impression.
+			You can roll an [[Intuition]] Check to inspect a creature you can see clearly for a couple of minutes in order to assess their approximate threat or power level; some notion of their combat capabilities; or other noticeable tactical or military information. You can ask for specific details (at the DM's discretion), or just seek a general impression.
 		`,
 	}),
 	// Survivalist
@@ -1130,7 +1130,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassFlavor.Survivalist, ClassFlavor.Naturalist, ClassFlavor.Devout],
 		level: 3,
 		description: prose`
-			You can spend a few hours to forage for ingredients on the appropriate environment with an [[Intuition]] Check. You can also spend a few hours and 1 [[Spirit Points | SP]] to brew a salve that can be used to heal an amount of points (determined by a [[Knowledge]] Check) of either [[Vitality Points | VP]], [[Focus Points | FP]] or [[Spirit Points | SP]] (your choice). The salve will lose potency and expire after a few days.
+			You can spend a few hours to forage for ingredients in the appropriate environment with an [[Intuition]] Check. You can also spend a few hours and 1 [[Spirit Points | SP]] to brew a salve that can be used to heal an amount of points (determined by a [[Knowledge]] Check) of either [[Vitality Points | VP]], [[Focus Points | FP]] or [[Spirit Points | SP]] (your choice). The salve will lose potency and expire after a few days.
 		`,
 	}),
 	[Feat.ControlledRage]: new FeatDefinition<void>({
@@ -1295,7 +1295,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassFlavor.Naturalist],
 		level: 2,
 		description: prose`
-			You can use [[Command]] Spells with a \`+3\` [[Circumstance Modifier | CM]] to control plants, encouraging super-accelerated growth, redirection, flowers to blooms, etc. The difficult and augmentations are similar to the [[Guide Animal]] spell.
+			You can use [[Command]] Spells with a \`+3\` [[Circumstance Modifier | CM]] to control plants, encouraging super-accelerated growth, redirection, flowers to bloom, etc. The difficulty and augmentations are similar to the [[Guide Animal]] spell.
 		`,
 	}),
 	// Musicist
@@ -1337,7 +1337,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassRole.Erudite],
 		level: 2,
 		description: prose`
-			Whenever you would spend [[Spirit Points | SP]] to activate a wand or stave, you can spend [[Focus Points | FP]] instead (the action still has the [[Channel]] trait).
+			Whenever you would spend [[Spirit Points | SP]] to activate a wand or staff, you can spend [[Focus Points | FP]] instead (the action still has the [[Channel]] trait).
 		`,
 	}),
 	[Feat.CognitiveResilience]: new FeatDefinition<void>({
@@ -1513,7 +1513,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassFlavor.Devout],
 		level: 2,
 		description: prose`
-			Unlocks **Divine Channeling** for non-Adepts; this probably represent a much more indirect connection to some higher (possibly unknown) force. See [Rules: Divine](/rules/divine) for details on how the **Divine** magic system works.
+			Unlocks **Divine Channeling** for non-Adepts; this probably represents a much more indirect connection to some higher (possibly unknown) force. See [Rules: Divine](/rules/divine) for details on how the **Divine** magic system works.
 		`,
 	}),
 	[Feat.EffortlessAttuning]: new FeatDefinition<void>({
@@ -1564,7 +1564,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassFlavor.Devout],
 		level: 5,
 		description: prose`
-			When [Divine Channeling](/rules/divine) with the intent of [[Blessed | blessing]] others, you can pay 1 [[Focus Points | FP]] to include a personalized inspirational speech related to the targets; while their are [[Blessed]] by you, they can choose a **Skill** of your choice (related to your speech) other than [[Fortune]] for their free [[Luck Die]].
+			When [Divine Channeling](/rules/divine) with the intent of [[Blessed | blessing]] others, you can pay 1 [[Focus Points | FP]] to include a personalized inspirational speech related to the targets; while they are [[Blessed]] by you, they can choose a **Skill** of your choice (related to your speech) other than [[Fortune]] for their free [[Luck Die]].
 		`,
 	}),
 	// Mixed - WIP

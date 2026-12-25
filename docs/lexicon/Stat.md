@@ -2,7 +2,7 @@ A Statistic (or Stat) is a number associated with a character that measures thei
 
 **Primary Stats** cannot be derived from anything else, being the source of all other Statistics. That is in contrast to **Derived Stats**, which are calculated via formulae from Primary Stats.
 
-The Primary Stats in the D12 System form a ternary tree featuring a trickle down mechanism, and starting with your [[Level]] as the root statistic. Your [[Level]] then divides into 3 **Realms**: [[Body]], [[Mind]] and [[Soul]]; and they combined branch to the 9 **Attributes** ([[STR]], [[DEX]], [[CON]], [[INT]], [[WIS]], [[CHA]], [[DIV]], [[FOW]], [[LCK]]). Finally, the 9 Attributes branch into 27 **Skills**.
+The Primary Stats in the D12 System form a ternary tree featuring a trickle down mechanism, and starting with your [[Level]] as the root statistic. Your [[Level]] then divides into 3 **Realms**: [[Body]], [[Mind]] and [[Soul]]; and, combined, they branch into the 9 **Attributes** ([[STR]], [[DEX]], [[CON]], [[INT]], [[WIS]], [[CHA]], [[DIV]], [[FOW]], [[LCK]]). Finally, the 9 Attributes branch into 27 **Skills**.
 
 {% include "stat-tree.html" %}
 

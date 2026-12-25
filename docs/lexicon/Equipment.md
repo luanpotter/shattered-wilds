@@ -1,10 +1,10 @@
-Equipments can be used to add [[Circumstance Modifier | CM (Circumstance Modifiers)]] to different checks, typically **Attack** Checks (for Weapons), **[[Body]] Defense** Checks (for **Armor** and **Shields**), and [**Arcane Spell Casting**](/rules/arcane) Checks (for **Wands**, **Staves**, and other **Arcane Foci**).
+Equipment can be used to add [[Circumstance Modifier | CM (Circumstance Modifiers)]] to different checks, typically **Attack** Checks (for Weapons), **[[Body]] Defense** Checks (for **Armor** and **Shields**), and [**Arcane Spell Casting**](/rules/arcane) Checks (for **Wands**, **Staves**, and other **Arcane Foci**).
 
 # Weapons
 
-Unlike other games, weapons don't have separate damage dice, as damage is determined by **Shifts**. Every weapon can be simply described by its **Primary Weapon Type** (which defines the **Base Attribute** use for its [[Check]]), its **Weapon Bonus**, and any special traits it has (such as [[Two-Handed]]). The Weapon Bonus is the final value to be added to your attack roll [[Check]], which will be a [[STR]] or [[DEX]] roll + [weapon bonus] (+ [[Circumstance Modifier | CM]]).
+Unlike other games, weapons don't have separate damage dice, as damage is determined by **Shifts**. Every weapon can be simply described by its **Primary Weapon Type** (which defines the **Base Attribute** used for its [[Check]]), its **Weapon Bonus**, and any special traits it has (such as [[Two-Handed]]). The Weapon Bonus is the final value to be added to your attack roll [[Check]], which will be a [[STR]] or [[DEX]] roll + [weapon bonus] (+ [[Circumstance Modifier | CM]]).
 
-Different **Primary Weapon Types** have different "power tiers". This means that two similarly rare weapons of different types will _typically_ have different bonuses. For example, a common _Dagger (Light Melee)_ will be have a +3 bonus, while a common _Longsword (Heavy Melee)_ will have a +8 bonus, because a _Longsword_ is inherently more powerful. However, rarer and more powerful weapons of any kind can have higher bonuses, and the weapon bonus is the only modifier that matters for your Basic Attack Check. So a _Dagger +10_ has the same bonus as a _Longsword +10_, but finding or forging such a powerful dagger would be much more difficult.
+Different **Primary Weapon Types** have different "power tiers". This means that two similarly rare weapons of different types will _typically_ have different bonuses. For example, a common _Dagger (Light Melee)_ will have a +3 bonus, while a common _Longsword (Heavy Melee)_ will have a +8 bonus, because a _Longsword_ is inherently more powerful. However, rarer and more powerful weapons of any kind can have higher bonuses, and the weapon bonus is the only modifier that matters for your Basic Attack Check. So a _Dagger +10_ has the same bonus as a _Longsword +10_, but finding or forging such a powerful dagger would be much more difficult.
 
 | Primary Weapon Type | Base Attribute | Power Tier |
 |---------------------|----------------|------------|
@@ -14,7 +14,7 @@ Different **Primary Weapon Types** have different "power tiers". This means that
 | Ranged              | [[DEX]]        | T2         |
 | Heavy Melee         | [[STR]]        | T3         |
 
-The list below contains an assortment of common weapons that could be find in blacksmiths and shops on a typical village. As players explore, they might encounter more powerful versions or more exotic weapon types. Note that this list contains slightly broad category of weapons but the exact flavor can be changed (e.g. a **Spear** can be a _Glaive_ or a _Halberd_, a **Longsword** can be a _Bastard Sword_ or a _Claymore_, etc.).
+The list below contains an assortment of common weapons that could be found in blacksmiths and shops in a typical village. As players explore, they might encounter more powerful versions or more exotic weapon types. Note that this list contains slightly broad categories of weapons, but the exact flavor can be changed (e.g. a **Spear** can be a _Glaive_ or a _Halberd_, a **Longsword** can be a _Bastard Sword_ or a _Claymore_, etc.).
 
 * **Unarmed**: Unarmed ([[STR]]), +0
 * **Shield Bash**: Unarmed ([[STR]]) +1
@@ -39,7 +39,7 @@ Shields can be used to perform the [[Shield Block]] reaction. Note that they do 
 
 # Arcane Components
 
-Different types of Casters can use different types of equipments to aid in their spell casting.
+Different types of Casters can use different types of equipment to aid in their spell casting.
 
 Regardless of using arcane-assisting equipment or not, casting the spell still requires mental concentration, as the equipment needs to be manipulated in the exact way to produce the required vibrations, and therefore they cannot be used (for the purposes of spell casting) by non-Casters.
 

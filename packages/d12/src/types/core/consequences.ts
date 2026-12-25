@@ -85,13 +85,13 @@ export const CONSEQUENCES: Record<Consequence, ConsequenceDefinition> = {
 			Exhaustion _ranks_ and their effects:
 
 			* _Ranks_ 0-2: No effects.
-			* _Ranks_ 3: -1 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
-			* _Ranks_ 4: -2 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
-			* _Ranks_ 5: -4 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
-			* _Ranks_ 6: -8 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
-			* _Ranks_ 7: -16 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
-			* _Ranks_ 8: -32 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
-			* _Ranks_ 9: -64 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
+			* _Rank_ 3: -1 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
+			* _Rank_ 4: -2 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
+			* _Rank_ 5: -4 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
+			* _Rank_ 6: -8 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
+			* _Rank_ 7: -16 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
+			* _Rank_ 8: -32 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
+			* _Rank_ 9: -64 [[Circumstance Modifier | CM]] to all [[Check | Checks]].
 			* _Ranks_ 10+: [[Death]].
 		`,
 		descriptionForRank: rank => Exhaustion.fromRank(rank).cmText,

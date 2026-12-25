@@ -19,7 +19,7 @@ For simplicity, actions are categorized into 6 types: Movement, Attack, Defense,
 
 These are actions associated with movement, and can take several forms. All movement forms can move at least 1 Hex, regardless of the character's Speed.
 
-Unused movement from the [[Stride]] action can be saved for later but only as part of a sequence of **Movement** actions (for example, a character with `Movement = 3` can use `1 AP` to [[Stride]] for 2 hexes, then use `1 AP` [[Climb]] a ledge, moving 1 hex, and then use the last portion of their previous [[Stride]] to move 1 final hex, while using `2 AP` in total; but if they were to perform a non-Movement action, any unspent movement is lost).
+Unused movement from the [[Stride]] action can be saved for later but only as part of a sequence of **Movement** actions (for example, a character with `Movement = 3` can use `1 AP` to [[Stride]] for 2 hexes, then use `1 AP` to [[Climb]] a ledge, moving 1 hex, and then use the last portion of their previous [[Stride]] to move 1 final hex, while using `2 AP` in total; but if they were to perform a non-Movement action, any unspent movement is lost).
 
 #### Difficult Terrain
 
@@ -45,7 +45,7 @@ Ranged attacks will typically have to contend with a few categories of [[Circums
 
 #### Range Increments
 
-A ranged (or thrown) weapon will be listed with its base range in hexes (for example, a thrown **Dagger** has a base range of `3`, while a **Bow** has a base range of `8`). However it is entirely possible to attempt to hit a target further than the base range. To do so, apply a **Range Increment** [[Circumstance Modifier | CM]] based on the number of range increments in excess of the base range. The range increment is equal to the base range, and each range increment, even if partial, will incur a `-3` [[Circumstance Modifier | CM]] to the **Attack Check**.
+A ranged (or thrown) weapon will be listed with its base range in hexes (for example, a thrown **Dagger** has a base range of `3`, while a **Bow** has a base range of `8`). However, it is entirely possible to attempt to hit a target further than the base range. To do so, apply a **Range Increment** [[Circumstance Modifier | CM]] based on the number of range increments in excess of the base range. The range increment is equal to the base range, and each range increment, even if partial, will incur a `-3` [[Circumstance Modifier | CM]] to the **Attack Check**.
 
 So for example, attempting to throw a **Javelin** (base range: `6` hexes) against a target 10 hexes away will incur a `-3` penalty, while a target 13 hexes away will incur a `-6` penalty.
 

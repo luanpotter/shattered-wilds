@@ -216,7 +216,7 @@ export class StatType {
 		parent: StatType.STR,
 		name: StatTypeName.Muscles,
 		description: prose`
-			Raw power that can be impacted in a short burst, e.g. pulling a stuck lever, breaking down an inanimate object, smashing a mug on one's hands.
+			Raw power that can be imparted in a short burst, e.g. pulling a stuck lever, breaking down an inanimate object, smashing a mug on one's hands.
 		`,
 		exampleUsages: [
 			prose`Can be used instead of [[STR]] to perform an attack with the [[Charge]] action.`,
@@ -230,7 +230,7 @@ export class StatType {
 		parent: StatType.STR,
 		name: StatTypeName.Stance,
 		description: prose`
-			How hard it is to move or push one around, how well one can keep their stance, resist to being shoved back.
+			How hard it is to move or push one around, how well one can keep their stance, resist being shoved back.
 		`,
 		exampleUsages: [
 			prose`A Contested Check can be used to resist a [[Shove]] Special Attack.`,
@@ -242,11 +242,11 @@ export class StatType {
 		parent: StatType.STR,
 		name: StatTypeName.Lift,
 		description: prose`
-			How much weight that can be lifted and carried for short periods of times, including oneself (climbing, using ropes, etc).
+			How much weight can be lifted and carried for short periods of time, including oneself (climbing, using ropes, etc).
 		`,
 		exampleUsages: [
 			prose`A Check can be used to lift a heavy object.`,
-			prose`A Check can be used to perform challenging upwards movements, such as climbing, ascending a rope, etc.`,
+			prose`A Check can be used to perform challenging upward movements, such as climbing, ascending a rope, etc.`,
 		],
 	});
 	static readonly Finesse = StatType.build({
@@ -272,7 +272,7 @@ export class StatType {
 		exampleUsages: [
 			prose`A Check can be used to perform a tricky acrobatic maneuver.`,
 			prose`A Contested Check can be used to defend against a **Basic Attack** against your [[Body]] by using the [[Dodge]] action.`,
-			prose`A Contested Check can be used to resist certain **Special Attacks** actions such as [[Grapple]].`,
+			prose`A Contested Check can be used to resist certain **Special Attack** actions such as [[Grapple]].`,
 			prose`A Contested Check can be used to resist several **Arcane Special Attacks**, such as [[Evoke Flames]].`,
 		],
 	});
@@ -284,8 +284,8 @@ export class StatType {
 			Speed, quickness; how fast one can move and do things; used to derive [[Movement]] and [[Initiative]] stats.
 		`,
 		exampleUsages: [
-			prose`Used to computed [[Initiative]]`,
-			prose`Used to computed [[Movement]]`,
+			prose`Used to compute [[Initiative]]`,
+			prose`Used to compute [[Movement]]`,
 			prose`A Check can be used to react quickly enough to an event; for example, catching a poorly or unexpectedly thrown object.`,
 		],
 	});
@@ -454,7 +454,7 @@ export class StatType {
 		parent: StatType.DIV,
 		name: StatTypeName.Devotion,
 		description: prose`
-			A personal connection to a deity; faith, ability to believe, ask and receive for providence through Prayer.
+			A personal connection to a deity; faith, ability to believe, ask for and receive providence through Prayer.
 		`,
 		longDescription: prose`
 			**Note**: While a character does not need to be an **Adept** to perform **Devotion Checks**, they do need to have a connection to one specific **Protean**. If they start investing in [[Devotion]], and attempt to **Pray**, they might be answered by some unspecified force, or it might not work at all.
@@ -489,7 +489,7 @@ export class StatType {
 		`,
 		exampleUsages: [
 			prose`A Check can be required to use or get the best use of [[Imbued Item | Imbued Items]].`,
-			prose`A Check can be used to interact with powers originating from the **Aether**..`,
+			prose`A Check can be used to interact with powers originating from the **Aether**.`,
 		],
 	});
 	static readonly Discipline = StatType.build({

@@ -37,7 +37,7 @@ export const ARCANE_SCHOOLS: Record<ArcaneSpellSchool, ArcaneSpellSchoolDefiniti
 	[ArcaneSpellSchool.Conjuration]: {
 		name: 'Conjuration',
 		description: prose`
-			The **Conjuration** Fundamental Arcane Spell can be used to create between 1-10L of simple, homogeneous, inorganic matter of a simple material (dirt, gravel, sand, weak rocks), in a space unoccupied (by solid matter or Beings), arranged in a vaguely, imprecise, contiguous, convex spherical blob (or to fill an existing hole). Any fluid matter in the location will be displaced (therefore matter cannot be created in hermetically sealed containers).
+			The **Conjuration** Fundamental Arcane Spell can be used to create between 1-10L of simple, homogeneous, inorganic matter of a simple material (dirt, gravel, sand, weak rocks), in a space unoccupied (by solid matter or Beings), arranged in a vague, imprecise, contiguous, convex spherical blob (or to fill an existing hole). Any fluid matter in the location will be displaced (therefore matter cannot be created in hermetically sealed containers).
 
 			The **Caster** must be familiar with the material being conjured; we can assume all **Heroes** are familiar with simple materials, water or other common matter. However, certain spells might require the **Caster** to have familiarity with the specific matter being created.
 		`,
@@ -57,7 +57,7 @@ export const ARCANE_SCHOOLS: Record<ArcaneSpellSchool, ArcaneSpellSchoolDefiniti
 	[ArcaneSpellSchool.Transfiguration]: {
 		name: 'Transfiguration',
 		description: prose`
-			The **Transfiguration** Fundamental Arcane Spell can be used to change the body of a Being. The basic spell can cause superficial changes (e.g. changing hair color, creating calluses, deformities, or other minor changes), and anything more complex changes will require Augmentations. The changes are always temporary, and require Concentration to maintain. The target can choose wether to resist or not as they feel an external force molding their body.
+			The **Transfiguration** Fundamental Arcane Spell can be used to change the body of a Being. The basic spell can cause superficial changes (e.g. changing hair color, creating calluses, deformities, or other minor changes), and any more complex changes will require Augmentations. The changes are always temporary, and require Concentration to maintain. The target can choose whether to resist or not as they feel an external force molding their body.
 		`,
 	},
 	[ArcaneSpellSchool.Command]: {
@@ -69,9 +69,9 @@ export const ARCANE_SCHOOLS: Record<ArcaneSpellSchool, ArcaneSpellSchoolDefiniti
 	[ArcaneSpellSchool.Telekinesis]: {
 		name: 'Telekinesis',
 		description: prose`
-			The **Telekinesis** Fundamental Arcane Spell can be used to impart motion up to 2kg of matter within range consistently but at moderate speeds (the object can be thrown outside the range but control is lost at that point). Telekinesis can be used to manipulate objects, such as doors or levers, but the required level of dexterity or strength required will add some Augmentation.
+			The **Telekinesis** Fundamental Arcane Spell can be used to impart motion to up to 2kg of matter within range consistently but at moderate speeds (the object can be thrown outside the range but control is lost at that point). Telekinesis can be used to manipulate objects, such as doors or levers, but the required level of dexterity or strength will add some Augmentation.
 
-			While Beings cannot be directly imparted energy, the **Caster** can control the air around them to push or shove, in a however less effective and precise manner.
+			While Beings cannot be directly imparted energy, the **Caster** can control the air around them to push or shove, however in a less effective and precise manner.
 		`,
 	},
 };
@@ -338,7 +338,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 		name: PredefinedArcaneSpell.PoisonCloud,
 		school: ArcaneSpellSchool.Conjuration,
 		description: prose`
-			Conjures a cloud of **Noxious Gas** over an area. The area _can_ be occupied by other creatures or objects, as the gas will be created around them. As the gas disperses, it lose its potency after 3 rounds. Creating more gas on the same space will just dislodge the excess poison around.
+			Conjures a cloud of **Noxious Gas** over an area. The area _can_ be occupied by other creatures or objects, as the gas will be created around them. As the gas disperses, it loses its potency after 3 rounds. Creating more gas on the same space will just dislodge the excess poison around.
 		`,
 		augmentations: [
 			new ArcaneSpellAugmentation({
@@ -358,14 +358,14 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 		name: PredefinedArcaneSpell.EvokeLight,
 		school: ArcaneSpellSchool.Evocation,
 		description: prose`
-			Evokes a harmless fist-sized ball of light, which will float in the air illuminating a **9 Hexes** radius around it, lasting for around **1 hour** (as it slowly fades). The Light is ethereal, and cannot be manipulated by physical means, though passing your hand through it will result in a slightly warm sensation. The Light can be moved and control with **Telekinesis**.
+			Evokes a harmless fist-sized ball of light, which will float in the air illuminating a **9 Hexes** radius around it, lasting for around **1 hour** (as it slowly fades). The Light is ethereal, and cannot be manipulated by physical means, though passing your hand through it will result in a slightly warm sensation. The Light can be moved and controlled with **Telekinesis**.
 		`,
 	}),
 	[PredefinedArcaneSpell.BlindingLight]: new ArcaneSpellDefinition({
 		name: PredefinedArcaneSpell.BlindingLight,
 		school: ArcaneSpellSchool.Evocation,
 		description: prose`
-			Evokes a momentary flash of bright light at a point, potentially affecting any seeing creatures within a 6 Hexes radius. The Caster and any creatures that were made aware of what was about to happen can avert their gaze; other creatures must succeed an [[Agility]] Check against the Spell DC to do so. Creatures who were unable to avert their gaze take the [[Blinded]] condition until the end of their next turn.
+			Evokes a momentary flash of bright light at a point, potentially affecting any seeing creatures within a 6 Hexes radius. The Caster and any creatures that were made aware of what was about to happen can avert their gaze; other creatures must succeed on an [[Agility]] Check against the Spell DC to do so. Creatures who were unable to avert their gaze take the [[Blinded]] condition until the end of their next turn.
 		`,
 		augmentations: [
 			new ArcaneSpellAugmentation({
@@ -395,7 +395,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 		name: PredefinedArcaneSpell.MudFeet,
 		school: ArcaneSpellSchool.Transmutation,
 		description: prose`
-			Transmutes a small patch of ground underneath a target's feet into slimy mud. The target must resists with [[Evasiveness]] or become [[Off Guard | Off-Guard]]. A **Shift** will cause the target to become [[Prone]] instead.
+			Transmutes a small patch of ground underneath a target's feet into slimy mud. The target must resist with [[Evasiveness]] or become [[Off Guard | Off-Guard]]. A **Shift** will cause the target to become [[Prone]] instead.
 		`,
 		augmentations: [
 			new ArcaneSpellAugmentation({
@@ -410,7 +410,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 		name: PredefinedArcaneSpell.MendObject,
 		school: ArcaneSpellSchool.Transmutation,
 		description: prose`
-			Mends a small tear in a simple solid object made of a simple material (e.g. a piece cloth or garment, a parchment or book, etc).
+			Mends a small tear in a simple solid object made of a simple material (e.g. a piece of cloth or garment, a parchment or book, etc).
 		`,
 		augmentations: [
 			new ArcaneSpellAugmentation({
@@ -431,7 +431,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 		name: PredefinedArcaneSpell.ControlFlames,
 		school: ArcaneSpellSchool.Telekinesis,
 		description: prose`
-			Telekinetically controls flames, potentially extinguishing very small fires, spreading to nearby materials, or propelling them. Must target an existing flame. If hurling towards a target, it can be used as a **Special Attack** against [[Evasiveness]] to cause **VP** damage.
+			Telekinetically controls flames, potentially extinguishing very small fires, spreading them to nearby materials, or propelling them. Must target an existing flame. If hurling towards a target, it can be used as a **Special Attack** against [[Evasiveness]] to cause **VP** damage.
 		`,
 		traits: [Trait.MindAttack, Trait.SpecialAttack],
 	}),
@@ -475,7 +475,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 		name: PredefinedArcaneSpell.DisguiseBeing,
 		school: ArcaneSpellSchool.Transfiguration,
 		description: prose`
-			Transfigures the facial appearance and body features of a Being, applying some physical deformations on an attempt to make them unrecognizable (making them look like someone else specifically would be much more difficult; also, they probably won't end up prettier than what they started as). The target can resist with a [[Toughness]] Check. Creatures unaware of the disguise will need to roll an [[Awareness]] Check (or [[Perception]] if they have reason to doubt) against the Spell Check to recognize a person they are familiar with (they can get circumstantial modifiers depending on how well they know the target).
+			Transfigures the facial appearance and body features of a Being, applying some physical deformations in an attempt to make them unrecognizable (making them look like someone else specifically would be much more difficult; also, they probably won't end up prettier than what they started as). The target can resist with a [[Toughness]] Check. Creatures unaware of the disguise will need to roll an [[Awareness]] Check (or [[Perception]] if they have reason to doubt) against the Spell Check to recognize a person they are familiar with (they can get circumstantial modifiers depending on how well they know the target).
 		`,
 		augmentations: [
 			new ArcaneSpellAugmentation({

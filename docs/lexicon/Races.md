@@ -1,4 +1,4 @@
-There are 7 humanoid races in the world of **Shattered Wilds**, all belonging to the same humanoid species. These are all the rational material Beings known to exist, and they seen to share a common ancestry, though the details have been lost to time.
+There are 7 humanoid races in the world of **Shattered Wilds**, all belonging to the same humanoid species. These are all the rational material Beings known to exist, and they seem to share a common ancestry, though the details have been lost to time.
 
 | Race   | Racial Modifiers   | Size | Typical Upbringings |
 |--------|--------------------|------|---------------------|
@@ -28,7 +28,7 @@ The **Size Category** is mostly for flavor as effects of a creature's size are a
 
 Characters can also be half-breed. While typically peoples breed within their own, all races are compatible so you can have a double ancestry (you could theoretically be a convoluted mix, but there are no specific rules for that - eventually races even out to Human). If a character picks two races, they will be considered a Half-X Half-Y, where X is their primary race.
 
-A character gets the size of their primary race and they can decide to get the combined physical stat modifiers or just the primary race ones. So for example if they want to be a Half-Goliath Half-Dwarf, they will be Large and can decide either to get +1 [[STR]] / -1 [[CON]] or combined +1 [[STR]] / - 1 [[DEX]]. DM allowing you might make different choices (e.g. get your size category to be the "average" between races or get the stats strictly from your secondary race). Half Breeds are not completely uncommon but can be seen as outsiders for members of either races, specially if they are sufficiently physically different to be easily noticeable.
+A character gets the size of their primary race and they can decide to get the combined physical stat modifiers or just the primary race ones. So for example if they want to be a Half-Goliath Half-Dwarf, they will be Large and can decide either to get +1 [[STR]] / -1 [[CON]] or combined +1 [[STR]] / -1 [[DEX]]. DM allowing, you might make different choices (e.g. get your size category to be the "average" between races or get the stats strictly from your secondary race). Half Breeds are not completely uncommon but can be seen as outsiders for members of either race, especially if they are sufficiently physically different to be easily noticeable.
 
 ## Upbringings
 

@@ -67,14 +67,14 @@ export const CLASS_REALMS: Record<ClassRealm, ClassRealmDefinition> = {
 		name: ClassRealm.Caster,
 		realm: StatType.Mind,
 		description: prose`
-			**Casters** are the equivalent of the arcane spellcasters in D&D, and they heavily used their [[Mind]] to learn the details of the [Arcane](/rules/arcane). They can still (and should) use weapons, as all characters are expected to be fighters, but their unique **Feats** involve leveraging their **Arcane** knowledge to cast spells and manipulate the world around them. In **Shattered Wilds**, the **Arcane** is a magic and a science, and its effects are down-to-earth and predictable, yet they can be very powerful. However, casting spells requires a strong [[Mind]] and costs [[Focus Points]]. Different classes will differ around how flexible / versatile or specific their **Feats** are, and what is the nature of their powers (which determines their primary attribute between [[INT]], [[WIS]], and [[CHA]]).
+			**Casters** are the equivalent of the arcane spellcasters in D&D, and they heavily use their [[Mind]] to learn the details of the [Arcane](/rules/arcane). They can still (and should) use weapons, as all characters are expected to be fighters, but their unique **Feats** involve leveraging their **Arcane** knowledge to cast spells and manipulate the world around them. In **Shattered Wilds**, the **Arcane** is a magic and a science, and its effects are down-to-earth and predictable, yet they can be very powerful. However, casting spells requires a strong [[Mind]] and costs [[Focus Points]]. Different classes will differ around how flexible / versatile or specific their **Feats** are, and what is the nature of their powers (which determines their primary attribute between [[INT]], [[WIS]], and [[CHA]]).
 		`,
 	},
 	[ClassRealm.Mystic]: {
 		name: ClassRealm.Mystic,
 		realm: StatType.Soul,
 		description: prose`
-			**Mystics** are the equivalent of the divine spellcasters in D&D, and they have used their [[Soul]] to connect to the **Aether** and the powerful gods that inhabit it (the **Protean**). They have a much more chaotic and less predictable form of magic, of which they are only vessels **channeling** forces beyond their control and understanding. A rule of thumb would be that a **Caster** chooses the result of their spell, and then roll to assert success, while a **Mystic** will roll and have the DM determine the outcome. They have more specific spells (but still flexible) with less predictable effects, and can do certain types of magic such as healing, buffs or divination that are outside the bounds of the **Arcane**. Their **Primary Attribute** will be [[DIV]], [[FOW]] or [[LCK]], depending on what kind of power they are channeling.
+			**Mystics** are the equivalent of the divine spellcasters in D&D, and they have used their [[Soul]] to connect to the **Aether** and the powerful gods that inhabit it (the **Protean**). They have a much more chaotic and less predictable form of magic, of which they are only vessels **channeling** forces beyond their control and understanding. A rule of thumb would be that a **Caster** chooses the result of their spell, and then rolls to assert success, while a **Mystic** will roll and have the DM determine the outcome. They have more specific spells (but still flexible) with less predictable effects, and can do certain types of magic such as healing, buffs or divination that are outside the bounds of the **Arcane**. Their **Primary Attribute** will be [[DIV]], [[FOW]] or [[LCK]], depending on what kind of power they are channeling.
 		`,
 	},
 };
@@ -203,7 +203,7 @@ export const CLASS_FLAVORS: Record<ClassFlavor, ClassFlavorDefinition> = {
 		name: ClassFlavor.Martial,
 		realm: ClassRealm.Warrior,
 		description: prose`
-			The _Martial Warrior_ focus on combat training, the art of the war, and discipline. They can [[Exert Authority | exert their authority]] on the battlefield and control the flow of battle.
+			The _Martial Warrior_ focuses on combat training, the art of war, and discipline. They can [[Exert Authority | exert their authority]] on the battlefield and control the flow of battle.
 		`,
 	},
 	[ClassFlavor.Survivalist]: {
@@ -266,7 +266,7 @@ export const CLASS_FLAVORS: Record<ClassFlavor, ClassFlavorDefinition> = {
 		name: ClassFlavor.Crusader,
 		realm: ClassRealm.Mystic,
 		description: prose`
-			Amongst the _Mystics_, The _Crusader_ will have the most secondary focus martial expertise, while remaining primary focus on their channeling. They are able to more directly apply their channeling into combat.
+			Amongst the _Mystics_, the _Crusader_ will have the most secondary focus on martial expertise, while keeping their primary focus on channeling. They are able to more directly apply their channeling into combat.
 		`,
 	},
 };

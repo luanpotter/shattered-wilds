@@ -1,4 +1,4 @@
-There are a total of `30` classes available in **Shattered Wilds**, but this large number is just a result of the combinatorics of a few different roles and flavors, so it is easier to break it down by categorization than providing a complete list upfront.
+There are a total of `30` classes available in **Shattered Wilds**, but this large number is just a result of the combinatorics of a few different roles and flavors, so it is easier to break it down by categorization than to provide a complete list upfront.
 
 Characters will pick a **Class** at Level 1 (the first level for a **Hero**). At that level, they will receive their **Class Modifier** (Core Feat), which is a `+1` bonus to their **Primary Attribute**; and two **Core Class Feats**, normally related to their **Role** and **Flavor**. Characters can also pick any **Major** or **Minor Feats** from their **Class Feats** list to fill any slots as they level up.
 
@@ -12,7 +12,7 @@ The first major decision in picking your **Class** is whether you will be a **Wa
 
 ## Warriors
 
-There are 9 Warrior classes, which are divided in a `3x3` matrix of **Roles** and **Flavors**. Each **Role** will define a **Core Major Feat** while each **Flavor** will define a **Core Minor Feat**. On top of that, they will each define their own track of future **Feats** to be picked from. Starting at Level 2, a character's **Class Feats** list will include all options from both their **Role** or **Flavor** tracks.
+There are 9 Warrior classes, which are divided in a `3x3` matrix of **Roles** and **Flavors**. Each **Role** will define a **Core Major Feat** while each **Flavor** will define a **Core Minor Feat**. On top of that, they will each define their own track of future **Feats** to be picked from. Starting at Level 2, a character's **Class Feats** list will include all options from both their **Role** and **Flavor** tracks.
 
 {% class_table "Warrior" %}
 
@@ -151,7 +151,7 @@ See [Arcane Spellcasting](/rules/arcane) for a detailed breakdown of what each *
 
 Unlike the **Arcane**, the **Divine** is a much softer magical system, by which **Mystics** use their connection to the **Aether** to outsource the power of external entities (Proteans), their own Soul, or Luck itself. It is definitely _not_ a science, and it is _not_ predictable. Instead of describing exact desired effects as the **Casters** do, **Mystics** have vague desires and roll a Check, letting the DM decide the effect.
 
-There are a total of 9 **Mystic** classes, which are divided in a 3x3 matrix depending on their **Role** (which determines their **Primary Attribute**) and **Flavor** (wether they purely dedicate to their channeling or have some mixed martial characteristics).
+There are a total of 9 **Mystic** classes, which are divided in a 3x3 matrix depending on their **Role** (which determines their **Primary Attribute**) and **Flavor** (whether they purely dedicate to their channeling or have some mixed martial characteristics).
 
 {% class_table "Mystic" %}
 
@@ -185,7 +185,7 @@ In exchange, they are responsible for respecting and furthering their **Protean*
 
 Typically, **Disciples** will **Pray** once at the start of every day (after a [[Long Rest]]), and they can at this moment express their vague desires, needs, and concerns to their **Protean**. They can attempt to ask for more specific requests, but depending on the type of request, how aligned it is with their **Protean**'s cause, the complexity, specificity and difficulty of the requests, it will be less likely to succeed. Regardless of the ask, the character will do a [[Devotion]] Check, and the DM will rule over the outcome, which might be nothing right now, undisclosed things that might happen later, or might include any immediate messages, visions, omens, guidance or requests from the **Protean**.
 
-A character can attempt to **Pray** on any longer moments of peace and quiet (like a [[Short Rest]]), but typically praying more than once a day is infective. Similarly, a DM might request a [[Devotion]] Check at any moment, depending on circumstances, the nature of the **Protean** and the connection, or any other reason.
+A character can attempt to **Pray** during any longer moment of peace and quiet (like a [[Short Rest]]), but typically praying more than once a day is ineffective. Similarly, a DM might request a [[Devotion]] Check at any moment, depending on circumstances, the nature of the **Protean** and the connection, or any other reason.
 
 <details>
   <summary>Disciple Feats</summary>

@@ -1,4 +1,4 @@
-Last but not least, a key aspect for **Shattered Wilds** is to define a character's **Personality**.
+Last but not least, a key aspect of **Shattered Wilds** is to define a character's **Personality**.
 
 While Shattered Wilds does not feature a strict _Alignment System_, such as D&D, and players are welcome to define any aspects of their character's personality as they see fit, this section provides a set of baselines for important traits to choose.
 
@@ -6,7 +6,7 @@ While Shattered Wilds does not feature a strict _Alignment System_, such as D&D,
 
 ## Calling
 
-On a typical **Shattered Wilds** campaign, the goal of each character is to reach the **Citadel** - a legendary city of flourishing culture, science and magic. However, each character should have a different specific reason (known as their **Calling**) for reaching it (which they can keep in secret from other players if desired).
+On a typical **Shattered Wilds** campaign, the goal of each character is to reach the **Citadel** - a legendary city of flourishing culture, science and magic. However, each character should have a different specific reason (known as their **Calling**) for reaching it (which they can keep secret from other players if desired).
 
 ## Vice
 
@@ -22,7 +22,7 @@ On a typical **Shattered Wilds** campaign, the goal of each character is to reac
 
 ## Leanings
 
-Leanings are roleplaying clutches to help you guide towards a more consistent personality. Players can pick any words to describe their character's personality traits, but below are a few for inspiration:
+Leanings are roleplaying crutches to help guide you towards a more consistent personality. Players can pick any words to describe their character's personality traits, but below are a few for inspiration:
 
 * Stoic, Serene, Fiery, Melancholic, Anxious
 * Charming, Aloof, Blunt, Deferential, Controlling, Nurturing
@@ -31,4 +31,4 @@ Leanings are roleplaying clutches to help you guide towards a more consistent pe
 * Cautious, Daring, Patient, Impatient, Resolute, Fickle
 * Disciplined, Hedonistic, Ascetic, Indulgent, Frugal, Extravagant
 * Cynical, Romantic, Playful, Grim, Pious, Superstitious
-* Loyal, Territorial, Protective, Ambitious, Selfless, Self‑Serving
+* Loyal, Territorial, Protective, Ambitious, Selfless, Self-Serving

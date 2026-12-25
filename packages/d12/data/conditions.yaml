@@ -3,14 +3,14 @@ conditions:
     name: Blessed
     ranked: true
     description: |
-      The creature feels blessed and inspired, to an extent that can actually affects their actions, for a given amount of turns (the **Blessed** _rank_). While **Blessed**, a character can use their [[Luck Die]] for free. At the end of their turn, decrease the **Blessed** _rank_ by 1.
+      The creature feels blessed and inspired, to an extent that can actually affect their actions, for a given amount of turns (the **Blessed** _rank_). While **Blessed**, a character can use their [[Luck Die]] for free. At the end of their turn, decrease the **Blessed** _rank_ by 1.
 
       A character cannot become **Frightened** if they are **Blessed**.
   blinded:
     name: Blinded
     ranked: false
     description: |
-      The creature's ability to see is temporarily hampered. They are still vaguely aware of their surroundings if they have other senses (such as hearing and smell), specially their immediate surroundings; however, they might not be able to notice or react to specific, heavily sight-reliant events without an [[Awareness]] or [[Perception]] Checks (to the DM's discretion).
+      The creature's ability to see is temporarily hampered. They are still vaguely aware of their surroundings if they have other senses (such as hearing and smell), especially their immediate surroundings; however, they might not be able to notice or react to specific, heavily sight-reliant events without an [[Awareness]] or [[Perception]] Check (at the DM's discretion).
 
       Other than that, they can still attempt to perform any [[Action]], but have a `-6` [[Circumstance Modifier | CM]] to all [[Action | Actions]] or Checks that require sight (including _Attack Actions_, and the aforementioned [[Awareness]] / [[Perception]] checks), and a `-3` [[Circumstance Modifier | CM]] to all [[Body]] Defense Checks.
   distracted:
@@ -28,7 +28,7 @@ conditions:
 
       This can be inflicted by the [[Demoralize]] action, and cleared using the [[Calm]] action.
 
-      It can also be inflicted by the a [[Transfiguration]] **Arcane Spell** such as [[Hideous Visage]].
+      It can also be inflicted by a [[Transfiguration]] **Arcane Spell** such as [[Hideous Visage]].
   frightened:
     name: Frightened
     ranked: true
@@ -105,4 +105,4 @@ conditions:
     description: |
       The character is not awake, and cannot take any [[Action | Actions]].
 
-      Depending on the cause of the unconsciousness, the character can be waken up by different means, and might have fallen [[Prone]].
+      Depending on the cause of the unconsciousness, the character can be woken up by different means, and might have fallen [[Prone]].

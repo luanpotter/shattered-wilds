@@ -765,7 +765,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Support,
 		name: 'Taunt',
 		description: prose`
-			Spend 1 [[Spirit Points | SP]]; roll a [[Presence]] Check against targets [[Resolve]] to persuade an enemy attempting to **Melee Attack** a different target to instead attack you (when you are also in range and would be a valid target).
+			Spend 1 [[Spirit Points | SP]]; roll a [[Presence]] Check against the target's [[Resolve]] to persuade an enemy attempting to **Melee Attack** a different target to instead attack you (when you are also in range and would be a valid target).
 		`,
 		traits: [Trait.Reaction],
 		costs: [
@@ -851,7 +851,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Support,
 		name: 'Inspire',
 		description: prose`
-			Make an [[Empathy]] Check DC \`20\` (Medium; target can resist with [[Resolve]] if they so desire): target gets a \`+3\` [[Circumstance Modifier | CM]] to a Attack or Defense action of their choice until the end of their next turn. Each **Crit Shifts** grants an additional \`+3\`.
+			Make an [[Empathy]] Check DC \`20\` (Medium; target can resist with [[Resolve]] if they so desire): target gets a \`+3\` [[Circumstance Modifier | CM]] to an Attack or Defense action of their choice until the end of their next turn. Each **Crit Shift** grants an additional \`+3\`.
 			Apply a \`-3\` [[Circumstance Modifier | CM]] to your check if they cannot see you.
 			Apply a \`-6\` [[Circumstance Modifier | CM]] for each additional target you are trying to inspire at once.
 		`,
@@ -926,14 +926,14 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		description: prose`
 			Pay \`1+\` [[Heroism Points]] to influence the narrative and create fortunate coincidences in the world around you.
 
-			When you use Write History, you spend 1+ [[Heroism Points | HP]] and propose to the DM that a fact about the world is true. It can be about history, about the existence of some item or person in the current city, about the geography and map and lore about the nearby map.
+			When you use Write History, you spend 1+ [[Heroism Points | HP]] and propose to the DM that a fact about the world is true. It can be about history, about the existence of some item or person in the current city, about the geography and lore of the nearby map.
 
 			Anything can be proposed, but there are a few rules:
 
 			* It must not contradict anything that was already established to the players
 			* It must not contradict or interact with any key plans the DM has that have not yet been established to the player
 
-			That means the DM can deny any request w/o any further comments. If the change is acceptable, though, the DM will accept the proposal and counter-offer it with a [[Serendipity]] Check DC, depending on:
+			That means the DM can deny any request without any further comments. If the change is acceptable, though, the DM will accept the proposal and counter-offer it with a [[Serendipity]] Check DC, depending on:
 
 			* how close to true the fact already is
 			* how convenient it would be if it were true
@@ -995,7 +995,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 
 			When you make an **Active Check**, you may spend 1 [[Heroism Points | Heroism Point]] to roll an additional d12 alongside your normal check. See the [Rules > Basics](/rules/basics) section for details.
 
-			In order for this extra die to be valid, it must be less or equal than the character's [[Fortune]] score. If it is, that is a valid **Luck Die** that can be picked as one of the two for the final total. Note that, regardless if you pick the **Luck Die** or even if it is valid or not, it still counts for **Crit Modifiers** and **Auto Fail** when applicable.
+			In order for this extra die to be valid, it must be less than or equal to the character's [[Fortune]] score. If it is, that is a valid **Luck Die** that can be picked as one of the two for the final total. Note that, regardless of whether you pick the **Luck Die**, or whether it is even valid, it still counts for **Crit Modifiers** and **Auto Fail** when applicable.
 
 			The **Luck Die** must be invoked before the roll is made.
 		`,
@@ -1014,7 +1014,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 
 			For example, imagine you are trying to deceive a guard with a [[Speechcraft]] check, but you have a high [[WIS]]. You can leverage your **Wisdom score** to complement your **Speechcraft Check** by paying 1 [[Heroism Points | Heroism Point]]. You then roll an extra, visually distinct \`d12\` for the **Check** (check the [[CHA]] attribute for more examples of Extras).
 
-			In order for this extra die to be valid, it must be less or equal than the Attribute chosen as the **Extra**. If it is, that is a valid **Extra Die** that can be picked as one of the two for the final total. Note that, regardless if you pick the extra die or even if it is valid or not, it still counts for **Crit Modifiers** and **Auto Fail** when applicable.
+			In order for this extra die to be valid, it must be less than or equal to the Attribute chosen as the **Extra**. If it is, that is a valid **Extra Die** that can be picked as one of the two for the final total. Note that, regardless of whether you pick the extra die, or whether it is even valid, it still counts for **Crit Modifiers** and **Auto Fail** when applicable.
 
 			The **Extra Die** must be invoked before the roll is made.
 		`,
