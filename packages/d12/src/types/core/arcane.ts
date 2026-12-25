@@ -27,7 +27,11 @@ export type ArcaneSpellSchoolDefinition = {
 	description: Prose;
 };
 
-export const FUNDAMENTAL_ARCANE_SPELL_DESCRIPTION = prose`The **Fundamental Arcane Spell** is the basic spell that all other spells are based on. In the most broad form, it can be used as a **Mind Attack** against **Body** ([[Rock Smash]]), **Mind** ([[Confuse Mind]]) or **Soul Defenses** ([[Erode Will]]).\n\nSelecting a specific **School** will provide more details about the **Fundamental Arcane Spell** tailored to that school.`;
+export const FUNDAMENTAL_ARCANE_SPELL_DESCRIPTION = prose`
+	The **Fundamental Arcane Spell** is the basic spell that all other spells are based on. In the most broad form, it can be used as a **Mind Attack** against **Body** ([[Rock Smash]]), **Mind** ([[Confuse Mind]]) or **Soul Defenses** ([[Erode Will]]).
+
+	Selecting a specific **School** will provide more details about the **Fundamental Arcane Spell** tailored to that school.
+`;
 
 export const ARCANE_SCHOOLS: Record<ArcaneSpellSchool, ArcaneSpellSchoolDefinition> = {
 	[ArcaneSpellSchool.Conjuration]: {
@@ -65,7 +69,9 @@ export const ARCANE_SCHOOLS: Record<ArcaneSpellSchool, ArcaneSpellSchoolDefiniti
 	[ArcaneSpellSchool.Telekinesis]: {
 		name: 'Telekinesis',
 		description: prose`
-			The **Telekinesis** Fundamental Arcane Spell can be used to impart motion up to 2kg of matter within range consistently but at moderate speeds (the object can be thrown outside the range but control is lost at that point). Telekinesis can be used to manipulate objects, such as doors or levers, but the required level of dexterity or strength required will add some Augmentation.\n\nWhile Beings cannot be directly imparted energy, the **Caster** can control the air around them to push or shove, in a however less effective and precise manner.
+			The **Telekinesis** Fundamental Arcane Spell can be used to impart motion up to 2kg of matter within range consistently but at moderate speeds (the object can be thrown outside the range but control is lost at that point). Telekinesis can be used to manipulate objects, such as doors or levers, but the required level of dexterity or strength required will add some Augmentation.
+
+			While Beings cannot be directly imparted energy, the **Caster** can control the air around them to push or shove, in a however less effective and precise manner.
 		`,
 	},
 };
@@ -554,7 +560,11 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 		name: PredefinedArcaneSpell.CommandBeing,
 		school: ArcaneSpellSchool.Command,
 		description: prose`
-			Command a simple edict directly into a target's mind. The target can resist with a [[Resolve]] Check; if they fail, they will feel compelled to follow the command.\n\nThe target must interpret the command as they would if issued by a trustworthy source. If the command goes fundamentally against their basic nature, such as self-harming, or doing something that violates their faith, they will get a [[Circumstance Modifier | CM]] bonus in their [[Resolve]] Check, depending on how strongly they would be opposed to it. Also, depending on the vagueness of the command, the target will also get a bonus to their contested Check.\n\nThe **Caster** must therefore balance simplicity with specificity. For example if you just command a being to "Die", since there is no direct action to achieve this command, and it likely goes against their nature, they will get a significant bonus to their Contested Check.
+			Command a simple edict directly into a target's mind. The target can resist with a [[Resolve]] Check; if they fail, they will feel compelled to follow the command.
+
+			The target must interpret the command as they would if issued by a trustworthy source. If the command goes fundamentally against their basic nature, such as self-harming, or doing something that violates their faith, they will get a [[Circumstance Modifier | CM]] bonus in their [[Resolve]] Check, depending on how strongly they would be opposed to it. Also, depending on the vagueness of the command, the target will also get a bonus to their contested Check.
+
+			The **Caster** must therefore balance simplicity with specificity. For example if you just command a being to "Die", since there is no direct action to achieve this command, and it likely goes against their nature, they will get a significant bonus to their Contested Check.
 		`,
 		augmentations: [
 			new ArcaneSpellAugmentation({

@@ -837,7 +837,9 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Support,
 		name: 'Inspire',
 		description: prose`
-			Make an [[Empathy]] Check DC \`20\` (Medium; target can resist with [[Resolve]] if they so desire): target gets a \`+3\` [[Circumstance Modifier | CM]] to a Attack or Defense action of their choice until the end of their next turn. Each **Crit Shifts** grants an additional \`+3\`.\nApply a \`-3\` [[Circumstance Modifier | CM]] to your check if they cannot see you.\nApply a \`-6\` [[Circumstance Modifier | CM]] for each additional target you are trying to inspire at once.
+			Make an [[Empathy]] Check DC \`20\` (Medium; target can resist with [[Resolve]] if they so desire): target gets a \`+3\` [[Circumstance Modifier | CM]] to a Attack or Defense action of their choice until the end of their next turn. Each **Crit Shifts** grants an additional \`+3\`.
+			Apply a \`-3\` [[Circumstance Modifier | CM]] to your check if they cannot see you.
+			Apply a \`-6\` [[Circumstance Modifier | CM]] for each additional target you are trying to inspire at once.
 		`,
 		costs: [
 			new ResourceCost({ resource: Resource.ActionPoint, amount: 2 }),
@@ -908,7 +910,33 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Heroic,
 		name: 'Write History',
 		description: prose`
-			Pay \`1+\` [[Heroism Points]] to influence the narrative and create fortunate coincidences in the world around you.\n\nWhen you use Write History, you spend 1+ [[Heroism Points | HP]] and propose to the DM that a fact about the world is true. It can be about history, about the existence of some item or person in the current city, about the geography and map and lore about the nearby map.\n\nAnything can be proposed, but there are a few rules:\n\n* It must not contradict anything that was already established to the players\n* It must not contradict or interact with any key plans the DM has that have not yet been established to the player\n\nThat means the DM can deny any request w/o any further comments. If the change is acceptable, though, the DM will accept the proposal and counter-offer it with a [[Serendipity]] Check DC, depending on:\n\n* how close to true the fact already is\n* how convenient it would be if it were true\n* how absurd it would be for it to be true\n\nThe player can then accept the offer or offer a counter-counter proposal, by suggesting a more reasonable version of the request.\n\nThis can go back and forth until the DM has the final say on the DC. The Player must make this roll without using any [[Luck Die | Luck]] or [[Extra Die]].\n\nDepending on the level of success or failure (i.e. how close to the DC it was), the DM will decide:\n\n* complete failure, nothing happens\n* partial failure, the DM picks a weaker/monkey-pawed version of the fact\n* success, the player gets the exact fact as agreed\n* complete success, the player might get a perk on top of the fact\n\nThe DM doesn't necessarily need to tell the player immediately which level of success was obtained.
+			Pay \`1+\` [[Heroism Points]] to influence the narrative and create fortunate coincidences in the world around you.
+
+			When you use Write History, you spend 1+ [[Heroism Points | HP]] and propose to the DM that a fact about the world is true. It can be about history, about the existence of some item or person in the current city, about the geography and map and lore about the nearby map.
+
+			Anything can be proposed, but there are a few rules:
+
+			* It must not contradict anything that was already established to the players
+			* It must not contradict or interact with any key plans the DM has that have not yet been established to the player
+
+			That means the DM can deny any request w/o any further comments. If the change is acceptable, though, the DM will accept the proposal and counter-offer it with a [[Serendipity]] Check DC, depending on:
+
+			* how close to true the fact already is
+			* how convenient it would be if it were true
+			* how absurd it would be for it to be true
+
+			The player can then accept the offer or offer a counter-counter proposal, by suggesting a more reasonable version of the request.
+
+			This can go back and forth until the DM has the final say on the DC. The Player must make this roll without using any [[Luck Die | Luck]] or [[Extra Die]].
+
+			Depending on the level of success or failure (i.e. how close to the DC it was), the DM will decide:
+
+			* complete failure, nothing happens
+			* partial failure, the DM picks a weaker/monkey-pawed version of the fact
+			* success, the player gets the exact fact as agreed
+			* complete success, the player might get a perk on top of the fact
+
+			The DM doesn't necessarily need to tell the player immediately which level of success was obtained.
 		`,
 		costs: [
 			new ResourceCost({ resource: Resource.ActionPoint, amount: 0 }),
@@ -949,7 +977,13 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Heroic,
 		name: 'Luck Die',
 		description: prose`
-			The **Luck Die** is a special mechanic that allows you to enhance your Active Checks by calling upon your [[Fortune]] skill.\n\nWhen you make an **Active Check**, you may spend 1 [[Heroism Points | Heroism Point]] to roll an additional d12 alongside your normal check. See the [Rules > Basics](/rules/basics) section for details.\n\nIn order for this extra die to be valid, it must be less or equal than the character's [[Fortune]] score. If it is, that is a valid **Luck Die** that can be picked as one of the two for the final total. Note that, regardless if you pick the **Luck Die** or even if it is valid or not, it still counts for **Crit Modifiers** and **Auto Fail** when applicable.\n\nThe **Luck Die** must be invoked before the roll is made.
+			The **Luck Die** is a special mechanic that allows you to enhance your Active Checks by calling upon your [[Fortune]] skill.
+
+			When you make an **Active Check**, you may spend 1 [[Heroism Points | Heroism Point]] to roll an additional d12 alongside your normal check. See the [Rules > Basics](/rules/basics) section for details.
+
+			In order for this extra die to be valid, it must be less or equal than the character's [[Fortune]] score. If it is, that is a valid **Luck Die** that can be picked as one of the two for the final total. Note that, regardless if you pick the **Luck Die** or even if it is valid or not, it still counts for **Crit Modifiers** and **Auto Fail** when applicable.
+
+			The **Luck Die** must be invoked before the roll is made.
 		`,
 		costs: [
 			new ResourceCost({ resource: Resource.ActionPoint, amount: 0 }),
@@ -962,7 +996,13 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Heroic,
 		name: 'Extra Die',
 		description: prose`
-			The **Extra Die** is a special mechanic that allows you to enhance your **Active Skill Checks** by leveraging a different **Attribute** alongside your main **Skill**.\n\nFor example, imagine you are trying to deceive a guard with a [[Speechcraft]] check, but you have a high [[WIS]]. You can leverage your **Wisdom score** to complement your **Speechcraft Check** by paying 1 [[Heroism Points | Heroism Point]]. You then roll an extra, visually distinct \`d12\` for the **Check** (check the [[CHA]] attribute for more examples of Extras).\n\nIn order for this extra die to be valid, it must be less or equal than the Attribute chosen as the **Extra**. If it is, that is a valid **Extra Die** that can be picked as one of the two for the final total. Note that, regardless if you pick the extra die or even if it is valid or not, it still counts for **Crit Modifiers** and **Auto Fail** when applicable.\n\nThe **Extra Die** must be invoked before the roll is made.
+			The **Extra Die** is a special mechanic that allows you to enhance your **Active Skill Checks** by leveraging a different **Attribute** alongside your main **Skill**.
+
+			For example, imagine you are trying to deceive a guard with a [[Speechcraft]] check, but you have a high [[WIS]]. You can leverage your **Wisdom score** to complement your **Speechcraft Check** by paying 1 [[Heroism Points | Heroism Point]]. You then roll an extra, visually distinct \`d12\` for the **Check** (check the [[CHA]] attribute for more examples of Extras).
+
+			In order for this extra die to be valid, it must be less or equal than the Attribute chosen as the **Extra**. If it is, that is a valid **Extra Die** that can be picked as one of the two for the final total. Note that, regardless if you pick the extra die or even if it is valid or not, it still counts for **Crit Modifiers** and **Auto Fail** when applicable.
+
+			The **Extra Die** must be invoked before the roll is made.
 		`,
 		costs: [
 			new ResourceCost({ resource: Resource.ActionPoint, amount: 0 }),
