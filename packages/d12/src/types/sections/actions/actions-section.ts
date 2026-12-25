@@ -133,7 +133,7 @@ export const ActionTabParameterCalculator = {
 	}): Check => {
 		const statType = ActionTabParameterCalculator.computeStatType(parameter.statType, inputValues);
 		const cms = parameter.includeEquipmentModifiers.flatMap(includeModifierFor =>
-			ActionTabParameterCalculator.computeIncludedModifiers(includeModifierFor, inputValues),
+			ActionTabParameterCalculator.computeIncludedModifiers(includeModifierFor, parameter, inputValues),
 		);
 		const circumstanceModifiers = [parameter.circumstanceModifier, ...cms].filter(e => e !== undefined);
 
@@ -164,6 +164,7 @@ export const ActionTabParameterCalculator = {
 
 	computeIncludedModifiers: (
 		includeModifierFor: IncludeEquipmentModifier,
+		parameter: ActionCheckParameter,
 		inputValues: ActionTabInputValues,
 	): CircumstanceModifier[] => {
 		switch (includeModifierFor) {
@@ -178,7 +179,7 @@ export const ActionTabParameterCalculator = {
 
 				// Only include range modifier if RangeCM input should be visible
 				if (hasRangedWeapon && inputValues.selectedRangeValue !== null) {
-					modifiers.push(inputValues.rangeIncrementModifier());
+					modifiers.push(inputValues.rangeIncrementModifier(parameter.ignoredRangeIncrements));
 				}
 
 				// Only include passive cover if PassiveCover input should be visible

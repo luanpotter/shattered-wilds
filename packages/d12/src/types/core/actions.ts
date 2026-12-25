@@ -63,6 +63,8 @@ export class ActionCheckParameter {
 	statType: StatType | StandardCheck;
 	includeEquipmentModifiers: IncludeEquipmentModifier[];
 	circumstanceModifier: CircumstanceModifier | undefined;
+	/** How many range increments past the base range have no penalty. */
+	ignoredRangeIncrements: number;
 	targetDC: number | undefined;
 
 	constructor({
@@ -71,6 +73,7 @@ export class ActionCheckParameter {
 		statType,
 		includeEquipmentModifiers,
 		circumstanceModifier,
+		ignoredRangeIncrements,
 		targetDC,
 	}: {
 		mode: CheckMode;
@@ -78,6 +81,7 @@ export class ActionCheckParameter {
 		statType: StatType | StandardCheck;
 		includeEquipmentModifiers?: IncludeEquipmentModifier[];
 		circumstanceModifier?: CircumstanceModifier | undefined;
+		ignoredRangeIncrements?: number | undefined;
 		targetDC?: number | undefined;
 	}) {
 		this.mode = mode;
@@ -85,6 +89,7 @@ export class ActionCheckParameter {
 		this.statType = statType;
 		this.includeEquipmentModifiers = includeEquipmentModifiers ?? [];
 		this.circumstanceModifier = circumstanceModifier ?? undefined;
+		this.ignoredRangeIncrements = ignoredRangeIncrements ?? 0;
 		this.targetDC = targetDC ?? undefined;
 	}
 
@@ -95,14 +100,17 @@ export class ActionCheckParameter {
 	static bodyAttack({
 		statType = StandardCheck.BodyAttack,
 		circumstanceModifier,
+		ignoredRangeIncrements,
 	}: {
 		statType?: StatType | StandardCheck;
 		circumstanceModifier?: CircumstanceModifier;
+		ignoredRangeIncrements?: number;
 	} = {}): ActionCheckParameter {
 		return this.attack({
 			statType,
 			includeEquipmentModifiers: [IncludeEquipmentModifier.Weapon],
 			circumstanceModifier,
+			ignoredRangeIncrements,
 		});
 	}
 
@@ -110,10 +118,12 @@ export class ActionCheckParameter {
 		statType,
 		includeEquipmentModifiers = [],
 		circumstanceModifier,
+		ignoredRangeIncrements,
 	}: {
 		statType: StatType | StandardCheck;
 		includeEquipmentModifiers?: IncludeEquipmentModifier[];
 		circumstanceModifier?: CircumstanceModifier | undefined;
+		ignoredRangeIncrements?: number | undefined;
 	}): ActionCheckParameter {
 		return new ActionCheckParameter({
 			mode: CheckMode.Contested,
@@ -121,6 +131,7 @@ export class ActionCheckParameter {
 			statType,
 			includeEquipmentModifiers,
 			circumstanceModifier,
+			ignoredRangeIncrements,
 		});
 	}
 
@@ -196,7 +207,7 @@ export class ActionDefinition {
 }
 
 export enum Action {
-	Aim = 'Aim',
+	AimedStrike = 'AimedStrike',
 	Stride = 'Stride',
 	Stun = 'Stun',
 	CatchBreath = 'CatchBreath',
@@ -482,19 +493,22 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			ActionCheckParameter.bodyDefense(),
 		],
 	}),
-	[Action.Aim]: new ActionDefinition({
-		key: Action.Aim,
+	[Action.AimedStrike]: new ActionDefinition({
+		key: Action.AimedStrike,
 		type: ActionType.Attack,
-		name: 'Aim',
+		name: 'Aimed Strike',
 		description: prose`
-			Target a specific enemy that you can see clearly; if your next action this turn is a **Body Ranged Attack** against that target, you can roll with [[Finesse]] instead to reduce the number of range increments by \`1\` (min \`0\`).
+			Spend 1 [[Focus Points | FP]] to perform a ranged [[Strike]] against a target that you can see clearly, rolling with [[Finesse]] instead, and reducing the number of range increments by \`1\` (min \`0\`).
 		`,
-		traits: [Trait.BodyAttack, Trait.Concentrate, Trait.Ranged],
 		costs: [
-			new ResourceCost({ resource: Resource.ActionPoint, amount: 1 }),
+			new ResourceCost({ resource: Resource.ActionPoint, amount: 3 }),
 			new ResourceCost({ resource: Resource.FocusPoint, amount: 1 }),
 		],
-		parameters: [ActionCheckParameter.bodyAttack({ statType: StatType.Finesse }), ActionCheckParameter.bodyDefense()],
+		traits: [Trait.BodyAttack, Trait.BasicAttack, Trait.Concentrate, Trait.Ranged],
+		parameters: [
+			ActionCheckParameter.bodyAttack({ statType: StatType.Finesse, ignoredRangeIncrements: 1 }),
+			ActionCheckParameter.bodyDefense(),
+		],
 	}),
 	[Action.Trip]: new ActionDefinition({
 		key: Action.Trip,

@@ -2,7 +2,7 @@ import { Action } from '@shattered-wilds/d12';
 
 import { Character } from '../../types/ui';
 
-export const ATTACK_ACTIONS = [Action.Strike, Action.Stun, Action.Feint, Action.FocusedStrike];
+export const ATTACK_ACTIONS = [Action.Strike, Action.Stun, Action.Feint, Action.FocusedStrike, Action.AimedStrike];
 
 export enum GridActionTool {
 	OpenCharacterSheet = 'Open Character Sheet',

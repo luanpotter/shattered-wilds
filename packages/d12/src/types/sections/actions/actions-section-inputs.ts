@@ -92,7 +92,7 @@ export class ActionTabInputValues {
 		return this.selectedWeaponMode?.getEquipmentModifier();
 	};
 
-	rangeIncrementModifier = (): CircumstanceModifier | null => {
+	rangeIncrementModifier = (ignoredIncrements = 0): CircumstanceModifier | null => {
 		if (
 			!this.selectedWeaponMode ||
 			!this.selectedRangeValue ||
@@ -104,6 +104,7 @@ export class ActionTabInputValues {
 		return Ranged.computeRangeIncrementModifier({
 			weaponModeOption: this.selectedWeaponMode,
 			range: Distance.of(this.selectedRangeValue),
+			ignoredIncrements,
 		});
 	};
 

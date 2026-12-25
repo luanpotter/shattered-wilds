@@ -903,7 +903,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassRole.Ranged],
 		level: 1,
 		description: prose`
-			When using the [[Aim]] action, you can increase the base range of your **Ranged Weapon** by your [[Finesse]] modifier.
+			When using the [[Aimed Strike]] action, you can increase the base range of your **Ranged Weapon** by your [[Finesse]] modifier.
 		`,
 	}),
 	[Feat.RapidFire]: new FeatDefinition<void>({

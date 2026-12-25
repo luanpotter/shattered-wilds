@@ -23,7 +23,7 @@ import { FaGear, FaShield } from 'react-icons/fa6';
 import { useModals } from '../../hooks/useModals';
 import { useTempModals } from '../../hooks/useTempModals';
 import { useStore } from '../../store';
-import { getBasicAttacksFor, getBasicDefensesForRealm } from '../../types/grid-actions';
+import { getAttackCheck, getBasicAttacksFor, getBasicDefensesForRealm } from '../../types/grid-actions';
 import { AttackActionInitialConfig, Character } from '../../types/ui';
 import { semanticClick } from '../../utils';
 import { rollCheck } from '../../utils/dice-roller';
@@ -240,16 +240,22 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 	};
 
 	// Build the attack check with all modifiers
+	const { check: baseAttackCheck, ignoredRangeIncrements } = getAttackCheck(
+		attackerSheet,
+		selectedAction,
+		attack.weaponModeOption,
+	);
 	const rangeIncrementModifier = Ranged.computeRangeIncrementModifier({
 		weaponModeOption: attack.weaponModeOption,
 		range: selectedRange,
+		ignoredIncrements: ignoredRangeIncrements,
 	});
 	const coverModifier = Ranged.computeCoverModifier(selectedCover);
 	const heightIncrementsModifier = Ranged.computeHeightIncrementsModifier(selectedHeightIncrements);
 
 	const attackCheck = [rangeIncrementModifier, coverModifier, heightIncrementsModifier, createManualCM(manualAttackCM)]
 		.filter((cm): cm is NonNullable<typeof cm> => cm !== null)
-		.reduce((check, cm) => check.withAdditionalCM(cm), attack.check);
+		.reduce((check, cm) => check.withAdditionalCM(cm), baseAttackCheck);
 
 	// Build the defense check with manual CM
 	const selectedDefense = defenses.find(d => d.action === selectedDefenseAction)!;

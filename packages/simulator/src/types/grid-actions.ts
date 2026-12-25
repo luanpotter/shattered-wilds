@@ -12,6 +12,7 @@ import {
 	DefenseTrait,
 	Distance,
 	PassiveCoverType,
+	StatType,
 	WeaponModeOption,
 } from '@shattered-wilds/d12';
 
@@ -36,8 +37,29 @@ export const getBasicAttacksFor = (character: CharacterSheet): BasicAttack[] => 
 	}));
 };
 
+/** The attack roll of an action, before the modifiers of the current situation (range, cover and height). */
+export const getAttackCheck = (
+	character: CharacterSheet,
+	action: Action,
+	weaponMode: WeaponModeOption,
+): { check: Check; ignoredRangeIncrements: number } => {
+	const definition = ACTIONS[action];
+	const parameter = definition.parameters.find(param => param instanceof ActionCheckParameter);
+	if (!parameter) {
+		throw new Error(`Attack action ${definition.name} is missing a check parameter`);
+	}
+	const check = ActionTabParameterCalculator.computeCheck({
+		checkFactory: new CheckFactory({ characterSheet: character }),
+		action: definition,
+		parameter,
+		inputValues: defaultInputValues(character).copyWith({ selectedWeapon: weaponMode }),
+	});
+	return { check, ignoredRangeIncrements: parameter.ignoredRangeIncrements };
+};
+
 export const getBasicDefensesForRealm = (character: CharacterSheet, realm: DefenseTrait): BasicDefense[] => {
 	const checkFactory = new CheckFactory({ characterSheet: character });
+	const inputValues = defaultInputValues(character).copyWith({ selectedDefenseRealm: DEFENSE_TRAITS[realm] });
 	return Object.values(ACTIONS)
 		.filter(action => action.type === ActionType.Defense)
 		.filter(action => action.traits.some(trait => trait === realm))
@@ -46,16 +68,6 @@ export const getBasicDefensesForRealm = (character: CharacterSheet, realm: Defen
 			if (!defenseCheckParameter) {
 				throw `Defense action ${action.name} is missing a check parameter`;
 			}
-			const equipment = character.equipment;
-			const inputValues = new ActionTabInputValues({
-				selectedWeaponMode: equipment.defaultWeaponMode(),
-				selectedRangeValue: 0, // not relevant for defenses
-				selectedDefenseRealm: DEFENSE_TRAITS[realm],
-				selectedPassiveCover: PassiveCoverType.None, // not relevant for defenses
-				heightIncrements: 0, // not relevant for defenses
-				selectedArmor: equipment.defaultArmor(),
-				selectedShield: equipment.defaultShield(),
-			});
 			const check = ActionTabParameterCalculator.computeCheck({
 				checkFactory,
 				action,
@@ -64,4 +76,17 @@ export const getBasicDefensesForRealm = (character: CharacterSheet, realm: Defen
 			});
 			return { action: action.key, name: action.name, check };
 		});
+};
+
+/** The default equipment, with no modifiers for range, cover or height. */
+const defaultInputValues = ({ equipment }: CharacterSheet): ActionTabInputValues => {
+	return new ActionTabInputValues({
+		selectedWeaponMode: equipment.defaultWeaponMode(),
+		selectedRangeValue: 0,
+		selectedDefenseRealm: StatType.Body,
+		selectedPassiveCover: PassiveCoverType.None,
+		heightIncrements: 0,
+		selectedArmor: equipment.defaultArmor(),
+		selectedShield: equipment.defaultShield(),
+	});
 };

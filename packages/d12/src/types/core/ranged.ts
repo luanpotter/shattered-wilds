@@ -12,12 +12,15 @@ export const Ranged = {
 	computeRangeIncrementModifier: ({
 		weaponModeOption,
 		range,
+		ignoredIncrements = 0,
 	}: {
 		weaponModeOption: WeaponModeOption;
 		range: Distance;
+		ignoredIncrements?: number;
 	}): CircumstanceModifier | null => {
 		const weaponRange = weaponModeOption.mode.range;
-		const rangeIncrements = Math.max(0, Math.floor((range.value - 1) / weaponRange.value));
+		const totalIncrements = Math.floor((range.value - 1) / weaponRange.value);
+		const rangeIncrements = Math.max(0, totalIncrements - ignoredIncrements);
 
 		if (rangeIncrements === 0) {
 			return null;
