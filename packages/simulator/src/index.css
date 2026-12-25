@@ -1,9 +1,11 @@
+/* water.css defines the others, such as --background and --border */
 :root {
 	--primary: #4a9eff;
-	--background: #1a1a1a;
-	--background-alt: #2a2a2a;
 	--error-color: #ff6b6b;
+	--warning-color: orange;
+	--success-color: #4caf50;
 	--accent: #ffb300;
+	--accent-alpha: rgba(255, 179, 0, 0.2); /* background of highlighted items */
 	--text: #ffffff;
 }
 
@@ -199,7 +201,7 @@ body {
 }
 
 .item-metadata span {
-	background: var(--bg);
+	background: var(--background-alt);
 	padding: 0.25rem 0.5rem;
 	border-radius: 3px;
 	font-size: 0.8em;

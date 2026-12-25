@@ -29,9 +29,9 @@ export const DebugSection: React.FC<DebugSectionProps> = ({ characterId }) => {
 				style={{
 					maxHeight: '400px',
 					overflowY: 'auto',
-					border: '1px solid var(--border-color, rgba(0,0,0,0.2))',
+					border: '1px solid var(--border)',
 					borderRadius: '4px',
-					background: 'var(--background-alt, rgba(0,0,0,0.05))',
+					background: 'var(--background-alt)',
 				}}
 			>
 				{propEntries.length > 0 ? (
@@ -49,13 +49,13 @@ export const DebugSection: React.FC<DebugSectionProps> = ({ characterId }) => {
 								key={key}
 								style={{
 									padding: '0.25rem 0',
-									borderBottom: '1px solid var(--border-color, rgba(0,0,0,0.1))',
+									borderBottom: '1px solid var(--border)',
 									wordBreak: 'break-all',
 								}}
 							>
 								<code
 									style={{
-										color: 'var(--primary-color, #007acc)',
+										color: 'var(--primary)',
 										fontWeight: 'bold',
 									}}
 								>
@@ -70,7 +70,7 @@ export const DebugSection: React.FC<DebugSectionProps> = ({ characterId }) => {
 						style={{
 							padding: '2rem',
 							textAlign: 'center',
-							color: 'var(--text-muted, #666)',
+							color: 'var(--text-muted)',
 							fontStyle: 'italic',
 						}}
 					>

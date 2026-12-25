@@ -167,7 +167,7 @@ export const FilterableCharacterSelect: React.FC<FilterableCharacterSelectProps>
 										width: '100%',
 										padding: '0.5rem 0.75rem',
 										border: 'none',
-										backgroundColor: isSelected ? 'var(--accent-light)' : 'transparent',
+										backgroundColor: isSelected ? 'var(--accent-alpha)' : 'transparent',
 										cursor: 'pointer',
 										display: 'flex',
 										alignItems: 'center',

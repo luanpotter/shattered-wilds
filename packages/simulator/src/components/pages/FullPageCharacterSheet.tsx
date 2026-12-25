@@ -194,7 +194,7 @@ const FullPageCharacterSheetContent: React.FC<FullPageCharacterSheetProps> = ({ 
 							gap: '0.5rem',
 							padding: '4px',
 							borderRadius: '6px',
-							background: 'var(--panel-bg, rgba(0,0,0,0.05))',
+							background: 'var(--background-alt)',
 							boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.1)',
 						}}
 					>
@@ -212,7 +212,7 @@ const FullPageCharacterSheetContent: React.FC<FullPageCharacterSheetProps> = ({ 
 										width: '34px',
 										height: '30px',
 										borderRadius: '4px',
-										background: isActive ? 'var(--primary-ghost, rgba(0,0,0,0.12))' : 'transparent',
+										background: isActive ? 'var(--accent-alpha)' : 'transparent',
 										boxShadow: isActive ? 'inset 0 0 0 1px rgba(0,0,0,0.2)' : 'none',
 										position: 'relative',
 									}}

@@ -110,7 +110,7 @@ export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ characterId 
 						<div
 							key={idx}
 							style={{
-								color: 'var(--color-warning)',
+								color: 'var(--warning-color)',
 								marginBottom: '4px',
 								display: 'flex',
 								alignItems: 'center',

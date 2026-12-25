@@ -104,7 +104,7 @@ const ModifierRow: React.FC<ModifierRowProps> = ({ check }) => {
 	const totalBoxStyle: React.CSSProperties = {
 		...boxStyle,
 		border: '1px solid var(--accent)',
-		color: 'var(--accent-text)',
+		color: 'var(--accent)',
 	};
 
 	return (

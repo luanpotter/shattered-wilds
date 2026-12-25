@@ -47,7 +47,7 @@ export const MeasureModal: React.FC<MeasureModalProps> = ({ fromCharacter, toPos
 					</strong>
 				</p>
 				<p style={{ margin: '0', fontSize: '1.2em', fontWeight: 'bold' }}>
-					Distance: <span style={{ color: 'var(--success)' }}>{describeHexes(distance)}</span>
+					Distance: <span style={{ color: 'var(--success-color)' }}>{describeHexes(distance)}</span>
 				</p>
 			</div>
 

@@ -52,7 +52,7 @@ const selectedStyle = ({ selected }: { selected: boolean | undefined }) => {
 	if (selected === true) {
 		return { border: '1px solid var(--accent)' };
 	} else if (selected === false) {
-		return { border: '1px solid var(--text-secondary)' };
+		return { border: '1px solid var(--text-muted)' };
 	} else {
 		return {};
 	}

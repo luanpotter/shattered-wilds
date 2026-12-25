@@ -97,7 +97,7 @@ const PentagonDie: React.FC<{
 			>
 				<polygon
 					points='30,2 58,22 47,56 13,56 2,22'
-					fill={isSelected ? 'var(--success)' : 'var(--background-alt)'}
+					fill={isSelected ? 'var(--success-color)' : 'var(--background-alt)'}
 					stroke='var(--text)'
 					strokeWidth='2'
 				/>
@@ -307,7 +307,7 @@ const DiceRollModalContent: React.FC<{
 						)}
 
 						{critShifts > 0 && (
-							<div style={{ color: 'var(--success)', fontWeight: 'bold', textAlign: 'center' }}>
+							<div style={{ color: 'var(--success-color)', fontWeight: 'bold', textAlign: 'center' }}>
 								Shifts: {critShifts}
 							</div>
 						)}

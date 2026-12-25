@@ -330,7 +330,7 @@ export const TurnTrackerModal: React.FC<TurnTrackerModalProps> = ({ encounterId 
 															cursor: 'pointer',
 															padding: '0.25rem 0.5rem',
 															borderRadius: '4px',
-															backgroundColor: 'var(--background-muted)',
+															backgroundColor: 'var(--background-alt)',
 															fontWeight: 'bold',
 															color: initiative === null ? 'var(--text-muted)' : 'var(--text)',
 															border: 'none',

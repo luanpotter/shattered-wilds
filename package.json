@@ -15,8 +15,9 @@
 		"type-check": "tsc --project scripts/tsconfig.json",
 		"prettier:check": "prettier --check \"{.,scripts,packages/*/scripts}/*.{js,jsx,ts,tsx,css,html,json,prettierrc}\" --ignore-path .gitignore",
 		"prettier:fix": "prettier --write \"{.,scripts,packages/*/scripts}/*.{js,jsx,ts,tsx,css,html,json,prettierrc}\" --ignore-path .gitignore",
-		"check": "bun run lint && bun run type-check && bun run prettier:check",
-		"check:fix": "bun run lint:fix && bun run type-check && bun run prettier:fix",
+		"css-variables": "bun scripts/check-css-variables.ts",
+		"check": "bun run lint && bun run type-check && bun run css-variables && bun run prettier:check",
+		"check:fix": "bun run lint:fix && bun run type-check && bun run css-variables && bun run prettier:fix",
 		"clean": "rm -rf build/ node_modules/ && bun run --filter='*' clean"
 	},
 	"devDependencies": {

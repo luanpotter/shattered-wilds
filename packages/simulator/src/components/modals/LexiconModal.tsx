@@ -40,7 +40,6 @@ export const LexiconModal: React.FC<LexiconModalProps> = ({ entry, onClose }) =>
 			<div
 				style={{
 					margin: '0.5rem 0 0 0',
-					color: 'var(--text-light)',
 					fontSize: '0.9em',
 					marginBottom: '0.5rem',
 					borderBottom: '1px solid var(--border)',
