@@ -326,16 +326,9 @@ export class Item {
 		return this.slot !== SlotType.None;
 	}
 
-	private modesDescriptor(): string | undefined {
-		if (this.modes.length === 0) {
-			return undefined;
-		}
-		return `${this.modes.map(mode => mode.description).join(' / ')}`;
-	}
-
+	/** All the modes, such as `Light Melee (+3, 1 Hex) / Thrown (+2, 3 Hexes)`. */
 	get description(): string {
-		const modesDesc = this.modesDescriptor();
-		return `${this.name} ${modesDesc ? `(${modesDesc})` : ''}`;
+		return this.modes.map(mode => mode.description).join(' / ');
 	}
 }
 
@@ -398,7 +391,7 @@ export class ShieldModeOption extends ItemModeOption<ShieldMode> {
 	getEquipmentModifier(): CircumstanceModifier {
 		return new CircumstanceModifier({
 			source: ModifierSource.Equipment,
-			name: `${this.item.name} / ${this.mode.description}`,
+			name: this.description,
 			value: this.mode.bonus,
 		});
 	}
@@ -412,7 +405,7 @@ export class ArmorModeOption extends ItemModeOption<ArmorMode> {
 	getEquipmentModifier(): CircumstanceModifier {
 		return new CircumstanceModifier({
 			source: ModifierSource.Equipment,
-			name: `${this.item.name} / ${this.mode.description}`,
+			name: this.description,
 			value: this.mode.bonus,
 		});
 	}

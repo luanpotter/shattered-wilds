@@ -208,7 +208,6 @@ const buildEquipmentItemDisplay = ({
 	];
 
 	const itemType = determineItemType({ weaponModes, armorModes, shieldModes, arcaneModes });
-	const modeSummary = buildModeSummary(item.modes);
 	const description = buildModeDescription(item.modes);
 
 	// Build backward-compatible structures for existing templates
@@ -220,7 +219,7 @@ const buildEquipmentItemDisplay = ({
 	return {
 		index,
 		name: item.name,
-		headerDisplay: buildHeaderDisplay(item.name, modeSummary),
+		headerDisplay: buildHeaderDisplay(item),
 		description,
 		itemType,
 		traits: item.traits.map(formatTrait),
@@ -416,14 +415,6 @@ const determineItemType = ({
 	return Array.from(labels).join(' / ');
 };
 
-const buildModeSummary = (modes: ItemMode[]): string | null => {
-	if (modes.length === 0) {
-		return null;
-	}
-
-	return modes.map(mode => formatModeSummary(mode)).join(' / ');
-};
-
 const buildModeDescription = (modes: ItemMode[]): string | null => {
 	if (modes.length === 0) {
 		return null;
@@ -438,15 +429,8 @@ const buildModeDescription = (modes: ItemMode[]): string | null => {
 	return details.map(detail => `• ${detail}`).join('<br>');
 };
 
-const buildHeaderDisplay = (name: string, modeSummary: string | null): string => {
-	return modeSummary ? `<strong>${name}</strong> - ${modeSummary}` : `<strong>${name}</strong>`;
-};
-
-const formatModeSummary = (mode: ItemMode): string => {
-	if (mode instanceof ArcaneComponentMode) {
-		return `${mode.category} (${mode.bonus.description})`;
-	}
-	return mode.description;
+const buildHeaderDisplay = ({ name, description }: Item): string => {
+	return description ? `<strong>${name}</strong> - ${description}` : `<strong>${name}</strong>`;
 };
 
 const formatModeDetail = (mode: ItemMode): string => {

@@ -77,7 +77,7 @@ const WeaponModeSelectionContent: React.FC<WeaponModeSelectionContentProps> = ({
 				label='Weapon'
 				value={selected}
 				options={weaponModes}
-				describe={wm => `${wm.item.name} - ${wm.mode.description}`}
+				describe={wm => wm.description}
 				onChange={setSelected}
 			/>
 			<div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>

@@ -95,17 +95,12 @@ export const PrintFriendlyEquipment = ({ characterSheet }: { characterSheet: Cha
 		// Armor item (all modes are armor modes)
 		if (itemType === ModeType.Armor) {
 			const armorMode = item.modes[0] as ArmorMode;
-			const parts = [
-				armorMode.type,
-				armorMode.bonus.description,
-				armorMode.dexPenalty.isNotZero ? `DEX Penalty: ${armorMode.dexPenalty.description}` : undefined,
-			].filter(e => e !== undefined);
 			return (
 				<>
 					<div style={{ display: 'flex', alignItems: 'center' }}>
 						<Bold>{item.name}</Bold>
 						&nbsp;
-						<span>[{parts.join(' ')}]</span>
+						<span>[{armorMode.description}]</span>
 						{wrapTraits(item.traits)}
 					</div>
 					<Dash />
@@ -124,9 +119,7 @@ export const PrintFriendlyEquipment = ({ characterSheet }: { characterSheet: Cha
 					<div style={{ display: 'flex', alignItems: 'center' }}>
 						<Bold>{item.name}</Bold>
 						&nbsp;
-						<span>
-							[{shieldMode.type} {shieldMode.bonus.description}]
-						</span>
+						<span>[{shieldMode.description}]</span>
 						{wrapTraits(item.traits)}
 					</div>
 					<Dash />
@@ -164,7 +157,7 @@ export const PrintFriendlyEquipment = ({ characterSheet }: { characterSheet: Cha
 				{item.modes.length > 0 && (
 					<>
 						&nbsp;
-						<span style={{ fontSize: '0.95em' }}>{item.modes.map(m => m.description).join('; ')}</span>
+						<span style={{ fontSize: '0.95em' }}>{item.description}</span>
 					</>
 				)}
 				{wrapTraits(item.traits)}
