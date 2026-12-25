@@ -38,6 +38,6 @@ export class TextProcessor {
 			return undefined;
 		}
 		const render = inline ? 'renderInline' : 'render';
-		return this.md[render](this.mdPreProcessor.process(`${value}`));
+		return this.md[render](`${value}`);
 	};
 }

@@ -5,7 +5,6 @@ import markdownItAnchor from 'markdown-it-anchor';
 import markdownItAttrs from 'markdown-it-attrs';
 import { toTemplateEntry } from './src/_config/templateEntry.js';
 import { TextProcessor } from './src/_config/TextProcessor.js';
-import { wikiLinks } from './src/_config/wikiLinks.js';
 import { Comparing } from '@shattered-wilds/commons';
 import { LEXICON, WIKI, wikiPath } from '@shattered-wilds/d12';
 
@@ -68,14 +67,11 @@ export default function (eleventyConfig) {
 	const md = markdownIt({ html: true })
 		.use(markdownItAnchor)
 		.use(markdownItAttrs)
-		.use(wikiLinks)
 		.use(md => {
-			const refine = (tokens, idx) => {
-				return processor.mdPreProcessor.process(tokens[idx].content);
-			};
-			md.renderer.rules.text = refine;
-			md.renderer.rules.html_inline = refine;
-			md.renderer.rules.html_block = refine;
+			// Expands the wiki links and shortcodes before the text is parsed as markdown
+			md.core.ruler.before('normalize', 'game_text', state => {
+				state.src = processor.mdPreProcessor.process(state.src);
+			});
 		});
 
 	processor.md = md;

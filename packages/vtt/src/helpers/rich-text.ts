@@ -1,5 +1,5 @@
-import { Prose, slugify } from '@shattered-wilds/commons';
-import { wikiPath } from '@shattered-wilds/d12';
+import { Prose } from '@shattered-wilds/commons';
+import { replaceWikiLinks } from '@shattered-wilds/d12';
 
 /** Renders game text as HTML. */
 export const processRichText = (text: Prose): string => {
@@ -14,9 +14,8 @@ export const processRichText = (text: Prose): string => {
 	});
 
 	// Process wiki links: [[Link Text]] or [[Link Text | Display Text]]
-	processed = processed.replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g, (_match, linkText, _, displayText) => {
-		const display = displayText ? displayText.trim() : linkText.trim();
-		return `<a href="https://d12.nexus${wikiPath(slugify(linkText))}" target="_blank" rel="noopener">${display}</a>`;
+	processed = replaceWikiLinks(processed, ({ label, path }) => {
+		return `<a href="https://d12.nexus${path}" target="_blank" rel="noopener">${label}</a>`;
 	});
 
 	// Process basic markdown

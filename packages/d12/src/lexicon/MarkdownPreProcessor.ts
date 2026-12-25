@@ -1,9 +1,4 @@
-import { slugify } from '@shattered-wilds/commons';
-
-import { wikiPath } from './wiki-path.js';
-
-/** Matches `[[Page]]` and `[[Page | Display]]`. */
-const WIKI_LINKS = /\[\[([^|\]\n]+)(?:\|([^\]\n]+))?\]\]/g;
+import { replaceWikiLinks } from './wiki-links.js';
 
 export type TextPostRenderer = (tagName: string, ...args: string[]) => string | null;
 
@@ -14,13 +9,7 @@ export class MarkdownPreProcessor {
 		this.renderer = renderer;
 	}
 
-	wikiLinks = (value: string): string => {
-		return value.replace(WIKI_LINKS, (_, page: string, display: string = page) => {
-			return `[${display.trim()}](${wikiPath(slugify(page.trim()))})`;
-		});
-	};
-
-	processShortcodes = (value: string): string => {
+	private processShortcodes = (value: string): string => {
 		return value.replace(/\{%\s*(\w+)\s+([^%]+)\s*%\}/g, (match, tagName, args) => {
 			const parsedArgs = parseLiquidArgs(args);
 			return this.renderer(tagName, ...parsedArgs) ?? match;
@@ -28,7 +17,7 @@ export class MarkdownPreProcessor {
 	};
 
 	process = (value: string): string => {
-		return this.wikiLinks(this.processShortcodes(value));
+		return replaceWikiLinks(this.processShortcodes(value), ({ label, path }) => `[${label}](${path})`);
 	};
 }
 
