@@ -913,7 +913,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassRole.Ranged],
 		level: 3,
 		description: prose`
-			Spend 2 [[Spirit Points | SP]] (and the [[Action Points | AP]] that it would cost) to use a [[Strike]] action for **Basic Ranged Attack** as a reaction; it loses the [[Concentrate]] trait.
+			Spend 2 [[Spirit Points | SP]] (and the [[Action Points | AP]] that it would cost) to perform a ranged [[Strike]] as a reaction; it loses the [[Concentrate]] trait.
 		`,
 	}),
 	[Feat.PinningShot]: new FeatDefinition<void>({
@@ -1057,7 +1057,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassFlavor.Martial],
 		level: 2,
 		description: prose`
-			When you would inflict additional damage through a **Basic Melee Strike** to an enemy via **Crit Shifts**, you can instead attempt to distribute that additional Shift damage to any other adjacent creatures that would have been valid targets for this attack; they have to resist as if they were the target of the attack, but **Shifts** are not considered for this second roll.
+			When you would inflict additional damage through a melee [[Strike]] to an enemy via **Crit Shifts**, you can instead attempt to distribute that additional Shift damage to any other adjacent creatures that would have been valid targets for this attack; they have to resist as if they were the target of the attack, but **Shifts** are not considered for this second roll.
 		`,
 	}),
 	[Feat.WeaponHoning]: new FeatDefinition<void>({
@@ -1077,7 +1077,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassFlavor.Martial],
 		level: 4,
 		description: prose`
-			Whenever a creature misses a **Melee Basic Attack** against you, you can spend 1 [[Focus Points | FP]] to perform the [[Opportunity Attack]] reaction against them; you still pay the [[Action Points | AP]] (and any other) cost.
+			Whenever a creature misses a **Melee Body Attack** against you, you can spend 1 [[Focus Points | FP]] to perform the [[Opportunity Attack]] reaction against them; you still pay the [[Action Points | AP]] (and any other) cost.
 
 			For example, if you choose a [[Strike]] as your reaction, you will pay 2 [[Action Points | AP]] and 1 [[Focus Points | FP]] in total.
 		`,
@@ -1100,7 +1100,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassFlavor.Survivalist],
 		level: 1,
 		description: prose`
-			You can spend 1 [[Action Points | AP]] and 1 [[Spirit Points | SP]] to become **Enraged**: reduce your [[Focus Points]] to \`1\`, and it cannot be further reduced while you are **Enraged**; you cannot [[Concentrate]] while **Enraged**; and you gain a [[Circumstance Modifier | CM]] to your **Body Attacks** while **Enraged** that starts with \`+6\` and is reduced by \`1\` each time it is used. When the bonus reaches \`0\`, or you fail to perform at least on **Basic Attack** in your turn, you are no longer **Enraged**.
+			You can spend 1 [[Action Points | AP]] and 1 [[Spirit Points | SP]] to become **Enraged**: reduce your [[Focus Points]] to \`1\`, and it cannot be further reduced while you are **Enraged**; you cannot [[Concentrate]] while **Enraged**; and you gain a [[Circumstance Modifier | CM]] to your [[Strike | Strikes]] while **Enraged** that starts with \`+6\` and is reduced by \`1\` each time it is used. When the bonus reaches \`0\`, or you fail to perform at least one [[Strike]] in your turn, you are no longer **Enraged**.
 		`,
 	}),
 	[Feat.InstinctiveTracking]: new FeatDefinition<void>({
@@ -1153,7 +1153,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassFlavor.Scoundrel],
 		level: 1,
 		description: prose`
-			If you make a **Melee Basic Attack** against a target, you do not provoke [[Opportunity Attack | Opportunity Attacks]] from that target until the end of the turn.
+			If you make a **Melee Body Attack** against a target, you do not provoke [[Opportunity Attack | Opportunity Attacks]] from that target until the end of the turn.
 		`,
 	}),
 	[Feat.ThievesFingers]: new FeatDefinition<void>({
@@ -1173,7 +1173,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassFlavor.Scoundrel],
 		level: 2,
 		description: prose`
-			If you would inflict additional damage through a **Basic Strike** to an enemy via **Crit Shifts**, you can instead spend any number of [[Spirit Points | SP]] (up to your level) to inflict that many additional [[Vitality Points | VP]] of damage.
+			If you would inflict additional damage through a [[Strike]] to an enemy via **Crit Shifts**, you can instead spend any number of [[Spirit Points | SP]] (up to your level) to inflict that many additional [[Vitality Points | VP]] of damage.
 
 			For example, if you get 2 **Shifts** for an attack (normal damage of 3), you can spend 2 [[Spirit Points | SP]] to inflict 2 additional [[Vitality Points | VP]] of damage (total damage of 5).
 		`,
