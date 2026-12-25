@@ -12,6 +12,7 @@ import {
 	DefenseTrait,
 	Distance,
 	PassiveCoverType,
+	RangeAdjustments,
 	StatType,
 	WeaponModeOption,
 } from '@shattered-wilds/d12';
@@ -42,7 +43,7 @@ export const getAttackCheck = (
 	character: CharacterSheet,
 	action: Action,
 	weaponMode: WeaponModeOption,
-): { check: Check; ignoredRangeIncrements: number } => {
+): { check: Check; rangeAdjustments: RangeAdjustments } => {
 	const definition = ACTIONS[action];
 	const parameter = definition.parameters.find(param => param instanceof ActionCheckParameter);
 	if (!parameter) {
@@ -54,7 +55,12 @@ export const getAttackCheck = (
 		parameter,
 		inputValues: defaultInputValues(character).copyWith({ selectedWeapon: weaponMode }),
 	});
-	return { check, ignoredRangeIncrements: parameter.ignoredRangeIncrements };
+	const rangeAdjustments = ActionTabParameterCalculator.computeRangeAdjustments({
+		characterSheet: character,
+		action: definition,
+		parameter,
+	});
+	return { check, rangeAdjustments };
 };
 
 export const getBasicDefensesForRealm = (character: CharacterSheet, realm: DefenseTrait): BasicDefense[] => {

@@ -240,7 +240,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 	};
 
 	// Build the attack check with all modifiers
-	const { check: baseAttackCheck, ignoredRangeIncrements } = getAttackCheck(
+	const { check: baseAttackCheck, rangeAdjustments } = getAttackCheck(
 		attackerSheet,
 		selectedAction,
 		attack.weaponModeOption,
@@ -248,7 +248,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 	const rangeIncrementModifier = Ranged.computeRangeIncrementModifier({
 		weaponModeOption: attack.weaponModeOption,
 		range: selectedRange,
-		ignoredIncrements: ignoredRangeIncrements,
+		adjustments: rangeAdjustments,
 	});
 	const coverModifier = Ranged.computeCoverModifier(selectedCover);
 	const heightIncrementsModifier = Ranged.computeHeightIncrementsModifier(selectedHeightIncrements);

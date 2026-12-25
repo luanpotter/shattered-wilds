@@ -19,7 +19,7 @@ import {
 	SectionInput,
 } from '../common/section-inputs.js';
 import { COVER_TYPES } from '../../../generated/covers-data.js';
-import { HEIGHT_INCREMENTS_TOOLTIP, Ranged } from '../../core/ranged.js';
+import { HEIGHT_INCREMENTS_TOOLTIP, Ranged, RangeAdjustments } from '../../core/ranged.js';
 
 export class ActionTabInputValues {
 	selectedWeaponMode: WeaponModeOption;
@@ -92,7 +92,7 @@ export class ActionTabInputValues {
 		return this.selectedWeaponMode?.getEquipmentModifier();
 	};
 
-	rangeIncrementModifier = (ignoredIncrements = 0): CircumstanceModifier | null => {
+	rangeIncrementModifier = (adjustments?: RangeAdjustments): CircumstanceModifier | null => {
 		if (
 			!this.selectedWeaponMode ||
 			!this.selectedRangeValue ||
@@ -104,7 +104,7 @@ export class ActionTabInputValues {
 		return Ranged.computeRangeIncrementModifier({
 			weaponModeOption: this.selectedWeaponMode,
 			range: Distance.of(this.selectedRangeValue),
-			ignoredIncrements,
+			adjustments,
 		});
 	};
 

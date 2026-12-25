@@ -6,7 +6,7 @@ import { CircumstanceModifier, StatModifier, StatTree } from '../stats/stat-tree
 import { StatType } from '../stats/stat-type.js';
 
 export class CheckFactory {
-	private characterSheet: CharacterSheet;
+	readonly characterSheet: CharacterSheet;
 	private statTree: StatTree;
 
 	constructor({ characterSheet }: { characterSheet: CharacterSheet }) {

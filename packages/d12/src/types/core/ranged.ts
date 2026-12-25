@@ -8,18 +8,26 @@ import { PassiveCoverType } from './cover.js';
 export const HEIGHT_INCREMENTS_TOOLTIP =
 	'How many height increments the attacker is above the target; negative if the target is higher.';
 
+/** How an action changes the range of a weapon. */
+export interface RangeAdjustments {
+	/** How many hexes are added to the base range. */
+	baseRangeBonus: number;
+	/** How many range increments past the base range have no penalty. */
+	ignoredIncrements: number;
+}
+
 export const Ranged = {
 	computeRangeIncrementModifier: ({
 		weaponModeOption,
 		range,
-		ignoredIncrements = 0,
+		adjustments: { baseRangeBonus, ignoredIncrements } = { baseRangeBonus: 0, ignoredIncrements: 0 },
 	}: {
 		weaponModeOption: WeaponModeOption;
 		range: Distance;
-		ignoredIncrements?: number;
+		adjustments?: RangeAdjustments | undefined;
 	}): CircumstanceModifier | null => {
-		const weaponRange = weaponModeOption.mode.range;
-		const totalIncrements = Math.floor((range.value - 1) / weaponRange.value);
+		const baseRange = weaponModeOption.mode.range.value + baseRangeBonus;
+		const totalIncrements = Math.floor((range.value - 1) / baseRange);
 		const rangeIncrements = Math.max(0, totalIncrements - ignoredIncrements);
 
 		if (rangeIncrements === 0) {

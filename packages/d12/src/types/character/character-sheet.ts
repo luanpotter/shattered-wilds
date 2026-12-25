@@ -47,7 +47,11 @@ export class CharacterFeats {
 	}
 
 	get hasSpecializedTraining(): boolean {
-		return this.featInfos.some(info => info.feat.key === Feat.SpecializedTraining);
+		return this.hasFeat(Feat.SpecializedTraining);
+	}
+
+	hasFeat(feat: Feat): boolean {
+		return this.featInfos.some(info => info.feat.key === feat);
 	}
 
 	static from(props: Record<string, string>, race: RaceInfo, characterClass: ClassInfo): CharacterFeats {
