@@ -311,7 +311,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 				bonus: Bonus.of(-3),
 			}),
 		],
-		traits: [Trait.MindAttack],
+		traits: [Trait.MindAttack, Trait.BasicAttack],
 	}),
 	[PredefinedArcaneSpell.ConjureDebris]: new ArcaneSpellDefinition({
 		name: PredefinedArcaneSpell.ConjureDebris,
@@ -368,7 +368,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 				bonus: Bonus.of(-3),
 			}),
 		],
-		traits: [Trait.SpecialAttack],
+		traits: [Trait.MindAttack, Trait.SpecialAttack],
 	}),
 	[PredefinedArcaneSpell.EvokeFlames]: new ArcaneSpellDefinition({
 		name: PredefinedArcaneSpell.EvokeFlames,
@@ -383,7 +383,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 				bonus: Bonus.of(-3),
 			}),
 		],
-		traits: [Trait.SpecialAttack],
+		traits: [Trait.MindAttack, Trait.SpecialAttack],
 	}),
 	[PredefinedArcaneSpell.MudFeet]: new ArcaneSpellDefinition({
 		name: PredefinedArcaneSpell.MudFeet,
@@ -398,7 +398,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 				bonus: Bonus.of(-1),
 			}),
 		],
-		traits: [Trait.SpecialAttack],
+		traits: [Trait.MindAttack, Trait.SpecialAttack],
 	}),
 	[PredefinedArcaneSpell.MendObject]: new ArcaneSpellDefinition({
 		name: PredefinedArcaneSpell.MendObject,
@@ -427,7 +427,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 		description: prose`
 			Telekinetically controls flames, potentially extinguishing very small fires, spreading to nearby materials, or propelling them. Must target an existing flame. If hurling towards a target, it can be used as a **Special Attack** against [[Evasiveness]] to cause **VP** damage.
 		`,
-		traits: [Trait.SpecialAttack],
+		traits: [Trait.MindAttack, Trait.SpecialAttack],
 	}),
 	[PredefinedArcaneSpell.MagicShove]: new ArcaneSpellDefinition({
 		name: PredefinedArcaneSpell.MagicShove,
@@ -435,7 +435,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 		description: prose`
 			Telekinetically controls a gust of wind towards a target, shoving them back by 1 Hex. The target can resist with a [[Stance]] check. **Shifts** can be used to push the target further back, make them [[Prone]], or deal [[Vitality Points | VP]] damage.
 		`,
-		traits: [Trait.SpecialAttack],
+		traits: [Trait.MindAttack, Trait.SpecialAttack],
 		augmentations: [
 			new ArcaneSpellAugmentation({
 				type: ArcaneSpellAugmentationType.Intensity,
@@ -497,7 +497,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 				bonus: Bonus.of(-3),
 			}),
 		],
-		traits: [Trait.SpecialAttack],
+		traits: [Trait.MindAttack, Trait.SpecialAttack],
 	}),
 	[PredefinedArcaneSpell.ConfuseMind]: new ArcaneSpellDefinition({
 		name: PredefinedArcaneSpell.ConfuseMind,
@@ -505,7 +505,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 		description: prose`
 			Command random thoughts and distracting words into a target's mind, to be used as a **Mind Attack** against **Mind Defense**.
 		`,
-		traits: [Trait.MindAttack],
+		traits: [Trait.MindAttack, Trait.BasicAttack],
 	}),
 	[PredefinedArcaneSpell.ErodeWill]: new ArcaneSpellDefinition({
 		name: PredefinedArcaneSpell.ErodeWill,
@@ -513,7 +513,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 		description: prose`
 			Command self-deprecating thoughts into a target's mind, to be used as a **Mind Attack** against **Soul Defense**.
 		`,
-		traits: [Trait.MindAttack],
+		traits: [Trait.MindAttack, Trait.BasicAttack],
 		augmentations: [
 			new ArcaneSpellAugmentation({
 				type: ArcaneSpellAugmentationType.Specificity,

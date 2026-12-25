@@ -213,7 +213,7 @@ export class ArcaneSection {
 
 	private static filterSpells = (inputValues: ArcaneSectionInputValues): ArcaneSpellDefinition[] => {
 		const { selectedSchool, selectedAttackOption } = inputValues;
-		const attackTraits = [Trait.BodyAttack, Trait.MindAttack, Trait.SoulAttack, Trait.SpecialAttack];
+		const attackTraits = [Trait.BasicAttack, Trait.SpecialAttack];
 
 		return Object.values(PREDEFINED_ARCANE_SPELLS)
 			.filter(spell => {

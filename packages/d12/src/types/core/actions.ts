@@ -433,7 +433,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		description: prose`
 			**Body Attack** against **Body Defense**. Deals [[Vitality Points | VP]] damage. **Crit Shifts** deal extra [[Vitality Points | VP]] damage.
 		`,
-		traits: [Trait.BodyAttack],
+		traits: [Trait.BodyAttack, Trait.BasicAttack],
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 2 })],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.bodyDefense()],
 	}),
@@ -445,7 +445,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			**Body Attack** against **Body Defense**. Causes [[Off Guard | Off-Guard]]. **Crit Shifts** deal [[Vitality Points | VP]] damage.
 		`,
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
-		traits: [Trait.BodyAttack, Trait.Melee],
+		traits: [Trait.BodyAttack, Trait.BasicAttack, Trait.Melee],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.bodyDefense()],
 	}),
 	[Action.Feint]: new ActionDefinition({
@@ -455,7 +455,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		description: prose`
 			**Body Attack** against [[Tenacity]]. Causes [[Distracted]]. **Crit Shifts** deal [[Focus Points | FP]] damage.
 		`,
-		traits: [Trait.BodyAttack],
+		traits: [Trait.BodyAttack, Trait.SpecialAttack],
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.defense({ statType: StatType.Tenacity })],
 	}),
@@ -470,7 +470,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			new ResourceCost({ resource: Resource.ActionPoint, amount: 3 }),
 			new ResourceCost({ resource: Resource.FocusPoint, amount: 1 }),
 		],
-		traits: [Trait.BodyAttack, Trait.Concentrate, Trait.Melee],
+		traits: [Trait.BodyAttack, Trait.BasicAttack, Trait.Concentrate, Trait.Melee],
 		parameters: [
 			ActionCheckParameter.bodyAttack({
 				circumstanceModifier: new CircumstanceModifier({
@@ -504,7 +504,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			**Body Attack** against [[Stance]]. Causes opponent to be [[Prone]]. Shifts deal [[Vitality Points | VP]] damage.
 		`,
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
-		traits: [Trait.BodyAttack, Trait.Melee],
+		traits: [Trait.BodyAttack, Trait.SpecialAttack, Trait.Melee],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.defense({ statType: StatType.Stance })],
 	}),
 	[Action.Grapple]: new ActionDefinition({
@@ -515,7 +515,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			**Body Attack** against [[Evasiveness]]. Causes target to become [[Immobilized]].
 		`,
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
-		traits: [Trait.BodyAttack, Trait.Melee],
+		traits: [Trait.BodyAttack, Trait.SpecialAttack, Trait.Melee],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.defense({ statType: StatType.Evasiveness })],
 	}),
 	[Action.Shove]: new ActionDefinition({
@@ -526,7 +526,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			**Body Attack** against [[Stance]]. Shoves opponent to the next hex in the incoming direction. A Shift can be used to apply the [[Prone]] condition.
 		`,
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
-		traits: [Trait.BodyAttack, Trait.Melee],
+		traits: [Trait.BodyAttack, Trait.SpecialAttack, Trait.Melee],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.defense({ statType: StatType.Stance })],
 	}),
 	[Action.Disarm]: new ActionDefinition({
@@ -537,7 +537,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			**Body Attack** against [[Muscles]] or [[Finesse]]. Requires at least one **Shift** to succeed.
 		`,
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 2 })],
-		traits: [Trait.BodyAttack, Trait.Melee, Trait.Concentrate],
+		traits: [Trait.BodyAttack, Trait.SpecialAttack, Trait.Melee, Trait.Concentrate],
 		parameters: [
 			ActionCheckParameter.bodyAttack(),
 			ActionCheckParameter.defense({ statType: StatType.Muscles }),
@@ -552,7 +552,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			**Special Attack** using [[Speechcraft]] against target's [[Resolve]]: target becomes [[Distraught]]. **Shifts** deal [[Spirit Points | SP]] damage.
 		`,
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
-		traits: [Trait.SpecialAttack],
+		traits: [Trait.MindAttack, Trait.SpecialAttack],
 		parameters: [
 			ActionCheckParameter.attack({ statType: StatType.Speechcraft }),
 			ActionCheckParameter.defense({ statType: StatType.Resolve }),

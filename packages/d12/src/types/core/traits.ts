@@ -16,6 +16,7 @@ export enum Trait {
 	BodyAttack = 'Body Attack',
 	MindAttack = 'Mind Attack',
 	SoulAttack = 'Soul Attack',
+	BasicAttack = 'Basic Attack',
 	SpecialAttack = 'Special Attack',
 	BodyDefense = 'Body Defense',
 	MindDefense = 'Mind Defense',
@@ -117,7 +118,7 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		key: Trait.MindAttack,
 		name: 'Mind Attack',
 		description: prose`
-			This action is considered a **Mind Attack**; it can be performed with the Caster's primary [[Mind]] attribute ([[INT]], [[WIS]], or [[CHA]]).
+			This action is considered a **Mind Attack**; it is performed with a [[Mind]] Attribute or Skill (for spells, the Caster's primary attribute: [[INT]], [[WIS]], or [[CHA]]).
 		`,
 	}),
 	[Trait.SoulAttack]: new TraitDefinition({
@@ -125,7 +126,15 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		key: Trait.SoulAttack,
 		name: 'Soul Attack',
 		description: prose`
-			This action is considered a **Soul Attack**.
+			This action is considered a **Soul Attack**; it is performed with a [[Soul]] Attribute or Skill.
+		`,
+	}),
+	[Trait.BasicAttack]: new TraitDefinition({
+		target: TraitTarget.Action,
+		key: Trait.BasicAttack,
+		name: 'Basic Attack',
+		description: prose`
+			This action is considered a **Basic Attack**, meaning it is contested by one of the target's Realms: a [[Body Defense]], [[Mind Defense]] or [[Soul Defense]].
 		`,
 	}),
 	[Trait.SpecialAttack]: new TraitDefinition({
@@ -133,7 +142,7 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		key: Trait.SpecialAttack,
 		name: 'Special Attack',
 		description: prose`
-			This action is considered a **Special Attack**, meaning it is a contested Skill Check (the action will specify which Skills are involved).
+			This action is considered a **Special Attack**, meaning it is contested by a specific Skill of the target (the action will specify which Skills are involved).
 		`,
 	}),
 	[Trait.BodyDefense]: new TraitDefinition({
