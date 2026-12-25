@@ -59,7 +59,7 @@ Regardless of specific narrative flavor (see **Predefined Spells** below for ins
 
 For spells being used as attacks, **Shifts** deal extra damage as usual. Otherwise, depending on DM, they can be used to increase the potency of the desired effect. However, Spells are all or nothing - if the **Check** fails, no effect happens. So the caster must choose their essential Augmentations carefully. This is because it is impossibly unlikely that a randomly incorrect sequence of movements will produce a (different) valid **Arcane Spell**. Think of it as typing in the letters for a poem; while there are infinitely many poems that one could write, depending on their creativity and desired effect, if they mistype one letter from an otherwise valid poem, it is exceedingly unlikely that the result will be a different valid poem with a different effect.
 
-As a concrete example, imagine a **Caster** chooses to expand the _Area_ of a _Poison Cloud_ by `1` Hex, bringing the final augmentation modifier from `-8` to `-12`. If they roll a `26` (`-12` = `14`), the spell fails, and nothing happens. But if they stick to the plan of just a single Hex, and roll a `29` (`-8` = `21`), they get `1` **Shift** over the **Base DC** `15`, and the DM might decide that the poison cloud ended up being more beneficial than expected in some way.
+As a concrete example, imagine a **Caster** chooses to expand the _Area_ of a _Poison Cloud_ by `1` Hex, bringing the final augmentation modifier from `-6` (for the _Noxious Gas_, as the first Hex is free) to `-9`. If they roll a `23` (`-9` = `14`), the spell fails, and nothing happens. But if they stick to the plan of just a single Hex, and roll a `27` (`-6` = `21`), they get `1` **Shift** over the **Base DC** `15`, and the DM might decide that the poison cloud ended up being more beneficial than expected in some way.
 
 ## Components
 
@@ -160,11 +160,13 @@ Also remember that the **Caster** can use **Telekinesis** to impulse objects out
 
 Depending on the nature of the Spell, it might affect a certain area, volume or amount of beings (targets). The table below breaks down the typical effects of a Fundamental Arcane Spell and the augmentation costs:
 
-| Effect Type | Basic Effect | Increment Cost |
-|-------------|--------------|----------------|
-| Area        | 1 Hex        | -4 / Hex       |
-| Volume      | 1-10L        | -2 / Portion   |
-| Target      | 1 Being      | -12 / Being    |
+| Effect Type | Basic Effect | Increment Cost     |
+|-------------|--------------|--------------------|
+| Area        | 1 Hex        | -3 / extra Hex     |
+| Volume      | 1-10L        | -2 / extra Portion |
+| Target      | 1 Being      | -12 / extra Being  |
+
+The **Basic Effect** is always included at no cost; you only pay for each increment beyond it. For example, an area of 1 Hex has no modifier, 2 Hexes is `-3`, and 3 Hexes is `-6`.
 
 Note that the area and volume increment costs are merely linear approximations for _small areas and volumes_, for the benefit of the reader. Unreasonably larger effects will incur exponentially larger increments (at DM's discretion).
 

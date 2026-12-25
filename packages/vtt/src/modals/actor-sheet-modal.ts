@@ -1446,7 +1446,8 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 					if (!this.#arcaneUIState.spellAugmentationValues[actionSlug]) {
 						this.#arcaneUIState.spellAugmentationValues[actionSlug] = {};
 					}
-					this.#arcaneUIState.spellAugmentationValues[actionSlug][parameterKey] = parseInt(input.value) || 0;
+					const amount = Math.max(1, parseInt(input.value) || 1);
+					this.#arcaneUIState.spellAugmentationValues[actionSlug][parameterKey] = amount;
 					void this.render(false);
 				}
 			});

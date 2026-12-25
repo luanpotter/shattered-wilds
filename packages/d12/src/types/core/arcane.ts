@@ -178,10 +178,12 @@ export const ARCANE_SPELL_COMPONENTS: ArcaneSpellComponentDefinition[] = [
 	}),
 ];
 
+const extraAmount = (amount: number): number => Math.max(0, amount - 1);
+
 export class ArcaneSpellAugmentation {
 	type: ArcaneSpellAugmentationType;
 	value: string;
-	bonus: Bonus;
+	bonus: Bonus; // for variable augmentations, the cost of each extra one
 	variable: boolean;
 
 	constructor({
@@ -207,7 +209,7 @@ export class ArcaneSpellAugmentation {
 
 	get shortDescription(): string {
 		if (this.variable) {
-			return `${this.bonus.description} per ${this.value}`;
+			return `${this.bonus.description} per extra ${this.value}`;
 		}
 		return `${this.value}`;
 	}
@@ -216,22 +218,21 @@ export class ArcaneSpellAugmentation {
 		return `${this.type}: ${this.shortDescription}${this.variable ? '' : ` (${this.bonus.description})`}`;
 	}
 
-	computeBonus(multiplier: number | undefined): number {
+	/** The amount is the total (e.g. 3 Hexes); the first one is part of the basic effect. */
+	computeBonus(amount: number): Bonus {
 		if (this.variable) {
-			if (multiplier === undefined) {
-				throw new Error('Multiplier is required for variable augmentations');
-			}
-			return this.bonus.value * multiplier;
+			return Bonus.of(this.bonus.value * extraAmount(amount));
 		}
-		if (multiplier !== undefined && multiplier !== 1) {
-			throw new Error('Multiplier is not allowed for non-variable augmentations');
+		if (amount !== 1) {
+			throw new Error('Amount is not allowed for non-variable augmentations');
 		}
-		return this.bonus.value;
+		return this.bonus;
 	}
 
-	getTooltip(multiplier: number | undefined): string {
+	getTooltip(amount: number): string {
 		if (this.variable) {
-			return `${this.type}: ${this.bonus.description} per ${this.value} (${multiplier} x ${this.bonus.description} = ${this.computeBonus(multiplier)})`;
+			const total = this.computeBonus(amount).description;
+			return `${this.type}: ${this.shortDescription} (${extraAmount(amount)} x ${this.bonus.description} = ${total})`;
 		}
 		return `${this.value}: ${this.bonus.description}`;
 	}
@@ -329,7 +330,7 @@ export const PREDEFINED_ARCANE_SPELLS: Record<PredefinedArcaneSpell, ArcaneSpell
 			new ArcaneSpellAugmentation({
 				type: ArcaneSpellAugmentationType.Area,
 				value: 'Hex',
-				bonus: Bonus.of(-2),
+				bonus: Bonus.of(-3),
 				variable: true,
 			}),
 		],

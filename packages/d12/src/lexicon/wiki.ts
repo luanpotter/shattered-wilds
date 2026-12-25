@@ -5,6 +5,7 @@ import {
 	ActionType,
 	ArcaneSpellSchool,
 	BASIC_EQUIPMENT,
+	Bonus,
 	getItemType,
 	Item,
 	MODE_TYPE_LABELS,
@@ -140,7 +141,7 @@ const actions = Object.values(ACTIONS).map(def => {
 });
 
 const arcane = Object.values(PREDEFINED_ARCANE_SPELLS).map((def, idx) => {
-	const combinedModifier = def.augmentations.reduce((acc, augmentation) => acc + augmentation.bonus.value, 0);
+	const basicModifier = Bonus.add(def.augmentations.map(augmentation => augmentation.computeBonus(1)));
 	const hasVariableModifier = def.augmentations.some(augmentation => augmentation.variable);
 
 	return buildWiki(
@@ -153,7 +154,7 @@ const arcane = Object.values(PREDEFINED_ARCANE_SPELLS).map((def, idx) => {
 				WikiMetadataFrom.school(def.school),
 				WikiMetadataFrom.numeric({
 					key: 'CM',
-					value: -combinedModifier,
+					value: -basicModifier.value,
 					variable: hasVariableModifier,
 				}),
 				...def.traits.map(WikiMetadataFrom.trait),

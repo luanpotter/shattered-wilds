@@ -253,7 +253,7 @@ export class ArcaneSection {
 			const slug = slugify(spell.name);
 			const augmentations = spell.augmentations.map(augmentation => {
 				const value = inputValues.spellAugmentationValues[slug]?.[augmentation.key] ?? 1;
-				const bonus = Bonus.of(augmentation.computeBonus(value));
+				const bonus = augmentation.computeBonus(value);
 				return new ArcaneSectionSpellAugmentation({
 					key: augmentation.key,
 					type: augmentation.type,

@@ -120,7 +120,7 @@ const VariableParameter: React.FC<VariableParameterProps> = ({ box, data, setBox
 					onBlur={value => {
 						const parsedValue = (() => {
 							const parsedValue = parseInt(value);
-							if (isNaN(parsedValue) || parsedValue < 0) {
+							if (isNaN(parsedValue) || parsedValue < 1) {
 								return 1;
 							}
 							return parsedValue;
