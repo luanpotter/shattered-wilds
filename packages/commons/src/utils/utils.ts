@@ -78,13 +78,20 @@ export const numberToOrdinal = (number: number): string => {
 	return `${number}${suffix}`;
 };
 
+/** The names that wiki entries can have: letters, digits, and the symbols that `slugify` replaces. */
+export const WIKI_NAME = /^[a-z0-9 &'/-]+$/i;
+
+/** Slugs only keep letters and digits; anything else separates words. */
+const SLUG_SEPARATOR = /[^a-z0-9]+/;
+
 /**
- * Converts arbitrary names to wiki page urls.
+ * Converts arbitrary names to wiki page urls, e.g. `Bow & Arrows` to `bow-and-arrows`.
  * @param str - The string to convert
  * @returns The slugified string
  */
 export const slugify = (str: string): string => {
-	return str.replace(/ /g, '_');
+	const words = str.toLowerCase().replace(/'/g, '').replace(/&/g, ' and ').split(SLUG_SEPARATOR);
+	return words.filter(word => word).join('-');
 };
 
 /**

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Runs the site locally, reloading on changes to its files.
-# Changes to commons or d12 require running this again, as the site uses their built versions.
+# Changes to commons, d12 or docs/lexicon require running this again, as the site uses their built versions.
 #
 # Usage: ./scripts/run-site.sh [eleventy options...]
 

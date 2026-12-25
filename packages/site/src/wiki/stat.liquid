@@ -18,13 +18,13 @@
 {% endif %}
 
 {% if lexicon.parent %}
-<p><strong>{{ lexicon.title }}</strong> is a {{ lexicon.hierarchy }} of <a href="/wiki/{{ lexicon.parent }}/">{{ lexicon.parent }}</a>.</p>
+<p><strong>{{ lexicon.title }}</strong> is a {{ lexicon.hierarchy }} of <a href="/wiki/{{ lexicon.parent.slug }}/">{{ lexicon.parent.name }}</a>.</p>
 {% endif %}
 {% if lexicon.children.size > 0 %}
     <p>It has the following {{ lexicon.childHierarchy }}s:</p>
     <ul>
         {% for child in lexicon.children %}
-            <li><a href="/wiki/{{ child }}/">{{ child }}</a></li>
+            <li><a href="/wiki/{{ child.slug }}/">{{ child.name }}</a></li>
         {% endfor %}
     </ul>
 {% endif %}

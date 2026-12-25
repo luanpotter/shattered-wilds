@@ -9,7 +9,7 @@
  */
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'fs';
-import { join, basename } from 'path';
+import { join, basename, dirname } from 'path';
 import * as yaml from 'js-yaml';
 import { EnumFieldDescriptor, FieldDescriptor, ProseFieldGenerator } from './fields';
 import { filterInstanceOf } from '@shattered-wilds/commons';
@@ -97,8 +97,20 @@ ${entries.join(',\n')},
 	console.log(`Generated ${outputFile}`);
 };
 
+const generateLexiconEntry = (file: string): string => {
+	const toTitle = (path: string) => JSON.stringify(basename(path, '.md').replace(/_/g, ' '));
+	const folder = dirname(file);
+	const content = readFileSync(join(DOCS_LEXICON_DIR, file), 'utf-8').trim();
+	const fields = [
+		...(folder === '.' ? [] : [`parent: ${toTitle(folder)}`]),
+		ProseFieldGenerator.generate('content', content),
+	];
+	const lines = fields.map(field => `\t\t${field},`).join('\n');
+	return `\t${toTitle(file)}: {\n${lines}\n\t}`;
+};
+
 /**
- * Generate lexicon data from Markdown files in docs/lexicon/, including subfolders
+ * Generate lexicon data from Markdown files in docs/lexicon/, with subfolders named after their parent entry
  */
 export const generateLexicon = (): void => {
 	const files = readdirSync(DOCS_LEXICON_DIR, { encoding: 'utf-8', recursive: true }).filter(f => f.endsWith('.md'));
@@ -106,19 +118,14 @@ export const generateLexicon = (): void => {
 		throw new Error(`No markdown files found in ${DOCS_LEXICON_DIR}`);
 	}
 
-	const entries = files.map(file => {
-		const slug = basename(file, '.md');
-		const content = readFileSync(join(DOCS_LEXICON_DIR, file), 'utf-8').trim();
-		// quoted because slugs might not be valid identifiers (e.g. Arcane_&_Divine)
-		return `\t${ProseFieldGenerator.generate(JSON.stringify(slug), content)}`;
-	});
+	const entries = files.map(generateLexiconEntry);
 
 	const output = `// AUTO-GENERATED FILE - DO NOT EDIT
 // Generated from docs/lexicon/**/*.md by scripts/generate-data.ts
 
 import { Prose, prose } from '@shattered-wilds/commons';
 
-export const LEXICON: Record<string, Prose> = {
+export const LEXICON: Record<string, { parent?: string; content: Prose }> = {
 ${entries.join(',\n')},
 };
 `;

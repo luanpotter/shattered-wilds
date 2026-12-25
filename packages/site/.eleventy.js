@@ -3,22 +3,16 @@ import * as yaml from 'js-yaml';
 import markdownIt from 'markdown-it';
 import markdownItAnchor from 'markdown-it-anchor';
 import markdownItAttrs from 'markdown-it-attrs';
-import { parseLexicon } from './src/_config/lexicon.js';
 import { TextProcessor } from './src/_config/TextProcessor.js';
 import { wikiLinks } from './src/_config/wikiLinks.js';
-import { WIKI } from '@shattered-wilds/d12';
+import { LEXICON, WIKI } from '@shattered-wilds/d12';
 
 export default function (eleventyConfig) {
 	// NOTE: kept to allow for a different prefix in the future
 	const pathPrefix = process.env.ENV === 'production' ? '' : '';
 
-	// Add global data for lexicon files
-	const lexiconFiles = parseLexicon();
-
 	eleventyConfig.setDataDeepMerge(true);
 	eleventyConfig.addPlugin(HtmlBasePlugin, { baseHref: pathPrefix });
-
-	eleventyConfig.addGlobalData('lexiconFiles', lexiconFiles);
 
 	const wikiPages = WIKI;
 
@@ -30,12 +24,11 @@ export default function (eleventyConfig) {
 		return acc;
 	}, {});
 
-	const allTraits = wikiByGroup['Trait'].map(e => e.slug);
+	const allTraits = wikiByGroup['Trait'].map(e => e.title);
 	const wikiByGroupByTrait = {};
 	for (const [group, pages] of Object.entries(wikiByGroup)) {
 		for (const trait of allTraits) {
-			const traitKey = trait.replace('_', ' ');
-			const filtered = pages.filter(e => (e.traits ?? []).includes(traitKey));
+			const filtered = pages.filter(e => (e.traits ?? []).includes(trait));
 			if (filtered.length > 0) {
 				(wikiByGroupByTrait[group] ??= {})[trait] = filtered;
 			}
@@ -49,6 +42,8 @@ export default function (eleventyConfig) {
 	}
 	const wiki = {
 		pages: wikiPages,
+		// The entries written in `docs/lexicon`
+		lexicon: wikiPages.filter(e => e.title in LEXICON),
 		byGroup: wikiByGroup,
 		byGroupByTrait: wikiByGroupByTrait,
 	};
@@ -86,7 +81,7 @@ export default function (eleventyConfig) {
 		root: ['src/_includes', 'src', '../../docs'],
 	});
 	eleventyConfig.addDataExtension('yaml', contents => yaml.load(contents));
-	eleventyConfig.addLiquidFilter('mdb', text => processor.processMarkdown(text, { inline: false }));
+	eleventyConfig.addLiquidFilter('mdb',text => processor.processMarkdown(text, { inline: false }));
 	eleventyConfig.addLiquidFilter('mdi', text => processor.processMarkdown(text, { inline: true }));
 	eleventyConfig.addLiquidFilter('per_page', function (arr, size) {
 		if (!Array.isArray(arr) || !size || size < 1) return [];

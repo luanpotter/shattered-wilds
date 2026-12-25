@@ -1,3 +1,5 @@
+import { slugify } from '@shattered-wilds/commons';
+
 export const processRichText = (text: string): string => {
 	if (!text) return '';
 
@@ -12,12 +14,9 @@ export const processRichText = (text: string): string => {
 	});
 
 	// Process wiki links: [[Link Text]] or [[Link Text | Display Text]]
-	// Keep original case for display, create slug properly for URL
 	processed = processed.replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g, (_match, linkText, _, displayText) => {
 		const display = displayText ? displayText.trim() : linkText.trim();
-		// Create slug: preserve case but replace spaces with underscores, no lowercasing
-		const slug = linkText.trim().replace(/\s+/g, '_');
-		return `<a href="https://d12.nexus/wiki/${slug}" target="_blank" rel="noopener">${display}</a>`;
+		return `<a href="https://d12.nexus/wiki/${slugify(linkText)}" target="_blank" rel="noopener">${display}</a>`;
 	});
 
 	// Process basic markdown
@@ -29,8 +28,7 @@ export const processRichText = (text: string): string => {
 	// Use negative lookahead/lookbehind to avoid matching asterisks from bold
 	processed = processed.replace(/(?<!\*)\*(?!\*)([^*]+)\*(?!\*)/g, '<em>$1</em>');
 
-	// Also support underscore italics: _text_ (but not in the middle of words or slugs)
-	// Use word boundaries to avoid matching underscores in wiki link slugs
+	// Also support underscore italics: _text_ (but not in the middle of words)
 	processed = processed.replace(/\b_([^_]+)_\b/g, '<em>$1</em>');
 
 	// Restore code blocks with proper inline styling

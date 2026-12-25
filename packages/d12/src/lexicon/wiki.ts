@@ -23,9 +23,9 @@ import {
 } from '../types/types.js';
 import { MetadataClass, WikiMetadata, WikiMetadataFrom } from './metadata.js';
 
-interface WikiGroup {
+/** A link to another entry. */
+export interface WikiRef {
 	name: string;
-	/** The entry that the group links to. */
 	slug: string;
 }
 
@@ -33,14 +33,14 @@ export interface WikiDatum {
 	slug: string;
 	url: string;
 	/** Top-level entries have none. */
-	group: WikiGroup | undefined;
+	group: WikiRef | undefined;
 	title: string;
 	content: Prose;
 	metadata: Array<WikiMetadata>;
 	[key: string]: unknown;
 }
 
-const groupOf = (name: string, slug = slugify(name)): WikiGroup => ({ name, slug });
+export const refTo = (name: string, page = name): WikiRef => ({ name, slug: slugify(page) });
 
 const buildWiki = ({
 	slug,
@@ -51,7 +51,7 @@ const buildWiki = ({
 	...other
 }: {
 	slug: string;
-	group?: WikiGroup;
+	group: WikiRef | undefined;
 	title: string;
 	content: Prose;
 	metadata?: Array<WikiMetadata | undefined>;
@@ -80,7 +80,7 @@ const actions = Object.values(ACTIONS).map(def => {
 
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Action'),
+		group: refTo('Action'),
 		slug,
 		title: `${def.name}`,
 		content: def.description,
@@ -104,7 +104,7 @@ const arcane = Object.values(PREDEFINED_ARCANE_SPELLS).map((def, idx) => {
 
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Predefined Arcane Spells'),
+		group: refTo('Predefined Arcane Spells'),
 		slug,
 		title: `${def.name}`,
 		content: def.description,
@@ -133,7 +133,7 @@ const classes = Object.values(CLASS_DEFINITIONS).map(def => {
 	const slug = slugify(def.name);
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Classes'),
+		group: refTo('Classes'),
 		slug,
 		title: `${def.name}`,
 		content: def.description,
@@ -152,7 +152,7 @@ const conditions = Object.values(CONDITIONS).map(def => {
 	const slug = `${slugify(def.name)}`;
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Condition'),
+		group: refTo('Condition'),
 		slug,
 		title: `${def.name}`,
 		content: def.description,
@@ -163,7 +163,7 @@ const consequences = Object.values(CONSEQUENCES).map(def => {
 	const slug = `${slugify(def.name)}`;
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Consequence'),
+		group: refTo('Consequence'),
 		slug,
 		title: `${def.name}`,
 		content: def.description,
@@ -171,10 +171,10 @@ const consequences = Object.values(CONSEQUENCES).map(def => {
 });
 
 const covers = Object.values(COVER_TYPES).map(def => {
-	const slug = `Cover_${slugify(def.type)}`;
+	const slug = slugify(`Cover ${def.type}`);
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Cover'),
+		group: refTo('Cover'),
 		slug,
 		title: `Passive Cover - ${def.type}`,
 		content: prose`${def.bonus.description} (${def.examples})`,
@@ -186,7 +186,7 @@ const derivedStats = Object.values(DERIVED_STATS).map(stat => {
 	const slug = slugify(stat.name);
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Derived Stat'),
+		group: refTo('Derived Stat'),
 		slug,
 		title: stat.name,
 		content: stat.description,
@@ -213,7 +213,7 @@ export const equipment = Object.values(BASIC_EQUIPMENT).map(def => {
 
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Equipment'),
+		group: refTo('Equipment'),
 		slug,
 		title: `${item.name}`,
 		content: prose`${item.description}`,
@@ -241,7 +241,7 @@ const feats = Object.values(FEATS).map(feat => {
 	return buildWiki({
 		// wiki parameters
 		slug,
-		group: groupOf('Feat'),
+		group: refTo('Feat'),
 		title: feat.name,
 		content: feat.description,
 		metadata: [
@@ -271,7 +271,7 @@ const flavors = Object.values(CLASS_FLAVORS).map((def, idx) => {
 
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Class Flavors', 'Classes'),
+		group: refTo('Class Flavors', 'Classes'),
 		slug,
 		title,
 		content: def.description,
@@ -288,7 +288,7 @@ const realms = Object.values(CLASS_REALMS).map(def => {
 	const slug = slugify(def.name);
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Class Realms', 'Classes'),
+		group: refTo('Class Realms', 'Classes'),
 		slug,
 		title: def.name,
 		content: def.description,
@@ -310,7 +310,7 @@ const resources = Object.values(RESOURCES).map(resource => {
 	const slug = slugify(resource.fullName);
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Resource'),
+		group: refTo('Resource'),
 		slug,
 		title: resource.fullName,
 		content: resource.description,
@@ -329,7 +329,7 @@ const roles = Object.values(CLASS_ROLES).map((def, idx) => {
 
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Class Roles', 'Classes'),
+		group: refTo('Class Roles', 'Classes'),
 		slug,
 		title,
 		content: def.description,
@@ -347,7 +347,7 @@ const schools = Object.values(ARCANE_SCHOOLS).map(def => {
 	const slug = `${slugify(def.name)}`;
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Arcane Schools'),
+		group: refTo('Arcane Schools'),
 		slug,
 		title: `${def.name}`,
 		content: def.description,
@@ -361,7 +361,7 @@ const stats = StatType.values
 		const slug = slugify(stat.name);
 		return buildWiki({
 			// wiki parameters
-			group: groupOf('Stat'),
+			group: refTo('Stat'),
 			slug,
 			title: stat.name,
 			content: stat.description,
@@ -369,11 +369,11 @@ const stats = StatType.values
 			// other parameters
 			name: stat.name,
 			hierarchy: stat.hierarchy,
-			parent: stat.parent?.name,
+			parent: stat.parent && refTo(stat.parent.name),
 			description: stat.description,
 			longDescription: stat.longDescription,
 			exampleUsages: stat.exampleUsages,
-			children: children.map(child => child.name),
+			children: children.map(child => refTo(child.name)),
 			childHierarchy: children[0]?.hierarchy ?? null,
 		});
 	});
@@ -382,7 +382,7 @@ const traits = Object.values(TRAITS).map(def => {
 	const slug = slugify(def.name);
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Trait'),
+		group: refTo('Trait'),
 		slug,
 		title: `${def.name}`,
 		content: def.description,
@@ -402,7 +402,7 @@ const upbringings = Object.values(UPBRINGING_DEFINITIONS).map(def => {
 	const slug = slugify(def.name);
 	return buildWiki({
 		// wiki parameters
-		group: groupOf('Upbringings'),
+		group: refTo('Upbringings'),
 		slug,
 		title: `${def.name}`,
 		content: def.description,
@@ -410,10 +410,11 @@ const upbringings = Object.values(UPBRINGING_DEFINITIONS).map(def => {
 });
 
 // Lexicon entries from generated markdown files
-const lexicon = Object.entries(LEXICON).map(([slug, content]) => {
+const lexicon = Object.entries(LEXICON).map(([title, { parent, content }]) => {
 	return buildWiki({
-		slug,
-		title: slug.replace(/_/g, ' '),
+		group: parent ? refTo(parent) : undefined,
+		slug: slugify(title),
+		title,
 		content,
 	});
 });

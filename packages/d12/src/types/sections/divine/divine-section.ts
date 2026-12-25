@@ -62,7 +62,7 @@ export class DivineSection {
 		const key = 'divine-channeling';
 
 		const pureDivineChanneling = new ActionRow({
-			slug: 'Divine_Channeling',
+			slug: 'divine-channeling',
 			title: 'Pure Divine Channeling',
 			traits: [Trait.Channel],
 			description: prose`

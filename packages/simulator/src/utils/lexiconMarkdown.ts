@@ -3,11 +3,13 @@ import {
 	ClassTable,
 	createShortcodes,
 	MarkdownPreProcessor,
+	refTo,
 	Shortcode,
 	WIKI,
 	WikiDatum,
 	WikiMetadata,
 	WikiMetadataComponent,
+	WikiRef,
 } from '@shattered-wilds/d12';
 
 const LEXICON_FILE = /^docs\/lexicon\/(\w+)\.md$/;
@@ -47,18 +49,18 @@ const renderClassTable = ({ flavors, rows }: ClassTable): string => {
 	return renderBlock(lines.join('\n'));
 };
 
-const renderStatTree = (slug: string, depth = 0): string => {
-	const children = (WIKI.find(e => e.slug === slug)?.children ?? []) as string[];
-	const line = `${'  '.repeat(depth)}* ${renderLink({ text: slug, slug })}`;
+const renderStatTree = ({ name, slug }: WikiRef, depth = 0): string => {
+	const children = (WIKI.find(e => e.slug === slug)?.children ?? []) as WikiRef[];
+	const line = `${'  '.repeat(depth)}* ${renderLink({ text: name, slug })}`;
 	return [line, ...children.map(child => renderStatTree(child, depth + 1))].join('\n');
 };
 
 const include = (path: string): string => {
-	if (path === 'stat-tree.html') return renderBlock(renderStatTree('Level'));
+	if (path === 'stat-tree.html') return renderBlock(renderStatTree(refTo('Level')));
 
-	const slug = path.match(LEXICON_FILE)?.[1];
-	if (!slug) throw new Error(`Unknown include: ${path}`);
-	return shortcodes.text(slug);
+	const name = path.match(LEXICON_FILE)?.[1];
+	if (!name) throw new Error(`Unknown include: ${path}`);
+	return shortcodes.text(name);
 };
 
 const shortcodes = {

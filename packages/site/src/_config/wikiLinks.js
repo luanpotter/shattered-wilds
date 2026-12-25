@@ -1,7 +1,9 @@
+import { slugify } from '@shattered-wilds/commons';
+
 const WIKI_LINK = /^\[\[([^|\]\n]+)(?:\|([^\]\n]+))?\]\]/;
 
 /**
- * markdown-it plugin that renders `[[Page]]` and `[[Page | Label]]` as links to `/wiki/Page`.
+ * markdown-it plugin that renders `[[Page]]` and `[[Page | Label]]` as links to `/wiki/page`.
  */
 export const wikiLinks = md => {
 	md.inline.ruler.push('wiki_link', (state, silent) => {
@@ -12,9 +14,8 @@ export const wikiLinks = md => {
 
 		if (!silent) {
 			const [, page, label = page] = match;
-			const slug = page.trim().replace(/\s+/g, '_');
 			const token = state.push('wiki_link', '', 0);
-			token.meta = { href: `/wiki/${encodeURI(slug)}`, label: label.trim() };
+			token.meta = { href: `/wiki/${slugify(page)}`, label: label.trim() };
 		}
 
 		state.pos += match[0].length;

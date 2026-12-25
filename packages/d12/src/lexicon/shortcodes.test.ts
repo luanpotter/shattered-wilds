@@ -22,8 +22,8 @@ const run = (name: string, ...args: string[]) => shortcodes[name]!(...args);
 
 describe('shortcodes', () => {
 	it('hides the excluded tags of an item', () => {
-		expect(run('item', 'Melee_Warrior')).toBe('Melee_Warrior(Realm,Primary Attribute)');
-		expect(run('item', 'Melee_Warrior', 'Realm, Primary Attribute')).toBe('Melee_Warrior()');
+		expect(run('item', 'Melee Warrior')).toBe('melee-warrior(Realm,Primary Attribute)');
+		expect(run('item', 'Melee Warrior', 'Realm, Primary Attribute')).toBe('melee-warrior()');
 	});
 
 	it('sorts and filters lists', () => {
@@ -49,8 +49,8 @@ describe('shortcodes', () => {
 
 	it('builds the class table', () => {
 		expect(run('class_table', 'Warrior').split('\n').slice(0, 2)).toEqual([
-			'Martial_Warrior,Survivalist_Warrior,Scoundrel_Warrior',
-			'Melee_Warrior STR: Fighter,Berserker,Swashbuckler',
+			'martial-warrior,survivalist-warrior,scoundrel-warrior',
+			'melee-warrior str: fighter,berserker,swashbuckler',
 		]);
 	});
 

@@ -139,7 +139,7 @@ export const WikiMetadataFrom = {
 				return slugify(source);
 			}
 			if (source === 'General') {
-				return 'Feat';
+				return slugify('Feat');
 			}
 			return undefined;
 		};

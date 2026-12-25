@@ -6,7 +6,23 @@ import {
 	isEnumValue,
 	lastOrNull,
 	joinHumanReadableList,
+	slugify,
 } from './utils.js';
+
+describe('slugify', () => {
+	it.each([
+		['Check', 'check'],
+		['Action Points', 'action-points'],
+		['Action_Points', 'action-points'],
+		['Two-Handed', 'two-handed'],
+		['Bow & Arrows', 'bow-and-arrows'],
+		["There's More to This Song", 'theres-more-to-this-song'],
+		[' What? (Really) ', 'what-really'],
+		['bow-and-arrows', 'bow-and-arrows'],
+	])('converts %s', (name, slug) => {
+		expect(slugify(name)).toBe(slug);
+	});
+});
 
 describe('mapEnumToRecord', () => {
 	it('should map all enum values to a record', () => {

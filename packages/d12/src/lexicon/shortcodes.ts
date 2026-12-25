@@ -39,10 +39,10 @@ export type Shortcode = (...args: string[]) => string;
 export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer) => {
 	const entries = new Map(wiki.map(e => [e.slug, e]));
 
-	const getEntry = (slug: string): WikiDatum => {
-		const entry = entries.get(slug);
+	const getEntry = (name: string): WikiDatum => {
+		const entry = entries.get(slugify(name));
 		if (!entry) {
-			throw new Error(`Missing lexicon entry: ${slug}`);
+			throw new Error(`Missing lexicon entry: ${name}`);
 		}
 		return entry;
 	};
@@ -80,13 +80,13 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 	};
 
 	return {
-		item: (slug, excludedTags = '') => {
+		item: (name, excludedTags = '') => {
 			return renderItem(
-				getEntry(slug),
+				getEntry(name),
 				excludedTags.split(',').map(tag => tag.trim()),
 			);
 		},
-		text: slug => renderer.text(getEntry(slug)),
+		text: name => renderer.text(getEntry(name)),
 		list: (group, sortKey, ...filters) => {
 			const pairs = toPairs(filters);
 			return renderList({
@@ -96,8 +96,8 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 				excludedTags: pairs.map(([key]) => key),
 			});
 		},
-		list_feats_for_class: classSlug => {
-			const { role, flavor, realm } = getEntry(classSlug);
+		list_feats_for_class: className => {
+			const { role, flavor, realm } = getEntry(className);
 			return renderList({
 				group: 'Feat',
 				sortKeys: ['level', 'isMinor'],

@@ -1,5 +1,5 @@
 import { Prose } from '@shattered-wilds/commons';
-import { METADATA_CLASSES, StatTypeName, WikiDatum } from '@shattered-wilds/d12';
+import { METADATA_CLASSES, WikiDatum, WikiRef } from '@shattered-wilds/d12';
 import React from 'react';
 
 import { Button } from '../shared/Button';
@@ -82,9 +82,8 @@ interface AttributeExtraFields {
 	longDescription?: Prose;
 	hierarchy?: string;
 	childHierarchy?: string;
-	parent?: string;
-	parentSlug?: string;
-	children?: StatTypeName[];
+	parent?: WikiRef;
+	children?: WikiRef[];
 	exampleUsages?: Prose[];
 }
 
@@ -95,16 +94,16 @@ const renderStatExtraContent = (lexicon: WikiDatum & AttributeExtraFields) => {
 			{lexicon.parent ? (
 				<p>
 					<strong>{lexicon.title}</strong> is a {lexicon.hierarchy} of{' '}
-					<WikiLink slug={lexicon.parent} title={lexicon.parent} />.
+					<WikiLink slug={lexicon.parent.slug} title={lexicon.parent.name} />.
 				</p>
 			) : null}
 			{lexicon.children && lexicon.children.length > 0 ? (
 				<>
 					<p>It has the following {lexicon.childHierarchy}s:</p>
 					<ul>
-						{lexicon.children.map(child => (
-							<li key={child}>
-								<WikiLink slug={child} title={child} />
+						{lexicon.children.map(({ name, slug }) => (
+							<li key={slug}>
+								<WikiLink slug={slug} title={name} />
 							</li>
 						))}
 					</ul>
