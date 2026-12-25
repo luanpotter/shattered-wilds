@@ -12,7 +12,7 @@ Smaller villages often house a majority of one or two races, but the others are 
 
 ## Arcane & Divine
 
-{% text "Arcane_&_Divine" %}
+{% text "Arcane & Divine" %}
 
 ## The Hollow
 

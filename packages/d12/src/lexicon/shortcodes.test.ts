@@ -61,6 +61,11 @@ describe('shortcodes', () => {
 		expect(() => run('list_feats_for_class', 'Strike')).toThrow('Not a class: Strike');
 	});
 
+	it('takes names with spaces, not underscores', () => {
+		expect(run('text', 'Melee Warrior')).toBe(run('text', 'melee-warrior'));
+		expect(() => run('text', 'Melee_Warrior')).toThrow('Invalid entry name: Melee_Warrior');
+	});
+
 	it('rejects unknown fields', () => {
 		expect(() => run('list', 'Action', 'nope')).toThrow('Unknown field nope');
 		expect(() => run('list', 'Action', 'title', 'nope', 'Attack')).toThrow('Unknown field nope');

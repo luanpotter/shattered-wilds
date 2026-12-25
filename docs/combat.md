@@ -18,7 +18,7 @@
         <li>{% item "Distraught" %}</li>
         <li>{% item "Immobilized" %}</li>
         <li>{% item "Incapacitated" %}</li>
-        <li>{% item "Off_Guard" %}</li>
+        <li>{% item "Off Guard" %}</li>
         <li>{% item "Prone" %}</li>
         <li>{% item "Silenced" %}</li>
         <li>{% item "Unconscious" %}</li>

@@ -38,7 +38,7 @@ A character gets the size of their primary race and they can decide to get the c
 
 {% text "Urban" %}
 
-* {% item "Specialized_Training" "source" %}
+* {% item "Specialized Training" "source" %}
 * Typical choices for **Upbringing Modifiers**: + [[INT]]/[[CHA]]/[[LCK]], - [[WIS]]/[[DIV]]/[[FOW]]
 * Typical applications of **[[Specialized Knowledge | Specialized Knowledge (Urban)]]**: recall urban lore, politics, commerce, something specific about the city, etc.
 
@@ -46,7 +46,7 @@ A character gets the size of their primary race and they can decide to get the c
 
 {% text "Nomadic" %}
 
-* {% item "Nomadic_Alertness" "source" %}
+* {% item "Nomadic Alertness" "source" %}
 * Typical choices for **Upbringing Modifiers**: + [[WIS]]/[[FOW]]/[[LCK]], - [[INT]]/[[CHA]]/[[DIV]]
 * Typical applications of **[[Specialized Knowledge | Specialized Knowledge (Nomadic)]]**: intuit about surviving in the Wilds, foraging, tracking, etc.
 
@@ -54,7 +54,7 @@ A character gets the size of their primary race and they can decide to get the c
 
 {% text "Tribal" %}
 
-* {% item "Tribal_Endurance" "source" %}
+* {% item "Tribal Endurance" "source" %}
 * Typical choices for **Upbringing Modifiers**: + [[CHA]]/[[DIV]]/[[FOW]], - [[INT]]/[[WIS]]/[[LCK]]
 * Typical applications of **[[Specialized Knowledge | Specialized Knowledge (Tribal)]]**: recall specific tribal knowledge and lore (depends on the tribe), intuit hierarchical structures between people, etc.
 
@@ -62,7 +62,7 @@ A character gets the size of their primary race and they can decide to get the c
 
 {% text "Sylvan" %}
 
-* {% item "Light_Feet" "source" %}
+* {% item "Light Feet" "source" %}
 * Typical choices for **Upbringing Modifiers**: + [[WIS]]/[[DIV]]/[[FOW]], - [[INT]]/[[CHA]]/[[LCK]]
 * Typical applications of **[[Specialized Knowledge | Specialized Knowledge (Sylvan)]]**: recall fauna and flora lore, details about biomes, including forests and woods, etc.
 
@@ -70,6 +70,6 @@ A character gets the size of their primary race and they can decide to get the c
 
 {% text "Telluric" %}
 
-* {% item "Dark_Vision" "source" %}
+* {% item "Dark Vision" "source" %}
 * Typical choices for **Upbringing Modifiers**: + [[INT]]/[[CHA]]/[[LCK]], - [[WIS]]/[[DIV]]/[[FOW]]
 * Typical applications of **[[Specialized Knowledge | Specialized Knowledge (Telluric)]]**: intuit your way through caves and dungeons, recall minerals, mining, and ore lore, etc.

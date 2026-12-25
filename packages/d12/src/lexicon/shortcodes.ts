@@ -1,4 +1,4 @@
-import { Comparing, isEnumValue, slugify } from '@shattered-wilds/commons';
+import { Comparing, isEnumValue, slugify, WIKI_NAME } from '@shattered-wilds/commons';
 
 import {
 	CLASS_DEFINITIONS,
@@ -40,6 +40,9 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 	const entries = new Map(wiki.map(e => [e.slug, e]));
 
 	const getEntry = (name: string): WikiDatum => {
+		if (!WIKI_NAME.test(name)) {
+			throw new Error(`Invalid entry name: ${name}`);
+		}
 		const entry = entries.get(slugify(name));
 		if (!entry) {
 			throw new Error(`Missing lexicon entry: ${name}`);

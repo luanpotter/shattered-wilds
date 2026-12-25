@@ -20,7 +20,7 @@ The **Role** will also define your **Primary Attribute** ([[STR]], [[DEX]] or [[
 
 ### Melee Warriors
 
-{% text "Melee_Warrior" %}
+{% text "Melee Warrior" %}
 
 <details>
   <summary>Melee Warriors Feats</summary>
@@ -29,7 +29,7 @@ The **Role** will also define your **Primary Attribute** ([[STR]], [[DEX]] or [[
 
 ### Ranged Warriors
 
-{% text "Ranged_Warrior" %}
+{% text "Ranged Warrior" %}
 
 <details>
   <summary>Ranged Warriors Feats</summary>
@@ -38,7 +38,7 @@ The **Role** will also define your **Primary Attribute** ([[STR]], [[DEX]] or [[
 
 ### Tank Warriors
 
-{% text "Tank_Warrior" %}
+{% text "Tank Warrior" %}
 
 <details>
   <summary>Tank Warriors Feats</summary>
@@ -47,7 +47,7 @@ The **Role** will also define your **Primary Attribute** ([[STR]], [[DEX]] or [[
 
 ### Martial Warriors
 
-{% text "Martial_Warrior" %}
+{% text "Martial Warrior" %}
 
 <details>
   <summary>Martial Warriors Feats</summary>
@@ -56,7 +56,7 @@ The **Role** will also define your **Primary Attribute** ([[STR]], [[DEX]] or [[
 
 ### Survivalist Warriors
 
-{% text "Survivalist_Warrior" %}
+{% text "Survivalist Warrior" %}
 
 <details>
   <summary>Survivalist Warriors Feats</summary>
@@ -65,7 +65,7 @@ The **Role** will also define your **Primary Attribute** ([[STR]], [[DEX]] or [[
 
 ### Scoundrel Warriors
 
-{% text "Scoundrel_Warrior" %}
+{% text "Scoundrel Warrior" %}
 
 <details>
   <summary>Scoundrel Warriors Feats</summary>
@@ -80,13 +80,13 @@ There are a total of 12 **Caster** classes, which are divided in a 3x4 matrix de
 
 The **Core Major Feat** for all **Casters** is:
 
-{% item "Arcane_Casting" %}
+{% item "Arcane Casting" %}
 
 See [Arcane Spellcasting](/rules/arcane) for a detailed breakdown of what each **Role** and **Flavor** entails and how the **Arcane** magic system works.
 
 ### The Erudite
 
-{% text "Erudite_Caster" %}
+{% text "Erudite Caster" %}
 
 <details>
   <summary>Erudite Feats</summary>
@@ -95,7 +95,7 @@ See [Arcane Spellcasting](/rules/arcane) for a detailed breakdown of what each *
 
 ### The Intuitive
 
-{% text "Intuitive_Caster" %}
+{% text "Intuitive Caster" %}
 
 <details>
   <summary>Intuitive Feats</summary>
@@ -104,7 +104,7 @@ See [Arcane Spellcasting](/rules/arcane) for a detailed breakdown of what each *
 
 ### The Innate
 
-{% text "Innate_Caster" %}
+{% text "Innate Caster" %}
 
 <details>
   <summary>Innate Feats</summary>
@@ -113,7 +113,7 @@ See [Arcane Spellcasting](/rules/arcane) for a detailed breakdown of what each *
 
 ### The Arcanist
 
-{% text "Arcanist_Caster" %}
+{% text "Arcanist Caster" %}
 
 <details>
   <summary>Arcanist Feats</summary>
@@ -122,7 +122,7 @@ See [Arcane Spellcasting](/rules/arcane) for a detailed breakdown of what each *
 
 ### The Mechanist
 
-{% text "Mechanist_Caster" %}
+{% text "Mechanist Caster" %}
 
 <details>
   <summary>Mechanist Feats</summary>
@@ -131,7 +131,7 @@ See [Arcane Spellcasting](/rules/arcane) for a detailed breakdown of what each *
 
 ### The Naturalist
 
-{% text "Naturalist_Caster" %}
+{% text "Naturalist Caster" %}
 
 <details>
   <summary>Naturalist Feats</summary>
@@ -140,7 +140,7 @@ See [Arcane Spellcasting](/rules/arcane) for a detailed breakdown of what each *
 
 ### The Musicist
 
-{% text "Musicist_Caster" %}
+{% text "Musicist Caster" %}
 
 <details>
   <summary>Musicist Feats</summary>
@@ -173,7 +173,7 @@ Therefore, much like it is for the **Warriors**, your **Role** will define your 
 
 ## The Disciple
 
-{% text "Disciple_Mystic" %}
+{% text "Disciple Mystic" %}
 
 Regardless of the nature of their connection, the **Disciple** can:
 
@@ -194,7 +194,7 @@ A character can attempt to **Pray** on any longer moments of peace and quiet (li
 
 ## The Adept
 
-{% text "Adept_Mystic" %}
+{% text "Adept Mystic" %}
 
 <details>
   <summary>Adept Feats</summary>
@@ -203,7 +203,7 @@ A character can attempt to **Pray** on any longer moments of peace and quiet (li
 
 ## The Inspired
 
-{% text "Inspired_Mystic" %}
+{% text "Inspired Mystic" %}
 
 <details>
   <summary>Inspired Feats</summary>
@@ -212,7 +212,7 @@ A character can attempt to **Pray** on any longer moments of peace and quiet (li
 
 ## Flavor: Devout
 
-{% text "Devout_Mystic" %}
+{% text "Devout Mystic" %}
 
 <details>
   <summary>Devout Feats</summary>
@@ -221,13 +221,13 @@ A character can attempt to **Pray** on any longer moments of peace and quiet (li
 
 ## Flavor: Mixed
 
-{% text "Mixed_Mystic" %}
+{% text "Mixed Mystic" %}
 
 > <mark>WIP</mark> The **Mixed** is still being developed and is not available as an option yet.
 
 ## Flavor: Crusader
 
-{% text "Crusader_Mystic" %}
+{% text "Crusader Mystic" %}
 
 <details>
   <summary>Crusader Feats</summary>

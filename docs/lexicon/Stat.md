@@ -27,14 +27,14 @@ Derived Stats are based on formulae over the primary stats.
 
 You have 5 [[Resource | Resource Points]] that are derived from your stats:
 
-* {% item "Heroism_Points" %}
-* {% item "Action_Points" %}
-* {% item "Vitality_Points" %}
-* {% item "Focus_Points" %}
-* {% item "Spirit_Points" %}
+* {% item "Heroism Points" %}
+* {% item "Action Points" %}
+* {% item "Vitality Points" %}
+* {% item "Focus Points" %}
+* {% item "Spirit Points" %}
 
 Other derived stats include:
 
 * {% item "Initiative" %}
 * {% item "Movement" %}
-* {% item "Influence_Range" %}
+* {% item "Influence Range" %}

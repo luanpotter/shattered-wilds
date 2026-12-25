@@ -61,7 +61,7 @@ const include = (path: string): string => {
 
 	const name = path.match(LEXICON_FILE)?.[1];
 	if (!name) throw new Error(`Unknown include: ${path}`);
-	return shortcodes.text(name);
+	return shortcodes.text(name.replaceAll('_', ' '));
 };
 
 const shortcodes = {
