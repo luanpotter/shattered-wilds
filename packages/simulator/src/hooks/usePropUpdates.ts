@@ -5,6 +5,7 @@ import {
 	Condition,
 	Consequence,
 	Resource,
+	ResourceCost,
 } from '@shattered-wilds/d12';
 
 import { useStore } from '../store';
@@ -63,6 +64,12 @@ export class PropUpdater {
 	updateResourceByDelta = (resource: Resource, delta: number) => {
 		const newValue = this.sheet.updateResourceByDelta(resource, delta);
 		this.updateResourceProp(resource, newValue);
+	};
+
+	payCosts = (costs: ResourceCost[]) => {
+		for (const { resource, amount } of costs) {
+			this.updateResourceByDelta(resource, -amount);
+		}
 	};
 
 	serializeConditions = (conditions: AppliedCircumstance<Condition>[]) => {

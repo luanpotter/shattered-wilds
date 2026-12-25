@@ -8,7 +8,6 @@ import {
 	CharacterSheet,
 	DerivedStatType,
 	Distance,
-	Resource,
 	Formula,
 } from '@shattered-wilds/d12';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -150,15 +149,9 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 	const fail = useErrors();
 	const editMode = useStore(state => state.editMode);
 	const updateCharacterProp = useStore(state => state.updateCharacterProp);
-	const updateCharacterResource = (character: Character, resource: Resource, delta: number) => {
-		const sheet = CharacterSheet.from(character.props);
-		const propUpdater = new PropUpdater({ character, sheet, updateCharacterProp });
-		propUpdater.updateResourceByDelta(resource, delta);
-	};
 	const consumeActionCosts = (character: Character, action: Action) => {
-		for (const cost of ACTIONS[action].costs) {
-			updateCharacterResource(character, cost.resource, -cost.amount);
-		}
+		const sheet = CharacterSheet.from(character.props);
+		new PropUpdater({ character, sheet, updateCharacterProp }).payCosts(ACTIONS[action].costs);
 	};
 	const { endTurn } = useTurnTrackerHooks();
 

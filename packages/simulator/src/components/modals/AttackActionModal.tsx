@@ -12,6 +12,7 @@ import {
 	ModifierSource,
 	PassiveCoverType,
 	Ranged,
+	ResourceCost,
 	RESOURCES,
 	WeaponModeOption,
 } from '@shattered-wilds/d12';
@@ -23,13 +24,7 @@ import { useModals } from '../../hooks/useModals';
 import { PropUpdater } from '../../hooks/usePropUpdates';
 import { useTempModals } from '../../hooks/useTempModals';
 import { useStore } from '../../store';
-import {
-	getApCost,
-	getAttackCheck,
-	getAttackEffect,
-	getBasicAttacksFor,
-	getDefensesAgainst,
-} from '../../types/grid-actions';
+import { getAttackCheck, getAttackEffect, getBasicAttacksFor, getDefensesAgainst } from '../../types/grid-actions';
 import { AttackActionInitialConfig, Character } from '../../types/ui';
 import { semanticClick } from '../../utils';
 import { rollCheck } from '../../utils/dice-roller';
@@ -334,7 +329,11 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 		const outcome = calculateOutcome();
 		if (!outcome) return;
 
+		const attackerUpdater = new PropUpdater({ character: attacker, sheet: attackerSheet, updateCharacterProp });
+		attackerUpdater.payCosts(ACTIONS[selectedAction].costs);
+
 		const defenderUpdater = new PropUpdater({ character: defender, sheet: defenderSheet, updateCharacterProp });
+		defenderUpdater.payCosts(selectedDefense.costs);
 		if (outcome.damage > 0) {
 			defenderUpdater.updateResourceByDelta(attackEffect.resource, -outcome.damage);
 		}
@@ -440,7 +439,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 							variant='inline'
 							value={selectedDefense}
 							options={defenses}
-							describe={defense => `${defense.name} [${defense.apCost} AP]`}
+							describe={defense => withCosts(defense.name, defense.costs)}
 							onChange={defense => setSelectedDefenseName(defense.name)}
 						/>
 						<NumberStepper label='CM' value={manualDefenseCM} onChange={setManualDefenseCM} />
@@ -481,7 +480,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 							variant='inline'
 							value={selectedAction}
 							options={ATTACK_ACTIONS}
-							describe={action => `${action} [${getApCost(action)} AP]`}
+							describe={action => withCosts(ACTIONS[action].name, ACTIONS[action].costs)}
 							onChange={handleChangeAction}
 						/>
 						<EditableItems
@@ -564,6 +563,13 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 			</div>
 		</div>
 	);
+};
+
+const withCosts = (name: string, costs: ResourceCost[]): string => {
+	if (costs.length === 0) {
+		return name;
+	}
+	return `${name} [${costs.map(cost => cost.shortDescription).join(', ')}]`;
 };
 
 const Header = ({ text, Icon }: { text: string; Icon: React.ComponentType }) => {

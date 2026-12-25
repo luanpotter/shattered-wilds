@@ -16,6 +16,7 @@ import {
 	PassiveCoverType,
 	RangeAdjustments,
 	Resource,
+	ResourceCost,
 	StatType,
 	Trait,
 	WeaponModeOption,
@@ -29,7 +30,7 @@ export interface BasicAttack {
 
 export interface Defense {
 	name: string;
-	apCost: number;
+	costs: ResourceCost[];
 	check: Check;
 }
 
@@ -54,10 +55,6 @@ export const getAttackEffect = (action: Action): AttackEffect => {
 		default:
 			throw new Error(`Missing the effect of attack action ${action}`);
 	}
-};
-
-export const getApCost = (action: Action): number => {
-	return ACTIONS[action].costs.find(cost => cost.resource === Resource.ActionPoint)?.amount ?? 0;
 };
 
 export const getBasicAttacksFor = (character: CharacterSheet): BasicAttack[] => {
@@ -110,7 +107,7 @@ export const getDefensesAgainst = (character: CharacterSheet, attack: Action): D
 				parameter,
 				inputValues: defaultInputValues(character),
 			});
-			return { name: parameter.toString(), apCost: 0, check };
+			return { name: parameter.toString(), costs: [], check };
 		});
 };
 
@@ -131,7 +128,7 @@ const getDefensesForRealm = (character: CharacterSheet, realm: DefenseTrait): De
 				parameter: defenseCheckParameter,
 				inputValues,
 			});
-			return { name: action.name, apCost: getApCost(action.key), check };
+			return { name: action.name, costs: action.costs, check };
 		});
 };
 
