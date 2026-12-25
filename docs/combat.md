@@ -12,17 +12,9 @@
 
 <details>
     <summary>Conditions</summary>
-    <ul>
-        <li>{% item "Blinded" %}</li>
-        <li>{% item "Distracted" %}</li>
-        <li>{% item "Distraught" %}</li>
-        <li>{% item "Immobilized" %}</li>
-        <li>{% item "Incapacitated" %}</li>
-        <li>{% item "Off Guard" %}</li>
-        <li>{% item "Prone" %}</li>
-        <li>{% item "Silenced" %}</li>
-        <li>{% item "Unconscious" %}</li>
-    </ul>
+
+{% list "Condition", "title" %}
+
 </details>
 
 ## Consequences
