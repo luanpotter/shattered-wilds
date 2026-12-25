@@ -1,7 +1,7 @@
 ---
 previous:
-    url: "/rules/basics"
-    text: "Basics"
+    url: "/rules/classes"
+    text: "Classes"
 next:
     url: "/rules/arcane"
     text: "Arcane"
