@@ -621,7 +621,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Defense,
 		name: 'Take Cover',
 		description: prose`
-			Perform a **Body Defense** against a **Ranged Body Attack** with an [[Agility]] Check and a \`+6\` [[Circumstance Modifier | CM]] instead (when already benefiting from **Passive Cover**).
+			Perform a **Body Defense** against a **Ranged Attack** with an [[Agility]] Check and a \`+6\` [[Circumstance Modifier | CM]] instead (when already benefiting from **Passive Cover**).
 		`,
 		traits: [Trait.Reaction, Trait.BodyDefense],
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],

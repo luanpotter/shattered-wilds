@@ -28,7 +28,7 @@ As with any other Concentrate Action, if the Caster is disrupted during concentr
 
 When directly trying to affect a creature with a spell, the Base DC is replaced with a Contested Check (but the Base DC is still the minimum). Which Check to be used depends on the nature of the spell being cast.
 
-Launching a projectile, be it matter or energy, onto a creature, is considered a **Basic Body Attack**, and therefore is contested with a **Basic Body Defense** Check.
+Launching a simple projectile, be it matter or energy, onto a creature, is considered a **Basic Attack**, contested with a **Basic Body Defense** Check.
 
 Other effects are typically considered **Special Attacks**, and therefore are contested by specific **Skills**. For example:
 

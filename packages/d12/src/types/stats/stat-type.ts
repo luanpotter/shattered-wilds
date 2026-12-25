@@ -271,7 +271,7 @@ export class StatType {
 		`,
 		exampleUsages: [
 			prose`A Check can be used to perform a tricky acrobatic maneuver.`,
-			prose`A Contested Check can be used to defend against a **Basic Body Attack** by using the [[Dodge]] action.`,
+			prose`A Contested Check can be used to defend against a **Basic Attack** against your [[Body]] by using the [[Dodge]] action.`,
 			prose`A Contested Check can be used to resist certain **Special Attacks** actions such as [[Grapple]].`,
 			prose`A Contested Check can be used to resist several **Arcane Special Attacks**, such as [[Evoke Flames]].`,
 		],

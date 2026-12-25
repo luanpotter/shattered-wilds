@@ -110,7 +110,9 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		key: Trait.BodyAttack,
 		name: 'Body Attack',
 		description: prose`
-			This action is considered a **Body Attack**; it can be performed with an appropriate weapon using either [[STR]] or [[DEX]].\n\nTypically **Body Attacks** are resisted with a **Body Defense** Check.
+			This action is considered a **Body Attack**; the attacker performs it with a [[Body]] Attribute or Skill (typically [[STR]] or [[DEX]], with an appropriate weapon).
+
+			This does not determine how the target resists it: see [[Basic Attack]] and [[Special Attack]].
 		`,
 	}),
 	[Trait.MindAttack]: new TraitDefinition({
@@ -118,7 +120,9 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		key: Trait.MindAttack,
 		name: 'Mind Attack',
 		description: prose`
-			This action is considered a **Mind Attack**; it is performed with a [[Mind]] Attribute or Skill (for spells, the Caster's primary attribute: [[INT]], [[WIS]], or [[CHA]]).
+			This action is considered a **Mind Attack**; the attacker performs it with a [[Mind]] Attribute or Skill (for spells, the Caster's primary attribute: [[INT]], [[WIS]], or [[CHA]]).
+
+			This does not determine how the target resists it: see [[Basic Attack]] and [[Special Attack]].
 		`,
 	}),
 	[Trait.SoulAttack]: new TraitDefinition({
@@ -126,7 +130,9 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		key: Trait.SoulAttack,
 		name: 'Soul Attack',
 		description: prose`
-			This action is considered a **Soul Attack**; it is performed with a [[Soul]] Attribute or Skill.
+			This action is considered a **Soul Attack**; the attacker performs it with a [[Soul]] Attribute or Skill.
+
+			This does not determine how the target resists it: see [[Basic Attack]] and [[Special Attack]].
 		`,
 	}),
 	[Trait.BasicAttack]: new TraitDefinition({
@@ -134,7 +140,7 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		key: Trait.BasicAttack,
 		name: 'Basic Attack',
 		description: prose`
-			This action is considered a **Basic Attack**, meaning it is contested by one of the target's Realms: a [[Body Defense]], [[Mind Defense]] or [[Soul Defense]].
+			This action is considered a **Basic Attack**, meaning the target resists it with one of their Realms: a [[Body Defense]], [[Mind Defense]] or [[Soul Defense]] (the action will specify which one).
 		`,
 	}),
 	[Trait.SpecialAttack]: new TraitDefinition({
@@ -142,7 +148,7 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		key: Trait.SpecialAttack,
 		name: 'Special Attack',
 		description: prose`
-			This action is considered a **Special Attack**, meaning it is contested by a specific Skill of the target (the action will specify which Skills are involved).
+			This action is considered a **Special Attack**, meaning the target resists it with a specific Skill (the action will specify which one).
 		`,
 	}),
 	[Trait.BodyDefense]: new TraitDefinition({
@@ -150,7 +156,7 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		key: Trait.BodyDefense,
 		name: 'Body Defense',
 		description: prose`
-			This action can be used as a **Body Defense**.
+			This action can be used as a **Body Defense**, to resist a [[Basic Attack]] against your [[Body]], whether it is a Body, Mind or Soul Attack.
 		`,
 	}),
 	[Trait.MindDefense]: new TraitDefinition({
@@ -158,7 +164,7 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		key: Trait.MindDefense,
 		name: 'Mind Defense',
 		description: prose`
-			This action can be used as a **Mind Defense**.
+			This action can be used as a **Mind Defense**, to resist a [[Basic Attack]] against your [[Mind]], whether it is a Body, Mind or Soul Attack.
 		`,
 	}),
 	[Trait.SoulDefense]: new TraitDefinition({
@@ -166,7 +172,7 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		key: Trait.SoulDefense,
 		name: 'Soul Defense',
 		description: prose`
-			This action can be used as a **Soul Defense**.
+			This action can be used as a **Soul Defense**, to resist a [[Basic Attack]] against your [[Soul]], whether it is a Body, Mind or Soul Attack.
 		`,
 	}),
 
