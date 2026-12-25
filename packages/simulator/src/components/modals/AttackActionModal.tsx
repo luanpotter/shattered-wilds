@@ -12,8 +12,7 @@ import {
 	ModifierSource,
 	PassiveCoverType,
 	Ranged,
-	Resource,
-	Trait,
+	RESOURCES,
 	WeaponModeOption,
 } from '@shattered-wilds/d12';
 import React, { useState } from 'react';
@@ -21,9 +20,16 @@ import { FaDice, FaFistRaised } from 'react-icons/fa';
 import { FaGear, FaShield } from 'react-icons/fa6';
 
 import { useModals } from '../../hooks/useModals';
+import { PropUpdater } from '../../hooks/usePropUpdates';
 import { useTempModals } from '../../hooks/useTempModals';
 import { useStore } from '../../store';
-import { getAttackCheck, getBasicAttacksFor, getBasicDefensesForRealm } from '../../types/grid-actions';
+import {
+	getApCost,
+	getAttackCheck,
+	getAttackEffect,
+	getBasicAttacksFor,
+	getDefensesAgainst,
+} from '../../types/grid-actions';
 import { AttackActionInitialConfig, Character } from '../../types/ui';
 import { semanticClick } from '../../utils';
 import { rollCheck } from '../../utils/dice-roller';
@@ -34,12 +40,6 @@ import LabeledDropdown from '../shared/LabeledDropdown';
 import LabeledInput from '../shared/LabeledInput';
 import ModifierRow from '../shared/ModifierRow';
 import NumberStepper from '../shared/NumberStepper';
-
-// Helper to get AP cost for an action
-const getApCost = (action: Action): number => {
-	const actionDef = ACTIONS[action];
-	return actionDef.costs.find(cost => cost.resource === Resource.ActionPoint)?.amount || 0;
-};
 
 interface WeaponModeSelectionContentProps {
 	weaponModes: WeaponModeOption[];
@@ -186,7 +186,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 	// Actual rolls, which take precedence over the results of automatic mode
 	const [rolledDefense, setRolledDefense] = useState<RollResult | null>(null);
 	const [rolledAttack, setRolledAttack] = useState<RollResult | null>(null);
-	const [selectedDefenseAction, setSelectedDefenseAction] = useState<Action>(Action.BasicDefense);
+	const [selectedDefenseName, setSelectedDefenseName] = useState<string>(ACTIONS[Action.BasicDefense].name);
 
 	// Configurable attack parameters (can be changed via gear icons)
 	const [selectedAction, setSelectedAction] = useState<Action>(initialConfig.attackAction);
@@ -221,7 +221,9 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 	const attack = getBasicAttacksFor(attackerSheet)[selectedWeaponModeIndex];
 	const allWeaponModes = attackerSheet.equipment.weaponOptions();
 
-	const defenses = getBasicDefensesForRealm(defenderSheet, Trait.BodyDefense);
+	const defenses = getDefensesAgainst(defenderSheet, selectedAction);
+	const attackEffect = getAttackEffect(selectedAction);
+	const damageCode = RESOURCES[attackEffect.resource].shortCode;
 
 	if (!attack) {
 		return <div>Error: Attack not found</div>;
@@ -258,7 +260,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 		.reduce((check, cm) => check.withAdditionalCM(cm), baseAttackCheck);
 
 	// Build the defense check with manual CM
-	const selectedDefense = defenses.find(d => d.action === selectedDefenseAction)!;
+	const selectedDefense = defenses.find(d => d.name === selectedDefenseName) ?? defenses[0];
 	const defenseCheck = [createManualCM(manualDefenseCM)]
 		.filter((cm): cm is NonNullable<typeof cm> => cm !== null)
 		.reduce((check, cm) => check.withAdditionalCM(cm), selectedDefense.check);
@@ -323,7 +325,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 		// Calculate shifts based on how much attack exceeded defense
 		const excess = hit ? attackResult.total - defenseResult.total : 0;
 		const shifts = hit ? calculateShifts(excess) : 0;
-		const damage = hit ? 1 + shifts : 0;
+		const damage = hit ? attackEffect.baseDamage + shifts : 0;
 
 		return { hit, damage, shifts };
 	};
@@ -332,14 +334,22 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 		const outcome = calculateOutcome();
 		if (!outcome) return;
 
-		if (outcome.hit && outcome.damage > 0) {
-			const { current } = defenderSheet.getResource(Resource.VitalityPoint);
-			const newVitality = Math.max(0, current - outcome.damage);
-
-			updateCharacterProp(defender, Resource.VitalityPoint, newVitality.toString());
+		const defenderUpdater = new PropUpdater({ character: defender, sheet: defenderSheet, updateCharacterProp });
+		if (outcome.damage > 0) {
+			defenderUpdater.updateResourceByDelta(attackEffect.resource, -outcome.damage);
+		}
+		if (outcome.hit && attackEffect.condition) {
+			defenderUpdater.addCondition({ name: attackEffect.condition, rank: 0 });
 		}
 
 		onClose();
+	};
+
+	/** Clears the rolls, as they were made for the previous attack and its defenses. */
+	const handleChangeAction = (action: Action) => {
+		setSelectedAction(action);
+		setRolledAttack(null);
+		setRolledDefense(null);
 	};
 
 	// ============================================
@@ -428,14 +438,10 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 						<LabeledDropdown
 							label='Action'
 							variant='inline'
-							value={selectedDefenseAction}
-							options={defenses.map(d => d.action)}
-							describe={action => {
-								const defense = defenses.find(d => d.action === action);
-								const ap = getApCost(action);
-								return `${defense?.name ?? action} [${ap} AP]`;
-							}}
-							onChange={setSelectedDefenseAction}
+							value={selectedDefense}
+							options={defenses}
+							describe={defense => `${defense.name} [${defense.apCost} AP]`}
+							onChange={defense => setSelectedDefenseName(defense.name)}
 						/>
 						<NumberStepper label='CM' value={manualDefenseCM} onChange={setManualDefenseCM} />
 					</div>
@@ -476,7 +482,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 							value={selectedAction}
 							options={ATTACK_ACTIONS}
 							describe={action => `${action} [${getApCost(action)} AP]`}
-							onChange={setSelectedAction}
+							onChange={handleChangeAction}
 						/>
 						<EditableItems
 							items={[
@@ -541,9 +547,10 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 					}}
 				>
 					<h4 style={{ margin: '0 0 8px 0' }}>{outcome.hit ? '🎯 HIT!' : '🛡️ MISS!'}</h4>
+					{outcome.hit && attackEffect.condition && <p style={{ margin: '0' }}>Causes {attackEffect.condition}</p>}
 					{outcome.hit && (
 						<p style={{ margin: '0' }}>
-							Damage: {outcome.damage} VP (1 base + {outcome.shifts} shifts)
+							Damage: {outcome.damage} {damageCode} ({attackEffect.baseDamage} base + {outcome.shifts} shifts)
 						</p>
 					)}
 				</div>

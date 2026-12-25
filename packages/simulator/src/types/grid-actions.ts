@@ -8,12 +8,16 @@ import {
 	CharacterSheet,
 	Check,
 	CheckFactory,
+	CheckNature,
+	Condition,
 	DEFENSE_TRAITS,
 	DefenseTrait,
 	Distance,
 	PassiveCoverType,
 	RangeAdjustments,
+	Resource,
 	StatType,
+	Trait,
 	WeaponModeOption,
 } from '@shattered-wilds/d12';
 
@@ -23,11 +27,38 @@ export interface BasicAttack {
 	range: Distance;
 }
 
-export interface BasicDefense {
-	action: Action;
+export interface Defense {
 	name: string;
+	apCost: number;
 	check: Check;
 }
+
+/** What an attack does to its target when it hits. */
+export interface AttackEffect {
+	resource: Resource;
+	/** How much damage it deals before Shifts, which deal 1 more each. */
+	baseDamage: number;
+	condition?: Condition;
+}
+
+export const getAttackEffect = (action: Action): AttackEffect => {
+	switch (action) {
+		case Action.Strike:
+		case Action.FocusedStrike:
+		case Action.AimedStrike:
+			return { resource: Resource.VitalityPoint, baseDamage: 1 };
+		case Action.Stun:
+			return { resource: Resource.VitalityPoint, baseDamage: 0, condition: Condition.OffGuard };
+		case Action.Feint:
+			return { resource: Resource.FocusPoint, baseDamage: 0, condition: Condition.Distracted };
+		default:
+			throw new Error(`Missing the effect of attack action ${action}`);
+	}
+};
+
+export const getApCost = (action: Action): number => {
+	return ACTIONS[action].costs.find(cost => cost.resource === Resource.ActionPoint)?.amount ?? 0;
+};
 
 export const getBasicAttacksFor = (character: CharacterSheet): BasicAttack[] => {
 	const checkFactory = new CheckFactory({ characterSheet: character });
@@ -63,7 +94,27 @@ export const getAttackCheck = (
 	return { check, rangeAdjustments };
 };
 
-export const getBasicDefensesForRealm = (character: CharacterSheet, realm: DefenseTrait): BasicDefense[] => {
+/** Special Attacks are resisted with specific Skills, and all others with any Body Defense. */
+export const getDefensesAgainst = (character: CharacterSheet, attack: Action): Defense[] => {
+	const definition = ACTIONS[attack];
+	if (!definition.traits.includes(Trait.SpecialAttack)) {
+		return getDefensesForRealm(character, Trait.BodyDefense);
+	}
+	return definition.parameters
+		.filter(param => param instanceof ActionCheckParameter)
+		.filter(param => param.nature === CheckNature.Resisted)
+		.map(parameter => {
+			const check = ActionTabParameterCalculator.computeCheck({
+				checkFactory: new CheckFactory({ characterSheet: character }),
+				action: definition,
+				parameter,
+				inputValues: defaultInputValues(character),
+			});
+			return { name: parameter.toString(), apCost: 0, check };
+		});
+};
+
+const getDefensesForRealm = (character: CharacterSheet, realm: DefenseTrait): Defense[] => {
 	const checkFactory = new CheckFactory({ characterSheet: character });
 	const inputValues = defaultInputValues(character).copyWith({ selectedDefenseRealm: DEFENSE_TRAITS[realm] });
 	return Object.values(ACTIONS)
@@ -80,7 +131,7 @@ export const getBasicDefensesForRealm = (character: CharacterSheet, realm: Defen
 				parameter: defenseCheckParameter,
 				inputValues,
 			});
-			return { action: action.key, name: action.name, check };
+			return { name: action.name, apCost: getApCost(action.key), check };
 		});
 };
 
