@@ -487,7 +487,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Attack,
 		name: 'Aim',
 		description: prose`
-			Target a specific enemy that you can see clearly; if your next action this turn is a **Body Ranged Attack** against that target, you can roll with [[Finesse]] instead reduce the range increment by \`1\` (min \`0\`).
+			Target a specific enemy that you can see clearly; if your next action this turn is a **Body Ranged Attack** against that target, you can roll with [[Finesse]] instead to reduce the number of range increments by \`1\` (min \`0\`).
 		`,
 		traits: [Trait.BodyAttack, Trait.Concentrate, Trait.Ranged],
 		costs: [

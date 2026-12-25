@@ -45,11 +45,11 @@ Ranged attacks will typically have to contend with a few categories of [[Circums
 
 #### Range Increments
 
-A ranged (or thrown) weapon will be listed with its base range in hexes (for example, a thrown **Dagger** has a base range of `3m`, while a **Bow** has a base range of `12m`). However it is entirely possible to attempt to hit a target further than the base range. To do so, apply a **Range Increment** [[Circumstance Modifier | CM]] based on the number of range increments in excess of the base range. The range increment is equal to `max(1, floor([base range] / 2))`, and each range increment will incur a `-3` [[Circumstance Modifier | CM]] to the **Attack Check**.
+A ranged (or thrown) weapon will be listed with its base range in hexes (for example, a thrown **Dagger** has a base range of `3m`, while a **Bow** has a base range of `12m`). However it is entirely possible to attempt to hit a target further than the base range. To do so, apply a **Range Increment** [[Circumstance Modifier | CM]] based on the number of range increments in excess of the base range. The range increment is equal to the base range, and each range increment, even if partial, will incur a `-3` [[Circumstance Modifier | CM]] to the **Attack Check**.
 
-So for example, attempting to throw a **Javelin** (range: `6` hexes, increment: `3` hexes) against a target 10 hexes away will incur a `-6` penalty.
+So for example, attempting to throw a **Javelin** (base range: `6` hexes) against a target 10 hexes away will incur a `-3` penalty, while a target 13 hexes away will incur a `-6` penalty.
 
-The [[Aim]] action can be used to reduce the range increment by `1` (min `0`).
+The [[Aim]] action can be used to reduce the number of range increments by `1` (min `0`).
 
 #### Passive Cover
 
