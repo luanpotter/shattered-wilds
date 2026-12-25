@@ -1,6 +1,6 @@
 The **Arcane** is a science about the laws of physics, the art of controlling the world by recreating vibrations or shockwaves in reality by precise movements and sounds in order to produce certain effects based on the current state of the world. It requires a strong level of focus and mental acuity to concoct the exact movements for any desired outcome given any current circumstances.
 
-While creating the necessary movements and sounds can be assisted through the use of mechanical devices or instruments, it appears that their primordial source must be tied to a **Soul**, and thus cannot be completely automated. In fact, the [[Influence Range]] of your Soul determines the extent to which you can easily affect the world around you. Some sequences of movements can be combined by crafting mechanical devices (the specialty of the Mechanistic caster), but those must still be executed by the caster. Also, since the exact movements depend on the circumstances, it cannot be fully prepared ahead of time, requiring intense focus during the moment of casting.
+While creating the necessary movements and sounds can be assisted through the use of mechanical devices or instruments, it appears that their primordial source must be tied to a **Soul**, and thus cannot be completely automated. In fact, the [[Influence Range]] of your Soul determines the extent to which you can easily affect the world around you. Some sequences of movements can be combined by crafting mechanical devices (the specialty of the [[Mechanist Caster | Mechanist]]), but those must still be executed by the caster. Also, since the exact movements depend on the circumstances, it cannot be fully prepared ahead of time, requiring intense focus during the moment of casting.
 
 You can think of Arcane as a spell system where the Player chooses the desired effect, and the DM tells them how hard it will be (as opposed to the [Divine](/rules/divine) spell system, where the Player rolls a Check and the DM tells them the effect).
 
@@ -67,11 +67,11 @@ As a concrete example, imagine a **Caster** chooses to expand the _Area_ of a _P
 
 Different **Flavors** of **Casters** have access to different types of components; the [[Arcanist Caster | Arcanists]] being the most versatile, is able to use all three, but to a lesser potential than the specialists in each type.
 
-| Components | Arcanist | Mechanistic | Naturalist | Musicist |
-|------------|----------|-------------|------------|----------|
-| Verbal     | Y        |             |            | YY       |
-| Somatic    | Y        | YY          |            |          |
-| Focal      | Y        |             | YY         |          |
+| Components | Arcanist | Mechanist | Naturalist | Musicist |
+|------------|----------|-----------|------------|----------|
+| Verbal     | Y        |           |            | YY       |
+| Somatic    | Y        | YY        |            |          |
+| Focal      | Y        |           | YY         |          |
 
 It is important to note that the difficulty in executing **Spell Components** is due to figuring out what exact movements and sounds are needed to produce the desired effect, rather than the technical difficulty of performing the acts themselves. Therefore, you do not need high [[DEX]] to execute **Somatic** components, or high [[CHA]] for **Verbal** components (a **Musicist** leverages their high [[CHA]] to empathize with their own body's (or throat's) natural talent to vibrate in the correct way); however if your hands are restricted, or you are unable to speak, you would not be able to perform the associated components.
 
@@ -87,11 +87,11 @@ The execution of **Verbal Components** requires a baseline freedom of speech; so
 
 ### Somatic
 
-The **Somatic Component** can include hand gestures, body movements, or tool-assisted movements (for the **Mechanistics**). Typically, this will be done in the form of fast and precise hand gestures. **Mechanistics** are able to concoct and use tools to replace their **Somatic Component**.
+The **Somatic Component** can include hand gestures, body movements, or tool-assisted movements (for the **Mechanists**). Typically, this will be done in the form of fast and precise hand gestures. **Mechanists** are able to concoct and use tools to replace their **Somatic Component**.
 
 * **Basic Gesturing**: +1
-* **Typical One-Handed Tool Use**: +2 (**Mechanistics** only)
-* **Typical Two-Handed Tool Use**: +3 (**Mechanistics** only)
+* **Typical One-Handed Tool Use**: +2 (**Mechanists** only)
+* **Typical Two-Handed Tool Use**: +3 (**Mechanists** only)
 
 The execution of **Somatic Components** requires a baseline freedom of movement; so they cannot be performed while under the [[Immobilized]] condition.
 
