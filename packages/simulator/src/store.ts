@@ -1,5 +1,4 @@
 import { HexCoord } from '@shattered-wilds/commons';
-import { Check } from '@shattered-wilds/d12';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -50,28 +49,9 @@ interface AppState {
 	setUIState: <T>(key: string, value: T | ((prev: T) => T)) => void;
 }
 
-// Rehydrator to reconstruct class instances after JSON deserialization
-const rehydrateState = (persistedState: unknown): AppState | undefined => {
-	if (!persistedState || typeof persistedState !== 'object') {
-		return undefined;
-	}
-
-	const state = persistedState as AppState;
-
-	// Reconstruct Check objects in modals
-	if (state.modals) {
-		state.modals = state.modals.map(modal => {
-			if (modal.type === 'dice-roll' && modal.check && !(modal.check instanceof Check)) {
-				return {
-					...modal,
-					check: Check.fromJSON(modal.check),
-				};
-			}
-			return modal;
-		});
-	}
-
-	return state;
+const isAboutCharacter = (modal: Modal, characterId: string): boolean => {
+	const data = modal.saved ?? modal;
+	return 'characterId' in data && data.characterId === characterId;
 };
 
 export const useStore = create<AppState>()(
@@ -118,7 +98,7 @@ export const useStore = create<AppState>()(
 			removeCharacter: id =>
 				set(state => ({
 					characters: state.characters.filter(c => c.id !== id),
-					modals: state.modals.filter(modal => !('characterId' in modal) || modal.characterId !== id),
+					modals: state.modals.filter(modal => !isAboutCharacter(modal, id)),
 					encounters: state.encounters.map(e => {
 						const newPositions = { ...e.characterPositions };
 						delete newPositions[id];
@@ -188,14 +168,10 @@ export const useStore = create<AppState>()(
 		{
 			name: 'd12-simulator-storage',
 			version: 2,
-			onRehydrateStorage: () => state => {
-				if (state) {
-					const rehydrated = rehydrateState(state);
-					if (rehydrated) {
-						Object.assign(state, rehydrated);
-					}
-				}
-			},
+			partialize: state => ({
+				...state,
+				modals: state.modals.filter(modal => modal.saved),
+			}),
 		},
 	),
 );

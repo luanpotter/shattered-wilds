@@ -170,6 +170,7 @@ export const useModals = () => {
 		addModal({
 			title: 'Characters',
 			type: 'character-list',
+			saved: {},
 		});
 	};
 
@@ -190,7 +191,9 @@ export const useModals = () => {
 		}
 
 		// Check if modal is already open - if so, close it
-		const existingModal = modals.find(modal => modal.type === 'character-sheet' && modal.characterId === characterId);
+		const existingModal = modals.find(
+			modal => modal.type === 'character-sheet' && modal.saved.characterId === characterId,
+		);
 		if (existingModal) {
 			return;
 		}
@@ -199,7 +202,7 @@ export const useModals = () => {
 			positionType: ModalPositionType.ScreenCenter,
 			title: `${character.props.name}'s Sheet`,
 			type: 'character-sheet',
-			characterId,
+			saved: { characterId },
 			widthPixels: 750,
 		});
 	};
@@ -212,13 +215,13 @@ export const useModals = () => {
 		}
 
 		// Check if modal is already open
-		const existingModal = modals.find(modal => modal.type === 'race-setup' && modal.characterId === characterId);
+		const existingModal = modals.find(modal => modal.type === 'race-setup' && modal.saved.characterId === characterId);
 		if (existingModal) return;
 
 		addModal({
 			title: `${character.props.name}'s Race Setup`,
 			type: 'race-setup',
-			characterId,
+			saved: { characterId },
 			widthPixels: 500,
 		});
 	};
@@ -231,13 +234,13 @@ export const useModals = () => {
 		}
 
 		// Check if modal is already open
-		const existingModal = modals.find(modal => modal.type === 'class-setup' && modal.characterId === characterId);
+		const existingModal = modals.find(modal => modal.type === 'class-setup' && modal.saved.characterId === characterId);
 		if (existingModal) return;
 
 		addModal({
 			title: `${character.props.name}'s Class Setup`,
 			type: 'class-setup',
-			characterId,
+			saved: { characterId },
 			widthPixels: 700,
 		});
 	};
@@ -250,13 +253,13 @@ export const useModals = () => {
 		}
 
 		// Check if modal is already open
-		const existingModal = modals.find(modal => modal.type === 'feats-setup' && modal.characterId === characterId);
+		const existingModal = modals.find(modal => modal.type === 'feats-setup' && modal.saved.characterId === characterId);
 		if (existingModal) return;
 
 		addModal({
 			title: `${character.props.name}'s Feats`,
 			type: 'feats-setup',
-			characterId,
+			saved: { characterId },
 			widthPixels: 700,
 		});
 	};
@@ -499,19 +502,21 @@ export const useModals = () => {
 		addModal({
 			title: 'Encounter Config',
 			type: 'encounter-config',
-			encounterId,
+			saved: { encounterId },
 		});
 	};
 
 	const openTurnTrackerModal = ({ encounterId }: { encounterId: string }) => {
 		// Check if modal is already open
-		const existingModal = modals.find(modal => modal.type === 'turn-tracker' && modal.encounterId === encounterId);
+		const existingModal = modals.find(
+			modal => modal.type === 'turn-tracker' && modal.saved.encounterId === encounterId,
+		);
 		if (existingModal) return;
 
 		addModal({
 			title: 'Turn Tracker',
 			type: 'turn-tracker',
-			encounterId,
+			saved: { encounterId },
 		});
 	};
 
@@ -566,7 +571,7 @@ export const useModals = () => {
 		addModal({
 			title: `Lexicon: ${entry.title}`,
 			type: 'lexicon',
-			entry,
+			saved: { slug: entry.slug },
 			widthPixels: 600,
 		});
 	};

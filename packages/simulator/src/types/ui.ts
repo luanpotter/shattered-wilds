@@ -6,7 +6,6 @@ import {
 	Condition,
 	Consequence,
 	ResourceCost,
-	WikiDatum,
 	Action,
 	Distance,
 } from '@shattered-wilds/d12';
@@ -81,115 +80,94 @@ interface BaseModal {
 	heightPixels?: number;
 }
 
-// Modal type discriminated unions
+type SimpleValues = Record<string, string | number | boolean>;
+
+/** A modal that reopens after a refresh, using what it `saved`. */
+interface SavedModal<Type extends string, Saved extends SimpleValues = Record<string, never>> {
+	type: Type;
+	saved: Saved;
+}
+
+/** A modal that closes on refresh. */
+type TransientModal<Type extends string, Data> = Data & {
+	type: Type;
+	saved?: never;
+};
+
 export type Modal = BaseModal &
 	(
-		| {
-				type: 'character-list';
-		  }
-		| {
-				type: 'character-creation';
-				hexPosition?: HexCoord;
-		  }
-		| {
-				type: 'character-sheet';
-				characterId: string;
-		  }
-		| {
-				type: 'race-setup';
-				characterId: string;
-		  }
-		| {
-				type: 'class-setup';
-				characterId: string;
-		  }
-		| {
-				type: 'feats-setup';
-				characterId: string;
-		  }
-		| {
-				type: 'dice-roll';
-				characterId: string;
-				check: Check;
-				onDiceRollComplete?: (result: { total: number; shifts: number }) => void;
-				initialTargetDC?: number;
-		  }
-		| {
-				type: 'attack-action';
-				attackerId: string;
-				defenderId: string;
-				initialConfig: AttackActionInitialConfig;
-				onClose: () => void;
-		  }
-		| {
-				type: 'measure';
-				fromCharacterId: string;
-				toPosition: HexCoord;
-				distance: number;
-				onMove: () => void;
-				onClose: () => void;
-		  }
-		| {
-				type: 'consume-resource';
-				characterId: string;
-				costs: ResourceCost[];
-		  }
-		| {
-				type: 'feat-selection';
-				characterId: string;
-				slot: FeatSlot;
-		  }
-		| {
-				type: 'feat-parameter-setup';
-				characterId: string;
-				slot: FeatSlot | undefined;
-				baseFeat: FeatDefinition<string | void>;
-		  }
-		| {
-				type: 'item';
-				characterId: string;
-				itemIndex?: number; // if provided, edit/view existing; else create new
-		  }
-		| {
-				type: 'add-condition';
-				characterId: string;
-				onConfirm: (condition: Condition, rank: number) => void;
-		  }
-		| {
-				type: 'add-consequence';
-				characterId: string;
-				onConfirm: (consequence: Consequence, rank: number) => void;
-		  }
-		| {
-				type: 'error';
-				message: string;
-		  }
-		| {
-				type: 'encounter-config';
-				encounterId: string;
-		  }
-		| {
-				type: 'turn-tracker';
-				encounterId: string;
-		  }
-		| {
-				type: 'color-picker';
-				currentColor: string;
-				onColorChange: (color: string) => void;
-		  }
-		| {
-				type: 'icon-selection';
-				currentIcon: string | null;
-				onSelect: (icon: string) => void;
-		  }
-		| {
-				type: 'omni-box';
-				context: OmniBoxContext;
-		  }
-		| {
-				type: 'lexicon';
-				entry: WikiDatum;
-		  }
+		| SavedModal<'character-list'>
+		| SavedModal<'character-sheet', { characterId: string }>
+		| SavedModal<'race-setup', { characterId: string }>
+		| SavedModal<'class-setup', { characterId: string }>
+		| SavedModal<'feats-setup', { characterId: string }>
+		| SavedModal<'encounter-config', { encounterId: string }>
+		| SavedModal<'turn-tracker', { encounterId: string }>
+		| SavedModal<'lexicon', { slug: string }>
+		| TransientModal<'character-creation', { hexPosition?: HexCoord }>
+		| TransientModal<
+				'dice-roll',
+				{
+					characterId: string;
+					check: Check;
+					onDiceRollComplete?: (result: { total: number; shifts: number }) => void;
+					initialTargetDC?: number;
+				}
+		  >
+		| TransientModal<
+				'attack-action',
+				{
+					attackerId: string;
+					defenderId: string;
+					initialConfig: AttackActionInitialConfig;
+					onClose: () => void;
+				}
+		  >
+		| TransientModal<
+				'measure',
+				{
+					fromCharacterId: string;
+					toPosition: HexCoord;
+					distance: number;
+					onMove: () => void;
+					onClose: () => void;
+				}
+		  >
+		| TransientModal<'consume-resource', { characterId: string; costs: ResourceCost[] }>
+		| TransientModal<'feat-selection', { characterId: string; slot: FeatSlot }>
+		| TransientModal<
+				'feat-parameter-setup',
+				{
+					characterId: string;
+					slot: FeatSlot | undefined;
+					baseFeat: FeatDefinition<string | void>;
+				}
+		  >
+		| TransientModal<
+				'item',
+				{
+					characterId: string;
+					itemIndex?: number; // if provided, edit/view existing; else create new
+				}
+		  >
+		| TransientModal<
+				'add-condition',
+				{
+					characterId: string;
+					onConfirm: (condition: Condition, rank: number) => void;
+				}
+		  >
+		| TransientModal<
+				'add-consequence',
+				{
+					characterId: string;
+					onConfirm: (consequence: Consequence, rank: number) => void;
+				}
+		  >
+		| TransientModal<'error', { message: string }>
+		| TransientModal<'color-picker', { currentColor: string; onColorChange: (color: string) => void }>
+		| TransientModal<'icon-selection', { currentIcon: string | null; onSelect: (icon: string) => void }>
+		| TransientModal<'omni-box', { context: OmniBoxContext }>
 	);
 
 export interface Character {

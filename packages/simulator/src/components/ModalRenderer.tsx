@@ -1,3 +1,4 @@
+import { WIKI } from '@shattered-wilds/d12';
 import React from 'react';
 import { FaCopy, FaExpand } from 'react-icons/fa';
 
@@ -77,13 +78,13 @@ export const ModalRenderer: React.FC<ModalRendererProps> = ({ modal, onStartDrag
 				return (
 					<>
 						<Button
-							onClick={() => handleCopyCharacterSheet(modal.characterId)}
+							onClick={() => handleCopyCharacterSheet(modal.saved.characterId)}
 							icon={FaCopy}
 							tooltip='Copy character sheet'
 							variant='inline'
 						/>
 						<Button
-							onClick={() => handleExpandCharacterSheet(modal.characterId)}
+							onClick={() => handleExpandCharacterSheet(modal.saved.characterId)}
 							icon={FaExpand}
 							tooltip='Open character sheet full page'
 							variant='inline'
@@ -93,7 +94,7 @@ export const ModalRenderer: React.FC<ModalRendererProps> = ({ modal, onStartDrag
 			case 'lexicon':
 				return (
 					<Button
-						onClick={() => Navigator.toWiki(modal.entry.slug)}
+						onClick={() => Navigator.toWiki(modal.saved.slug)}
 						icon={FaExpand}
 						tooltip='Open on Site'
 						variant='inline'
@@ -117,30 +118,30 @@ export const ModalRenderer: React.FC<ModalRendererProps> = ({ modal, onStartDrag
 			case 'character-creation':
 				return <CharacterCreationModal hexPosition={modal.hexPosition} onClose={onClose} />;
 			case 'character-sheet': {
-				const character = characters.find(c => c.id === modal.characterId);
+				const character = characters.find(c => c.id === modal.saved.characterId);
 				if (!character) {
-					return renderCharacterNotFound(modal.characterId);
+					return renderCharacterNotFound(modal.saved.characterId);
 				}
 				return <CharacterSheetModal character={character} />;
 			}
 			case 'race-setup': {
-				const character = characters.find(c => c.id === modal.characterId);
+				const character = characters.find(c => c.id === modal.saved.characterId);
 				if (!character) {
-					return renderCharacterNotFound(modal.characterId);
+					return renderCharacterNotFound(modal.saved.characterId);
 				}
 				return <RaceSetupModal characterId={character.id} onClose={onClose} />;
 			}
 			case 'class-setup': {
-				const character = characters.find(c => c.id === modal.characterId);
+				const character = characters.find(c => c.id === modal.saved.characterId);
 				if (!character) {
-					return renderCharacterNotFound(modal.characterId);
+					return renderCharacterNotFound(modal.saved.characterId);
 				}
 				return <ClassSetupModal character={character} onClose={onClose} />;
 			}
 			case 'feats-setup': {
-				const character = characters.find(c => c.id === modal.characterId);
+				const character = characters.find(c => c.id === modal.saved.characterId);
 				if (!character) {
-					return renderCharacterNotFound(modal.characterId);
+					return renderCharacterNotFound(modal.saved.characterId);
 				}
 				return <FeatsModal character={character} onClose={onClose} />;
 			}
@@ -227,10 +228,10 @@ export const ModalRenderer: React.FC<ModalRendererProps> = ({ modal, onStartDrag
 				return <ErrorModal message={modal.message} onClose={onClose} />;
 			}
 			case 'encounter-config': {
-				return <EncounterConfigModal encounterId={modal.encounterId} onClose={onClose} />;
+				return <EncounterConfigModal encounterId={modal.saved.encounterId} onClose={onClose} />;
 			}
 			case 'turn-tracker': {
-				return <TurnTrackerModal encounterId={modal.encounterId} />;
+				return <TurnTrackerModal encounterId={modal.saved.encounterId} />;
 			}
 			case 'color-picker': {
 				return <ColorPickerModal currentColor={modal.currentColor} onSelect={modal.onColorChange} onClose={onClose} />;
@@ -242,7 +243,11 @@ export const ModalRenderer: React.FC<ModalRendererProps> = ({ modal, onStartDrag
 				return <OmniBoxModal context={modal.context} onClose={onClose} />;
 			}
 			case 'lexicon': {
-				return <LexiconModal entry={modal.entry} onClose={onClose} />;
+				const entry = WIKI.find(e => e.slug === modal.saved.slug);
+				if (!entry) {
+					return <div>Lexicon entry not found: {modal.saved.slug}</div>;
+				}
+				return <LexiconModal entry={entry} onClose={onClose} />;
 			}
 		}
 	};

@@ -27,7 +27,9 @@ export const CharacterSheetModal: React.FC<CharacterSheetModalProps> = ({ charac
 
 	const characterId = character.id;
 	useEffect(() => {
-		const characterModal = modals.find(modal => modal.type === 'character-sheet' && modal.characterId === characterId);
+		const characterModal = modals.find(
+			modal => modal.type === 'character-sheet' && modal.saved.characterId === characterId,
+		);
 
 		if (characterModal) {
 			// Only update if the title doesn't match the current character name
