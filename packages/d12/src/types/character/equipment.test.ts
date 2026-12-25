@@ -96,6 +96,16 @@ describe('equipment serialization and rehydration', () => {
 		expect(roundTrip.items).toEqual(items);
 	});
 
+	it('descriptions are preserved, and optional', () => {
+		const description = 'Holds "two" people.\n\n<15 hexes long.';
+		const rope = new Item({ name: 'Rope', description, slot: SlotType.None });
+		const [rehydratedRope] = Equipment.from(new Equipment([rope]).toProp()).items;
+		expect(rehydratedRope).toEqual(rope);
+
+		const savedWithoutDescription = JSON.stringify([JSON.stringify({ name: 'Torch', slot: SlotType.None })]);
+		expect(Equipment.from(savedWithoutDescription).items[0]!.description).toBe('');
+	});
+
 	it('equipped and non-equipped items are preserved through serialization', () => {
 		const sword = BASIC_EQUIPMENT[BasicEquipmentType.Longsword].generator();
 		sword.isEquipped = true;

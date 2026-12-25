@@ -1,10 +1,9 @@
-import { slugify } from '@shattered-wilds/commons';
+import { Prose, slugify } from '@shattered-wilds/commons';
 import { wikiPath } from '@shattered-wilds/d12';
 
-export const processRichText = (text: string): string => {
-	if (!text) return '';
-
-	let processed = text;
+/** Renders game text as HTML. */
+export const processRichText = (text: Prose): string => {
+	let processed = `${text}`;
 
 	// First, protect code blocks from other processing
 	const codeBlocks: string[] = [];

@@ -297,6 +297,8 @@ export class ArcaneComponentMode implements ItemMode {
 
 export class Item {
 	name: string;
+	/** Typed by the player, can be empty. */
+	description: string;
 	slot: SlotType;
 	isEquipped: boolean;
 	traits: Trait[];
@@ -304,18 +306,21 @@ export class Item {
 
 	constructor({
 		name,
+		description = '',
 		slot,
 		isEquipped = false,
 		traits = [],
 		modes = [],
 	}: {
 		name: string;
+		description?: string;
 		slot: SlotType;
 		isEquipped?: boolean;
 		traits?: Trait[];
 		modes?: ItemMode[];
 	}) {
 		this.name = name;
+		this.description = description;
 		this.slot = slot;
 		this.isEquipped = isEquipped;
 		this.traits = traits;
@@ -327,7 +332,7 @@ export class Item {
 	}
 
 	/** All the modes, such as `Light Melee (+3, 1 Hex) / Thrown (+2, 3 Hexes)`. */
-	get description(): string {
+	get modesSummary(): string {
 		return this.modes.map(mode => mode.description).join(' / ');
 	}
 }

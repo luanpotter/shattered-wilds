@@ -1,3 +1,5 @@
+import { Prose } from '@shattered-wilds/commons';
+
 import { Handlebars } from '../foundry-shim.js';
 import { processRichText } from './rich-text.js';
 
@@ -17,7 +19,12 @@ export const PARTIALS = [
 
 export const registerHelpers = (handlebars: Handlebars): void => {
 	// Helpers are global, so the names must not clash with Foundry's own helpers or with the data of other templates.
-	handlebars.registerHelper('processRichText', (input: unknown) => processRichText(`${input}`));
+	handlebars.registerHelper('processRichText', (input: unknown) => {
+		if (!(input instanceof Prose)) {
+			throw new Error(`Only Prose can be rendered as rich text: ${input}`);
+		}
+		return processRichText(input);
+	});
 	handlebars.registerHelper('isEqual', (a: unknown, b: unknown) => a === b);
 	handlebars.registerHelper('isNot', (condition: unknown) => !condition);
 

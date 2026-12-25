@@ -66,6 +66,7 @@ type ModeFormState = WeaponModeFormState | ArmorModeFormState | ShieldModeFormSt
 
 type EquipmentFormState = {
 	name: string;
+	description: string;
 	slot: SlotType;
 	traits: Trait[];
 	modes: ModeFormState[];
@@ -163,6 +164,7 @@ function createDefaultModeState(modeType: ModeType): ModeFormState {
 function createDefaultState(name = ''): EquipmentFormState {
 	return {
 		name,
+		description: '',
 		slot: SlotType.None,
 		traits: [],
 		modes: [createDefaultModeState(ModeType.Weapon)],
@@ -213,6 +215,7 @@ function modeToFormState(mode: ItemMode): ModeFormState {
 function createStateFromItem(item: Item): EquipmentFormState {
 	return {
 		name: item.name,
+		description: item.description,
 		slot: item.slot,
 		traits: [...item.traits],
 		modes: item.modes.map(modeToFormState),
@@ -359,6 +362,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 			mode: this.#options.mode,
 			isEditMode: this.#options.mode === 'edit',
 			name: state.name,
+			description: state.description,
 			hasTraits: true,
 			traitOptions,
 			modes,
@@ -495,6 +499,9 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 		switch (field) {
 			case 'name':
 				this.#state = { ...this.#state, name: value };
+				break;
+			case 'description':
+				this.#state = { ...this.#state, description: value };
 				break;
 			case 'slot':
 				if (isEnumValue(SlotType)(value)) {
@@ -758,6 +765,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 
 	private buildItemFromState(state: EquipmentFormState): Item {
 		const name = state.name.trim();
+		const description = state.description.trim();
 		const slot = state.slot;
 		const traits = [...state.traits];
 
@@ -796,7 +804,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 			}
 		});
 
-		return new Item({ name, slot, modes, traits });
+		return new Item({ name, description, slot, modes, traits });
 	}
 
 	private async saveItem(item: Item): Promise<void> {

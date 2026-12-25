@@ -249,7 +249,7 @@ const equipment = Object.values(BASIC_EQUIPMENT).map(def => {
 			group: refTo('Equipment'),
 			slug: slugify(item.name),
 			title: item.name,
-			content: prose`${item.description}`,
+			content: prose`${item.modesSummary}`,
 			metadata: [
 				{
 					metadataClass: MetadataClass.Type,

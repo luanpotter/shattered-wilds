@@ -29,6 +29,7 @@ export const EquipmentSerializer = {
 const serializeItem = (item: Item): string => {
 	const pojo = {
 		name: item.name,
+		description: item.description,
 		slot: item.slot,
 		isEquipped: item.isEquipped,
 		traits: [...item.traits],
@@ -83,6 +84,7 @@ const serializeItemMode = (mode: ItemMode): unknown => {
 const deserializeItem = (data: string): Item => {
 	const pojo = JSON.parse(data) as {
 		name: string;
+		description?: string;
 		slot: string;
 		isEquipped?: boolean;
 		traits?: Item['traits'];
@@ -91,6 +93,7 @@ const deserializeItem = (data: string): Item => {
 	const modes = (pojo.modes ?? []).map(mode => deserializeItemMode(mode));
 	return new Item({
 		name: pojo.name,
+		description: pojo.description ?? '',
 		slot: pojo.slot as SlotType,
 		isEquipped: pojo.isEquipped ?? false,
 		traits: pojo.traits ?? [],

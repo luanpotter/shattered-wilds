@@ -50,7 +50,7 @@ export const prepareActionRow = (
 	return {
 		slug: actionRow.slug,
 		name: actionRow.title,
-		description: processRichText(`${actionRow.description.firstParagraph()}`),
+		description: processRichText(actionRow.description.firstParagraph()),
 		traits: actionRow.traits.map(trait => {
 			const type = Object.hasOwn(ARCANE_SCHOOLS, trait) ? 'school' : 'trait';
 			return { type, value: trait };

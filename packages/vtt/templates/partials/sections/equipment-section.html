@@ -21,7 +21,7 @@ Expected context:
 		{{#each equipmentData.items}}
 		<div class="equipment-item" data-item-id="{{@index}}">
 			<div class="equipment-header" data-action="toggle-equipment" data-item-index="{{@index}}">
-				<span class="equipment-name">{{{headerDisplay}}}</span>
+				<span class="equipment-name"><strong>{{name}}</strong>{{#if modesSummary}} - {{modesSummary}}{{/if}}</span>
 				<span class="equipment-type">{{itemType}}</span>
 				<i class="fas fa-chevron-down equipment-toggle-icon"></i>
 			</div>
@@ -34,6 +34,10 @@ Expected context:
 						<i class="fas fa-pen"></i> Edit Item
 					</button>
 				</div>
+
+				{{#if description}}
+				<div class="equipment-description">{{{processRichText description}}}</div>
+				{{/if}}
 
 				{{#if modes.length}}
 				<div class="equipment-modes">

@@ -1,3 +1,4 @@
+import { Prose } from '@shattered-wilds/commons';
 import {
 	ArcaneComponentMode,
 	ArcaneSpellComponentType,
@@ -29,6 +30,8 @@ import { Button } from '../shared/Button';
 import { LabeledCheckbox } from '../shared/LabeledCheckbox';
 import LabeledDropdown from '../shared/LabeledDropdown';
 import LabeledInput from '../shared/LabeledInput';
+import LabeledTextArea from '../shared/LabeledTextArea';
+import { RichText } from '../shared/RichText';
 
 interface WeaponModeState {
 	type: 'weapon';
@@ -183,6 +186,7 @@ const ItemForm: React.FC<AddItemModalProps> = ({ characterId, itemIndex, onClose
 	const [template, setTemplate] = useState<BasicEquipmentType | null>(null);
 	const [slot, setSlot] = useState<SlotType>(() => existing?.slot ?? SlotType.None);
 	const [name, setName] = useState<string>(() => existing?.name ?? '');
+	const [description, setDescription] = useState<string>(() => existing?.description ?? '');
 	const [traits, setTraits] = useState<Trait[]>(() => existing?.traits ?? []);
 	const [modes, setModes] = useState<ModeState[]>(() => existing?.modes?.map(modeToState) ?? []);
 
@@ -235,6 +239,7 @@ const ItemForm: React.FC<AddItemModalProps> = ({ characterId, itemIndex, onClose
 		const itemModes = modes.map(stateToMode);
 		return new Item({
 			name,
+			description: description.trim(),
 			slot,
 			isEquipped: existing?.isEquipped ?? false,
 			modes: itemModes,
@@ -403,6 +408,9 @@ const ItemForm: React.FC<AddItemModalProps> = ({ characterId, itemIndex, onClose
 			</div>
 
 			<LabeledInput label='Name' value={name} onBlur={setName} disabled={!editMode} />
+
+			{editMode && <LabeledTextArea label='Description' value={description} onBlur={setDescription} />}
+			{!editMode && description && <RichText>{Prose.fromPlayer(description)}</RichText>}
 
 			<div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
 				<span style={{ fontWeight: 'bold', marginRight: '4px' }}>Traits:</span>

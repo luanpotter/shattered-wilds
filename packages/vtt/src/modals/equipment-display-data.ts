@@ -1,3 +1,4 @@
+import { Prose } from '@shattered-wilds/commons';
 import {
 	ArcaneComponentMode,
 	ArmorMode,
@@ -49,7 +50,9 @@ interface ArcaneModeDisplay {
 type ModeDisplay = WeaponModeDisplay | ArmorModeDisplay | ShieldModeDisplay | ArcaneModeDisplay;
 
 interface EquipmentItemDisplay {
-	headerDisplay: string;
+	name: string;
+	modesSummary: string;
+	description: Prose | undefined;
 	itemType: string;
 	traits: string[];
 	modes: ModeDisplay[];
@@ -95,15 +98,13 @@ const buildWeaponModeIndex = (equipment: Equipment): Map<WeaponMode, number> => 
 
 const buildEquipmentItemDisplay = (item: Item, weaponIndexByMode: Map<WeaponMode, number>): EquipmentItemDisplay => {
 	return {
-		headerDisplay: buildHeaderDisplay(item),
+		name: item.name,
+		modesSummary: item.modesSummary,
+		description: item.description ? Prose.fromPlayer(item.description) : undefined,
 		itemType: buildItemType(item),
 		traits: item.traits,
 		modes: item.modes.map(mode => buildModeDisplay(mode, weaponIndexByMode)),
 	};
-};
-
-const buildHeaderDisplay = ({ name, description }: Item): string => {
-	return description ? `<strong>${name}</strong> - ${description}` : `<strong>${name}</strong>`;
 };
 
 const buildItemType = (item: Item): string => {

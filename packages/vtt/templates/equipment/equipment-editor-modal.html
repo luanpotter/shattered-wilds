@@ -5,6 +5,10 @@
 			<input id="equipment-name" class="sw-input" type="text" value="{{name}}" data-field="name" autocomplete="off" />
 		</div>
 		<div class="sw-form-field">
+			<label for="equipment-description">Description</label>
+			<textarea id="equipment-description" class="sw-textarea" data-field="description">{{description}}</textarea>
+		</div>
+		<div class="sw-form-field">
 			<label for="equipment-slot">Slot</label>
 			<select id="equipment-slot" class="sw-select sw-select--inline" data-field="slot">
 				{{#each slotTypeOptions}}

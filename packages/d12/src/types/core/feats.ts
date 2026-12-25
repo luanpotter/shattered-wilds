@@ -684,7 +684,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			const effects = info.feat.computeEffects(info.parameter);
 			return prose`
 				You have specialized into ${skill.name} within ${skill.parent!.name}. You get:
-				${effects.map(e => `* ${e.statType.name}: ${e.value.description}`).join('\n')}
+				${effects.map(e => prose`* ${e.statType.name}: ${e.value.description}`)}
 			`;
 		},
 	}),

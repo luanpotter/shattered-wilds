@@ -1,3 +1,4 @@
+import { Prose } from '@shattered-wilds/commons';
 import {
 	ArcaneComponentMode,
 	ArmorMode,
@@ -13,7 +14,7 @@ import {
 	WeaponModeOption,
 } from '@shattered-wilds/d12';
 
-import { Bold, Dash, ValueBox } from './print-friendly-commons';
+import { Bold, Dash, PrintRichText, ValueBox } from './print-friendly-commons';
 
 export const PrintFriendlyEquipment = ({ characterSheet }: { characterSheet: CharacterSheet }) => {
 	const wrapTraits = (traits: string[]) => {
@@ -157,7 +158,7 @@ export const PrintFriendlyEquipment = ({ characterSheet }: { characterSheet: Cha
 				{item.modes.length > 0 && (
 					<>
 						&nbsp;
-						<span style={{ fontSize: '0.95em' }}>{item.description}</span>
+						<span style={{ fontSize: '0.95em' }}>{item.modesSummary}</span>
 					</>
 				)}
 				{wrapTraits(item.traits)}
@@ -184,8 +185,9 @@ export const PrintFriendlyEquipment = ({ characterSheet }: { characterSheet: Cha
 			{characterSheet.equipment.items.map((item, idx) => {
 				const color = getColorForItemType(item);
 				return (
-					<div key={idx} style={{ display: 'flex', borderLeft: `2px solid ${color}`, paddingLeft: '4px' }}>
-						{renderItem(item)}
+					<div key={idx} style={{ borderLeft: `2px solid ${color}`, paddingLeft: '4px' }}>
+						<div style={{ display: 'flex' }}>{renderItem(item)}</div>
+						{item.description && <PrintRichText>{Prose.fromPlayer(item.description)}</PrintRichText>}
 					</div>
 				);
 			})}

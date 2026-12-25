@@ -95,7 +95,7 @@ class CircumstanceForm<T extends string> {
 		if (!selected || !rankGroup || !description) return;
 
 		rankGroup.style.display = selected.ranked ? 'block' : 'none';
-		description.innerHTML = processRichText(`${selected.description}`);
+		description.innerHTML = processRichText(selected.description);
 	}
 
 	private getSelected(): CircumstanceDefinition<T> | undefined {

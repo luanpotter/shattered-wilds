@@ -874,6 +874,12 @@ code {
 	margin-bottom: 12px;
 }
 
+.equipment-description {
+	font-size: 0.85em;
+	color: #bbb;
+	line-height: 1.4;
+}
+
 /* Equipment Modes Section */
 .equipment-modes {
 	margin-top: 12px;
