@@ -3,6 +3,7 @@ import * as yaml from 'js-yaml';
 import markdownIt from 'markdown-it';
 import markdownItAnchor from 'markdown-it-anchor';
 import markdownItAttrs from 'markdown-it-attrs';
+import { toTemplateEntry } from './src/_config/templateEntry.js';
 import { TextProcessor } from './src/_config/TextProcessor.js';
 import { wikiLinks } from './src/_config/wikiLinks.js';
 import { Comparing } from '@shattered-wilds/commons';
@@ -15,13 +16,17 @@ export default function (eleventyConfig) {
 	eleventyConfig.setDataDeepMerge(true);
 	eleventyConfig.addPlugin(HtmlBasePlugin, { baseHref: pathPrefix });
 
-	const wikiPages = WIKI;
+	const wikiPages = WIKI.map(toTemplateEntry);
+	// The entries written in `docs/lexicon`
+	const lexiconPages = wikiPages.filter(e => e.title in LEXICON);
 
 	const groupPages = pages => {
 		const inGroups = pages.filter(e => e.group).sort(Comparing.asc(e => e.group.name));
 		return Object.groupBy(inGroups, e => e.group.name);
 	};
-	const wikiByGroup = groupPages(wikiPages);
+	// Any lexicon entry can be a group, and most of them are empty
+	const emptyGroups = Object.fromEntries(lexiconPages.map(({ title }) => [title, []]));
+	const wikiByGroup = { ...emptyGroups, ...groupPages(wikiPages) };
 	const wikiByTrait = Object.fromEntries(
 		wikiByGroup['Trait'].map(({ title }) => [title, groupPages(wikiPages.filter(e => e.traits?.includes(title)))]),
 	);
@@ -33,15 +38,18 @@ export default function (eleventyConfig) {
 	}
 	const wiki = {
 		pages: wikiPages,
-		// The entries written in `docs/lexicon`
-		lexicon: wikiPages.filter(e => e.title in LEXICON),
+		lexicon: lexiconPages,
 		byGroup: wikiByGroup,
 		// The entries with each trait, by group
 		byTrait: wikiByTrait,
 	};
 	eleventyConfig.addGlobalData('wiki', wiki);
 
-	const processor = new TextProcessor(wikiPages);
+	// Pages can set links to the pages before and after them
+	eleventyConfig.addGlobalData('previous', null);
+	eleventyConfig.addGlobalData('next', null);
+
+	const processor = new TextProcessor(WIKI);
 
 	// Set default layout for all pages
 	eleventyConfig.addGlobalData('layout', 'main');
@@ -71,9 +79,8 @@ export default function (eleventyConfig) {
 	eleventyConfig.setLiquidOptions({
 		// `_includes/docs` is a link to the root `docs`, and Liquid only follows links into the folders listed here
 		root: ['src/_includes', 'src', '../../docs'],
-		// Unknown variables fail the build, other than in an `if`, which can check for optional ones
+		// Unknown variables fail the build, so optional ones have to be `null` when they are missing
 		strictVariables: true,
-		lenientIf: true,
 	});
 	eleventyConfig.addDataExtension('yaml', contents => yaml.load(contents));
 	eleventyConfig.addLiquidFilter('mdb',text => processor.processMarkdown(text, { inline: false }));

@@ -14,7 +14,7 @@
 
 {{ lexicon.content | mdb }}
 
-{% if wiki.byGroup[lexicon.title] and wiki.byGroup[lexicon.title].length > 0 %}
+{% if wiki.byGroup[lexicon.title].size > 0 %}
 	<h2>{{ lexicon.title }} List</h2>
 	<ul class='group-list'>
 		{% for item in wiki.byGroup[lexicon.title] %}
