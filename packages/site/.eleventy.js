@@ -71,6 +71,9 @@ export default function (eleventyConfig) {
 	eleventyConfig.setLiquidOptions({
 		// `_includes/docs` is a link to the root `docs`, and Liquid only follows links into the folders listed here
 		root: ['src/_includes', 'src', '../../docs'],
+		// Unknown variables fail the build, other than in an `if`, which can check for optional ones
+		strictVariables: true,
+		lenientIf: true,
 	});
 	eleventyConfig.addDataExtension('yaml', contents => yaml.load(contents));
 	eleventyConfig.addLiquidFilter('mdb',text => processor.processMarkdown(text, { inline: false }));

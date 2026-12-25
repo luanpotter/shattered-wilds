@@ -61,8 +61,10 @@ describe('shortcodes', () => {
 		expect(() => run('list_feats_for_class', 'Strike')).toThrow('Not a class: Strike');
 	});
 
-	it('rejects unknown sort fields', () => {
-		expect(() => run('list', 'Action', 'nope')).toThrow('Cannot sort by nope');
+	it('rejects unknown fields', () => {
+		expect(() => run('list', 'Action', 'nope')).toThrow('Unknown field nope');
+		expect(() => run('list', 'Action', 'title', 'nope', 'Attack')).toThrow('Unknown field nope');
+		expect(() => run('list', 'Action', 'traits')).toThrow('Cannot sort by traits');
 	});
 
 	it('rejects empty lists', () => {

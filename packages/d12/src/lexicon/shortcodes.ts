@@ -140,6 +140,9 @@ const toPairs = (filters: string[]): [string, string][] => {
 /** Reads a field by the name written in a shortcode. */
 const getField = (entry: WikiDatum, name: string): unknown => {
 	const fields: Record<string, unknown> = { ...entry };
+	if (!(name in fields)) {
+		throw new Error(`Unknown field ${name}: ${entry.title}`);
+	}
 	return fields[name];
 };
 
