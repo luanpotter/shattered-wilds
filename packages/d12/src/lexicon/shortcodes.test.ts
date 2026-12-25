@@ -1,6 +1,7 @@
 import { Comparing } from '@shattered-wilds/commons';
 import { describe, expect, it } from 'vitest';
 
+import { ActionType } from '../types/types.js';
 import { MarkdownPreProcessor } from './MarkdownPreProcessor.js';
 import { createShortcodes, Shortcode } from './shortcodes.js';
 import { WIKI } from './wiki.js';
@@ -28,10 +29,10 @@ describe('shortcodes', () => {
 
 	it('sorts and filters lists', () => {
 		const slugs = run('list', 'Cover', 'order').replace(/\([^)]*\)/g, '');
-		const expected = WIKI.filter(e => e.group?.name === 'Cover').sort(Comparing.asc(e => Number(e.order)));
+		const expected = WIKI.filter(e => e.kind === 'cover').sort(Comparing.asc(e => e.order));
 		expect(slugs).toBe(expected.map(e => e.slug).join('\n'));
 
-		const attacks = WIKI.filter(e => e.group?.name === 'Action' && e.type === 'Attack');
+		const attacks = WIKI.filter(e => e.kind === 'action').filter(e => e.type === ActionType.Attack);
 		expect(run('list', 'Action', 'title', 'type', 'Attack').split('\n')).toHaveLength(attacks.length);
 	});
 
@@ -57,6 +58,11 @@ describe('shortcodes', () => {
 	it('rejects unknown entries and realms', () => {
 		expect(() => run('item', 'Nope')).toThrow('Missing lexicon entry: Nope');
 		expect(() => run('class_table', 'Nope')).toThrow('Unknown class realm: Nope');
+		expect(() => run('list_feats_for_class', 'Strike')).toThrow('Not a class: Strike');
+	});
+
+	it('rejects unknown sort fields', () => {
+		expect(() => run('list', 'Action', 'nope')).toThrow('Cannot sort by nope');
 	});
 
 	it('rejects empty lists', () => {

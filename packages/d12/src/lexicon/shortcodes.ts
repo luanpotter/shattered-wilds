@@ -1,4 +1,4 @@
-import { Comparable, Comparing, isEnumValue, slugify } from '@shattered-wilds/commons';
+import { Comparing, isEnumValue, slugify } from '@shattered-wilds/commons';
 
 import {
 	CLASS_DEFINITIONS,
@@ -6,10 +6,10 @@ import {
 	CLASS_ROLES,
 	ClassDefinition,
 	ClassRealm,
-	FeatSource,
+	FeatType,
 } from '../types/types.js';
 import { WikiMetadata, WikiMetadataComponent } from './metadata.js';
-import { WikiDatum } from './wiki.js';
+import { WikiDatum, WikiDatumOf } from './wiki.js';
 
 /** The Role x Flavor matrix of classes for a given realm. */
 export interface ClassTable {
@@ -58,31 +58,22 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 
 	const renderList = ({
 		description,
-		group,
-		sortKeys,
-		filter,
+		entries,
 		excludedTags = [],
 	}: {
 		/** What is being listed, for error messages. */
 		description: string;
-		group: string;
-		sortKeys: string[];
-		filter: (entry: WikiDatum) => boolean;
+		entries: WikiDatum[];
 		excludedTags?: string[];
 	}): string => {
-		const items = wiki
-			.filter(e => e.group?.name === group)
-			.filter(filter)
-			.sort(Comparing.by(...sortKeys.map(sortKey => Comparing.asc((e: WikiDatum) => e[sortKey] as Comparable))))
-			.map(e => renderItem(e, excludedTags));
-		if (items.length === 0) {
+		if (entries.length === 0) {
 			throw new Error(`Empty list: ${description}`);
 		}
-		return renderer.list(items);
+		return renderer.list(entries.map(e => renderItem(e, excludedTags)));
 	};
 
-	const hasSource = (feat: WikiDatum, ...sources: unknown[]): boolean => {
-		return (feat.sources as FeatSource[]).some(source => sources.includes(source));
+	const findFeats = (...sources: string[]): WikiDatumOf<'feat'>[] => {
+		return wiki.filter(e => e.kind === 'feat').filter(feat => feat.sources.some(source => sources.includes(source)));
 	};
 
 	return {
@@ -97,28 +88,38 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 			const pairs = toPairs(filters);
 			return renderList({
 				description: [group, ...filters].join(' '),
-				group,
-				sortKeys: [sortKey],
-				filter: e => matches(e, pairs),
+				entries: wiki
+					.filter(e => e.group?.name === group)
+					.filter(e => matches(e, pairs))
+					.sort(Comparing.asc(e => getSortValue(e, sortKey))),
 				excludedTags: pairs.map(([key]) => key),
 			});
 		},
 		list_feats_for_class: className => {
-			const { role, flavor, realm } = getEntry(className);
+			const entry = getEntry(className);
+			if (entry.kind !== 'class') {
+				throw new Error(`Not a class: ${className}`);
+			}
+			const byLevel = Comparing.by<WikiDatumOf<'feat'>>(
+				Comparing.asc(feat => feat.level),
+				Comparing.asc(feat => feat.type === FeatType.Minor),
+			);
 			return renderList({
 				description: `Feats for class ${className}`,
-				group: 'Feat',
-				sortKeys: ['level', 'isMinor'],
-				filter: feat => hasSource(feat, role, flavor, realm),
+				entries: findFeats(entry.role, entry.flavor, entry.realm).sort(byLevel),
 			});
 		},
 		list_feats_for_source: (source, ...filters) => {
 			const pairs = toPairs(filters);
+			const byLevel = Comparing.by<WikiDatumOf<'feat'>>(
+				Comparing.asc(feat => feat.level),
+				Comparing.asc(feat => feat.type !== FeatType.Core),
+			);
 			return renderList({
 				description: ['Feats for source', source, ...filters].join(' '),
-				group: 'Feat',
-				sortKeys: ['level', 'isNotCore'],
-				filter: feat => hasSource(feat, source) && matches(feat, pairs),
+				entries: findFeats(source)
+					.filter(feat => matches(feat, pairs))
+					.sort(byLevel),
 				excludedTags: ['source', ...pairs.map(([key]) => key)],
 			});
 		},
@@ -136,8 +137,22 @@ const toPairs = (filters: string[]): [string, string][] => {
 	return keys.map((key, index) => [key, filters[index * 2 + 1]!]);
 };
 
+/** Reads a field by the name written in a shortcode. */
+const getField = (entry: WikiDatum, name: string): unknown => {
+	const fields: Record<string, unknown> = { ...entry };
+	return fields[name];
+};
+
+const getSortValue = (entry: WikiDatum, name: string): string | number => {
+	const value = getField(entry, name);
+	if (typeof value !== 'string' && typeof value !== 'number') {
+		throw new Error(`Cannot sort by ${name}: ${entry.title}`);
+	}
+	return value;
+};
+
 const matches = (entry: WikiDatum, pairs: [string, string][]): boolean => {
-	return pairs.every(([key, value]) => entry[key] === value);
+	return pairs.every(([key, value]) => getField(entry, key) === value);
 };
 
 const createClassTable = (realm: ClassRealm): ClassTable => {

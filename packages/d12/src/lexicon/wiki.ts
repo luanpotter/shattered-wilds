@@ -2,6 +2,8 @@ import { Comparing, getEnumKeys, Prose, prose, slugify } from '@shattered-wilds/
 
 import { CONDITIONS, COVER_TYPES, LEXICON, UPBRINGING_DEFINITIONS } from '../generated/index.js';
 import {
+	ActionType,
+	ArcaneSpellSchool,
 	BASIC_EQUIPMENT,
 	getItemType,
 	Item,
@@ -13,13 +15,20 @@ import {
 	CLASS_FLAVORS,
 	CLASS_REALMS,
 	CLASS_ROLES,
+	ClassFlavor,
+	ClassRealm,
+	ClassRole,
 	CONSEQUENCES,
 	FEATS,
 	FeatSource,
+	FeatType,
+	Trait,
 	TRAITS,
+	TraitTarget,
 	DERIVED_STATS,
 	Resource,
 	RESOURCES,
+	StatHierarchy,
 	StatType,
 } from '../types/types.js';
 import { MetadataClass, WikiMetadata, WikiMetadataFrom } from './metadata.js';
@@ -30,47 +39,81 @@ export interface WikiRef {
 	slug: string;
 }
 
-export interface WikiDatum {
+/** What every entry has. */
+interface WikiPage {
 	slug: string;
 	url: string;
 	/** Top-level entries have none. */
 	group: WikiRef | undefined;
 	title: string;
 	content: Prose;
-	metadata: Array<WikiMetadata>;
-	[key: string]: unknown;
+	metadata: WikiMetadata[];
 }
+
+/** What each kind of entry has besides its page. */
+type WikiData =
+	| { kind: 'action'; type: ActionType; traits: Trait[] }
+	| {
+			kind: 'spell';
+			order: number;
+			school: ArcaneSpellSchool;
+			augmentations: { description: string }[];
+			traits: Trait[];
+	  }
+	| { kind: 'class'; realm: ClassRealm; role: ClassRole; flavor: ClassFlavor }
+	| { kind: 'class-realm'; name: ClassRealm; hasFeats: boolean }
+	| { kind: 'class-role'; order: number; name: ClassRole; realm: ClassRealm; hasFeats: boolean }
+	| { kind: 'class-flavor'; order: number; name: ClassFlavor; realm: ClassRealm; hasFeats: boolean }
+	| { kind: 'cover'; order: number }
+	| {
+			kind: 'equipment';
+			order: number;
+			type: string;
+			traits: Trait[];
+			alternativeNames: string[];
+			modes: { description: string }[];
+	  }
+	| { kind: 'feat'; type: FeatType; level: number; sources: FeatSource[] }
+	| {
+			kind: 'stat';
+			hierarchy: StatHierarchy;
+			parent: WikiRef | undefined;
+			children: WikiRef[];
+			childHierarchy: StatHierarchy | undefined;
+			longDescription: Prose | undefined;
+			exampleUsages: Prose[];
+	  }
+	| { kind: 'trait'; target: TraitTarget }
+	| { kind: 'condition' | 'consequence' | 'derived-stat' | 'lexicon' | 'resource' | 'school' | 'upbringing' };
+
+export type WikiDatum = WikiPage & WikiData;
+
+/** An entry of a specific kind. */
+export type WikiDatumOf<Kind extends WikiData['kind']> = Extract<WikiDatum, { kind: Kind }>;
 
 export const refTo = (name: string, page = name): WikiRef => ({ name, slug: slugify(page) });
 
-const buildWiki = ({
-	slug,
-	group,
-	title,
-	content,
-	metadata = [],
-	...other
-}: {
+interface PageParameters {
 	slug: string;
 	group: WikiRef | undefined;
 	title: string;
 	content: Prose;
-	metadata?: Array<WikiMetadata | undefined>;
-	[key: string]: unknown;
-}): WikiDatum => {
+	metadata?: (WikiMetadata | undefined)[];
+}
+
+const buildWiki = ({ slug, group, title, content, metadata = [] }: PageParameters, data: WikiData): WikiDatum => {
 	return {
 		slug,
 		url: `/wiki/${slug}/`,
 		group,
 		title,
 		content,
-		metadata: metadata.filter((m): m is WikiMetadata => m !== undefined),
-		...other,
+		metadata: metadata.filter(m => m !== undefined),
+		...data,
 	};
 };
 
 const actions = Object.values(ACTIONS).map(def => {
-	const slug = slugify(def.name);
 	const addCostMetadata = (resource: Resource, force: boolean): WikiMetadata | undefined => {
 		const cost = def.costs.find(c => c.resource === resource);
 		if (!cost) {
@@ -79,125 +122,115 @@ const actions = Object.values(ACTIONS).map(def => {
 		return WikiMetadataFrom.cost(cost, { force });
 	};
 
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Action'),
-		slug,
-		title: `${def.name}`,
-		content: def.description,
-		metadata: [
-			WikiMetadataFrom.type(def.type),
-			...def.traits.map(WikiMetadataFrom.trait),
-			...getEnumKeys(Resource).map(resource => addCostMetadata(resource, resource === Resource.ActionPoint)),
-		],
-
-		// other data
-		type: def.type,
-		traits: def.traits,
-	});
+	return buildWiki(
+		{
+			group: refTo('Action'),
+			slug: slugify(def.name),
+			title: def.name,
+			content: def.description,
+			metadata: [
+				WikiMetadataFrom.type(def.type),
+				...def.traits.map(WikiMetadataFrom.trait),
+				...getEnumKeys(Resource).map(resource => addCostMetadata(resource, resource === Resource.ActionPoint)),
+			],
+		},
+		{ kind: 'action', type: def.type, traits: def.traits },
+	);
 });
 
 const arcane = Object.values(PREDEFINED_ARCANE_SPELLS).map((def, idx) => {
-	const slug = `${slugify(def.name)}`;
-
 	const combinedModifier = def.augmentations.reduce((acc, augmentation) => acc + augmentation.bonus.value, 0);
 	const hasVariableModifier = def.augmentations.some(augmentation => augmentation.variable);
 
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Predefined Arcane Spells'),
-		slug,
-		title: `${def.name}`,
-		content: def.description,
-		order: idx,
-		metadata: [
-			WikiMetadataFrom.school(def.school),
-			WikiMetadataFrom.numeric({
-				key: 'CM',
-				value: -combinedModifier,
-				variable: hasVariableModifier,
-			}),
-			...def.traits.map(WikiMetadataFrom.trait),
-		],
-
-		// other parameters
-		school: def.school,
-		augmentations: def.augmentations.map(augmentation => ({
-			...augmentation,
-			description: augmentation.description,
-		})),
-		traits: def.traits,
-	});
+	return buildWiki(
+		{
+			group: refTo('Predefined Arcane Spells'),
+			slug: slugify(def.name),
+			title: def.name,
+			content: def.description,
+			metadata: [
+				WikiMetadataFrom.school(def.school),
+				WikiMetadataFrom.numeric({
+					key: 'CM',
+					value: -combinedModifier,
+					variable: hasVariableModifier,
+				}),
+				...def.traits.map(WikiMetadataFrom.trait),
+			],
+		},
+		{
+			kind: 'spell',
+			order: idx,
+			school: def.school,
+			augmentations: def.augmentations.map(({ description }) => ({ description })),
+			traits: def.traits,
+		},
+	);
 });
 
 const classes = Object.values(CLASS_DEFINITIONS).map(def => {
-	const slug = slugify(def.name);
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Classes'),
-		slug,
-		title: `${def.name}`,
-		content: def.description,
-		metadata: [WikiMetadataFrom.realm(def.realm), WikiMetadataFrom.role(def.role), WikiMetadataFrom.flavor(def.flavor)],
-
-		// other parameters
-		name: def.name,
-		realm: def.realm,
-		primaryAttribute: def.primaryAttribute,
-		role: def.role,
-		flavor: def.flavor,
-	});
+	return buildWiki(
+		{
+			group: refTo('Classes'),
+			slug: slugify(def.name),
+			title: def.name,
+			content: def.description,
+			metadata: [
+				WikiMetadataFrom.realm(def.realm),
+				WikiMetadataFrom.role(def.role),
+				WikiMetadataFrom.flavor(def.flavor),
+			],
+		},
+		{ kind: 'class', realm: def.realm, role: def.role, flavor: def.flavor },
+	);
 });
 
 const conditions = Object.values(CONDITIONS).map(def => {
-	const slug = `${slugify(def.name)}`;
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Condition'),
-		slug,
-		title: `${def.name}`,
-		content: def.description,
-	});
+	return buildWiki(
+		{
+			group: refTo('Condition'),
+			slug: slugify(def.name),
+			title: def.name,
+			content: def.description,
+		},
+		{ kind: 'condition' },
+	);
 });
 
 const consequences = Object.values(CONSEQUENCES).map(def => {
-	const slug = `${slugify(def.name)}`;
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Consequence'),
-		slug,
-		title: `${def.name}`,
-		content: def.description,
-	});
+	return buildWiki(
+		{
+			group: refTo('Consequence'),
+			slug: slugify(def.name),
+			title: def.name,
+			content: def.description,
+		},
+		{ kind: 'consequence' },
+	);
 });
 
 const covers = Object.values(COVER_TYPES).map(def => {
-	const slug = slugify(`Cover ${def.type}`);
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Cover'),
-		slug,
-		title: `Passive Cover - ${def.type}`,
-		content: prose`${def.bonus.description} (${def.examples})`,
-		order: -def.bonus.value,
-	});
+	return buildWiki(
+		{
+			group: refTo('Cover'),
+			slug: slugify(`Cover ${def.type}`),
+			title: `Passive Cover - ${def.type}`,
+			content: prose`${def.bonus.description} (${def.examples})`,
+		},
+		{ kind: 'cover', order: -def.bonus.value },
+	);
 });
 
 const derivedStats = Object.values(DERIVED_STATS).map(stat => {
-	const slug = slugify(stat.name);
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Derived Stat'),
-		slug,
-		title: stat.name,
-		content: stat.description,
-		metadata: [],
-
-		// other parameters
-		name: stat.name,
-		description: stat.description,
-		formula: stat.formula,
-	});
+	return buildWiki(
+		{
+			group: refTo('Derived Stat'),
+			slug: slugify(stat.name),
+			title: stat.name,
+			content: stat.description,
+		},
+		{ kind: 'derived-stat' },
+	);
 });
 
 const computeTypeLabel = (item: Item): string => {
@@ -205,65 +238,52 @@ const computeTypeLabel = (item: Item): string => {
 	return itemType ? MODE_TYPE_LABELS[itemType] : 'Other';
 };
 
-export const equipment = Object.values(BASIC_EQUIPMENT).map(def => {
+const equipment = Object.values(BASIC_EQUIPMENT).map(def => {
 	const item = def.generator();
-	const slug = slugify(item.name);
-
 	const type = computeTypeLabel(item);
 	const bonusForSorting = item.modes.length > 0 ? Math.min(...item.modes.map(mode => mode.bonus.value)) : 0;
 
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Equipment'),
-		slug,
-		title: `${item.name}`,
-		content: prose`${item.description}`,
-		metadata: [
-			{
-				metadataClass: MetadataClass.Type,
-				key: { text: 'Type' },
-				value: { text: type },
-			},
-			...item.traits.map(WikiMetadataFrom.trait),
-		],
-		order: bonusForSorting,
-
-		// other data
-		type,
-		traits: item.traits,
-		alternativeNames: def.alternativeNames,
-		modes: item.modes.map(mode => ({ description: mode.description })),
-	});
+	return buildWiki(
+		{
+			group: refTo('Equipment'),
+			slug: slugify(item.name),
+			title: item.name,
+			content: prose`${item.description}`,
+			metadata: [
+				{
+					metadataClass: MetadataClass.Type,
+					key: { text: 'Type' },
+					value: { text: type },
+				},
+				...item.traits.map(WikiMetadataFrom.trait),
+			],
+		},
+		{
+			kind: 'equipment',
+			order: bonusForSorting,
+			type,
+			traits: item.traits,
+			alternativeNames: def.alternativeNames,
+			modes: item.modes.map(({ description }) => ({ description })),
+		},
+	);
 });
 
 const feats = Object.values(FEATS).map(feat => {
-	const slug = slugify(feat.name);
-
-	return buildWiki({
-		// wiki parameters
-		slug,
-		group: refTo('Feat'),
-		title: feat.name,
-		content: feat.description,
-		metadata: [
-			WikiMetadataFrom.type(feat.type),
-			WikiMetadataFrom.numeric({ key: 'Level', value: feat.level }),
-			...feat.sources.map(WikiMetadataFrom.source),
-		],
-
-		// other parameters
-		name: feat.name,
-		type: feat.type,
-		sources: feat.sources,
-		level: feat.level,
-		description: feat.description,
-		isCore: feat.type === 'Core',
-		isMajor: feat.type === 'Major',
-		isMinor: feat.type === 'Minor',
-		isNotCore: feat.type !== 'Core',
-		isNotMajor: feat.type !== 'Major',
-		isNotMinor: feat.type !== 'Minor',
-	});
+	return buildWiki(
+		{
+			group: refTo('Feat'),
+			slug: slugify(feat.name),
+			title: feat.name,
+			content: feat.description,
+			metadata: [
+				WikiMetadataFrom.type(feat.type),
+				WikiMetadataFrom.numeric({ key: 'Level', value: feat.level }),
+				...feat.sources.map(WikiMetadataFrom.source),
+			],
+		},
+		{ kind: 'feat', type: feat.type, level: feat.level, sources: feat.sources },
+	);
 });
 
 const hasFeats = (source: FeatSource): boolean => {
@@ -272,161 +292,142 @@ const hasFeats = (source: FeatSource): boolean => {
 
 const flavors = Object.values(CLASS_FLAVORS).map((def, idx) => {
 	const title = `${def.name} ${def.realm}`;
-	const slug = slugify(title);
-
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Class Flavors', 'Classes'),
-		slug,
-		title,
-		content: def.description,
-		metadata: [WikiMetadataFrom.realm(def.realm)],
-		order: idx,
-
-		// other parameters
-		name: def.name,
-		realm: def.realm,
-		hasFeats: hasFeats(def.name),
-	});
+	return buildWiki(
+		{
+			group: refTo('Class Flavors', 'Classes'),
+			slug: slugify(title),
+			title,
+			content: def.description,
+			metadata: [WikiMetadataFrom.realm(def.realm)],
+		},
+		{ kind: 'class-flavor', order: idx, name: def.name, realm: def.realm, hasFeats: hasFeats(def.name) },
+	);
 });
 
 const realms = Object.values(CLASS_REALMS).map(def => {
-	const slug = slugify(def.name);
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Class Realms', 'Classes'),
-		slug,
-		title: def.name,
-		content: def.description,
-		metadata: [
-			{
-				metadataClass: MetadataClass.Type,
-				key: { text: 'Realm' },
-				value: { text: def.realm.name, slug: slugify(def.realm.name) },
-			},
-		],
-
-		// other parameters
-		name: def.name,
-		hasFeats: hasFeats(def.name),
-	});
+	return buildWiki(
+		{
+			group: refTo('Class Realms', 'Classes'),
+			slug: slugify(def.name),
+			title: def.name,
+			content: def.description,
+			metadata: [
+				{
+					metadataClass: MetadataClass.Type,
+					key: { text: 'Realm' },
+					value: { text: def.realm.name, slug: slugify(def.realm.name) },
+				},
+			],
+		},
+		{ kind: 'class-realm', name: def.name, hasFeats: hasFeats(def.name) },
+	);
 });
 
 const resources = Object.values(RESOURCES).map(resource => {
-	const slug = slugify(resource.fullName);
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Resource'),
-		slug,
-		title: resource.fullName,
-		content: resource.description,
-		metadata: [],
-
-		// other parameters
-		name: resource.fullName,
-		description: resource.description,
-		formula: resource.formula,
-	});
+	return buildWiki(
+		{
+			group: refTo('Resource'),
+			slug: slugify(resource.fullName),
+			title: resource.fullName,
+			content: resource.description,
+		},
+		{ kind: 'resource' },
+	);
 });
 
 const roles = Object.values(CLASS_ROLES).map((def, idx) => {
 	const title = `${def.name} ${def.realm}`;
-	const slug = slugify(title);
-
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Class Roles', 'Classes'),
-		slug,
-		title,
-		content: def.description,
-		metadata: [WikiMetadataFrom.realm(def.realm), WikiMetadataFrom.attribute(def.primaryAttribute)],
-		order: idx,
-
-		// other parameters
-		name: def.name,
-		realm: def.realm,
-		primaryAttribute: def.primaryAttribute,
-		hasFeats: hasFeats(def.name),
-	});
+	return buildWiki(
+		{
+			group: refTo('Class Roles', 'Classes'),
+			slug: slugify(title),
+			title,
+			content: def.description,
+			metadata: [WikiMetadataFrom.realm(def.realm), WikiMetadataFrom.attribute(def.primaryAttribute)],
+		},
+		{ kind: 'class-role', order: idx, name: def.name, realm: def.realm, hasFeats: hasFeats(def.name) },
+	);
 });
 
 const schools = Object.values(ARCANE_SCHOOLS).map(def => {
-	const slug = `${slugify(def.name)}`;
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Arcane Schools'),
-		slug,
-		title: `${def.name}`,
-		content: def.description,
-	});
+	return buildWiki(
+		{
+			group: refTo('Arcane Schools'),
+			slug: slugify(def.name),
+			title: def.name,
+			content: def.description,
+		},
+		{ kind: 'school' },
+	);
 });
 
 const stats = StatType.values
 	.filter(stat => stat.name)
 	.map(stat => {
 		const children = StatType.childrenOf(stat);
-		const slug = slugify(stat.name);
-		return buildWiki({
-			// wiki parameters
-			group: refTo('Stat'),
-			slug,
-			title: stat.name,
-			content: stat.description,
-
-			// other parameters
-			name: stat.name,
-			hierarchy: stat.hierarchy,
-			parent: stat.parent && refTo(stat.parent.name),
-			description: stat.description,
-			longDescription: stat.longDescription,
-			exampleUsages: stat.exampleUsages,
-			children: children.map(child => refTo(child.name)),
-			childHierarchy: children[0]?.hierarchy ?? null,
-		});
+		return buildWiki(
+			{
+				group: refTo('Stat'),
+				slug: slugify(stat.name),
+				title: stat.name,
+				content: stat.description,
+			},
+			{
+				kind: 'stat',
+				hierarchy: stat.hierarchy,
+				parent: stat.parent && refTo(stat.parent.name),
+				children: children.map(child => refTo(child.name)),
+				childHierarchy: children[0]?.hierarchy,
+				longDescription: stat.longDescription,
+				exampleUsages: stat.exampleUsages,
+			},
+		);
 	});
 
 const traits = Object.values(TRAITS).map(def => {
-	const slug = slugify(def.name);
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Trait'),
-		slug,
-		title: `${def.name}`,
-		content: def.description,
-		metadata: [
-			{
-				metadataClass: MetadataClass.Trait,
-				key: { text: def.target, slug: slugify(def.target) },
-			},
-		],
-
-		// other data
-		target: def.target,
-	});
+	return buildWiki(
+		{
+			group: refTo('Trait'),
+			slug: slugify(def.name),
+			title: def.name,
+			content: def.description,
+			metadata: [
+				{
+					metadataClass: MetadataClass.Trait,
+					key: { text: def.target, slug: slugify(def.target) },
+				},
+			],
+		},
+		{ kind: 'trait', target: def.target },
+	);
 });
 
 const upbringings = Object.values(UPBRINGING_DEFINITIONS).map(def => {
-	const slug = slugify(def.name);
-	return buildWiki({
-		// wiki parameters
-		group: refTo('Upbringings'),
-		slug,
-		title: `${def.name}`,
-		content: def.description,
-	});
+	return buildWiki(
+		{
+			group: refTo('Upbringings'),
+			slug: slugify(def.name),
+			title: def.name,
+			content: def.description,
+		},
+		{ kind: 'upbringing' },
+	);
 });
 
 // Lexicon entries from generated markdown files
 const lexicon = Object.entries(LEXICON).map(([title, { parent, content }]) => {
-	return buildWiki({
-		group: parent ? refTo(parent) : undefined,
-		slug: slugify(title),
-		title,
-		content,
-	});
+	return buildWiki(
+		{
+			group: parent ? refTo(parent) : undefined,
+			slug: slugify(title),
+			title,
+			content,
+		},
+		{ kind: 'lexicon' },
+	);
 });
 
-export const WIKI = [
+export const WIKI: WikiDatum[] = [
 	...actions,
 	...arcane,
 	...classes,

@@ -1,5 +1,4 @@
-import { Prose } from '@shattered-wilds/commons';
-import { METADATA_CLASSES, WikiDatum, WikiRef } from '@shattered-wilds/d12';
+import { METADATA_CLASSES, WikiDatum, WikiDatumOf } from '@shattered-wilds/d12';
 import React from 'react';
 
 import { Button } from '../shared/Button';
@@ -52,7 +51,7 @@ export const LexiconModal: React.FC<LexiconModalProps> = ({ entry, onClose }) =>
 				}}
 			>
 				<RichText>{entry.content}</RichText>
-				{renderExtraContent(entry)}
+				{entry.kind === 'stat' && <StatDetails stat={entry} />}
 			</div>
 			<Button variant='inline' onClick={onClose} title='Close' />
 		</div>
@@ -71,37 +70,21 @@ const Breadcrumb: React.FC<{ entry: WikiDatum }> = ({ entry }) => {
 	);
 };
 
-const renderExtraContent = (entry: WikiDatum) => {
-	if (entry.group?.name === 'Stat') {
-		return renderStatExtraContent(entry);
-	}
-	return null;
-};
-
-interface AttributeExtraFields {
-	longDescription?: Prose;
-	hierarchy?: string;
-	childHierarchy?: string;
-	parent?: WikiRef;
-	children?: WikiRef[];
-	exampleUsages?: Prose[];
-}
-
-const renderStatExtraContent = (lexicon: WikiDatum & AttributeExtraFields) => {
+const StatDetails: React.FC<{ stat: WikiDatumOf<'stat'> }> = ({ stat }) => {
 	return (
 		<>
-			{lexicon.longDescription ? <RichText>{lexicon.longDescription}</RichText> : null}
-			{lexicon.parent ? (
+			{stat.longDescription ? <RichText>{stat.longDescription}</RichText> : null}
+			{stat.parent ? (
 				<p>
-					<strong>{lexicon.title}</strong> is a {lexicon.hierarchy} of{' '}
-					<WikiLink slug={lexicon.parent.slug} title={lexicon.parent.name} />.
+					<strong>{stat.title}</strong> is a {stat.hierarchy} of{' '}
+					<WikiLink slug={stat.parent.slug} title={stat.parent.name} />.
 				</p>
 			) : null}
-			{lexicon.children && lexicon.children.length > 0 ? (
+			{stat.children.length > 0 ? (
 				<>
-					<p>It has the following {lexicon.childHierarchy}s:</p>
+					<p>It has the following {stat.childHierarchy}s:</p>
 					<ul>
-						{lexicon.children.map(({ name, slug }) => (
+						{stat.children.map(({ name, slug }) => (
 							<li key={slug}>
 								<WikiLink slug={slug} title={name} />
 							</li>
@@ -109,11 +92,11 @@ const renderStatExtraContent = (lexicon: WikiDatum & AttributeExtraFields) => {
 					</ul>
 				</>
 			) : null}
-			{lexicon.exampleUsages && lexicon.exampleUsages.length > 0 ? (
+			{stat.exampleUsages.length > 0 ? (
 				<>
 					<h3>Example Usages</h3>
 					<ul>
-						{lexicon.exampleUsages.map((usage, index) => (
+						{stat.exampleUsages.map((usage, index) => (
 							<li key={index}>
 								<RichText>{usage}</RichText>
 							</li>

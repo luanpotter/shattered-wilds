@@ -50,7 +50,7 @@ const renderClassTable = ({ flavors, rows }: ClassTable): string => {
 };
 
 const renderStatTree = ({ name, slug }: WikiRef, depth = 0): string => {
-	const children = (WIKI.find(e => e.slug === slug)?.children ?? []) as WikiRef[];
+	const children = WIKI.filter(e => e.kind === 'stat').find(e => e.slug === slug)?.children ?? [];
 	const line = `${'  '.repeat(depth)}* ${renderLink({ text: name, slug })}`;
 	return [line, ...children.map(child => renderStatTree(child, depth + 1))].join('\n');
 };

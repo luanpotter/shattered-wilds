@@ -11,7 +11,7 @@
 
 {% include 'wiki-header.liquid' %}
 
-<p>{{ lexicon.description | mdb }}</p>
+<p>{{ lexicon.content | mdb }}</p>
 
 {% if lexicon.longDescription %}
     <p>{{ lexicon.longDescription | mdb }}</p>
