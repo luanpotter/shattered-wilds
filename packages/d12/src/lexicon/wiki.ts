@@ -15,6 +15,7 @@ import {
 	CLASS_ROLES,
 	CONSEQUENCES,
 	FEATS,
+	FeatSource,
 	TRAITS,
 	DERIVED_STATS,
 	Resource,
@@ -265,6 +266,10 @@ const feats = Object.values(FEATS).map(feat => {
 	});
 });
 
+const hasFeats = (source: FeatSource): boolean => {
+	return Object.values(FEATS).some(feat => feat.sources.includes(source));
+};
+
 const flavors = Object.values(CLASS_FLAVORS).map((def, idx) => {
 	const title = `${def.name} ${def.realm}`;
 	const slug = slugify(title);
@@ -281,6 +286,7 @@ const flavors = Object.values(CLASS_FLAVORS).map((def, idx) => {
 		// other parameters
 		name: def.name,
 		realm: def.realm,
+		hasFeats: hasFeats(def.name),
 	});
 });
 
@@ -302,7 +308,7 @@ const realms = Object.values(CLASS_REALMS).map(def => {
 
 		// other parameters
 		name: def.name,
-		hasFeats: Object.values(FEATS).some(feat => feat.sources.includes(def.name)),
+		hasFeats: hasFeats(def.name),
 	});
 });
 
@@ -340,6 +346,7 @@ const roles = Object.values(CLASS_ROLES).map((def, idx) => {
 		name: def.name,
 		realm: def.realm,
 		primaryAttribute: def.primaryAttribute,
+		hasFeats: hasFeats(def.name),
 	});
 });
 

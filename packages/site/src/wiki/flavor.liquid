@@ -13,6 +13,8 @@
 
 {{ lexicon.content | mdb }}
 
+{% if lexicon.hasFeats %}
 <h2>Feats</h2>
 
 {% list_feats_for_source lexicon.name %}
+{% endif %}

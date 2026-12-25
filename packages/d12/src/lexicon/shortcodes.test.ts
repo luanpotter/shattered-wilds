@@ -59,6 +59,12 @@ describe('shortcodes', () => {
 		expect(() => run('class_table', 'Nope')).toThrow('Unknown class realm: Nope');
 	});
 
+	it('rejects empty lists', () => {
+		expect(() => run('list', 'Nope', 'title')).toThrow('Empty list: Nope');
+		expect(() => run('list', 'Action', 'title', 'type', 'Nope')).toThrow('Empty list: Action type Nope');
+		expect(() => run('list_feats_for_source', 'Nope')).toThrow('Empty list: Feats for source Nope');
+	});
+
 	it('supports every shortcode in the lexicon', () => {
 		const unknown = new Set<string>();
 		const processor = new MarkdownPreProcessor({

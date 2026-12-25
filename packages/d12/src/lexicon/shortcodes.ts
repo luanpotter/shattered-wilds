@@ -57,11 +57,14 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 	};
 
 	const renderList = ({
+		description,
 		group,
 		sortKeys,
 		filter,
 		excludedTags = [],
 	}: {
+		/** What is being listed, for error messages. */
+		description: string;
 		group: string;
 		sortKeys: string[];
 		filter: (entry: WikiDatum) => boolean;
@@ -72,6 +75,9 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 			.filter(filter)
 			.sort(Comparing.by(...sortKeys.map(sortKey => Comparing.asc((e: WikiDatum) => e[sortKey] as Comparable))))
 			.map(e => renderItem(e, excludedTags));
+		if (items.length === 0) {
+			throw new Error(`Empty list: ${description}`);
+		}
 		return renderer.list(items);
 	};
 
@@ -90,6 +96,7 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 		list: (group, sortKey, ...filters) => {
 			const pairs = toPairs(filters);
 			return renderList({
+				description: [group, ...filters].join(' '),
 				group,
 				sortKeys: [sortKey],
 				filter: e => matches(e, pairs),
@@ -99,6 +106,7 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 		list_feats_for_class: className => {
 			const { role, flavor, realm } = getEntry(className);
 			return renderList({
+				description: `Feats for class ${className}`,
 				group: 'Feat',
 				sortKeys: ['level', 'isMinor'],
 				filter: feat => hasSource(feat, role, flavor, realm),
@@ -107,6 +115,7 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 		list_feats_for_source: (source, ...filters) => {
 			const pairs = toPairs(filters);
 			return renderList({
+				description: ['Feats for source', source, ...filters].join(' '),
 				group: 'Feat',
 				sortKeys: ['level', 'isNotCore'],
 				filter: feat => hasSource(feat, source) && matches(feat, pairs),
