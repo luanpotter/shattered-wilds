@@ -228,7 +228,7 @@ export const TurnTrackerModal: React.FC<TurnTrackerModalProps> = ({ encounterId 
 						disabled={encounterCharacterIds.length === 0 || isRolling}
 					/>
 					{encounterCharacterIds.length === 0 && (
-						<p style={{ marginTop: '0.5rem', color: 'var(--error)', fontSize: '0.85rem' }}>
+						<p style={{ marginTop: '0.5rem', color: 'var(--error-color)', fontSize: '0.85rem' }}>
 							Add characters to the encounter first
 						</p>
 					)}

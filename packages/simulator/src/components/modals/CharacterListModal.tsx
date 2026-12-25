@@ -57,10 +57,10 @@ export const CharacterListModal: React.FC = () => {
 						padding: '6px',
 						marginBottom: '8px',
 						backgroundColor: 'var(--background-alt)',
-						border: '1px solid var(--error)',
+						border: '1px solid var(--error-color)',
 						borderRadius: '4px',
 						fontSize: '0.9em',
-						color: 'var(--error)',
+						color: 'var(--error-color)',
 					}}
 				>
 					<p style={{ margin: '0 0 6px 0' }}>{importError}</p>

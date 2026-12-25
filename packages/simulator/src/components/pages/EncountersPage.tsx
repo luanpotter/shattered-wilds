@@ -157,9 +157,9 @@ export const EncountersPage: React.FC<EncountersPageProps> = ({ encounterId }) =
 									padding: '0.5rem 1rem',
 									marginBottom: '1rem',
 									backgroundColor: 'var(--background-alt)',
-									border: '1px solid var(--error)',
+									border: '1px solid var(--error-color)',
 									borderRadius: '4px',
-									color: 'var(--error)',
+									color: 'var(--error-color)',
 								}}
 							>
 								{error}

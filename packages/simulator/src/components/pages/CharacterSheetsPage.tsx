@@ -157,9 +157,9 @@ export const CharacterSheetsPage: React.FC<CharacterSheetsPageProps> = ({
 							padding: '1rem',
 							marginBottom: '1rem',
 							backgroundColor: 'var(--background-alt)',
-							border: '1px solid var(--error)',
+							border: '1px solid var(--error-color)',
 							borderRadius: '4px',
-							color: 'var(--error)',
+							color: 'var(--error-color)',
 						}}
 					>
 						<p style={{ margin: '0 0 1rem 0' }}>{importError}</p>
