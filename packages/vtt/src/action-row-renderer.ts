@@ -7,7 +7,6 @@ import {
 	CharacterSheet,
 	RESOURCES,
 } from '@shattered-wilds/d12';
-import { processRichText } from './helpers/rich-text';
 
 const processCosts = ({ characterSheet, actionRow }: { characterSheet: CharacterSheet; actionRow: ActionRow }) => {
 	const actionCosts = actionRow.cost?.actionCosts;
@@ -50,7 +49,7 @@ export const prepareActionRow = (
 	return {
 		slug: actionRow.slug,
 		name: actionRow.title,
-		description: processRichText(actionRow.description.firstParagraph()),
+		description: actionRow.description.firstParagraph(),
 		traits: actionRow.traits.map(trait => {
 			const type = Object.hasOwn(ARCANE_SCHOOLS, trait) ? 'school' : 'trait';
 			return { type, value: trait };
@@ -71,7 +70,7 @@ const buildTooltip = (value: string, { includeCheck }: { includeCheck?: boolean 
 		includeCheck ? 'Click for modal • Shift+Click for quick roll' : undefined,
 	]
 		.filter(e => e !== undefined)
-		.join('&#013;');
+		.join('\n');
 };
 
 const boxMapping = ({

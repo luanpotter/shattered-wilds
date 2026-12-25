@@ -18,6 +18,7 @@
 		"styles/actor-sheet-modal.css",
 		"styles/consume-resource-modal.css",
 		"styles/dice-modal.css",
+		"styles/dice-message.css",
 		"styles/equipment-editor-modal.css"
 
 	],

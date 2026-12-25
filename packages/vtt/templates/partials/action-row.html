@@ -8,7 +8,7 @@ Expected context:
 	{{!-- Cost box (optional) --}}
 	{{#if actionRow.costs.length}}
 	<div class="action-cost-box clickable"
-		title="{{{actionRow.costTooltip}}}"
+		title="{{actionRow.costTooltip}}"
 		data-action="consume-action-cost"
 		data-action-slug="{{actionRow.slug}}">
 		<div class="action-cost-title {{textIf (isNot actionRow.canAfford) 'insufficient'}}">COST</div>
@@ -31,7 +31,7 @@ Expected context:
 			</div>
 		</div>
 		<div class="action-description">
-			{{{actionRow.description}}}
+			{{{processRichText actionRow.description}}}
 		</div>
 	</div>
 
@@ -39,14 +39,14 @@ Expected context:
 	{{#each actionRow.parameters}}
 	<div class="action-parameter">
 		{{#if (isEqual type "value")}}
-		<div class="parameter-box value-parameter" title="{{{tooltip}}}">
+		<div class="parameter-box value-parameter" title="{{tooltip}}">
 			{{#each labels}}
 			<span class="parameter-title">{{this}}</span><br/>
 			{{/each}}
 			<div class="parameter-value">{{value}}</div>
 		</div>
 		{{else if (isEqual type "variable")}}
-		<div class="parameter-box value-parameter" title="{{{tooltip}}}">
+		<div class="parameter-box value-parameter" title="{{tooltip}}">
 			{{#each labels}}
 			<span class="parameter-title">{{this}}</span><br/>
 			{{/each}}
@@ -66,7 +66,7 @@ Expected context:
 		</div>
 		{{else if (isEqual type "check")}}
 		<div class="parameter-box check-parameter clickable"
-			title="{{{tooltip}}}"
+			title="{{tooltip}}"
 			data-action="roll-check"
 			data-action-slug="{{../actionRow.slug}}"
 			data-parameter-index="{{@index}}">

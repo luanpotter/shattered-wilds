@@ -1,5 +1,4 @@
 import {
-	ARCANE_SCHOOLS,
 	ArcaneSection,
 	ArcaneSectionCastingTimeOption,
 	ArcaneSectionDefaults,
@@ -8,7 +7,6 @@ import {
 	CharacterSheet,
 	Check,
 	Distance,
-	FUNDAMENTAL_ARCANE_SPELL_DESCRIPTION,
 	StatType,
 } from '@shattered-wilds/d12';
 import React, { useMemo } from 'react';
@@ -241,14 +239,7 @@ const ArcaneSectionInner: React.FC<{
 						</div>
 					</div>
 					<div style={{ fontSize: '0.9em' }}>
-						{(() => {
-							const school = selectedSchool === 'All Schools' ? null : selectedSchool;
-							return (
-								<RichText>
-									{school ? ARCANE_SCHOOLS[school].description : FUNDAMENTAL_ARCANE_SPELL_DESCRIPTION}
-								</RichText>
-							);
-						})()}
+						<RichText>{arcaneSection.fundamentalDescription}</RichText>
 					</div>
 				</div>
 				<div

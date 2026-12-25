@@ -1,11 +1,13 @@
-import { lastOrNull, numberToOrdinal, slugify } from '@shattered-wilds/commons';
+import { lastOrNull, numberToOrdinal, Prose, slugify } from '@shattered-wilds/commons';
 import { CharacterSheet } from '../../character/character-sheet.js';
 import {
+	ARCANE_SCHOOLS,
 	ARCANE_SPELL_COMPONENTS,
 	ArcaneSpellComponentOption,
 	ArcaneSpellComponentType,
 	ArcaneSpellDefinition,
 	ArcaneSpellSchool,
+	FUNDAMENTAL_ARCANE_SPELL_DESCRIPTION,
 	PREDEFINED_ARCANE_SPELLS,
 } from '../../core/arcane.js';
 import { Trait } from '../../core/traits.js';
@@ -217,6 +219,11 @@ export class ArcaneSection {
 		return { value, description, rangeIncrementModifier };
 	};
 
+	private static describeSchool = (school: ArcaneSectionSchoolOption): Prose => {
+		if (school === 'All Schools') return FUNDAMENTAL_ARCANE_SPELL_DESCRIPTION;
+		return ARCANE_SCHOOLS[school].description;
+	};
+
 	private static filterSpells = (inputValues: ArcaneSectionInputValues): ArcaneSpellDefinition[] => {
 		const { selectedSchool, selectedAttackOption } = inputValues;
 		const attackTraits = [Trait.BasicAttack, Trait.SpecialAttack];
@@ -309,6 +316,7 @@ export class ArcaneSection {
 	influenceRange: ArcaneSectionInfluenceRange;
 	baseModifier: StatModifier;
 	combinedModifier: StatModifier;
+	fundamentalDescription: Prose;
 	fundamentalCheck: Check;
 	fundamentalSpellCost: ActionRowCost;
 	spells: ActionRow[];
@@ -321,6 +329,7 @@ export class ArcaneSection {
 		influenceRange,
 		baseModifier,
 		combinedModifier,
+		fundamentalDescription,
 		fundamentalCheck,
 		fundamentalSpellCost,
 		spells,
@@ -332,6 +341,7 @@ export class ArcaneSection {
 		influenceRange: ArcaneSectionInfluenceRange;
 		baseModifier: StatModifier;
 		combinedModifier: StatModifier;
+		fundamentalDescription: Prose;
 		fundamentalCheck: Check;
 		fundamentalSpellCost: ActionRowCost;
 		spells: ActionRow[];
@@ -344,6 +354,7 @@ export class ArcaneSection {
 		this.influenceRange = influenceRange;
 		this.baseModifier = baseModifier;
 		this.combinedModifier = combinedModifier;
+		this.fundamentalDescription = fundamentalDescription;
 		this.fundamentalCheck = fundamentalCheck;
 		this.fundamentalSpellCost = fundamentalSpellCost;
 		this.spells = spells;
@@ -424,6 +435,7 @@ export class ArcaneSection {
 			influenceRange,
 			baseModifier,
 			combinedModifier,
+			fundamentalDescription: ArcaneSection.describeSchool(inputValues.selectedSchool),
 			fundamentalCheck,
 			fundamentalSpellCost,
 			spells,

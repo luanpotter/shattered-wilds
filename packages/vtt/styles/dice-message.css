@@ -1,0 +1,65 @@
+/* Chat message with the results of a roll */
+.dice-message {
+	font-family: Arial, sans-serif;
+	margin: 8px 0;
+	padding: 8px;
+	border: 1px solid #ccc;
+	border-radius: 4px;
+	background: #f9f9f9;
+}
+
+.dice-message-title,
+.dice-message-modifiers {
+	padding: 6px;
+	background: rgba(0, 0, 0, 0.1);
+}
+
+.dice-message-title {
+	padding-bottom: 0;
+	border-radius: 3px 3px 0 0;
+	font-size: 1.8em;
+	font-weight: bold;
+}
+
+.dice-message-modifiers {
+	margin-bottom: 8px;
+	border-radius: 0 0 3px 3px;
+}
+
+.dice-message-dice {
+	margin-bottom: 8px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid #ccc;
+}
+
+.dice-message-crit,
+.dice-message-total,
+.dice-message-success,
+.dice-message-failure,
+.dice-message-shifts {
+	margin-top: 4px;
+	font-size: 1.2em;
+	font-weight: bold;
+}
+
+.dice-message-crit {
+	color: #f57c00;
+}
+
+.dice-message-total,
+.dice-message-success {
+	color: #2e7d32;
+}
+
+.dice-message-failure {
+	color: #d32f2f;
+}
+
+.dice-message-shifts {
+	color: #ad00cf;
+}
+
+.dice-message-note {
+	color: #666;
+	font-size: 0.9em;
+}

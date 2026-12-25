@@ -31,6 +31,17 @@ const findUsedPartials = (template: string): string[] => {
 	return partials;
 };
 
+/** Finds what is printed without being escaped, i.e. using `{{{ }}}`. */
+const findRawOutputs = (template: string): string[] => {
+	const outputs: string[] = [];
+	const visitor = new Handlebars.Visitor();
+	visitor.MustacheStatement = ({ escaped, path }) => {
+		if (!escaped) outputs.push('original' in path ? `${path.original}` : '(literal)');
+	};
+	visitor.accept(Handlebars.parse(template));
+	return outputs;
+};
+
 describe('templates', () => {
 	const knownHelpers = Object.fromEntries(Object.keys(createHandlebars().helpers).map(name => [name, true]));
 
@@ -43,6 +54,11 @@ describe('templates', () => {
 	it.each(findTemplates(TEMPLATES_DIR))('%s only uses registered partials', file => {
 		const unknown = findUsedPartials(readTemplate(file)).filter(partial => !PARTIALS.includes(partial));
 		expect(unknown).toEqual([]);
+	});
+
+	it.each(findTemplates(TEMPLATES_DIR))('%s only renders HTML from rich text', file => {
+		const unsafe = findRawOutputs(readTemplate(file)).filter(name => name !== 'processRichText');
+		expect(unsafe).toEqual([]);
 	});
 
 	it('registers every partial that exists', () => {

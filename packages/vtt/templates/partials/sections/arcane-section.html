@@ -101,15 +101,7 @@ Expected context:
 					</div>
 				</div>
 				<div class="action-description">
-					{{#if arcaneData.header.selectedSchool}}
-					{{#unless (isEqual arcaneData.header.selectedSchool "All Schools")}}
-					{{{arcaneData.schoolDescription}}}
-					{{else}}
-					{{{arcaneData.fundamentalDescription}}}
-					{{/unless}}
-					{{else}}
-					{{{arcaneData.fundamentalDescription}}}
-					{{/if}}
+					{{{processRichText arcaneData.arcaneSection.fundamentalDescription}}}
 				</div>
 			</div>
 
