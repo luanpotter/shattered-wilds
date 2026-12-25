@@ -216,7 +216,6 @@ export const equipment = Object.values(BASIC_EQUIPMENT).map(def => {
 		group: groupOf('Equipment'),
 		slug,
 		title: `${item.name}`,
-		url: `/wiki/${slug}/`,
 		content: prose`${item.description}`,
 		metadata: [
 			{
@@ -244,7 +243,6 @@ const feats = Object.values(FEATS).map(feat => {
 		slug,
 		group: groupOf('Feat'),
 		title: feat.name,
-		url: `/wiki/${slug}/`,
 		content: feat.description,
 		metadata: [
 			WikiMetadataFrom.type(feat.type),
@@ -276,7 +274,6 @@ const flavors = Object.values(CLASS_FLAVORS).map((def, idx) => {
 		group: groupOf('Class Flavors', 'Classes'),
 		slug,
 		title,
-		url: `/wiki/${slug}/`,
 		content: def.description,
 		metadata: [WikiMetadataFrom.realm(def.realm)],
 		order: idx,
@@ -316,7 +313,6 @@ const resources = Object.values(RESOURCES).map(resource => {
 		group: groupOf('Resource'),
 		slug,
 		title: resource.fullName,
-		url: `/wiki/${slug}/`,
 		content: resource.description,
 		metadata: [],
 
@@ -336,7 +332,6 @@ const roles = Object.values(CLASS_ROLES).map((def, idx) => {
 		group: groupOf('Class Roles', 'Classes'),
 		slug,
 		title,
-		url: `/wiki/${slug}/`,
 		content: def.description,
 		metadata: [WikiMetadataFrom.realm(def.realm), WikiMetadataFrom.attribute(def.primaryAttribute)],
 		order: idx,
@@ -355,7 +350,6 @@ const schools = Object.values(ARCANE_SCHOOLS).map(def => {
 		group: groupOf('Arcane Schools'),
 		slug,
 		title: `${def.name}`,
-		url: `/wiki/${slug}/`,
 		content: def.description,
 	});
 });
@@ -370,7 +364,6 @@ const stats = StatType.values
 			group: groupOf('Stat'),
 			slug,
 			title: stat.name,
-			url: `/wiki/${slug}/`,
 			content: stat.description,
 
 			// other parameters
@@ -392,7 +385,6 @@ const traits = Object.values(TRAITS).map(def => {
 		group: groupOf('Trait'),
 		slug,
 		title: `${def.name}`,
-		url: `/wiki/${slug}/`,
 		content: def.description,
 		metadata: [
 			{
@@ -413,7 +405,6 @@ const upbringings = Object.values(UPBRINGING_DEFINITIONS).map(def => {
 		group: groupOf('Upbringings'),
 		slug,
 		title: `${def.name}`,
-		url: `/wiki/${slug}/`,
 		content: def.description,
 	});
 });
@@ -423,7 +414,6 @@ const lexicon = Object.entries(LEXICON).map(([slug, content]) => {
 	return buildWiki({
 		slug,
 		title: slug.replace(/_/g, ' '),
-		url: `/wiki/${slug}/`,
 		content,
 	});
 });
