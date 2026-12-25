@@ -7,7 +7,7 @@ import { join } from 'path';
 
 import { ROOT } from './tasks';
 
-const BUILD_DIR = join(ROOT, 'build');
+export const BUILD_DIR = join(ROOT, 'build');
 
 /** Maps the output of each deployed package to its location within build/. */
 const OUTPUTS = [

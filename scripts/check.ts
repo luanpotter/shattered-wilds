@@ -1,8 +1,9 @@
 /**
  * Builds, lints, type-checks and tests all packages in parallel. Run it via ./scripts/check.sh
  *
- * When running for all projects, also assembles the deployable site into build/. That only requires the builds to
- * pass, so that it can be used locally on work in progress; the script still fails if any of the checks do.
+ * When running for all projects, also assembles the deployable site into build/, and checks it for dead links. That only
+ * requires the builds to pass, so that it can be used locally on work in progress; the script still fails if any of the
+ * checks do.
  */
 
 import { join } from 'path';
@@ -85,5 +86,6 @@ await TaskRunner.main('All checks passed', async runner => {
 	const isBuilt = await runAll(runner, args);
 	if (shouldAssemble && isBuilt) {
 		await assemble();
+		await runner.run('links', [{ label: 'check-links', command: ['bun', 'scripts/check-links.ts'] }]);
 	}
 });
