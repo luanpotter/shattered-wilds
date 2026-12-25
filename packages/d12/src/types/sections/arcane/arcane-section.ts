@@ -53,6 +53,10 @@ export class ArcaneSectionDefaults {
 	static readonly INITIAL_CASTING_TIME_INDEX = 1; // 2 AP
 	static readonly INITIAL_FOCUS_COST_INDEX = 0; // 1 FP
 
+	static get INITIAL_FOCUS_COST(): ArcaneSectionFocusCostOption {
+		return ArcaneSection.focusCostOption(ArcaneSectionDefaults.INITIAL_FOCUS_COST_INDEX + 1);
+	}
+
 	static createDefaultInputValues(
 		componentOptions: Partial<Record<ArcaneSpellComponentType, readonly ArcaneSpellComponentOption[]>>,
 	): ArcaneSectionInputValues {
@@ -61,7 +65,7 @@ export class ArcaneSectionDefaults {
 			selectedSchool: ArcaneSectionDefaults.INITIAL_SCHOOL,
 			selectedAttackOption: ArcaneSectionDefaults.INITIAL_ATTACK_OPTION,
 			selectedCastingTime: ArcaneSection.allCastingTimeOptions[ArcaneSectionDefaults.INITIAL_CASTING_TIME_INDEX]!,
-			selectedFocusCost: ArcaneSection.allFocusCostOptions[ArcaneSectionDefaults.INITIAL_FOCUS_COST_INDEX]!,
+			selectedFocusCost: ArcaneSectionDefaults.INITIAL_FOCUS_COST,
 			selectedSomaticComponent: lastOrNull(componentOptions[ArcaneSpellComponentType.Somatic]),
 			selectedVerbalComponent: lastOrNull(componentOptions[ArcaneSpellComponentType.Verbal]),
 			selectedFocalComponent: lastOrNull(componentOptions[ArcaneSpellComponentType.Focal]),
@@ -154,22 +158,24 @@ export class ArcaneSection {
 		{ name: 'Ritual', value: 0, modifier: Bonus.of(6) },
 	];
 
-	static readonly allFocusCostOptions: readonly ArcaneSectionFocusCostOption[] = [
-		{ name: '1 FP', value: 1, modifier: Bonus.zero() },
-		{ name: '2 FP', value: 2, modifier: Bonus.of(1) },
-		{ name: '3 FP', value: 3, modifier: Bonus.of(2) },
-		{ name: '4 FP', value: 4, modifier: Bonus.of(3) },
-	];
+	static readonly EXTRA_FOCUS_MODIFIER = Bonus.of(1);
 
-	static getAvailableFocusCostOptions(
-		selectedCastingTime: ArcaneSectionCastingTimeOption,
-	): readonly ArcaneSectionFocusCostOption[] {
-		return ArcaneSection.allFocusCostOptions.filter(
-			option =>
-				!('maxFocusCost' in selectedCastingTime) ||
-				!selectedCastingTime.maxFocusCost ||
-				selectedCastingTime.maxFocusCost >= option.value,
-		);
+	/** The first FP is the basic cost, each extra one adds to the modifier. */
+	static focusCostOption(amount: number): ArcaneSectionFocusCostOption {
+		const modifier = Bonus.of((amount - 1) * ArcaneSection.EXTRA_FOCUS_MODIFIER.value);
+		return { name: `${amount} FP`, value: amount, modifier };
+	}
+
+	/** Up to the AP used, or all the FP the character can have for a Ritual. */
+	static getFocusCostOptions({
+		sheet,
+		castingTime,
+	}: {
+		sheet: CharacterSheet;
+		castingTime: ArcaneSectionCastingTimeOption;
+	}): readonly ArcaneSectionFocusCostOption[] {
+		const max = castingTime.maxFocusCost ?? sheet.getResource(Resource.FocusPoint).max;
+		return Array.from({ length: max }, (_, idx) => ArcaneSection.focusCostOption(idx + 1));
 	}
 
 	private static componentsForFlavor = ({
@@ -413,7 +419,7 @@ export class ArcaneSection {
 		return new ArcaneSection({
 			schoolOptions: ArcaneSection.allSchoolOptions,
 			castingTimeOptions: ArcaneSection.allCastingTimeOptions,
-			focusCostOptions: ArcaneSection.allFocusCostOptions,
+			focusCostOptions: ArcaneSection.getFocusCostOptions({ sheet, castingTime: inputValues.selectedCastingTime }),
 			componentOptions: ArcaneSection.componentsForFlavor({ sheet }),
 			influenceRange,
 			baseModifier,

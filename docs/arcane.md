@@ -134,7 +134,7 @@ That means a Level 1 **Caster**, with typically a `+3` primary attribute bonus, 
 
 ### Focus Cost
 
-The typical focus cost of the Fundamental Arcane Spell is **1 [[Focus Points | FP]]**. Each additional [[Focus Points | FP]] will add a `+2` modifier, up to twice the number of [[Action Points | AP]] used (one can't just cram that much focus into too little time). If the spell is being cast as a **Ritual**, there is no limit on the amount of [[Focus Points | FP]] that can be spent.
+The typical focus cost of the Fundamental Arcane Spell is **1 [[Focus Points | FP]]**. Each additional [[Focus Points | FP]] will add a `+1` modifier. The total [[Focus Points | FP]] spent cannot be more than the number of [[Action Points | AP]] used (one can't just cram that much focus into too little time). If the spell is being cast as a **Ritual**, there is no limit on the amount of [[Focus Points | FP]] that can be spent, but each additional one still adds `+1`.
 
 ### Duration
 

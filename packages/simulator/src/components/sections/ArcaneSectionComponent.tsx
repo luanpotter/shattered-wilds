@@ -76,8 +76,8 @@ const ArcaneSectionInner: React.FC<{
 	);
 
 	const focusCostOptions = useMemo(
-		() => ArcaneSection.getAvailableFocusCostOptions(selectedCastingTime),
-		[selectedCastingTime],
+		() => ArcaneSection.getFocusCostOptions({ sheet, castingTime: selectedCastingTime }),
+		[sheet, selectedCastingTime],
 	);
 
 	const [selectedFocusCost, setSelectedFocusCost] = useStateArrayItem(
@@ -273,7 +273,7 @@ const ArcaneSectionInner: React.FC<{
 					/>
 					<LabeledDropdown
 						label='Focus Cost'
-						tooltip='Note: You can only spend up to the number of AP used for the spell.'
+						tooltip='Note: You can only spend up to the number of AP used for the spell. Rituals have no limit.'
 						value={selectedFocusCost}
 						options={focusCostOptions}
 						describe={option => `${option.name} (${option.modifier.description})`}

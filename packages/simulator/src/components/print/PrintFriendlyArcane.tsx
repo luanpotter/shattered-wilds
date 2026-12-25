@@ -6,7 +6,7 @@ import { Bold, Dash, PartialComponent, PrintRichText, ValueBox } from './print-f
 
 export const PrintFriendlyArcane = ({ arcaneSection }: { arcaneSection: ArcaneSection }) => {
 	const defaultCastingTime = ArcaneSection.allCastingTimeOptions[ArcaneSectionDefaults.INITIAL_CASTING_TIME_INDEX];
-	const defaultFocusCost = ArcaneSection.allFocusCostOptions[ArcaneSectionDefaults.INITIAL_FOCUS_COST_INDEX];
+	const defaultFocusCost = ArcaneSectionDefaults.INITIAL_FOCUS_COST;
 
 	return (
 		<div style={{ display: 'flex', gap: '2rem', marginTop: '0.5rem' }}>
@@ -53,13 +53,9 @@ export const PrintFriendlyArcane = ({ arcaneSection }: { arcaneSection: ArcaneSe
 					<div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
 						<div style={{ textAlign: 'center', borderBottom: '1px dotted black', margin: '0 1em' }}>Focus Points</div>
 						<ColumnItem label={`${defaultFocusCost.name} [default]`} value={defaultFocusCost.modifier} />
-						{arcaneSection.focusCostOptions
-							.filter(option => option.name !== defaultFocusCost.name)
-							.map((option, idx) => (
-								<ColumnItem key={idx} label={option.name} value={option.modifier} />
-							))}
+						<ColumnItem label='Each extra FP' value={ArcaneSection.EXTRA_FOCUS_MODIFIER} />
 						<PrintRichText style={{ textAlign: 'center' }}>
-							{prose`(_You can only spend [[FP]] up the [[AP]] used._)`}
+							{prose`(_You can only spend [[FP]] up to the [[AP]] used. Rituals have no limit._)`}
 						</PrintRichText>
 					</div>
 					<div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>

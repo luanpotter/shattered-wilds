@@ -607,9 +607,12 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			const selectedCastingTime =
 				ArcaneSection.allCastingTimeOptions[this.#arcaneUIState.selectedCastingTimeIndex] ??
 				ArcaneSection.allCastingTimeOptions[ArcaneSectionDefaults.INITIAL_CASTING_TIME_INDEX]!;
+			const focusCostOptions = ArcaneSection.getFocusCostOptions({
+				sheet: characterSheet,
+				castingTime: selectedCastingTime,
+			});
 			const selectedFocusCost =
-				ArcaneSection.getAvailableFocusCostOptions(selectedCastingTime)[this.#arcaneUIState.selectedFocusCostIndex] ??
-				ArcaneSection.allFocusCostOptions[ArcaneSectionDefaults.INITIAL_FOCUS_COST_INDEX]!;
+				focusCostOptions[this.#arcaneUIState.selectedFocusCostIndex] ?? ArcaneSectionDefaults.INITIAL_FOCUS_COST;
 
 			const inputValues: ArcaneSectionInputValues = {
 				selectedRange: this.#arcaneUIState.selectedRange,
@@ -661,7 +664,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 					label: option.name,
 					selected: index === this.#arcaneUIState.selectedCastingTimeIndex,
 				})),
-				focusCostOptions: ArcaneSection.getAvailableFocusCostOptions(selectedCastingTime).map((option, index) => ({
+				focusCostOptions: arcaneSection.focusCostOptions.map((option, index) => ({
 					value: index,
 					label: option.name,
 					selected: index === this.#arcaneUIState.selectedFocusCostIndex,
