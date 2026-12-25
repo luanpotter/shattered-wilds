@@ -45,9 +45,7 @@ Expected context:
 							<span class="equipment-mode-type">{{type}}</span>
 							<span class="equipment-mode-bonus">{{bonus}}</span>
 							<span class="equipment-mode-primary">{{primaryAttribute}}</span>
-							{{#if range}}
 							<span class="equipment-mode-range">Range: {{range}}</span>
-							{{/if}}
 						</div>
 						<button type="button" class="equipment-mode-action-btn"
 							data-action="roll-weapon-attack"
@@ -102,16 +100,6 @@ Expected context:
 							{{/if}}
 							{{#if category}}
 							<span class="equipment-mode-detail">{{category}}</span>
-							{{/if}}
-						</div>
-					</div>
-					{{/if}}
-					{{#if (isEqual modeType "generic")}}
-					<div class="equipment-mode equipment-mode--generic">
-						<div class="equipment-mode-info">
-							<span class="equipment-mode-type">{{description}}</span>
-							{{#if costs}}
-							<span class="equipment-mode-detail">{{costs}}</span>
 							{{/if}}
 						</div>
 					</div>
