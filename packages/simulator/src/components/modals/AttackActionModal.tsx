@@ -24,7 +24,13 @@ import { useModals } from '../../hooks/useModals';
 import { PropUpdater } from '../../hooks/usePropUpdates';
 import { useTempModals } from '../../hooks/useTempModals';
 import { useStore } from '../../store';
-import { getAttackCheck, getAttackEffect, getBasicAttacksFor, getDefensesAgainst } from '../../types/grid-actions';
+import {
+	getAttackCheck,
+	getAttackCosts,
+	getAttackEffect,
+	getBasicAttacksFor,
+	getDefensesAgainst,
+} from '../../types/grid-actions';
 import { AttackActionInitialConfig, Character } from '../../types/ui';
 import { semanticClick } from '../../utils';
 import { rollCheck } from '../../utils/dice-roller';
@@ -224,6 +230,8 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 		return <div>Error: Attack not found</div>;
 	}
 
+	const attackCosts = getAttackCosts(selectedAction, attack.weaponModeOption);
+
 	// Helper to create a manual CM
 	const createManualCM = (value: number): CircumstanceModifier | null => {
 		if (value === 0) {
@@ -330,7 +338,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 		if (!outcome) return;
 
 		const attackerUpdater = new PropUpdater({ character: attacker, sheet: attackerSheet, updateCharacterProp });
-		attackerUpdater.payCosts(ACTIONS[selectedAction].costs);
+		attackerUpdater.payCosts(attackCosts);
 
 		const defenderUpdater = new PropUpdater({ character: defender, sheet: defenderSheet, updateCharacterProp });
 		defenderUpdater.payCosts(selectedDefense.costs);
@@ -481,10 +489,10 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 							variant='inline'
 							value={selectedAction}
 							options={ATTACK_ACTIONS}
-							describe={action => withCosts(ACTIONS[action].name, ACTIONS[action].costs)}
+							describe={action => withCosts(ACTIONS[action].name, getAttackCosts(action, attack.weaponModeOption))}
 							onChange={handleChangeAction}
 						/>
-						<MissingCostsWarning sheet={attackerSheet} costs={ACTIONS[selectedAction].costs} />
+						<MissingCostsWarning sheet={attackerSheet} costs={attackCosts} />
 						<EditableItems
 							items={[
 								{ title: 'Weapon', value: attack.weaponModeOption.item.name },

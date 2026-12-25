@@ -21,6 +21,16 @@ export class ResourceCost {
 		this.variable = variable;
 	}
 
+	/** Adds up the costs of each resource, so that it is only listed once. */
+	static combine(costs: ResourceCost[]): ResourceCost[] {
+		const resources = [...new Set(costs.map(cost => cost.resource))];
+		return resources.map(resource => {
+			const matching = costs.filter(cost => cost.resource === resource);
+			const amount = matching.reduce((total, cost) => total + cost.amount, 0);
+			return new ResourceCost({ resource, amount, variable: matching.some(cost => cost.variable) });
+		});
+	}
+
 	get resourceDefinition(): ResourceDefinition {
 		return RESOURCES[this.resource];
 	}

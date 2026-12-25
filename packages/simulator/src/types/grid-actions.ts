@@ -96,6 +96,11 @@ export const getAttackCheck = (
 	return { check, rangeAdjustments };
 };
 
+/** The costs of the action itself, plus any that the weapon has. */
+export const getAttackCosts = (action: Action, { mode }: WeaponModeOption): ResourceCost[] => {
+	return ResourceCost.combine([...ACTIONS[action].costs, ...mode.costs]);
+};
+
 /** Special Attacks are resisted with specific Skills, and all others with any Body Defense. */
 export const getDefensesAgainst = (character: CharacterSheet, attack: Action): Defense[] => {
 	const definition = ACTIONS[attack];
