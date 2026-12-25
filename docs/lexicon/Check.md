@@ -53,4 +53,4 @@ The **Extra Die** (and **Luck Die**) must be invoked before the roll is made.
 
 ### Luck Die
 
-Similarly (and potentially additionally) to the **Extra Die** mechanic, you can invoke your supernatural [[Fortune]] to aid you in any roll by invoking the [[Luck Die]] mechanic. You similarly must pay 1 [[Heroism Points | Heroism Point]], and add one distinct Luck d12 to the pool. The result of it must be below your Fortune score. Exact rules as for the Extra die apply, including the extended chance of **Crit Modifiers** and **Auto Fail**. Pushing your luck goes both ways.
+Similarly (and potentially additionally) to the **Extra Die** mechanic, you can invoke your supernatural [[Fortune]] to aid you in any roll by invoking the [[Luck Die]] mechanic. You similarly must pay 1 [[Heroism Points | Heroism Point]], and add one distinct Luck d12 to the pool. In order for it to be valid, it must be less than or equal to your **Fortune** score. The exact same rules as for the **Extra Die** apply, including the extended chance of **Crit Modifiers** and **Auto Fail**. Pushing your luck goes both ways.

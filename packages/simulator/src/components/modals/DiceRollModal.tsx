@@ -239,7 +239,7 @@ const DiceRollModalContent: React.FC<{
 							die.type === 'extra'
 								? `${extraSkill.name} (${tree.valueOf(extraSkill).value})`
 								: die.type === 'luck'
-									? `LCK (${tree.valueOf(StatType.Fortune).value})`
+									? `Fortune (${tree.valueOf(StatType.Fortune).value})`
 									: undefined;
 						// A die is selected if it's valid and its value is in selectedDice
 						const isSelected = isValidDie && selectedDice.includes(die.value);

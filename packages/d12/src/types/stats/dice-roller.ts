@@ -24,7 +24,7 @@ export type EntropyProvider<T = void> = (count: number) => Promise<RollOutput<T>
  */
 export interface DieResult {
 	value: number;
-	valid?: boolean; // For extra/luck dice, whether the roll is valid (below threshold)
+	valid?: boolean; // For extra/luck dice, whether it is equal to or below the attribute or Fortune
 	type: 'base' | 'extra' | 'luck';
 }
 
@@ -73,7 +73,7 @@ const canAutoFail = (checkType: CheckType): boolean => checkType.endsWith(`-${Ch
 const isActiveCheck = (checkType: CheckType): boolean => checkType.endsWith(`-${CheckNature.Active}`);
 
 /**
- * Get valid dice (base dice are always valid, extra/luck only if they passed threshold)
+ * Get valid dice (base dice are always valid, extra/luck only if they are equal to or below their max)
  */
 const getValidDice = (dice: DieResult[]): DieResult[] => {
 	return dice.filter(die => die.type === 'base' || die.valid);
@@ -166,7 +166,7 @@ export class DiceRoller<T = void> {
 	async roll(roll: DiceRoll): Promise<RollResults<T>> {
 		const { extra, luck } = roll;
 
-		// The bonus dice are only valid if they roll up to their max
+		// The bonus dice are only valid if they are equal to or below their max
 		const bonusDice = [
 			extra && { type: 'extra' as const, max: extra.value },
 			luck && { type: 'luck' as const, max: luck.value },
