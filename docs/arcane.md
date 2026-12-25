@@ -2,7 +2,7 @@ The **Arcane** is a science about the laws of physics, the art of controlling th
 
 While creating the necessary movements and sounds can be assisted through the use of mechanical devices or instruments, it appears that their primordial source must be tied to a **Soul**, and thus cannot be completely automated. In fact, the [[Influence Range]] of your Soul determines the extent to which you can easily affect around you. Some sequences of movements can be combined by crafting mechanical devices (the specialty of the Mechanistic caster), but those must still be executed by the caster. Also since the exact movements depend on the circumstances, it cannot be fully prepared ahead of time, requiring intense focus during the moment of casting.
 
-You can think of Arcane as a spell system where the Player chooses the desired effect, and the DM tells them how hard it will be (as opposed to the [Divine](/rules/divine.md) spell system, where the Player rolls a Check and the DM tells them the effect).
+You can think of Arcane as a spell system where the Player chooses the desired effect, and the DM tells them how hard it will be (as opposed to the [Divine](/rules/divine) spell system, where the Player rolls a Check and the DM tells them the effect).
 
 {% include "docs/lexicon/Arcane_Schools.md" %}
 
@@ -99,7 +99,7 @@ The execution of Somatic components require a baseline freedom of movement; so t
 
 The **Focal Component** is an [[Imbued Item]] that uses power from the **Aether** to manipulate the vibrations on the **Material Plane** to assist in creating **Arcane Spell Components**. Essentially it is using Divine power to assist on the executing of casting Arcane Spells. **Wands**, **Staves** and other types of [[Imbued Item | Imbued Items]] can be considered **Foci**, with different bonuses (similar to weapon bonuses).
 
-However, as any [[Imbued Item]], using a **Focal Component** requires spending a certain number of [[Spirit Points]] to activate (typically 1 [[Spirit Points | SP]]). Essentially, the **Caster** is connecting (a very weak form of **Channeling**) to the **Focal Component** to activate it in the correct way. That still requires mental concentration, as the **Foci** need to be instructed on the exact nature of the required vibrations, and therefore cannot be used by non-Casters. That also cannot be done while [[Distraught]], as it does require [[Channeling]].
+However, as any [[Imbued Item]], using a **Focal Component** requires spending a certain number of [[Spirit Points]] to activate (typically 1 [[Spirit Points | SP]]). Essentially, the **Caster** is connecting (a very weak form of **Channeling**) to the **Focal Component** to activate it in the correct way. That still requires mental concentration, as the **Foci** need to be instructed on the exact nature of the required vibrations, and therefore cannot be used by non-Casters. That also cannot be done while [[Distraught]], as it does require [[Channel | Channeling]].
 
 Therefore, as with other [[Imbued Item | Imbued Items]], the usages of a **Focal Component** require touching, concentrating, and possibly very minor manipulation of the **Focus**; and the [[Disarm]] action can be used to try to remove the **Focal Component** from a **Caster**'s hand.
 
