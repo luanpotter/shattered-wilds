@@ -67,6 +67,7 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 		/** What is being listed, for error messages. */
 		description: string;
 		entries: WikiDatum[];
+		/** Tags to hide, by the text they start with: `Type` for "Type: Attack", `Action` for "Action". */
 		excludedTags?: string[];
 	}): string => {
 		if (entries.length === 0) {
@@ -95,7 +96,7 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 					.filter(e => e.group?.name === group)
 					.filter(e => matches(e, pairs))
 					.sort(Comparing.asc(e => getSortValue(e, sortKey))),
-				excludedTags: pairs.map(([key]) => key),
+				excludedTags: filters,
 			});
 		},
 		list_feats_for_class: className => {
@@ -123,7 +124,7 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 				entries: findFeats(source)
 					.filter(feat => matches(feat, pairs))
 					.sort(byLevel),
-				excludedTags: ['source', ...pairs.map(([key]) => key)],
+				excludedTags: ['source', ...filters],
 			});
 		},
 		class_table: realm => {

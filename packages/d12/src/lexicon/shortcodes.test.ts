@@ -40,6 +40,9 @@ describe('shortcodes', () => {
 		expect(run('item', 'Strike')).toContain('Type');
 		expect(run('list', 'Action', 'title', 'type', 'Attack')).not.toContain('Type');
 		expect(run('list_feats_for_source', 'General', 'type', 'Major')).not.toContain('Type');
+
+		expect(run('item', 'Polearm')).toBe('polearm(Equipment)');
+		expect(run('list', 'Trait', 'title', 'target', 'Equipment')).toContain('polearm()');
 	});
 
 	it('lists the feats for a source', () => {
