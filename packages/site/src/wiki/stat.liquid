@@ -1,6 +1,5 @@
 ---js
 {
-    permalink: "/{{ pagination.items[0].url }}/index.html",
     pagination: {
         data: "wiki.byGroup.Stat",
         alias: "lexicon",
@@ -18,13 +17,13 @@
 {% endif %}
 
 {% if lexicon.parent %}
-<p><strong>{{ lexicon.title }}</strong> is a {{ lexicon.hierarchy }} of <a href="/wiki/{{ lexicon.parent.slug }}/">{{ lexicon.parent.name }}</a>.</p>
+<p><strong>{{ lexicon.title }}</strong> is a {{ lexicon.hierarchy }} of <a href="{{ lexicon.parent.slug | wiki_path }}">{{ lexicon.parent.name }}</a>.</p>
 {% endif %}
 {% if lexicon.children.size > 0 %}
     <p>It has the following {{ lexicon.childHierarchy }}s:</p>
     <ul>
         {% for child in lexicon.children %}
-            <li><a href="/wiki/{{ child.slug }}/">{{ child.name }}</a></li>
+            <li><a href="{{ child.slug | wiki_path }}">{{ child.name }}</a></li>
         {% endfor %}
     </ul>
 {% endif %}

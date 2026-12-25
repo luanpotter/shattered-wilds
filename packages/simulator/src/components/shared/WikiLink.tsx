@@ -1,4 +1,4 @@
-import { WIKI } from '@shattered-wilds/d12';
+import { WIKI, wikiPath } from '@shattered-wilds/d12';
 import React from 'react';
 
 import { useModals } from '../../hooks/useModals';
@@ -18,7 +18,7 @@ export const WikiLink: React.FC<WikiLinkProps> = ({ slug, title, overrideStyle =
 	if (!entry) {
 		console.error(`WikiLink entry not found for slug: ${slug}`);
 		return (
-			<a style={style} href={`/wiki/${slug}`}>
+			<a style={style} href={wikiPath(slug)}>
 				{title}
 			</a>
 		);

@@ -32,6 +32,7 @@ import {
 	StatType,
 } from '../types/types.js';
 import { MetadataClass, WikiMetadata, WikiMetadataFrom } from './metadata.js';
+import { wikiPath } from './wiki-path.js';
 
 /** A link to another entry. */
 export interface WikiRef {
@@ -104,7 +105,7 @@ interface PageParameters {
 const buildWiki = ({ slug, group, title, content, metadata = [] }: PageParameters, data: WikiData): WikiDatum => {
 	return {
 		slug,
-		url: `/wiki/${slug}/`,
+		url: wikiPath(slug),
 		group,
 		title,
 		content,

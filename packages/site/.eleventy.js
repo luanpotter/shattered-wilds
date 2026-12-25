@@ -7,7 +7,7 @@ import { toTemplateEntry } from './src/_config/templateEntry.js';
 import { TextProcessor } from './src/_config/TextProcessor.js';
 import { wikiLinks } from './src/_config/wikiLinks.js';
 import { Comparing } from '@shattered-wilds/commons';
-import { LEXICON, WIKI } from '@shattered-wilds/d12';
+import { LEXICON, WIKI, wikiPath } from '@shattered-wilds/d12';
 
 export default function (eleventyConfig) {
 	// NOTE: kept to allow for a different prefix in the future
@@ -49,6 +49,11 @@ export default function (eleventyConfig) {
 	eleventyConfig.addGlobalData('previous', null);
 	eleventyConfig.addGlobalData('next', null);
 
+	// A page at `/rules/combat` is served from `rules/combat.html`, so that its address has no trailing slash
+	eleventyConfig.addGlobalData('permalink', () => {
+		return ({ lexicon, page }) => `${lexicon ? lexicon.url : page.filePathStem}.html`;
+	});
+
 	const processor = new TextProcessor(WIKI);
 
 	// Set default layout for all pages
@@ -83,7 +88,8 @@ export default function (eleventyConfig) {
 		strictVariables: true,
 	});
 	eleventyConfig.addDataExtension('yaml', contents => yaml.load(contents));
-	eleventyConfig.addLiquidFilter('mdb',text => processor.processMarkdown(text, { inline: false }));
+	eleventyConfig.addLiquidFilter('wiki_path', wikiPath);
+	eleventyConfig.addLiquidFilter('mdb', text => processor.processMarkdown(text, { inline: false }));
 	eleventyConfig.addLiquidFilter('mdi', text => processor.processMarkdown(text, { inline: true }));
 	eleventyConfig.addLiquidFilter('per_page', function (arr, size) {
 		if (!Array.isArray(arr) || !size || size < 1) return [];

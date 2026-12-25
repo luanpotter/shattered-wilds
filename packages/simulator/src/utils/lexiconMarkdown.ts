@@ -9,6 +9,7 @@ import {
 	WikiDatum,
 	WikiMetadata,
 	WikiMetadataComponent,
+	wikiPath,
 	WikiRef,
 } from '@shattered-wilds/d12';
 
@@ -17,7 +18,7 @@ const LEXICON_FILE = /^docs\/lexicon\/(\w+)\.md$/;
 /** Expands the shortcodes and wiki links in game text to markdown, which can include some HTML. */
 export const toLexiconMarkdown = (content: Prose): string => preProcessor.process(`${content}`);
 
-const renderLink = ({ text, slug }: WikiMetadataComponent): string => (slug ? `[${text}](/wiki/${slug})` : text);
+const renderLink = ({ text, slug }: WikiMetadataComponent): string => (slug ? `[${text}](${wikiPath(slug)})` : text);
 
 /** Separates the markdown from any HTML around it, so that it is still parsed. */
 const renderBlock = (markdown: string): string => `\n\n${markdown}\n\n`;

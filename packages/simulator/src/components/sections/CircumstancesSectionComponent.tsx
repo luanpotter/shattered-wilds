@@ -8,6 +8,7 @@ import {
 	CONSEQUENCES,
 	Resource,
 	RESOURCES,
+	wikiPath,
 } from '@shattered-wilds/d12';
 import React, { JSX, useState } from 'react';
 import { FaCoffee, FaHourglassEnd, FaMinus, FaMoon, FaPlus, FaTrash } from 'react-icons/fa';
@@ -123,7 +124,7 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 						key: item.key,
 						title: `${item.name}${item.ranked ? ` (${item.rank})` : ''}`,
 						tooltip: `${item.description}`,
-						href: `/wiki/${slugify(item.name)}`,
+						href: wikiPath(slugify(item.name)),
 						children: (
 							<div style={{ textAlign: 'justify' }}>
 								<RichText>{item.description.firstParagraph()}</RichText>

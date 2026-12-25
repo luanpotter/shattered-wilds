@@ -1,4 +1,4 @@
-import { createShortcodes, MarkdownPreProcessor } from '@shattered-wilds/d12';
+import { createShortcodes, MarkdownPreProcessor, wikiPath } from '@shattered-wilds/d12';
 import { renderClassTable } from './classTable.js';
 
 export class TextProcessor {
@@ -25,7 +25,7 @@ export class TextProcessor {
 		if (metadata.length === 0) {
 			return '';
 		}
-		const renderComponent = c => (c.slug ? `<a href="/wiki/${c.slug}/">${c.text}</a>` : c.text);
+		const renderComponent = c => (c.slug ? `<a href="${wikiPath(c.slug)}">${c.text}</a>` : c.text);
 		const tags = metadata.map(tag => {
 			const value = tag.value ? `: ${renderComponent(tag.value)}` : '';
 			return `<span class="${tag.metadataClass}">${renderComponent(tag.key)}${value}</span>`;

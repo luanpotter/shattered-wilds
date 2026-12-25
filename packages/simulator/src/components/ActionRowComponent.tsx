@@ -6,6 +6,7 @@ import {
 	ActionRowValueBox,
 	ActionRowVariableBox,
 	ARCANE_SCHOOLS,
+	wikiPath,
 } from '@shattered-wilds/d12';
 import React from 'react';
 import { FaDice } from 'react-icons/fa';
@@ -44,7 +45,7 @@ export const ActionRowComponent: React.FC<ActionRowComponentProps> = ({
 				<div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
 					<div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
 						<span style={{ fontWeight: 'bold' }}>
-							<a href={`/wiki/${actionRow.slug}`} target='_blank' rel='noreferrer'>
+							<a href={wikiPath(actionRow.slug)} target='_blank' rel='noreferrer'>
 								{actionRow.title}
 							</a>
 						</span>
@@ -52,7 +53,7 @@ export const ActionRowComponent: React.FC<ActionRowComponentProps> = ({
 							const className = Object.hasOwn(ARCANE_SCHOOLS, trait) ? 'school' : 'trait';
 							return (
 								<span key={trait} className={className}>
-									<a href={`/wiki/${slugify(trait)}`} target='_blank' rel='noreferrer'>
+									<a href={wikiPath(slugify(trait))} target='_blank' rel='noreferrer'>
 										{trait}
 									</a>
 								</span>

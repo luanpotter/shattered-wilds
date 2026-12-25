@@ -1,4 +1,5 @@
 import { slugify } from '@shattered-wilds/commons';
+import { wikiPath } from '@shattered-wilds/d12';
 
 const WIKI_LINK = /^\[\[([^|\]\n]+)(?:\|([^\]\n]+))?\]\]/;
 
@@ -15,7 +16,7 @@ export const wikiLinks = md => {
 		if (!silent) {
 			const [, page, label = page] = match;
 			const token = state.push('wiki_link', '', 0);
-			token.meta = { href: `/wiki/${slugify(page)}`, label: label.trim() };
+			token.meta = { href: wikiPath(slugify(page)), label: label.trim() };
 		}
 
 		state.pos += match[0].length;

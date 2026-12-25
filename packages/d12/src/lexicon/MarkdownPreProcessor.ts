@@ -1,5 +1,7 @@
 import { slugify } from '@shattered-wilds/commons';
 
+import { wikiPath } from './wiki-path.js';
+
 /** Matches `[[Page]]` and `[[Page | Display]]`. */
 const WIKI_LINKS = /\[\[([^|\]\n]+)(?:\|([^\]\n]+))?\]\]/g;
 
@@ -14,7 +16,7 @@ export class MarkdownPreProcessor {
 
 	wikiLinks = (value: string): string => {
 		return value.replace(WIKI_LINKS, (_, page: string, display: string = page) => {
-			return `[${display.trim()}](/wiki/${slugify(page.trim())})`;
+			return `[${display.trim()}](${wikiPath(slugify(page.trim()))})`;
 		});
 	};
 

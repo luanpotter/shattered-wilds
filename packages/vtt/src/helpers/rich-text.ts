@@ -1,4 +1,5 @@
 import { slugify } from '@shattered-wilds/commons';
+import { wikiPath } from '@shattered-wilds/d12';
 
 export const processRichText = (text: string): string => {
 	if (!text) return '';
@@ -16,7 +17,7 @@ export const processRichText = (text: string): string => {
 	// Process wiki links: [[Link Text]] or [[Link Text | Display Text]]
 	processed = processed.replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g, (_match, linkText, _, displayText) => {
 		const display = displayText ? displayText.trim() : linkText.trim();
-		return `<a href="https://d12.nexus/wiki/${slugify(linkText)}" target="_blank" rel="noopener">${display}</a>`;
+		return `<a href="https://d12.nexus${wikiPath(slugify(linkText))}" target="_blank" rel="noopener">${display}</a>`;
 	});
 
 	// Process basic markdown

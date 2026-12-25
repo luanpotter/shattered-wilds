@@ -1,4 +1,5 @@
 import { Comparing } from '@shattered-wilds/commons';
+import { wikiPath } from '@shattered-wilds/d12';
 
 export enum Route {
 	Home = 'home',
@@ -206,7 +207,7 @@ export const Navigator = {
 	},
 
 	toWiki(slug: string): void {
-		window.location.pathname = `/wiki/${slug}`;
+		window.location.pathname = wikiPath(slug);
 	},
 
 	/** Get all navigable routes (excludes 404) */

@@ -1,4 +1,6 @@
-const wikiLink = ({ text, slug }) => `<a href="/wiki/${slug}/">${text}</a>`;
+import { wikiPath } from '@shattered-wilds/d12';
+
+const wikiLink = ({ text, slug }) => `<a href="${wikiPath(slug)}">${text}</a>`;
 
 /**
  * Renders the Role x Flavor matrix of classes for a given realm (Warrior, Caster, or Mystic).
