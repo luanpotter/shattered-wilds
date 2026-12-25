@@ -1564,7 +1564,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassFlavor.Devout],
 		level: 5,
 		description: prose`
-			When [Divine Channeling](/rules/divine) with the intent of [[Blessed | blessing]] others, you can pay 1 [[Focus Points | FP]] to include a personalized inspirational speech related to the targets; while they are [[Blessed]] by you, they can choose a **Skill** of your choice (related to your speech) other than [[Fortune]] for their free [[Luck Die]].
+			When [Divine Channeling](/rules/divine) with the intent of [[Blessed | blessing]] others, you can pay 1 [[Focus Points | FP]] to include a personalized inspirational speech related to the targets. Choose one **Skill** related to your speech; while they are [[Blessed]] by you, the targets can use that **Skill** instead of [[Fortune]] for their free [[Luck Die]].
 		`,
 	}),
 	// Mixed - WIP
