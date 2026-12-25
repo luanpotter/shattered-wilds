@@ -852,8 +852,11 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		name: 'Inspire',
 		description: prose`
 			Make an [[Empathy]] Check DC \`20\` (Medium; target can resist with [[Resolve]] if they so desire): target gets a \`+3\` [[Circumstance Modifier | CM]] to an Attack or Defense action of their choice until the end of their next turn. Each **Crit Shift** grants an additional \`+3\`.
-			Apply a \`-3\` [[Circumstance Modifier | CM]] to your check if they cannot see you.
-			Apply a \`-6\` [[Circumstance Modifier | CM]] for each additional target you are trying to inspire at once.
+
+			Your check takes the following [[Circumstance Modifier | CMs]]:
+
+			* \`-3\` if they cannot see you
+			* \`-6\` for each additional target you are trying to inspire at once
 		`,
 		costs: [
 			new ResourceCost({ resource: Resource.ActionPoint, amount: 2 }),
