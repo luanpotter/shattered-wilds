@@ -65,11 +65,9 @@ const Breadcrumb: React.FC<{ entry: WikiDatum }> = ({ entry }) => {
 		return null;
 	}
 	return (
-		entry.group && (
-			<div className='breadcrumb'>
-				<WikiLink slug={groupSlug} title={`← ${group.replace(/_/g, ' ')}`} />
-			</div>
-		)
+		<div className='breadcrumb'>
+			<WikiLink slug={groupSlug} title={`← ${group.replace(/_/g, ' ')}`} />
+		</div>
 	);
 };
 

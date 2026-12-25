@@ -24,16 +24,17 @@ import {
 import { MetadataClass, WikiMetadata, WikiMetadataFrom } from './metadata.js';
 
 interface WikiGroup {
-	group: string;
-	groupSlug: string;
+	/** The parent entry; top-level entries have none. */
+	group?: string;
+	groupSlug?: string;
 	globalDataKey: string;
 }
 
 export interface WikiDatum {
 	slug: string;
 	url: string;
-	group: string;
-	groupSlug: string;
+	group: string | undefined;
+	groupSlug: string | undefined;
 	globalDataKey: string;
 	title: string;
 	content: Prose;
@@ -504,13 +505,8 @@ const upbringings = Object.values(UPBRINGING_DEFINITIONS).map(def => {
 
 // Lexicon entries from generated markdown files
 const lexicon = Object.entries(LEXICON).map(([slug, content]) => {
-	const group = {
-		group: 'Lexicon',
-		groupSlug: 'Lexicon',
-		globalDataKey: 'lexicon',
-	};
 	return buildWiki({
-		group,
+		group: { globalDataKey: 'lexicon' },
 		slug,
 		title: slug.replace(/_/g, ' '),
 		url: `/wiki/${slug}/`,
