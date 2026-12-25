@@ -442,6 +442,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 							describe={defense => withCosts(defense.name, defense.costs)}
 							onChange={defense => setSelectedDefenseName(defense.name)}
 						/>
+						<MissingCostsWarning sheet={defenderSheet} costs={selectedDefense.costs} />
 						<NumberStepper label='CM' value={manualDefenseCM} onChange={setManualDefenseCM} />
 					</div>
 					<div style={subHalfStyle}>
@@ -483,6 +484,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 							describe={action => withCosts(ACTIONS[action].name, ACTIONS[action].costs)}
 							onChange={handleChangeAction}
 						/>
+						<MissingCostsWarning sheet={attackerSheet} costs={ACTIONS[selectedAction].costs} />
 						<EditableItems
 							items={[
 								{ title: 'Weapon', value: attack.weaponModeOption.item.name },
@@ -570,6 +572,18 @@ const withCosts = (name: string, costs: ResourceCost[]): string => {
 		return name;
 	}
 	return `${name} [${costs.map(cost => cost.shortDescription).join(', ')}]`;
+};
+
+/** Only warns, so that the DM can still allow the action. */
+const MissingCostsWarning = ({ sheet, costs }: { sheet: CharacterSheet; costs: ResourceCost[] }) => {
+	const missing = costs.filter(({ resource, amount }) => sheet.getResource(resource).current < amount);
+	if (missing.length === 0) {
+		return null;
+	}
+	const available = missing.map(({ resource }) => {
+		return `${sheet.getResource(resource).current} ${RESOURCES[resource].shortCode}`;
+	});
+	return <div style={{ color: 'var(--error-color)', fontSize: '0.9em' }}>⚠️ Only has {available.join(', ')}</div>;
 };
 
 const Header = ({ text, Icon }: { text: string; Icon: React.ComponentType }) => {
