@@ -1,0 +1,1 @@
+One of the 27 most specific Stats, 3 for each [[Attribute]]. You always roll the most specific Check you can, so a **Skill** Check is used whenever one applies. Unlike other Stats, the final value of a **Skill** is not subject to the [[Level]] cap.
