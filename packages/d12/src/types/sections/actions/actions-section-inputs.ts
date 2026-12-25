@@ -19,7 +19,7 @@ import {
 	SectionInput,
 } from '../common/section-inputs.js';
 import { COVER_TYPES } from '../../../generated/covers-data.js';
-import { Ranged } from '../../core/ranged.js';
+import { HEIGHT_INCREMENTS_TOOLTIP, Ranged } from '../../core/ranged.js';
 
 export class ActionTabInputValues {
 	selectedWeaponMode: WeaponModeOption;
@@ -281,13 +281,10 @@ export class ActionsSectionInputFactory {
 	}
 
 	private heightIncrements(): SectionInput {
-		const heightIncrementsModifier = this.inputValues.heightIncrementsModifier();
 		return new NumberInput({
 			key: `action-inputs-height-increments`,
 			label: 'Height Increments',
-			tooltip: heightIncrementsModifier
-				? heightIncrementsModifier.description
-				: 'Provide the number of height increments between the attacker and the target.',
+			tooltip: HEIGHT_INCREMENTS_TOOLTIP,
 			getter: () => this.inputValues.heightIncrements,
 			setter: value => {
 				this.update(this.inputValues.copyWith({ heightIncrements: value }));

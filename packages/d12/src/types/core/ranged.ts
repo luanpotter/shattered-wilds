@@ -5,6 +5,9 @@ import { CircumstanceModifier, ModifierSource } from '../stats/stat-tree.js';
 import { Bonus, Distance } from '../stats/value.js';
 import { PassiveCoverType } from './cover.js';
 
+export const HEIGHT_INCREMENTS_TOOLTIP =
+	'How many height increments the attacker is above the target; negative if the target is higher.';
+
 export const Ranged = {
 	computeRangeIncrementModifier: ({
 		weaponModeOption,
@@ -41,7 +44,7 @@ export const Ranged = {
 		return new CircumstanceModifier({
 			source: ModifierSource.Circumstance,
 			name: `Height Increments (${heightIncrements})`,
-			value: Bonus.of(heightIncrements * -3),
+			value: Bonus.of(heightIncrements * 3),
 		});
 	},
 };

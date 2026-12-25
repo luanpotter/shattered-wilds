@@ -57,11 +57,7 @@ The [[Aim]] action can be used to reduce the number of range increments by `1` (
 
 #### High-Ground Advantage
 
-In situations where the attacker and the target are not at the same elevation, count the elevation increments between them and apply the following formula, with the advantage being to the character on the high ground.
-
-```text
-  CM = floor([height increment] / 2)
-```
+In situations where the attacker and the target are not at the same elevation, count the **Height Increments** between them. A **Height Increment** is an arbitrary, discrete vertical measuring unit on the battle map. For each one, the **Attack Check** will have a `+3` [[Circumstance Modifier | CM]] if the attacker is on the high ground, or a `-3` [[Circumstance Modifier | CM]] if the target is.
 
 </details>
 

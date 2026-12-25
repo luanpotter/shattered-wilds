@@ -8,6 +8,7 @@ import {
 	CircumstanceModifier,
 	COVER_TYPES,
 	Distance,
+	HEIGHT_INCREMENTS_TOOLTIP,
 	ModifierSource,
 	PassiveCoverType,
 	Ranged,
@@ -138,8 +139,9 @@ const RangedParametersSelectionContent: React.FC<RangedParametersSelectionConten
 			/>
 			<LabeledInput
 				label='Height Increments'
+				tooltip={HEIGHT_INCREMENTS_TOOLTIP}
 				value={String(heightIncrements)}
-				onChange={value => setHeightIncrements(parseInt(value) || 0)}
+				onBlur={value => setHeightIncrements(parseInt(value) || 0)}
 			/>
 			<div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
 				<Button variant='inline' onClick={handleCancel} title='Cancel' />
