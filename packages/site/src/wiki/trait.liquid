@@ -13,9 +13,11 @@
 
 {{ lexicon.content | mdb }}
 
-<h3>{{ lexicon.target }}s with the {{ lexicon.title }} Trait</h3>
+{% for group in wiki.byTrait[lexicon.title] %}
+<h2>{{ group[0] }} List</h2>
 <ul>
-    {% for item in wiki.byGroupByTrait[lexicon.target][lexicon.title] %}
+    {% for item in group[1] %}
         <li>{% item item.slug %}</li>
     {% endfor %}
 </ul>
+{% endfor %}

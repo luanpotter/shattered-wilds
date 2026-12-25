@@ -5,6 +5,7 @@ import markdownItAnchor from 'markdown-it-anchor';
 import markdownItAttrs from 'markdown-it-attrs';
 import { TextProcessor } from './src/_config/TextProcessor.js';
 import { wikiLinks } from './src/_config/wikiLinks.js';
+import { Comparing } from '@shattered-wilds/commons';
 import { LEXICON, WIKI } from '@shattered-wilds/d12';
 
 export default function (eleventyConfig) {
@@ -16,24 +17,14 @@ export default function (eleventyConfig) {
 
 	const wikiPages = WIKI;
 
-	const wikiByGroup = wikiPages.reduce((acc, e) => {
-		if (!e.group) {
-			return acc;
-		}
-		(acc[e.group.name] ??= []).push(e);
-		return acc;
-	}, {});
-
-	const allTraits = wikiByGroup['Trait'].map(e => e.title);
-	const wikiByGroupByTrait = {};
-	for (const [group, pages] of Object.entries(wikiByGroup)) {
-		for (const trait of allTraits) {
-			const filtered = pages.filter(e => (e.traits ?? []).includes(trait));
-			if (filtered.length > 0) {
-				(wikiByGroupByTrait[group] ??= {})[trait] = filtered;
-			}
-		}
-	}
+	const groupPages = pages => {
+		const inGroups = pages.filter(e => e.group).sort(Comparing.asc(e => e.group.name));
+		return Object.groupBy(inGroups, e => e.group.name);
+	};
+	const wikiByGroup = groupPages(wikiPages);
+	const wikiByTrait = Object.fromEntries(
+		wikiByGroup['Trait'].map(({ title }) => [title, groupPages(wikiPages.filter(e => e.traits?.includes(title)))]),
+	);
 
 	const slugs = wikiPages.map(e => e.slug);
 	const duplicateSlugs = slugs.filter((slug, idx) => slugs.indexOf(slug) !== idx);
@@ -45,7 +36,8 @@ export default function (eleventyConfig) {
 		// The entries written in `docs/lexicon`
 		lexicon: wikiPages.filter(e => e.title in LEXICON),
 		byGroup: wikiByGroup,
-		byGroupByTrait: wikiByGroupByTrait,
+		// The entries with each trait, by group
+		byTrait: wikiByTrait,
 	};
 	eleventyConfig.addGlobalData('wiki', wiki);
 
