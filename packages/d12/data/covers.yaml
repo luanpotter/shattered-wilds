@@ -5,7 +5,7 @@ covers:
     bonus: 0
   lesser:
     type: Lesser
-    examples: Creatures on the way, 1m-tall obstacle, etc.
+    examples: Creatures on the way, waist-high obstacle, etc.
     bonus: -1
   standard:
     type: Standard

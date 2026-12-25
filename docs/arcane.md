@@ -53,7 +53,7 @@ That does not mean your influence cannot expand further; however it will get har
 
 ## Basic Spell Attacks
 
-Regardless of specific narrative flavor (see **Predefined Spells** below for inspiration), a **Caster** can use a **Fundamental Arcane Spell** (2 [[Action Points | AP]], 1 [[Focus Points | FP]]), range of 1 **Range Increment**, with **Spell DC 15** to harm an enemy within 1m as a Basic Attack against a target's Body or Soul ([[Vitality Points | VP]] or [[Spirit Points | SP]] damage). The most typical **Augmentations** for a Basic Spell Attack are _Range_, _Multi-target_, and _Casting Time_.
+Regardless of specific narrative flavor (see **Predefined Spells** below for inspiration), a **Caster** can use a **Fundamental Arcane Spell** (2 [[Action Points | AP]], 1 [[Focus Points | FP]]), range of 1 **Range Increment**, with **Spell DC 15** to harm an enemy as a Basic Attack against a target's Body or Soul ([[Vitality Points | VP]] or [[Spirit Points | SP]] damage). The most typical **Augmentations** for a Basic Spell Attack are _Range_, _Multi-target_, and _Casting Time_.
 
 ## Shifts
 
