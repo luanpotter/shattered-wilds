@@ -2,7 +2,7 @@
 {
     permalink: "/{{ pagination.items[0].url }}/index.html",
     pagination: {
-        data: "schools",
+        data: "wiki.byGroup['Arcane Schools']",
         alias: "lexicon",
         size: 1,
     }
@@ -13,4 +13,4 @@
 
 {{ lexicon.content | mdb }}
 
-{% list "Predefined_Arcane_Spells" "order" "school" lexicon.slug %}
+{% list "Predefined Arcane Spells" "order" "school" lexicon.slug %}

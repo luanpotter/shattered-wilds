@@ -60,19 +60,19 @@ export const LexiconModal: React.FC<LexiconModalProps> = ({ entry, onClose }) =>
 };
 
 const Breadcrumb: React.FC<{ entry: WikiDatum }> = ({ entry }) => {
-	const { group, groupSlug } = entry;
-	if (!group || !groupSlug) {
+	const { group } = entry;
+	if (!group) {
 		return null;
 	}
 	return (
 		<div className='breadcrumb'>
-			<WikiLink slug={groupSlug} title={`← ${group.replace(/_/g, ' ')}`} />
+			<WikiLink slug={group.slug} title={`← ${group.name}`} />
 		</div>
 	);
 };
 
 const renderExtraContent = (entry: WikiDatum) => {
-	if (entry.group === 'Stat') {
+	if (entry.group?.name === 'Stat') {
 		return renderStatExtraContent(entry);
 	}
 	return null;

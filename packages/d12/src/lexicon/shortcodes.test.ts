@@ -1,3 +1,4 @@
+import { Comparing } from '@shattered-wilds/commons';
 import { describe, expect, it } from 'vitest';
 
 import { MarkdownPreProcessor } from './MarkdownPreProcessor.js';
@@ -27,10 +28,10 @@ describe('shortcodes', () => {
 
 	it('sorts and filters lists', () => {
 		const slugs = run('list', 'Cover', 'order').replace(/\([^)]*\)/g, '');
-		const expected = WIKI.filter(e => e.group === 'Cover').sort((a, b) => Number(a.order) - Number(b.order));
+		const expected = WIKI.filter(e => e.group?.name === 'Cover').sort(Comparing.asc(e => Number(e.order)));
 		expect(slugs).toBe(expected.map(e => e.slug).join('\n'));
 
-		const attacks = WIKI.filter(e => e.group === 'Action' && e.type === 'Attack');
+		const attacks = WIKI.filter(e => e.group?.name === 'Action' && e.type === 'Attack');
 		expect(run('list', 'Action', 'title', 'type', 'Attack').split('\n')).toHaveLength(attacks.length);
 	});
 

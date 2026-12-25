@@ -22,20 +22,11 @@ export default function (eleventyConfig) {
 
 	const wikiPages = WIKI;
 
-	const byGlobalKey = Object.groupBy(wikiPages, e => e.globalDataKey);
-
-	for (const [key, entries] of Object.entries(byGlobalKey)) {
-		eleventyConfig.addGlobalData(key, entries);
-	}
-
 	const wikiByGroup = wikiPages.reduce((acc, e) => {
 		if (!e.group) {
 			return acc;
 		}
-		if (!acc[e.group]) {
-			acc[e.group] = [];
-		}
-		acc[e.group].push(e);
+		(acc[e.group.name] ??= []).push(e);
 		return acc;
 	}, {});
 

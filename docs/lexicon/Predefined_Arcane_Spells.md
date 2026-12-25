@@ -8,34 +8,34 @@ Some typical Augmentations for each are combined to form the **Minimal Augmentat
 
 {% text "Conjuration" %}
 
-{% list "Predefined_Arcane_Spells" "order" "school" "Conjuration" %}
+{% list "Predefined Arcane Spells" "order" "school" "Conjuration" %}
 
 ### Evocation
 
 {% text "Evocation" %}
 
-{% list "Predefined_Arcane_Spells" "order" "school" "Evocation" %}
+{% list "Predefined Arcane Spells" "order" "school" "Evocation" %}
 
 ### Transmutation
 
 {% text "Transmutation" %}
 
-{% list "Predefined_Arcane_Spells" "order" "school" "Transmutation" %}
+{% list "Predefined Arcane Spells" "order" "school" "Transmutation" %}
 
 ### Telekinesis
 
 {% text "Telekinesis" %}
 
-{% list "Predefined_Arcane_Spells" "order" "school" "Telekinesis" %}
+{% list "Predefined Arcane Spells" "order" "school" "Telekinesis" %}
 
 ### Transfiguration
 
 {% text "Transfiguration" %}
 
-{% list "Predefined_Arcane_Spells" "order" "school" "Transfiguration" %}
+{% list "Predefined Arcane Spells" "order" "school" "Transfiguration" %}
 
 ### Command
 
 {% text "Command" %}
 
-{% list "Predefined_Arcane_Spells" "order" "school" "Command" %}
+{% list "Predefined Arcane Spells" "order" "school" "Command" %}

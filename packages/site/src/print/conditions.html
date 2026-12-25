@@ -2,7 +2,7 @@
 layout: minimal
 ---
 
-{% assign pages = conditions | per_page: 6 %} {% for page in pages %}
+{% assign pages = wiki.byGroup.Condition | per_page: 6 %} {% for page in pages %}
 <div class="print-cards">
 	{% for condition in page %}
 	<div class="mtg-card">

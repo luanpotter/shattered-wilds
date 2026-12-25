@@ -68,7 +68,7 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 		excludedTags?: string[];
 	}): string => {
 		const items = wiki
-			.filter(e => e.group === group)
+			.filter(e => e.group?.name === group)
 			.filter(filter)
 			.sort(Comparing.by(...sortKeys.map(sortKey => Comparing.asc((e: WikiDatum) => e[sortKey] as Comparable))))
 			.map(e => renderItem(e, excludedTags));

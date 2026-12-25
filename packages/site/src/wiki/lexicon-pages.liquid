@@ -14,10 +14,10 @@
 
 {{ lexicon.content | mdb }}
 
-{% if wiki.byGroup[lexicon.slug] and wiki.byGroup[lexicon.slug].length > 0 %}
+{% if wiki.byGroup[lexicon.title] and wiki.byGroup[lexicon.title].length > 0 %}
 	<h2>{{ lexicon.title }} List</h2>
 	<ul class='group-list'>
-		{% for item in wiki.byGroup[lexicon.slug] %}
+		{% for item in wiki.byGroup[lexicon.title] %}
 			<li class='group-list-item'>{% item item.slug %}</li>
 		{% endfor %}
 	</ul>

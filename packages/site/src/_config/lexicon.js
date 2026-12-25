@@ -31,7 +31,8 @@ export const parseLexicon = () => {
 				const relativePath = path.relative(lexiconDir, fullPath).replace(/\.md$/, '');
 
 				const bits = relativePath.split('/').slice(-2);
-				const [group, slug] = bits.length === 1 ? [undefined, ...bits] : bits;
+				const [parent, slug] = bits.length === 1 ? [undefined, ...bits] : bits;
+				const group = parent && { name: parent.replace(/_/g, ' '), slug: parent };
 				const title = slug.replace(/_/g, ' ');
 
 				// Parse frontmatter if present

@@ -2,7 +2,7 @@
 {
     permalink: "/{{ pagination.items[0].url }}/index.html",
     pagination: {
-        data: "realms",
+        data: "wiki.byGroup['Class Realms']",
         alias: "lexicon",
         size: 1,
     }
@@ -19,7 +19,7 @@
 
 <h2>Roles</h2>
 
-{% assign realmRoles = roles | where: "realm", lexicon.name | sort: "order" %}
+{% assign realmRoles = wiki.byGroup["Class Roles"] | where: "realm", lexicon.name | sort: "order" %}
 <ul>
 {% for role in realmRoles %}
   <li>{% item role.slug, "Realm" %}</li>
@@ -28,7 +28,7 @@
 
 <h2>Flavors</h2>
 
-{% assign realmFlavors = flavors | where: "realm", lexicon.name | sort: "order" %}
+{% assign realmFlavors = wiki.byGroup["Class Flavors"] | where: "realm", lexicon.name | sort: "order" %}
 <ul>
 {% for flavor in realmFlavors %}
   <li>{% item flavor.slug, "Realm" %}</li>
