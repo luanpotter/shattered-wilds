@@ -22,6 +22,11 @@ import {
 	WeaponModeOption,
 } from '@shattered-wilds/d12';
 
+/** Describes a distance measured on the grid, which can be 0, unlike a `Distance`. */
+export const describeHexes = (hexes: number): string => {
+	return hexes === 1 ? '1 Hex' : `${hexes} Hexes`;
+};
+
 export interface BasicAttack {
 	weaponModeOption: WeaponModeOption;
 	check: Check;

@@ -18,7 +18,7 @@ import { PropUpdater } from '../../hooks/usePropUpdates';
 import { useTurnTrackerHooks } from '../../hooks/useTurnTrackerHooks';
 import { useStore } from '../../store';
 import { Drawing, displaceDrawing, drawingContainsPoint, drawingIntersectsBox } from '../../types/drawings';
-import { getBasicAttacksFor } from '../../types/grid-actions';
+import { describeHexes, getBasicAttacksFor } from '../../types/grid-actions';
 import {
 	AreaToolState,
 	Character,
@@ -778,7 +778,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 		const distanceBox = (from: HexCoord, to: HexCoord) => {
 			const distance = hexGrid.hexDistance(from, to);
 			const toPixel = hexGrid.axialToPixel(to);
-			return <BoxedText x={toPixel.x} y={toPixel.y - 10} text={`${distance} hex${distance !== 1 ? 'es' : ''}`} />;
+			return <BoxedText x={toPixel.x} y={toPixel.y - 10} text={describeHexes(distance)} />;
 		};
 
 		return (

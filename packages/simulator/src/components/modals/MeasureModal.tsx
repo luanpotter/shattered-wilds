@@ -2,6 +2,7 @@ import { HexCoord } from '@shattered-wilds/commons';
 import React from 'react';
 import { FaRuler } from 'react-icons/fa';
 
+import { describeHexes } from '../../types/grid-actions';
 import { Character } from '../../types/ui';
 import { Button } from '../shared/Button';
 
@@ -46,7 +47,7 @@ export const MeasureModal: React.FC<MeasureModalProps> = ({ fromCharacter, toPos
 					</strong>
 				</p>
 				<p style={{ margin: '0', fontSize: '1.2em', fontWeight: 'bold' }}>
-					Distance: <span style={{ color: 'var(--success)' }}>{distance}m</span>
+					Distance: <span style={{ color: 'var(--success)' }}>{describeHexes(distance)}</span>
 				</p>
 			</div>
 
