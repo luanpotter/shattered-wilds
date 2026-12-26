@@ -1,12 +1,14 @@
 import { findFreeHex } from '@shattered-wilds/commons';
-import { MapDrawing } from '@shattered-wilds/d12';
+import { MapDrawing, MapShape } from '@shattered-wilds/d12';
 import React, { useState } from 'react';
 import { FaTrash } from 'react-icons/fa';
 
 import { useEncounters } from '../../hooks/useEncounters';
+import { useModals } from '../../hooks/useModals';
 import { useStore } from '../../store';
 import { Button } from '../shared/Button';
 import { AddCharacterDropdown } from '../shared/FilterableCharacterSelect';
+import { MapShapeInputs } from '../shared/MapShapeInputs';
 
 interface EncounterConfigModalProps {
 	encounterId: string;
@@ -16,6 +18,7 @@ interface EncounterConfigModalProps {
 export const EncounterConfigModal: React.FC<EncounterConfigModalProps> = ({ encounterId, onClose }) => {
 	const characters = useStore(state => state.characters);
 
+	const { displayConfirmationModal } = useModals();
 	const { updateEncounter, findEncounter } = useEncounters();
 	const encounter = findEncounter(encounterId);
 
@@ -48,6 +51,24 @@ export const EncounterConfigModal: React.FC<EncounterConfigModalProps> = ({ enco
 				[characterId]: pos,
 			},
 		});
+	};
+
+	const handleChangeMapShape = async (shape: MapShape) => {
+		const isEmpty = encounter.map.drawings.length === 0 && encounterCharacterIds.length === 0;
+		if (shape.layout !== encounter.map.layout && !isEmpty) {
+			const confirmed = await displayConfirmationModal({
+				title: 'Change Hex Layout',
+				message: [
+					'Drawings and characters keep their coordinates, but the hexes around them move.',
+					'Shapes will look different, and some might end up outside the map.',
+				].join(' '),
+				confirmText: 'Change',
+			});
+			if (!confirmed) {
+				return;
+			}
+		}
+		updateEncounter({ ...encounter, map: { ...encounter.map, ...shape } });
 	};
 
 	return (
@@ -110,59 +131,7 @@ export const EncounterConfigModal: React.FC<EncounterConfigModalProps> = ({ enco
 			</div>
 
 			<div style={{ marginBottom: '1rem' }}>
-				<span style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>Map Size</span>
-				<div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-					<div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-						<span>Width:</span>
-						<input
-							type='number'
-							min={1}
-							max={50}
-							value={encounter.map?.size.width ?? 10}
-							onChange={e => {
-								const width = Math.max(1, Math.min(50, parseInt(e.target.value) || 1));
-								const currentMap = encounter.map ?? { size: { width: 10, height: 10 }, drawings: [] };
-								updateEncounter({
-									...encounter,
-									map: { ...currentMap, size: { ...currentMap.size, width } },
-								});
-							}}
-							style={{
-								width: '60px',
-								padding: '0.25rem 0.5rem',
-								border: '1px solid var(--text)',
-								borderRadius: '4px',
-								backgroundColor: 'var(--background)',
-								color: 'var(--text)',
-							}}
-						/>
-					</div>
-					<div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-						<span>Height:</span>
-						<input
-							type='number'
-							min={1}
-							max={50}
-							value={encounter.map?.size.height ?? 10}
-							onChange={e => {
-								const height = Math.max(1, Math.min(50, parseInt(e.target.value) || 1));
-								const currentMap = encounter.map ?? { size: { width: 10, height: 10 }, drawings: [] };
-								updateEncounter({
-									...encounter,
-									map: { ...currentMap, size: { ...currentMap.size, height } },
-								});
-							}}
-							style={{
-								width: '60px',
-								padding: '0.25rem 0.5rem',
-								border: '1px solid var(--text)',
-								borderRadius: '4px',
-								backgroundColor: 'var(--background)',
-								color: 'var(--text)',
-							}}
-						/>
-					</div>
-				</div>
+				<MapShapeInputs shape={encounter.map} onChange={handleChangeMapShape} />
 			</div>
 
 			{/* Map Drawings Section */}

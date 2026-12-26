@@ -1,3 +1,4 @@
+import { MapShape } from '@shattered-wilds/d12';
 import React, { useState } from 'react';
 import { FaDownload, FaEye, FaPlus, FaTrash, FaUpload } from 'react-icons/fa';
 import { FaCirclePlay } from 'react-icons/fa6';
@@ -11,8 +12,11 @@ import { Predefined } from '../../utils/predefined';
 import { Navigator, Route } from '../../utils/routes';
 import { Button } from '../shared/Button';
 import { FilterableCharacterSelect } from '../shared/FilterableCharacterSelect';
+import { MapShapeInputs } from '../shared/MapShapeInputs';
 
 import { EncounterView } from './EncounterView';
+
+const DEFAULT_MAP_SHAPE: MapShape = { layout: 'odd-r', size: { width: 10, height: 10 } };
 
 interface EncountersPageProps {
 	encounterId: string | undefined;
@@ -28,8 +32,7 @@ export const EncountersPage: React.FC<EncountersPageProps> = ({ encounterId }) =
 	const [showCreateForm, setShowCreateForm] = useState(false);
 	const [newEncounterName, setNewEncounterName] = useState('');
 	const [selectedCharacterIds, setSelectedCharacterIds] = useState<string[]>([]);
-	const [mapWidth, setMapWidth] = useState(10);
-	const [mapHeight, setMapHeight] = useState(10);
+	const [mapShape, setMapShape] = useState<MapShape>(DEFAULT_MAP_SHAPE);
 	const [error, setError] = useState<string | null>(null);
 
 	const handleViewEncounter = (encounter: Encounter) => {
@@ -52,6 +55,14 @@ export const EncountersPage: React.FC<EncountersPageProps> = ({ encounterId }) =
 		}
 	};
 
+	const closeCreateForm = () => {
+		setShowCreateForm(false);
+		setNewEncounterName('');
+		setSelectedCharacterIds([]);
+		setMapShape(DEFAULT_MAP_SHAPE);
+		setError(null);
+	};
+
 	const handleCreateEncounter = () => {
 		const name = newEncounterName.trim();
 		if (!name) {
@@ -62,16 +73,11 @@ export const EncountersPage: React.FC<EncountersPageProps> = ({ encounterId }) =
 		const encounter = createNewEncounter({
 			name,
 			characterIds: selectedCharacterIds,
-			mapSize: { width: mapWidth, height: mapHeight },
+			map: { ...mapShape, drawings: [] },
 		});
 
 		addEncounter(encounter);
-		setNewEncounterName('');
-		setSelectedCharacterIds([]);
-		setMapWidth(10);
-		setMapHeight(10);
-		setError(null);
-		setShowCreateForm(false);
+		closeCreateForm();
 		handleViewEncounter(encounter);
 	};
 
@@ -182,45 +188,11 @@ export const EncountersPage: React.FC<EncountersPageProps> = ({ encounterId }) =
 								placeholder='Search characters to add...'
 							/>
 						</div>
-						<div
-							style={{ marginBottom: '1rem', alignItems: 'center', display: 'flex', flexDirection: 'row', gap: '8px' }}
-						>
-							<strong>Map Size</strong>
-							<div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-								<span>Width:</span>
-								<input
-									type='number'
-									min={1}
-									max={50}
-									value={mapWidth}
-									onChange={e => setMapWidth(Math.max(1, Math.min(50, parseInt(e.target.value) || 1)))}
-									style={{ width: '60px', padding: '0.25rem 0.5rem' }}
-								/>
-							</div>
-							<div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-								<span>Height:</span>
-								<input
-									type='number'
-									min={1}
-									max={50}
-									value={mapHeight}
-									onChange={e => setMapHeight(Math.max(1, Math.min(50, parseInt(e.target.value) || 1)))}
-									style={{ width: '60px', padding: '0.25rem 0.5rem' }}
-								/>
-							</div>
+						<div style={{ marginBottom: '1rem' }}>
+							<MapShapeInputs shape={mapShape} onChange={setMapShape} />
 						</div>
 						<div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end' }}>
-							<Button
-								onClick={() => {
-									setShowCreateForm(false);
-									setNewEncounterName('');
-									setSelectedCharacterIds([]);
-									setMapWidth(10);
-									setMapHeight(10);
-									setError(null);
-								}}
-								title='Cancel'
-							/>
+							<Button onClick={closeCreateForm} title='Cancel' />
 							<Button onClick={handleCreateEncounter} title='Create' />
 						</div>
 					</div>

@@ -1,26 +1,25 @@
-import { Dimensions, HexCoord, Line, Point } from '@shattered-wilds/commons';
+import { HexCoord, Line, Point } from '@shattered-wilds/commons';
+import { MapGrid } from '@shattered-wilds/d12';
 import React from 'react';
 
-import { hexGrid } from './HexGrid';
-
 export interface HexAreaProps {
+	hexGrid: MapGrid;
 	hexes: HexCoord[];
 	offset?: HexCoord;
-	mapSize: Dimensions;
 	color: string;
 	isSelected?: boolean;
 	isDragging?: boolean;
 }
 
 const HexArea: React.FC<HexAreaProps> = ({
+	hexGrid,
 	hexes,
 	offset = { q: 0, r: 0 },
-	mapSize,
 	color,
 	isSelected = false,
 	isDragging = false,
 }) => {
-	const inBoundHexes = hexes.filter(hex => hexGrid.isHexInBounds(hex, mapSize));
+	const inBoundHexes = hexes.filter(hex => hexGrid.containsHex(hex));
 	const boundary = hexGrid.computeBoundaries(inBoundHexes, offset);
 	return (
 		<g style={{ pointerEvents: 'none' }}>

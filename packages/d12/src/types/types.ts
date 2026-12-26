@@ -17,6 +17,7 @@ export * from './core/size.js';
 export * from './core/traits.js';
 export * from './engine/check-factory.js';
 export * from './map/game-map.js';
+export * from './map/map-grid.js';
 export * from './sections/actions/actions-section.js';
 export * from './sections/arcane/arcane-section.js';
 export * from './sections/circumstances/circumstances-section.js';

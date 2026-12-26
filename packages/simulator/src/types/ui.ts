@@ -9,13 +9,9 @@ import {
 	Action,
 	Distance,
 	GameMap,
-	MapLayout,
 } from '@shattered-wilds/d12';
 
 import { OmniBoxContext } from '../components/omni/OmniBoxContext';
-
-/** The only map layout the simulator can display for now. */
-export const SUPPORTED_MAP_LAYOUT: MapLayout = 'odd-r';
 
 export type MapMode = 'map' | 'encounter';
 export type MapTool = 'select' | 'line' | 'area' | 'stamp';
@@ -199,12 +195,12 @@ export const createNewEncounter = ({
 	name,
 	characterIds,
 	existingCharacterPositions,
-	mapSize = { width: 10, height: 10 },
+	map,
 }: {
 	name: string;
 	characterIds: string[];
 	existingCharacterPositions?: Record<string, HexCoord>;
-	mapSize?: { width: number; height: number };
+	map: GameMap;
 }): Encounter => {
 	const characterPositions: Record<string, HexCoord> = {};
 	const usedPositions: HexCoord[] = [];
@@ -225,11 +221,7 @@ export const createNewEncounter = ({
 		id: window.crypto.randomUUID(),
 		name,
 		characterPositions,
-		map: {
-			layout: SUPPORTED_MAP_LAYOUT,
-			size: mapSize,
-			drawings: [],
-		},
+		map,
 		turnTracker: null,
 	};
 };

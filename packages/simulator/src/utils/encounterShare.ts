@@ -2,15 +2,10 @@
 
 import { NamedMap } from '@shattered-wilds/d12';
 
-import { Encounter, SUPPORTED_MAP_LAYOUT, createNewEncounter } from '../types/ui';
+import { Encounter, createNewEncounter } from '../types/ui';
 
-/** Throws an error meant for the user if the map is not supported. */
 export function createEncounterFromMap({ name, map }: NamedMap): Encounter {
-	if (map.layout !== SUPPORTED_MAP_LAYOUT) {
-		throw new Error(`The simulator only supports ${SUPPORTED_MAP_LAYOUT} maps for now, and this one is ${map.layout}`);
-	}
-	const encounter = createNewEncounter({ name, characterIds: [], mapSize: map.size });
-	return { ...encounter, map };
+	return createNewEncounter({ name, characterIds: [], map });
 }
 
 export function copyEncounterToClipboard(encounter: Encounter): void {

@@ -15,7 +15,7 @@
  *   const hex = grid.pixelToAxial({ x: 150, y: 200 });
  */
 
-import { Dimensions, Line, Point } from './geom.js';
+import { Line, Point } from './geom.js';
 
 /** Axial hex coordinates */
 export interface HexCoord {
@@ -744,20 +744,5 @@ export class HexGrid {
 			}
 		}
 		return boundaryEdges;
-	}
-
-	/**
-	 * Check if a hex position is within the grid bounds.
-	 */
-	isHexInBounds({ q, r }: HexCoord, { width, height }: Dimensions): boolean {
-		if (r < -height || r > height) {
-			return false;
-		}
-
-		const qOffset = Math.floor(r / 2);
-		const minQ = -width - qOffset;
-		const maxQ = width - qOffset;
-
-		return q >= minQ && q <= maxQ;
 	}
 }

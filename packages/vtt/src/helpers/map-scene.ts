@@ -1,62 +1,31 @@
-import { HexCoord, HexGrid, HexOrientation, Point } from '@shattered-wilds/commons';
-import { GameMap, MapDrawing, MapLayout, NamedMap } from '@shattered-wilds/d12';
+import { HexCoord, HexOrientation, Point } from '@shattered-wilds/commons';
+import { GameMap, MAP_LAYOUTS, MapDrawing, MapGrid, NamedMap } from '@shattered-wilds/d12';
 import { Foundry } from '../foundry-shim.js';
 
 /** The distance between opposite sides of a hex, in pixels. */
 const HEX_SIZE = 100;
-/** The distance between opposite vertices of a hex, in pixels. */
-const HEX_LENGTH = (HEX_SIZE * 2) / Math.sqrt(3);
-
 const LINE_WIDTH = 4;
 /** Drawings have the same format as the ones made with Hexagons, so that its tools can edit them. */
 const HEXAGONS_FLAGS = { hexagons: { isHexagonsDrawing: true } };
-
-/** Whether hexes are arranged in rows or columns, and if the central one is among those shifted by half a hex. */
-const LAYOUTS: Record<MapLayout, { isRows: boolean; isCenterShifted: boolean }> = {
-	'odd-r': { isRows: true, isCenterShifted: false },
-	'even-r': { isRows: true, isCenterShifted: true },
-	'odd-q': { isRows: false, isCenterShifted: false },
-	'even-q': { isRows: false, isCenterShifted: true },
-};
 
 /** Converts a map to a Foundry scene that fits it exactly. */
 export class MapScene {
 	private readonly name: string;
 	private readonly map: GameMap;
-	private readonly isRows: boolean;
-	private readonly isCenterShifted: boolean;
-	private readonly grid: HexGrid;
-	/** The center of the central hex of the map. */
-	private readonly origin: Point;
+	private readonly grid: MapGrid;
 
 	constructor({ name, map }: NamedMap) {
-		const { isRows, isCenterShifted } = LAYOUTS[map.layout];
 		this.name = name;
 		this.map = map;
-		this.isRows = isRows;
-		this.isCenterShifted = isCenterShifted;
-		this.grid = new HexGrid({
-			size: HEX_SIZE,
-			orientation: isRows ? HexOrientation.PointyTop : HexOrientation.FlatTop,
-		});
-
-		const { along, across } = this.getExtents();
-		this.origin = this.toPoint({
-			along: (along + (isCenterShifted ? 1 : 0.5)) * HEX_SIZE,
-			across: (across * 0.75 + 0.5) * HEX_LENGTH,
-		});
+		this.grid = new MapGrid(map, HEX_SIZE);
 	}
 
 	toSceneData() {
-		const { along, across } = this.getExtents();
-		const size = this.toPoint({
-			along: (2 * along + 1.5) * HEX_SIZE,
-			across: (2 * across * 0.75 + 1) * HEX_LENGTH,
-		});
+		const { minX, maxX, minY, maxY } = this.grid.getBounds();
 		return {
 			name: this.name,
-			width: Math.round(size.x),
-			height: Math.round(size.y),
+			width: Math.round(maxX - minX),
+			height: Math.round(maxY - minY),
 			padding: 0,
 			grid: { type: this.getGridType(), size: HEX_SIZE },
 			drawings: this.map.drawings
@@ -67,9 +36,11 @@ export class MapScene {
 
 	/** Foundry places tokens by the top left corner of the box around their hex. */
 	getTokenPosition(hex: HexCoord): Point {
-		const center = this.toScene(this.grid.axialToPixel(hex));
-		const box = this.toPoint({ along: HEX_SIZE, across: HEX_LENGTH });
-		return { x: Math.round(center.x - box.x / 2), y: Math.round(center.y - box.y / 2) };
+		const vertices = this.grid.getHexVertices(hex).map(vertex => this.toScene(vertex));
+		return {
+			x: Math.round(Math.min(...vertices.map(({ x }) => x))),
+			y: Math.round(Math.min(...vertices.map(({ y }) => y))),
+		};
 	}
 
 	/**
@@ -78,9 +49,12 @@ export class MapScene {
 	 */
 	private getGridType(): number {
 		const { HEXODDR, HEXEVENR, HEXODDQ, HEXEVENQ } = Foundry.CONST.GRID_TYPES;
-		const isCenterEven = this.getExtents().across % 2 === 0;
-		const isEven = isCenterEven !== this.isCenterShifted;
-		if (this.isRows) {
+		const { layout, size } = this.map;
+		const { orientation, isCenterShifted } = MAP_LAYOUTS[layout];
+		const isRows = orientation === HexOrientation.PointyTop;
+		const isCenterEven = (isRows ? size.height : size.width) % 2 === 0;
+		const isEven = isCenterEven !== isCenterShifted;
+		if (isRows) {
 			return isEven ? HEXEVENR : HEXODDR;
 		}
 		return isEven ? HEXEVENQ : HEXODDQ;
@@ -135,17 +109,9 @@ export class MapScene {
 		};
 	}
 
-	/** How many hexes there are to each side of the center: along each row (or column), and across them. */
-	private getExtents(): { along: number; across: number } {
-		const { width, height } = this.map.size;
-		return this.isRows ? { along: width, across: height } : { along: height, across: width };
-	}
-
-	private toPoint({ along, across }: { along: number; across: number }): Point {
-		return this.isRows ? { x: along, y: across } : { x: across, y: along };
-	}
-
+	/** The map has its center at the origin, but the scene has its top left corner there. */
 	private toScene({ x, y }: Point): Point {
-		return { x: this.origin.x + x, y: this.origin.y + y };
+		const { minX, minY } = this.grid.getBounds();
+		return { x: x - minX, y: y - minY };
 	}
 }

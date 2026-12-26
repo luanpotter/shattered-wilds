@@ -1,5 +1,5 @@
 import { Box, HexGrid, Point } from '@shattered-wilds/commons';
-import { GameMap, MapDrawing } from '@shattered-wilds/d12';
+import { MapDrawing, MapGrid } from '@shattered-wilds/d12';
 import React from 'react';
 
 import { findEmoji } from '../../utils/emoji';
@@ -21,20 +21,19 @@ const computeHexCenterLatticeOffset = ({ hexGrid, dragBox }: { hexGrid: HexGrid;
 };
 
 export const DrawingComponent: React.FC<{
-	hexGrid: HexGrid;
+	hexGrid: MapGrid;
 	drawing: MapDrawing;
 	dragBox: Box | null;
 	isSelected: boolean;
-	map: GameMap;
-}> = ({ hexGrid, drawing, dragBox, isSelected, map }): React.ReactNode => {
+}> = ({ hexGrid, drawing, dragBox, isSelected }): React.ReactNode => {
 	if (drawing.type === 'area') {
 		// Calculate hex offset for dragging - snap to hex center lattice
 		const offset = computeHexCenterLatticeOffset({ hexGrid, dragBox });
 
 		return (
 			<HexAreaComponent
+				hexGrid={hexGrid}
 				hexes={drawing.hexes}
-				mapSize={map.size}
 				offset={offset}
 				color={drawing.color}
 				isSelected={isSelected}

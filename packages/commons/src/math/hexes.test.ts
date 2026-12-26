@@ -328,19 +328,3 @@ describe('findFreeHex', () => {
 		expect(new Set(usedHexes.map(({ q, r }) => `${q},${r}`)).size).toBe(19);
 	});
 });
-
-describe('isHexInBounds', () => {
-	it('should return true for origin in any positive bounds', () => {
-		expect(pointyGrid.isHexInBounds({ q: 0, r: 0 }, { width: 5, height: 5 })).toBe(true);
-	});
-
-	it('should return false for hex outside bounds', () => {
-		expect(pointyGrid.isHexInBounds({ q: 0, r: 10 }, { width: 5, height: 5 })).toBe(false);
-		expect(pointyGrid.isHexInBounds({ q: 10, r: 0 }, { width: 5, height: 5 })).toBe(false);
-	});
-
-	it('should account for row offset in q bounds', () => {
-		expect(pointyGrid.isHexInBounds({ q: -5, r: 0 }, { width: 5, height: 5 })).toBe(true);
-		expect(pointyGrid.isHexInBounds({ q: -6, r: 0 }, { width: 5, height: 5 })).toBe(false);
-	});
-});

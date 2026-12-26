@@ -11,8 +11,9 @@ import {
 	Formula,
 	GameMap,
 	MapDrawing,
+	MapGrid,
 } from '@shattered-wilds/d12';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useErrors } from '../../hooks/useErrors';
 import { useModals } from '../../hooks/useModals';
@@ -44,7 +45,6 @@ import { BoxedText } from './BoxedText';
 import { DrawingComponent } from './DrawingComponent';
 import { ATTACK_ACTIONS, GridActionSelectionData, GridActionTool, gridActionRegistry } from './GridActions';
 import { HexAreaComponent } from './HexAreaComponent';
-import { hexGrid } from './HexGrid';
 import { StaticHexGrid } from './StaticHexGrid';
 
 const LEFT_CLICK_BUTTON = 0;
@@ -84,30 +84,12 @@ interface ActionState {
 	hoveredPosition?: HexCoord;
 }
 
-// Calculate the SVG viewBox dimensions based on map size
-// Hex dimensions: horizontal spacing = 10, vertical spacing = 8.66
-// Hex radius (pointy-top) = 5
-const calculateViewBox = (width: number, height: number): string => {
-	// The grid spans from r = -height to r = +height
-	// Vertical: y goes from -height * 8.66 to +height * 8.66
-	const verticalExtent = height * 8.66;
+/** The distance between opposite sides of a hex, in SVG units. */
+const HEX_SIZE = 10;
 
-	// For horizontal, we need to account for the hex arrangement
-	// Each row has 2*width + 1 hexes, spanning roughly (2*width + 1) * 10 in x
-	// But the actual x position depends on q and r: x = q * 10 + r * 5
-	// At r = 0, q ranges from -width to +width, so x ranges from -width*10 to +width*10
-	// At r = -height, q is offset by floor(-height/2), adding r*5 = -height*5
-	// At r = +height, q is offset by floor(height/2), adding r*5 = +height*5
-	const horizontalExtent = width * 10 + height * 5;
-
-	// Add padding for hex radius (5) on all sides
-	const padding = 6;
-	const minX = -horizontalExtent - padding;
-	const minY = -verticalExtent - padding;
-	const svgWidth = 2 * horizontalExtent + 2 * padding;
-	const svgHeight = 2 * verticalExtent + 2 * padding;
-
-	return `${minX} ${minY} ${svgWidth} ${svgHeight}`;
+/** The part of the SVG that must be visible, so that the whole map is. */
+const calculateViewBox = ({ minX, maxX, minY, maxY }: Box): string => {
+	return `${minX} ${minY} ${maxX - minX} ${maxY - minY}`;
 };
 
 /** Hexes of the map have their coordinates in a `data-hex` attribute, as `q,r`. */
@@ -148,6 +130,8 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 	currentTurnCharacterId,
 }) => {
 	const isMapMode = mapMode === 'map';
+	const { layout, size } = map;
+	const hexGrid = useMemo(() => new MapGrid({ layout, size }, HEX_SIZE), [layout, size]);
 
 	const characters = useStore(state => state.characters);
 	const encounterCharacters: Character[] = Object.keys(encounter.characterPositions)
@@ -257,7 +241,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 			}
 			return hexGrid.pixelToAxial(svgCoords);
 		},
-		[eventToSvgCoordinates],
+		[eventToSvgCoordinates, hexGrid],
 	);
 
 	const findDrawingAtPoint = useCallback(
@@ -265,7 +249,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 			const index = map.drawings.findLastIndex(drawing => drawingContainsPoint({ hexGrid, drawing, point }));
 			return index === -1 ? null : index;
 		},
-		[map.drawings],
+		[map.drawings, hexGrid],
 	);
 
 	const findDrawingsInBox = useCallback(
@@ -278,7 +262,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 			});
 			return result;
 		},
-		[map.drawings],
+		[map.drawings, hexGrid],
 	);
 
 	useEffect(() => {
@@ -751,7 +735,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 
 	const highlight = (overlayType: OverlayType, hexes: HexCoord[]) => {
 		const overlayColor = OVERLAY_TYPES[overlayType].color;
-		return <HexAreaComponent hexes={hexes} color={overlayColor} mapSize={map.size} isSelected={true} />;
+		return <HexAreaComponent hexGrid={hexGrid} hexes={hexes} color={overlayColor} isSelected={true} />;
 	};
 
 	const renderActionStateOverlay = (actionState: ActionState): React.ReactNode => {
@@ -872,7 +856,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 				ref={svgRef}
 				width='100%'
 				height='100%'
-				viewBox={calculateViewBox(map.size.width, map.size.height)}
+				viewBox={calculateViewBox(hexGrid.getBounds())}
 				style={{
 					transform: `scale(${gridState.scale}) translate(${gridState.offset.x}px, ${gridState.offset.y}px)`,
 				}}
@@ -887,7 +871,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 				}}
 			>
 				{/* Base Grid Layer - Static, memoized */}
-				<StaticHexGrid width={map.size.width} height={map.size.height} />
+				<StaticHexGrid hexGrid={hexGrid} />
 
 				{/* Movement Range Highlight Layer (hover) */}
 				{!isMapMode &&
@@ -918,7 +902,6 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 								drawing={drawing}
 								isSelected={isSelected}
 								dragBox={dragBox}
-								map={map}
 							/>
 						);
 					})}
@@ -1012,7 +995,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 
 				{/* Area Tool Preview Layer */}
 				{areaToolState && (
-					<HexAreaComponent hexes={areaToolState.previewHexes} mapSize={map.size} color='var(--accent)' />
+					<HexAreaComponent hexGrid={hexGrid} hexes={areaToolState.previewHexes} color='var(--accent)' />
 				)}
 
 				{/* Stamp Tool Preview Layer */}
