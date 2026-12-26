@@ -106,7 +106,6 @@ const boxMapping = ({
 					tooltip: buildTooltip(tooltip),
 					value: data.value.description,
 					inputValue,
-					bonusDescription: data.value.description,
 				};
 			} else if (data instanceof ActionRowCheckBox) {
 				const { check, targetDC, errors } = data;
