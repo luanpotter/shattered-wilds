@@ -1,26 +1,8 @@
 import { Box, HexGrid, Line, Point, distanceToSegment } from '@shattered-wilds/commons';
-import { z } from 'zod';
+import { MapDrawing } from '@shattered-wilds/d12';
 
-import { findEmoji } from '../utils/emoji';
-
-/** Well beyond the largest map, as drawings can be dragged out of it, but close enough to still draw lines quickly. */
-const MAX_COORDINATE = 5000;
-/** Either a hex color or a CSS variable, e.g. `#ffb300` or `var(--accent)`. */
-const COLOR = /^(#[0-9a-f]{6}|var\(--[a-z-]+\))$/i;
-
-const CoordinateSchema = z.number().min(-MAX_COORDINATE).max(MAX_COORDINATE);
-const PointSchema = z.object({ x: CoordinateSchema, y: CoordinateSchema });
-const HexSchema = z.object({ q: CoordinateSchema.int(), r: CoordinateSchema.int() });
-const ColorSchema = z.string().regex(COLOR, 'Invalid color');
-const EmojiSchema = z.string().refine(icon => findEmoji(icon) !== undefined, 'Unknown emoji');
-
-export const DrawingSchema = z.discriminatedUnion('type', [
-	z.object({ type: z.literal('line'), start: PointSchema, end: PointSchema, color: ColorSchema }),
-	z.object({ type: z.literal('area'), hexes: z.array(HexSchema), color: ColorSchema }),
-	z.object({ type: z.literal('stamp'), hex: HexSchema, icon: EmojiSchema }),
-]);
-
-export type Drawing = z.infer<typeof DrawingSchema>;
+/** The color of new drawings, same as `--accent`. */
+export const DEFAULT_DRAWING_COLOR = '#ffb300';
 
 export const drawingContainsPoint = ({
 	hexGrid,
@@ -28,7 +10,7 @@ export const drawingContainsPoint = ({
 	point,
 }: {
 	hexGrid: HexGrid;
-	drawing: Drawing;
+	drawing: MapDrawing;
 	point: Point;
 }): boolean => {
 	const clickedHex = hexGrid.pixelToAxial(point);
@@ -41,7 +23,10 @@ export const drawingContainsPoint = ({
 		}
 	} else if (drawing.type === 'line') {
 		const threshold = 1.0; // in pixels; "thickness" of the line clickable area
-		const pathVertices = hexGrid.findVertexPath(drawing.start, drawing.end);
+		const pathVertices = hexGrid.findVertexPath(
+			hexGrid.vertexToPixel(drawing.start),
+			hexGrid.vertexToPixel(drawing.end),
+		);
 		for (let j = 0; j < pathVertices.length - 1; j++) {
 			const line = { start: pathVertices[j], end: pathVertices[j + 1] };
 			const dist = distanceToSegment(point, line);
@@ -65,7 +50,7 @@ export const drawingIntersectsBox = ({
 	box,
 }: {
 	hexGrid: HexGrid;
-	drawing: Drawing;
+	drawing: MapDrawing;
 	box: Box;
 }): boolean => {
 	if (drawing.type === 'area') {
@@ -77,7 +62,10 @@ export const drawingIntersectsBox = ({
 			}
 		}
 	} else if (drawing.type === 'line') {
-		const pathVertices = hexGrid.findVertexPath(drawing.start, drawing.end);
+		const pathVertices = hexGrid.findVertexPath(
+			hexGrid.vertexToPixel(drawing.start),
+			hexGrid.vertexToPixel(drawing.end),
+		);
 		// Check if any vertex is inside or any segment intersects
 		for (let i = 0; i < pathVertices.length; i++) {
 			if (box.contains(pathVertices[i])) {
@@ -105,9 +93,9 @@ export const displaceDrawing = ({
 	delta,
 }: {
 	hexGrid: HexGrid;
-	drawing: Drawing;
+	drawing: MapDrawing;
 	delta: Line;
-}): Drawing => {
+}): MapDrawing => {
 	if (drawing.type === 'line') {
 		// Snap to vertex lattice for lines
 		const startVertex = hexGrid.findNearestVertex(delta.start);
@@ -117,15 +105,13 @@ export const displaceDrawing = ({
 		if (dx === 0 && dy === 0) {
 			return drawing;
 		}
-		// Apply offset and snap to nearest valid vertices
-		const rawStart = { x: drawing.start.x + dx, y: drawing.start.y + dy };
-		const rawEnd = { x: drawing.end.x + dx, y: drawing.end.y + dy };
-		const newStart = hexGrid.findNearestVertex(rawStart) ?? drawing.start;
-		const newEnd = hexGrid.findNearestVertex(rawEnd) ?? drawing.end;
+		// Apply offset and snap to nearest vertices
+		const start = hexGrid.vertexToPixel(drawing.start);
+		const end = hexGrid.vertexToPixel(drawing.end);
 		return {
 			...drawing,
-			start: newStart,
-			end: newEnd,
+			start: hexGrid.pixelToVertex({ x: start.x + dx, y: start.y + dy }),
+			end: hexGrid.pixelToVertex({ x: end.x + dx, y: end.y + dy }),
 		};
 	} else if (drawing.type === 'area') {
 		// Snap to hex center lattice for areas

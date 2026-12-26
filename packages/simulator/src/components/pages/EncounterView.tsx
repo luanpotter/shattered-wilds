@@ -1,4 +1,5 @@
 import { HexCoord } from '@shattered-wilds/commons';
+import { GameMap } from '@shattered-wilds/d12';
 import React, { useState } from 'react';
 import {
 	FaArrowLeft,
@@ -19,7 +20,8 @@ import { FaX } from 'react-icons/fa6';
 import { useEncounters } from '../../hooks/useEncounters';
 import { useModals } from '../../hooks/useModals';
 import { useStore } from '../../store';
-import { GameMap, MapMode, MapTool } from '../../types/ui';
+import { DEFAULT_DRAWING_COLOR } from '../../types/drawings';
+import { MapMode, MapTool } from '../../types/ui';
 import { HexGridComponent } from '../hex/HexGridComponent';
 import { Button } from '../shared/Button';
 
@@ -31,7 +33,7 @@ interface EncounterViewProps {
 export const EncounterView: React.FC<EncounterViewProps> = ({ encounterId, onBack }) => {
 	const [mapMode, setMapMode] = useState<MapMode>('encounter');
 	const [selectedTool, setSelectedTool] = useState<MapTool>('select');
-	const [selectedColor, setSelectedColor] = useState<string>('var(--accent)');
+	const [selectedColor, setSelectedColor] = useState<string>(DEFAULT_DRAWING_COLOR);
 	const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set());
 
 	const updateGridState = useStore(state => state.updateGridState);
@@ -195,7 +197,7 @@ export const EncounterView: React.FC<EncounterViewProps> = ({ encounterId, onBac
 					encounter={encounter}
 					getCharacterPosition={getCharacterPosition}
 					updateCharacterPosition={updateCharacterPosition}
-					map={encounter.map ?? { size: { width: 10, height: 10 }, drawings: [] }}
+					map={encounter.map}
 					updateMap={updateMap}
 					mapMode={mapMode}
 					selectedTool={selectedTool}

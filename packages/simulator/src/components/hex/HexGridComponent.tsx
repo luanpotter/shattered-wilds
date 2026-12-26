@@ -9,6 +9,8 @@ import {
 	DerivedStatType,
 	Distance,
 	Formula,
+	GameMap,
+	MapDrawing,
 } from '@shattered-wilds/d12';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -17,14 +19,18 @@ import { useModals } from '../../hooks/useModals';
 import { PropUpdater } from '../../hooks/usePropUpdates';
 import { useTurnTrackerHooks } from '../../hooks/useTurnTrackerHooks';
 import { useStore } from '../../store';
-import { Drawing, displaceDrawing, drawingContainsPoint, drawingIntersectsBox } from '../../types/drawings';
+import {
+	DEFAULT_DRAWING_COLOR,
+	displaceDrawing,
+	drawingContainsPoint,
+	drawingIntersectsBox,
+} from '../../types/drawings';
 import { describeHexes, getBasicAttacksFor } from '../../types/grid-actions';
 import {
 	AreaToolState,
 	Character,
 	DragState,
 	Encounter,
-	GameMap,
 	LineToolState,
 	MapMode,
 	MapTool,
@@ -127,7 +133,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 	updateMap,
 	mapMode = 'encounter',
 	selectedTool = 'select',
-	selectedColor = 'var(--accent)',
+	selectedColor = DEFAULT_DRAWING_COLOR,
 	onSelectionChange,
 	currentTurnCharacterId,
 }) => {
@@ -185,7 +191,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 	const isStampTool = isMapMode && selectedTool === 'stamp';
 
 	const addDrawing = useCallback(
-		(drawing: Drawing) => updateMap({ ...map, drawings: [...map.drawings, drawing] }),
+		(drawing: MapDrawing) => updateMap({ ...map, drawings: [...map.drawings, drawing] }),
 		[updateMap, map],
 	);
 
@@ -589,8 +595,8 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 			) {
 				addDrawing({
 					type: 'line',
-					start: lineToolState.startVertex,
-					end: lineToolState.currentEndVertex,
+					start: hexGrid.pixelToVertex(lineToolState.startVertex),
+					end: hexGrid.pixelToVertex(lineToolState.currentEndVertex),
 					color: selectedColor,
 				});
 			}

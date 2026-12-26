@@ -1,5 +1,6 @@
 import { Feat, FeatDefinition, FeatInfo, FeatSlot, FeatSource, FeatStatModifier, FeatType } from '../core/feats.js';
 import { Size } from '../core/size.js';
+import { ShareString } from '../share-string.js';
 import { Resource, RESOURCES, ResourceValue } from '../stats/resources.js';
 import { InherentModifier, ModifierSource, StatNode, StatTree } from '../stats/stat-tree.js';
 import { StatType } from '../stats/stat-type.js';
@@ -214,21 +215,9 @@ export class CharacterSheet {
 		});
 	}
 
-	private static encode(value: string): string {
-		const bytes = new TextEncoder().encode(value);
-		const bin = Array.from(bytes, byte => String.fromCodePoint(byte)).join('');
-		return btoa(bin);
-	}
-
-	private static decode(value: string): string {
-		const bin = atob(value);
-		const bytes = Uint8Array.from(bin, char => char.codePointAt(0)!);
-		return new TextDecoder().decode(bytes);
-	}
-
 	static parsePropsFromShareString(shareString: string): Record<string, string> & { name: string } {
 		const props: Record<string, string> = {};
-		const lines = this.decode(shareString).split('\n');
+		const lines = ShareString.decode(shareString).split('\n');
 
 		for (const line of lines) {
 			const trimmedLine = line.trim();
@@ -257,7 +246,7 @@ export class CharacterSheet {
 			.filter(([, value]) => value !== '')
 			.map(([key, value]) => `${key}: ${value}`)
 			.join('\n');
-		return this.encode(keyValuePairs);
+		return ShareString.encode(keyValuePairs);
 	}
 }
 

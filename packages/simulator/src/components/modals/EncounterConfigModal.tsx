@@ -1,10 +1,10 @@
 import { HexCoord } from '@shattered-wilds/commons';
+import { MapDrawing } from '@shattered-wilds/d12';
 import React, { useState } from 'react';
 import { FaTrash } from 'react-icons/fa';
 
 import { useEncounters } from '../../hooks/useEncounters';
 import { useStore } from '../../store';
-import { Drawing } from '../../types/drawings';
 import { Button } from '../shared/Button';
 import { AddCharacterDropdown } from '../shared/FilterableCharacterSelect';
 
@@ -19,7 +19,7 @@ export const EncounterConfigModal: React.FC<EncounterConfigModalProps> = ({ enco
 	const { updateEncounter, findEncounter } = useEncounters();
 	const encounter = findEncounter(encounterId);
 
-	const [confirmDeleteDrawingType, setConfirmDeleteDrawingType] = useState<Drawing['type'] | null>(null);
+	const [confirmDeleteDrawingType, setConfirmDeleteDrawingType] = useState<MapDrawing['type'] | null>(null);
 
 	if (!encounter) {
 		return <div>Encounter not found</div>;
@@ -222,7 +222,7 @@ export const EncounterConfigModal: React.FC<EncounterConfigModalProps> = ({ enco
 												{typeLabels[type] ?? type} ({count})
 											</span>
 											<Button
-												onClick={() => setConfirmDeleteDrawingType(type as Drawing['type'])}
+												onClick={() => setConfirmDeleteDrawingType(type as MapDrawing['type'])}
 												icon={FaTrash}
 												variant='inline'
 												tooltip={`Delete all ${typeLabels[type] ?? type}`}

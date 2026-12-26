@@ -1,66 +1,21 @@
-// Encounter import/export share string utility
-// Format: base64 encoded JSON
+// Encounters are shared as just their name and map, as character positions reference local character IDs
 
-import { z } from 'zod';
+import { NamedMap } from '@shattered-wilds/d12';
 
-import { Encounter, GameMapSchema, createNewEncounter } from '../types/ui';
-
-// Version for future compatibility
-const SHARE_VERSION = 1;
-
-// Note: characterPositions are NOT exported as they reference local character IDs
-const EncounterShareSchema = z.object({
-	version: z.literal(SHARE_VERSION),
-	name: z.string().trim().min(1),
-	map: GameMapSchema,
-});
-
-type EncounterShareData = z.infer<typeof EncounterShareSchema>;
-
-function encode(value: string): string {
-	const bytes = new TextEncoder().encode(value);
-	const bin = String.fromCodePoint(...bytes);
-	return btoa(bin);
-}
-
-function decode(value: string): string {
-	const bin = atob(value);
-	const bytes = Uint8Array.from(bin, char => char.codePointAt(0)!);
-	return new TextDecoder().decode(bytes);
-}
-
-export function encounterToShareString(encounter: Encounter): string {
-	const data: EncounterShareData = {
-		version: SHARE_VERSION,
-		name: encounter.name,
-		map: encounter.map,
-	};
-	return encode(JSON.stringify(data));
-}
+import { Encounter, SUPPORTED_MAP_LAYOUT, createNewEncounter } from '../types/ui';
 
 /** Throws an error meant for the user if the string is invalid. */
 export function parseEncounterFromShareString(shareString: string): Encounter {
-	const { success, data, error } = EncounterShareSchema.safeParse(parseJson(shareString));
-	if (!success) {
-		const { message, path } = error.issues[0];
-		throw new Error(`${message} (at ${z.core.toDotPath(path) || 'root'})`);
+	const { name, map } = NamedMap.fromShareString(shareString);
+	if (map.layout !== SUPPORTED_MAP_LAYOUT) {
+		throw new Error(`The simulator only supports ${SUPPORTED_MAP_LAYOUT} maps for now, and this one is ${map.layout}`);
 	}
-
-	const { name, map } = data;
 	const encounter = createNewEncounter({ name, characterIds: [], mapSize: map.size });
 	return { ...encounter, map };
 }
 
-function parseJson(shareString: string): unknown {
-	try {
-		return JSON.parse(decode(shareString));
-	} catch {
-		throw new Error('This is not an encounter share string');
-	}
-}
-
 export function copyEncounterToClipboard(encounter: Encounter): void {
-	const shareString = encounterToShareString(encounter);
+	const shareString = NamedMap.toShareString(encounter);
 	void window.navigator.clipboard.writeText(shareString).catch(() => {
 		// Ignore clipboard errors
 	});

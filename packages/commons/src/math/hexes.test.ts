@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { HexGrid, HexOrientation } from './hexes.js';
+import { HexCoord, HexGrid, HexOrientation, HexVertex } from './hexes.js';
 
 const pointyGrid = new HexGrid({ size: 10, orientation: HexOrientation.PointyTop });
 const flatGrid = new HexGrid({ size: 10, orientation: HexOrientation.FlatTop });
@@ -170,12 +170,21 @@ describe('getHexVertices', () => {
 			}
 		});
 
-		it('should have first vertex at top-right (30 degrees)', () => {
+		it('should have first vertex at top-right (60 degrees), with a flat edge at the top', () => {
 			const vertices = flatGrid.getHexVertices({ q: 0, r: 0 });
-			// First vertex should be at 30 degrees (positive x, negative y in screen coords)
-			expect(vertices[0]!.x).toBeGreaterThan(0);
-			expect(vertices[0]!.y).toBeLessThan(0);
+			expect(vertices[0]!.x).toBeCloseTo(10 / Math.sqrt(3) / 2, 5);
+			expect(vertices[0]!.y).toBeCloseTo(-5, 5);
+			expect(vertices[5]!.y).toBeCloseTo(-5, 5);
 		});
+	});
+
+	it.each([
+		['pointy-top', pointyGrid],
+		['flat-top', flatGrid],
+	])('should share vertices between neighbors in %s', (_, grid) => {
+		const hex = { q: 0, r: 0 };
+		// each of the 7 hexes has 6 vertices, of which only 24 are different
+		expect(grid.getAllVertices([hex, ...grid.getHexNeighbors(hex)])).toHaveLength(24);
 	});
 });
 
@@ -205,15 +214,86 @@ describe('findNearestVertex', () => {
 
 	describe('flat-top', () => {
 		it('should find vertex near hex corner', () => {
-			// For flat-top, top-right vertex is at 30 degrees
+			// For flat-top, top-right vertex is at 60 degrees
 			const radius = 10 / Math.sqrt(3);
-			const expectedX = radius * Math.cos((30 * Math.PI) / 180);
-			const expectedY = -radius * Math.sin((30 * Math.PI) / 180);
+			const expectedX = radius * Math.cos((60 * Math.PI) / 180);
+			const expectedY = -radius * Math.sin((60 * Math.PI) / 180);
 			const vertex = flatGrid.findNearestVertex({ x: expectedX, y: expectedY + 0.1 });
 			expect(vertex).not.toBeNull();
 			expect(vertex.x).toBeCloseTo(expectedX, 1);
 			expect(vertex.y).toBeCloseTo(expectedY, 1);
 		});
+	});
+});
+
+describe.each([
+	['pointy-top', pointyGrid],
+	['flat-top', flatGrid],
+])('vertex coordinates in %s', (_, grid) => {
+	it('should name the vertices of a hex as in the diagram, clockwise from its north', () => {
+		const names = grid.getHexVertices({ q: 0, r: 0 }).map(pixel => grid.pixelToVertex(pixel));
+		expect(names).toEqual([
+			{ q: 0, r: 0, vertex: 'N' },
+			{ q: 1, r: -1, vertex: 'S' },
+			{ q: 0, r: 1, vertex: 'N' },
+			{ q: 0, r: 0, vertex: 'S' },
+			{ q: -1, r: 1, vertex: 'N' },
+			{ q: 0, r: -1, vertex: 'S' },
+		]);
+	});
+
+	it('should convert every vertex to pixels and back', () => {
+		for (const hex of grid.getHexesInRange({ q: 3, r: -5 }, 4)) {
+			for (const pixel of grid.getHexVertices(hex)) {
+				const converted = grid.vertexToPixel(grid.pixelToVertex(pixel));
+				expect(converted.x).toBeCloseTo(pixel.x);
+				expect(converted.y).toBeCloseTo(pixel.y);
+			}
+		}
+	});
+
+	it('should find the nearest vertex to any point', () => {
+		for (let x = -20; x <= 20; x += 1.3) {
+			for (let y = -20; y <= 20; y += 1.3) {
+				const expected = grid.findNearestVertex({ x, y });
+				const actual = grid.vertexToPixel(grid.pixelToVertex({ x, y }));
+				expect(Math.hypot(actual.x - x, actual.y - y)).toBeCloseTo(Math.hypot(expected.x - x, expected.y - y));
+			}
+		}
+	});
+});
+
+describe('findVertexPath', () => {
+	const findPath = (grid: HexGrid, start: HexVertex, end: HexVertex, offset: HexCoord = { q: 0, r: 0 }): string[] => {
+		const toPixel = ({ q, r, vertex }: HexVertex) => {
+			return grid.vertexToPixel({ q: q + offset.q, r: r + offset.r, vertex });
+		};
+		return grid.findVertexPath(toPixel(start), toPixel(end)).map(pixel => {
+			const { q, r, vertex } = grid.pixelToVertex(pixel);
+			return `${q - offset.q},${r - offset.r},${vertex}`;
+		});
+	};
+
+	// opposite vertices of a hex, so both ways around it are equally good
+	const start: HexVertex = { q: 0, r: 0, vertex: 'N' };
+	const end: HexVertex = { q: 0, r: 0, vertex: 'S' };
+
+	it('should go around the other side when reversed', () => {
+		const path = findPath(pointyGrid, start, end);
+		const reversed = findPath(pointyGrid, end, start);
+		expect(path).toHaveLength(4);
+		expect(reversed).toHaveLength(4);
+		expect(reversed.slice(1, 3)).not.toContain(path[1]);
+	});
+
+	it('should not depend on the position, scale or orientation of the grid', () => {
+		const expected = findPath(pointyGrid, start, end);
+		const largeGrid = new HexGrid({ size: 100, orientation: HexOrientation.PointyTop });
+		for (const offset of pointyGrid.getHexesInRange({ q: 0, r: 0 }, 5)) {
+			for (const grid of [pointyGrid, largeGrid, flatGrid]) {
+				expect(findPath(grid, start, end, offset)).toEqual(expected);
+			}
+		}
 	});
 });
 

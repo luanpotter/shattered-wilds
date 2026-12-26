@@ -1,8 +1,7 @@
 import { Box, HexGrid, Point } from '@shattered-wilds/commons';
+import { GameMap, MapDrawing } from '@shattered-wilds/d12';
 import React from 'react';
 
-import { Drawing } from '../../types/drawings';
-import { GameMap } from '../../types/ui';
 import { findEmoji } from '../../utils/emoji';
 
 import { HexAreaComponent } from './HexAreaComponent';
@@ -23,7 +22,7 @@ const computeHexCenterLatticeOffset = ({ hexGrid, dragBox }: { hexGrid: HexGrid;
 
 export const DrawingComponent: React.FC<{
 	hexGrid: HexGrid;
-	drawing: Drawing;
+	drawing: MapDrawing;
 	dragBox: Box | null;
 	isSelected: boolean;
 	map: GameMap;
@@ -46,11 +45,13 @@ export const DrawingComponent: React.FC<{
 		// lines need a more complex drag offset to aligned to the hex-vertex lattice and ensure a path exists
 		const offsetX = dragBox ? dragBox.end.x - dragBox.start.x : 0;
 		const offsetY = dragBox ? dragBox.end.y - dragBox.start.y : 0;
+		const start = hexGrid.vertexToPixel(drawing.start);
+		const end = hexGrid.vertexToPixel(drawing.end);
 		// Apply offset and snap to nearest valid vertices
-		const rawStart = { x: drawing.start.x + offsetX, y: drawing.start.y + offsetY };
-		const rawEnd = { x: drawing.end.x + offsetX, y: drawing.end.y + offsetY };
-		const adjustedStart = dragBox ? hexGrid.findNearestVertex(rawStart) : drawing.start;
-		const adjustedEnd = dragBox ? hexGrid.findNearestVertex(rawEnd) : drawing.end;
+		const rawStart = { x: start.x + offsetX, y: start.y + offsetY };
+		const rawEnd = { x: end.x + offsetX, y: end.y + offsetY };
+		const adjustedStart = dragBox ? hexGrid.findNearestVertex(rawStart) : start;
+		const adjustedEnd = dragBox ? hexGrid.findNearestVertex(rawEnd) : end;
 		const pathVertices = hexGrid.findVertexPath(adjustedStart, adjustedEnd);
 		return (
 			<g>

@@ -8,24 +8,17 @@ import {
 	ResourceCost,
 	Action,
 	Distance,
+	GameMap,
+	MapLayout,
 } from '@shattered-wilds/d12';
-import { z } from 'zod';
 
 import { OmniBoxContext } from '../components/omni/OmniBoxContext';
 
-import { DrawingSchema } from './drawings';
+/** The only map layout the simulator can display for now. */
+export const SUPPORTED_MAP_LAYOUT: MapLayout = 'odd-r';
 
 export type MapMode = 'map' | 'encounter';
 export type MapTool = 'select' | 'line' | 'area' | 'stamp';
-
-const MapSideSchema = z.int().min(1).max(50);
-
-export const GameMapSchema = z.object({
-	size: z.object({ width: MapSideSchema, height: MapSideSchema }),
-	drawings: z.array(DrawingSchema),
-});
-
-export type GameMap = z.infer<typeof GameMapSchema>;
 
 export interface LineToolState {
 	startVertex: Point;
@@ -233,6 +226,7 @@ export const createNewEncounter = ({
 		name,
 		characterPositions,
 		map: {
+			layout: SUPPORTED_MAP_LAYOUT,
 			size: mapSize,
 			drawings: [],
 		},

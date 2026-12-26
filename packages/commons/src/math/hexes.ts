@@ -23,6 +23,35 @@ export interface HexCoord {
 	r: number;
 }
 
+/**
+ * A vertex of the grid, for any orientation or scale.
+ *
+ * Each vertex is shared by 3 hexes, so to have a single name for each, a hex only names 2 of its 6: north and south.
+ * The other 4 are the north (n) or south (s) of its neighbors. Flat-top is the same, turned 30 degrees clockwise:
+ *
+ *      pointy-top           flat-top
+ *
+ *          N               s-----N
+ *        /   \            /       \
+ *      s       s         /         \
+ *      |       |        n           s
+ *      |       |         \         /
+ *      n       n          \       /
+ *        \   /             S-----n
+ *          S
+ *
+ * See https://www.redblobgames.com/grids/parts/
+ */
+export interface HexVertex extends HexCoord {
+	vertex: 'N' | 'S';
+}
+
+/** From the center of a hex to its own vertices, in axial coordinates. */
+const VERTEX_OFFSETS: Record<HexVertex['vertex'], HexCoord> = {
+	N: { q: 1 / 3, r: -2 / 3 },
+	S: { q: -1 / 3, r: 2 / 3 },
+};
+
 /** Hex grid orientation */
 export enum HexOrientation {
 	/** Pointy vertex at top, flat edges on sides */
@@ -169,6 +198,30 @@ export interface VertexPathConfig {
 	isVertexAllowed?: (vertex: Point) => boolean;
 }
 
+interface PathNode {
+	vertex: Point;
+	/** How far the path so far strays from the straight line. */
+	cost: number;
+	/** Same, but with each side of the line cancelling the other. */
+	signedDistSum: number;
+}
+
+/** Differences below this are just rounding errors, and must not affect which path is chosen. */
+const PATH_TOLERANCE = 0.01;
+
+/** Prefers the path closest to the line, then the most balanced between its sides, then the one to its right. */
+const isBetterNode = (a: PathNode, b: PathNode): boolean => {
+	const costDiff = a.cost - b.cost;
+	if (Math.abs(costDiff) >= PATH_TOLERANCE) {
+		return costDiff < 0;
+	}
+	const balanceDiff = Math.abs(a.signedDistSum) - Math.abs(b.signedDistSum);
+	if (Math.abs(balanceDiff) >= PATH_TOLERANCE) {
+		return balanceDiff < 0;
+	}
+	return b.signedDistSum - a.signedDistSum >= PATH_TOLERANCE;
+};
+
 /**
  * Generic A* pathfinding along vertices (hex edges or similar).
  * Finds a path that stays close to the straight line between start and end.
@@ -190,23 +243,17 @@ export const findVertexPathAStar = (start: Point, end: Point, config: VertexPath
 	const endKey = vertexKey(end);
 
 	// A* search
-	const queue: { vertex: Point; cost: number; signedDistSum: number }[] = [
-		{ vertex: start, cost: 0, signedDistSum: 0 },
-	];
+	const startNode: PathNode = { vertex: start, cost: 0, signedDistSum: 0 };
+	const queue = [startNode];
 	const visited = new Set<string>();
 	const parent = new Map<string, Point>();
-	const bestCost = new Map<string, number>([[startKey, 0]]);
+	const bestNodes = new Map<string, PathNode>([[startKey, startNode]]);
 
 	while (queue.length > 0) {
-		// Find node with lowest cost
+		// Find the best node
 		let minIdx = 0;
 		for (let i = 1; i < queue.length; i++) {
-			const curr = queue[i]!;
-			const min = queue[minIdx]!;
-			if (
-				curr.cost < min.cost ||
-				(Math.abs(curr.cost - min.cost) < 0.01 && Math.abs(curr.signedDistSum) < Math.abs(min.signedDistSum))
-			) {
+			if (isBetterNode(queue[i]!, queue[minIdx]!)) {
 				minIdx = i;
 			}
 		}
@@ -233,13 +280,16 @@ export const findVertexPathAStar = (start: Point, end: Point, config: VertexPath
 			if (visited.has(nextKey)) continue;
 			if (isVertexAllowed && !isVertexAllowed(next)) continue;
 
-			const newCost = current.cost + distanceToLine(next, line);
-			const newSignedDistSum = current.signedDistSum + signedDistanceToLine(next, line);
-
-			if (!bestCost.has(nextKey) || newCost < bestCost.get(nextKey)!) {
-				bestCost.set(nextKey, newCost);
+			const nextNode: PathNode = {
+				vertex: next,
+				cost: current.cost + distanceToLine(next, line),
+				signedDistSum: current.signedDistSum + signedDistanceToLine(next, line),
+			};
+			const bestNode = bestNodes.get(nextKey);
+			if (!bestNode || isBetterNode(nextNode, bestNode)) {
+				bestNodes.set(nextKey, nextNode);
 				parent.set(nextKey, current.vertex);
-				queue.push({ vertex: next, cost: newCost, signedDistSum: newSignedDistSum });
+				queue.push(nextNode);
 			}
 		}
 	}
@@ -294,16 +344,40 @@ export class HexGrid {
 	 * This finds which hex contains the given pixel point.
 	 */
 	pixelToAxial(point: Point): HexCoord {
+		const { q, r } = this.pixelToFractionalAxial(point);
+		return this.roundAxial(q, r);
+	}
+
+	/**
+	 * Convert a vertex to pixel coordinates.
+	 */
+	vertexToPixel({ q, r, vertex }: HexVertex): Point {
+		const offset = VERTEX_OFFSETS[vertex];
+		return this.axialToPixel({ q: q + offset.q, r: r + offset.r });
+	}
+
+	/**
+	 * Convert pixel coordinates to the nearest vertex.
+	 */
+	pixelToVertex(point: Point): HexVertex {
+		const fractional = this.pixelToFractionalAxial(point);
+		const q = Math.floor(fractional.q);
+		const r = Math.floor(fractional.r);
+		// The hexes (q, r), (q + 1, r), (q, r + 1) and (q + 1, r + 1) form two triangles, each with a vertex in its center
+		const isFirstTriangle = fractional.q - q + (fractional.r - r) < 1;
+		return isFirstTriangle ? { q, r: r + 1, vertex: 'N' } : { q: q + 1, r, vertex: 'S' };
+	}
+
+	/** Exact inverse of axialToPixel, i.e. not rounded to a hex. */
+	private pixelToFractionalAxial(point: Point): HexCoord {
 		if (this.orientation === HexOrientation.PointyTop) {
-			// Inverse of axialToPixel for pointy-top
 			const r = point.y / ((this.size * SQRT3) / 2);
 			const q = (point.x - (r * this.size) / 2) / this.size;
-			return this.roundAxial(q, r);
+			return { q, r };
 		} else {
-			// Inverse of axialToPixel for flat-top
 			const q = point.x / ((this.size * SQRT3) / 2);
 			const r = (point.y - (q * this.size) / 2) / this.size;
-			return this.roundAxial(q, r);
+			return { q, r };
 		}
 	}
 
@@ -418,8 +492,8 @@ export class HexGrid {
 
 		// Starting angle depends on orientation
 		// Pointy-top: first vertex at top (90°)
-		// Flat-top: first vertex at top-right (30°)
-		const startAngleDeg = this.orientation === HexOrientation.PointyTop ? 90 : 30;
+		// Flat-top: first vertex at top-right (60°)
+		const startAngleDeg = this.orientation === HexOrientation.PointyTop ? 90 : 60;
 
 		for (let i = 0; i < 6; i++) {
 			// Going clockwise means decreasing angle

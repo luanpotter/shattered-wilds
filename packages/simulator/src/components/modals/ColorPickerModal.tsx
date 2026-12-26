@@ -42,20 +42,6 @@ const PRESET_COLORS = [
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
-// Helper to convert CSS variable to hex if needed
-const resolveColor = (color: string): string => {
-	if (color.startsWith('var(')) {
-		// Extract variable name and find in presets
-		const varName = color.match(/var\(--([^)]+)\)/)?.[1];
-		if (varName === 'primary') return '#4a9eff';
-		if (varName === 'accent') return '#ffb300';
-		if (varName === 'error-color') return '#ff6b6b';
-		if (varName === 'text') return '#ffffff';
-		return '#ffffff';
-	}
-	return color;
-};
-
 // Convert hex to RGB
 const hexToRgb = (hex: string): { r: number; g: number; b: number } => {
 	const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -157,7 +143,7 @@ const rgbToHsv = (r: number, g: number, b: number): { h: number; s: number; v: n
 
 export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({ currentColor, onSelect, onClose }) => {
 	const [hsv, setHsv] = useState(() => {
-		const { r, g, b } = hexToRgb(resolveColor(currentColor));
+		const { r, g, b } = hexToRgb(currentColor);
 		return rgbToHsv(r, g, b);
 	});
 	// What is typed in the hex input, while it is not a valid color yet
