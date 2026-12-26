@@ -860,10 +860,19 @@ code {
 	transition: transform 0.2s ease;
 }
 
+.equipment-item.expanded .equipment-toggle-icon {
+	transform: rotate(180deg);
+}
+
 .equipment-details {
+	display: none;
 	padding: 10px 12px;
 	border-top: 1px solid #444;
 	background: rgba(0, 0, 0, 0.05);
+}
+
+.equipment-item.expanded .equipment-details {
+	display: block;
 }
 
 .equipment-details-header {
@@ -975,6 +984,12 @@ code {
 	transform: scale(0.95);
 }
 
+.equipment-mode-action-btn:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+	transform: none;
+}
+
 /* Mode type variants */
 .equipment-mode--weapon {
 	border-color: #555;
@@ -1023,6 +1038,15 @@ code {
 	background: rgba(255, 255, 255, 0.12);
 	border-color: #bbb;
 	color: #fff;
+}
+
+.equipment-equip-btn {
+	margin-right: 8px;
+}
+
+.equipment-equip-btn.active {
+	border-color: #ffb300;
+	color: #ffb300;
 }
 
 /* ===== FEATS SECTION ===== */

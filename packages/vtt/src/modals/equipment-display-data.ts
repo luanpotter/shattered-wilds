@@ -16,7 +16,7 @@ import {
 
 interface WeaponModeDisplay {
 	modeType: ModeType.Weapon;
-	/** The position of this mode in the weapon options of the character. */
+	/** The position of this mode in the weapon options of the character, or -1 if it is not equipped. */
 	idx: number;
 	type: string;
 	bonus: string;
@@ -53,6 +53,9 @@ interface EquipmentItemDisplay {
 	modesSummary: string;
 	description: Prose | undefined;
 	itemType: string;
+	isEquipped: boolean;
+	/** Items without a slot cannot be equipped. */
+	isEquippable: boolean;
 	traits: string[];
 	modes: ModeDisplay[];
 }
@@ -60,11 +63,12 @@ interface EquipmentItemDisplay {
 /** What the equipment tab of the actor sheet shows. */
 export interface EquipmentDisplayData {
 	isEmpty: boolean;
-	items: EquipmentItemDisplay[];
+	items: (EquipmentItemDisplay & { isExpanded: boolean })[];
 }
 
 export const prepareEquipmentDisplayData = (
 	characterSheet: CharacterSheet | undefined,
+	expandedItems: ReadonlySet<number>,
 ): EquipmentDisplayData | null => {
 	if (!characterSheet) {
 		return null;
@@ -73,7 +77,10 @@ export const prepareEquipmentDisplayData = (
 	try {
 		const { equipment } = characterSheet;
 		const weaponIndexByMode = buildWeaponModeIndex(equipment);
-		const items = equipment.items.map(item => buildEquipmentItemDisplay(item, weaponIndexByMode));
+		const items = equipment.items.map((item, index) => ({
+			...buildEquipmentItemDisplay(item, weaponIndexByMode),
+			isExpanded: expandedItems.has(index),
+		}));
 		return { isEmpty: items.length === 0, items };
 	} catch (error) {
 		console.warn('Failed to prepare equipment data:', error);
@@ -101,6 +108,8 @@ const buildEquipmentItemDisplay = (item: Item, weaponIndexByMode: Map<WeaponMode
 		modesSummary: item.modesSummary,
 		description: item.description ? Prose.fromPlayer(item.description) : undefined,
 		itemType: buildItemType(item),
+		isEquipped: item.isEquipped,
+		isEquippable: item.isEquippable,
 		traits: item.traits,
 		modes: item.modes.map(mode => buildModeDisplay(mode, weaponIndexByMode)),
 	};

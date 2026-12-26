@@ -25,6 +25,7 @@ import {
 	DistanceInput,
 	DivineSection,
 	DropdownInput,
+	Equipment,
 	FeatsSection,
 	NodeStatModifier,
 	NumberInput,
@@ -76,6 +77,8 @@ const HandlebarsActorSheetBase = createHandlebarsActorSheetBase();
 
 export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 	#activeTab: string = 'stats'; // Store the current active tab
+	/** The positions of the equipment items that are expanded, to keep them so when rendering again. */
+	#expandedItems = new Set<number>();
 	#context: Record<string, unknown> | null = null; // Cache the prepared context
 
 	// Actions-specific UI state
@@ -420,7 +423,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			featsData: this.prepareFeatsData(characterSheet),
 			personalityData: this.preparePersonalityData(characterSheet),
 			miscData: this.prepareMiscData(characterSheet),
-			equipmentData: prepareEquipmentDisplayData(characterSheet),
+			equipmentData: prepareEquipmentDisplayData(characterSheet, this.#expandedItems),
 			actionsData: this.prepareActionsData(characterSheet),
 			arcaneData: this.prepareArcaneData(characterSheet),
 			divineData: this.prepareDivineData(characterSheet),
@@ -1043,21 +1046,14 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		const equipmentToggles = root.querySelectorAll<HTMLElement>('[data-action="toggle-equipment"]');
 		equipmentToggles.forEach(toggle => {
 			toggle.addEventListener('click', () => {
-				const itemIndex = toggle.dataset.itemIndex;
-				if (itemIndex === undefined) return;
-
-				const itemElement = toggle.closest('.equipment-item');
-				if (!itemElement) return;
-
-				const detailsElement = itemElement.querySelector('.equipment-details') as HTMLElement;
-				const iconElement = toggle.querySelector('.equipment-toggle-icon') as HTMLElement;
-
-				if (detailsElement && iconElement) {
-					const isVisible = detailsElement.style.display !== 'none';
-					detailsElement.style.display = isVisible ? 'none' : 'block';
-					iconElement.classList.toggle('fa-chevron-down', isVisible);
-					iconElement.classList.toggle('fa-chevron-up', !isVisible);
+				const itemIndex = Number(toggle.dataset.itemIndex);
+				const isExpanded = !this.#expandedItems.has(itemIndex);
+				if (isExpanded) {
+					this.#expandedItems.add(itemIndex);
+				} else {
+					this.#expandedItems.delete(itemIndex);
 				}
+				toggle.closest('.equipment-item')?.classList.toggle('expanded', isExpanded);
 			});
 		});
 
@@ -1138,6 +1134,13 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 					return;
 				}
 				await this.openEquipmentEditor(itemIndex);
+			});
+		});
+
+		root.querySelectorAll<HTMLButtonElement>('[data-action="toggle-equipped"]').forEach(btn => {
+			btn.addEventListener('click', async event => {
+				event.stopPropagation(); // the header that it is in expands the item
+				await this.handleToggleEquipped(Number(btn.dataset.itemIndex));
 			});
 		});
 
@@ -1817,6 +1820,21 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 	private async handleShieldBash({ useModal }: { useModal: boolean }): Promise<void> {
 		await this.handleWeaponAttack({ weaponMode: WeaponModeOption.shieldBash, useModal });
+	}
+
+	private async handleToggleEquipped(itemIndex: number): Promise<void> {
+		await this.withActor('equip or unequip item', async actor => {
+			const props = parseCharacterProps(actor);
+			const items = Equipment.from(props.equipment).items.map((item, index) => {
+				return index === itemIndex ? item.copyWith({ isEquipped: !item.isEquipped }) : item;
+			});
+
+			// these are positions in the list of equipped items, which is about to change
+			this.#actionsUIState.selectedWeaponIndex = 0;
+			this.#actionsUIState.selectedArmor = null;
+			this.#actionsUIState.selectedShield = null;
+			await updateActorProps(actor, { ...props, equipment: new Equipment(items).toProp() });
+		});
 	}
 
 	private async openEquipmentEditor(itemIndex?: number): Promise<void> {

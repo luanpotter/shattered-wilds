@@ -19,13 +19,22 @@ Expected context:
 	{{else}}
 	<div class="equipment-list">
 		{{#each equipmentData.items}}
-		<div class="equipment-item" data-item-id="{{@index}}">
+		<div class="equipment-item {{textIf isExpanded 'expanded'}}" data-item-id="{{@index}}">
 			<div class="equipment-header" data-action="toggle-equipment" data-item-index="{{@index}}">
 				<span class="equipment-name"><strong>{{name}}</strong>{{#if modesSummary}} - {{modesSummary}}{{/if}}</span>
 				<span class="equipment-type">{{itemType}}</span>
+				{{#if isEquipped}}
+				<button type="button" class="equipment-edit-btn equipment-equip-btn active" data-action="toggle-equipped" data-item-index="{{@index}}" title="Click to unequip">
+					<i class="fas fa-check"></i> Equipped
+				</button>
+				{{else if isEquippable}}
+				<button type="button" class="equipment-edit-btn equipment-equip-btn" data-action="toggle-equipped" data-item-index="{{@index}}" title="Click to equip">
+					Equip
+				</button>
+				{{/if}}
 				<i class="fas fa-chevron-down equipment-toggle-icon"></i>
 			</div>
-			<div class="equipment-details" style="display: none;">
+			<div class="equipment-details">
 				<div class="equipment-details-header">
 					<button type="button"
 						class="equipment-edit-btn"
@@ -42,6 +51,11 @@ Expected context:
 				{{#if modes.length}}
 				<div class="equipment-modes">
 					<h4>Modes</h4>
+					{{#unless isEquipped}}
+					<p class="equipment-description">
+						{{#if isEquippable}}Equip this item to use it.{{else}}Edit this item to give it a slot, so that it can be equipped and used.{{/if}}
+					</p>
+					{{/unless}}
 					{{#each modes}}
 					{{#if (isEqual modeType "weapon")}}
 					<div class="equipment-mode equipment-mode--weapon">
@@ -54,7 +68,8 @@ Expected context:
 						<button type="button" class="equipment-mode-action-btn"
 							data-action="roll-weapon-attack"
 							data-weapon-mode-option-idx="{{idx}}"
-							title="Click for modal • Shift+Click for quick {{attackStat}} check roll">
+							title="Click for modal • Shift+Click for quick {{attackStat}} check roll"
+							{{disabledIf (isNot ../isEquipped)}}>
 							<i class="fas fa-dice-d12"></i> {{attackStat}} Check
 						</button>
 					</div>
@@ -81,14 +96,16 @@ Expected context:
 								class="equipment-mode-action-btn"
 								data-action="roll-shield-block"
 								data-item-index="{{@../index}}"
-								title="Click for modal • Shift+Click for quick Body check roll">
+								title="Click for modal • Shift+Click for quick Body check roll"
+								{{disabledIf (isNot ../isEquipped)}}>
 								<i class="fas fa-shield-alt"></i> Block
 							</button>
 							<button type="button"
 								class="equipment-mode-action-btn"
 								data-action="roll-shield-bash"
 								data-item-index="{{@../index}}"
-								title="Click for modal • Shift+Click for quick Shield Bash attack roll">
+								title="Click for modal • Shift+Click for quick Shield Bash attack roll"
+								{{disabledIf (isNot ../isEquipped)}}>
 								<i class="fas fa-fist-raised"></i> Bash
 							</button>
 						</div>
