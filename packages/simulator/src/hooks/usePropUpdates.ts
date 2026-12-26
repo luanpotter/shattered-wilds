@@ -11,18 +11,6 @@ import {
 import { useStore } from '../store';
 import { Character } from '../types/ui';
 
-export type PropUpdates = {
-	updateResourceByDelta: (resource: Resource, delta: number) => void;
-	updateResourceToMax: (resource: Resource) => void;
-	updateResourceToValue: (resource: Resource, value: number) => void;
-	addCondition: (condition: AppliedCircumstance<Condition>) => void;
-	removeCondition: (condition: Condition) => void;
-	removeAllConditions: () => void;
-	addConsequence: (consequence: AppliedCircumstance<Consequence>) => void;
-	addToConsequenceRank: (consequence: Consequence, delta: number) => void;
-	removeConsequence: (consequence: Consequence) => void;
-};
-
 export const usePropUpdates = (character: Character, sheet: CharacterSheet): PropUpdater => {
 	const updateCharacterProp = useStore(state => state.updateCharacterProp);
 	return new PropUpdater({ character, sheet, updateCharacterProp });
