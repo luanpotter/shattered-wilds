@@ -171,9 +171,8 @@ class HexStampTool {
 					button.style.cssText =
 						'display: flex; align-items: center; justify-content: center; flex: 1 1 56px; height: 56px; font-size: 32px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06); cursor: pointer;';
 					button.textContent = suggestion.emoji;
-					const label = suggestion.canonicalName || suggestion.keywords[0] || suggestion.emoji;
-					button.title = label;
-					button.setAttribute('aria-label', label);
+					button.title = suggestion.name;
+					button.setAttribute('aria-label', suggestion.name);
 					button.addEventListener('click', () => applyEmoji(suggestion.emoji));
 					buttons.push(button);
 				}

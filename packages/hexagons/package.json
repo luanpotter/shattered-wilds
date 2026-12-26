@@ -22,6 +22,6 @@
 	},
 	"dependencies": {
 		"@shattered-wilds/commons": "workspace:*",
-		"emojilib": "^4.0.3"
+		"emoji-lens": "^0.1.5"
 	}
 }
