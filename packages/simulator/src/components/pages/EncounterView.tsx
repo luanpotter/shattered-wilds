@@ -91,9 +91,10 @@ export const EncounterView: React.FC<EncounterViewProps> = ({ encounterId, onBac
 		setSelectedColor(newColor);
 		// Update color of selected drawings
 		if (selectedIndices.size > 0 && encounter.map) {
-			const newDrawings = encounter.map.drawings.map((drawing, index) =>
-				selectedIndices.has(index) ? { ...drawing, color: newColor } : drawing,
-			);
+			const newDrawings = encounter.map.drawings.map((drawing, index) => {
+				const hasColor = drawing.type !== 'stamp';
+				return hasColor && selectedIndices.has(index) ? { ...drawing, color: newColor } : drawing;
+			});
 			updateMap({ ...encounter.map, drawings: newDrawings });
 		}
 	};

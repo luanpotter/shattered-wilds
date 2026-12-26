@@ -1,8 +1,7 @@
+import type { Emoji } from 'emoji-lens';
 import React, { useState, useEffect, useRef } from 'react';
-import { IconType } from 'react-icons';
-import * as Fa6Icons from 'react-icons/fa6';
 
-import { getIconSuggestions, recordIconUsage } from '../../utils/faIcons';
+import { getEmojiSuggestions, recordEmojiUsage } from '../../utils/emoji';
 import { Button } from '../shared/Button';
 
 interface IconSelectionModalProps {
@@ -11,22 +10,9 @@ interface IconSelectionModalProps {
 	onClose: () => void;
 }
 
-// Dynamic icon loader from fa6
-const getIconComponent = (iconName: string): IconType | null => {
-	const icons = Fa6Icons as Record<string, IconType>;
-	return icons[iconName] || null;
-};
-
 export const IconSelectionModal: React.FC<IconSelectionModalProps> = ({ currentIcon, onSelect, onClose }) => {
-	const [searchQuery, setSearchQuery] = useState(
-		currentIcon
-			? currentIcon
-					.replace(/^Fa/, '')
-					.replace(/([A-Z])/g, ' $1')
-					.trim()
-			: '',
-	);
-	const suggestions = getIconSuggestions(searchQuery, 5);
+	const [searchQuery, setSearchQuery] = useState(currentIcon ?? '');
+	const suggestions = getEmojiSuggestions(searchQuery);
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	useEffect(() => {
@@ -34,18 +20,15 @@ export const IconSelectionModal: React.FC<IconSelectionModalProps> = ({ currentI
 		inputRef.current?.select();
 	}, []);
 
-	const handleIconClick = (iconName: string) => {
-		recordIconUsage(iconName);
-		onSelect(iconName);
+	const handleSelect = (selected: Emoji) => {
+		recordEmojiUsage(selected);
+		onSelect(selected.emoji);
 		onClose();
 	};
 
 	const handleConfirm = () => {
 		if (suggestions.length > 0) {
-			const iconName = suggestions[0].name;
-			recordIconUsage(iconName);
-			onSelect(iconName);
-			onClose();
+			handleSelect(suggestions[0]);
 		}
 	};
 
@@ -64,42 +47,37 @@ export const IconSelectionModal: React.FC<IconSelectionModalProps> = ({ currentI
 				value={searchQuery}
 				onChange={e => setSearchQuery(e.target.value)}
 				onKeyDown={handleKeyDown}
-				placeholder='Search icons...'
+				placeholder='Search emojis...'
 				autoComplete='off'
 				style={{ width: '100%', boxSizing: 'border-box' }}
 			/>
 
-			{/* Icon suggestions */}
+			{/* Emoji suggestions */}
 			<div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', minHeight: '72px' }}>
 				{suggestions.length > 0 ? (
-					suggestions.map(suggestion => {
-						const IconComponent = getIconComponent(suggestion.name);
-						if (!IconComponent) return null;
-						return (
-							<button
-								key={suggestion.name}
-								onClick={() => handleIconClick(suggestion.name)}
-								title={suggestion.displayName}
-								aria-label={`Select ${suggestion.displayName}`}
-								style={{
-									display: 'flex',
-									alignItems: 'center',
-									justifyContent: 'center',
-									flex: '1 1 56px',
-									height: '56px',
-									fontSize: '32px',
-									borderRadius: '6px',
-									border: '1px solid var(--text)',
-									background: 'var(--background-alt)',
-									cursor: 'pointer',
-									padding: 0,
-									color: 'var(--text)',
-								}}
-							>
-								<IconComponent />
-							</button>
-						);
-					})
+					suggestions.map(suggestion => (
+						<button
+							key={suggestion.emoji}
+							onClick={() => handleSelect(suggestion)}
+							title={suggestion.name}
+							aria-label={`Select ${suggestion.name}`}
+							style={{
+								display: 'flex',
+								alignItems: 'center',
+								justifyContent: 'center',
+								flex: '1 1 56px',
+								height: '56px',
+								fontSize: '32px',
+								borderRadius: '6px',
+								border: '1px solid var(--text)',
+								background: 'var(--background-alt)',
+								cursor: 'pointer',
+								padding: 0,
+							}}
+						>
+							{suggestion.emoji}
+						</button>
+					))
 				) : (
 					<div style={{ color: 'var(--text)', opacity: 0.6 }}>No matches found.</div>
 				)}

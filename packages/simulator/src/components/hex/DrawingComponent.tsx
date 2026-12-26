@@ -3,7 +3,6 @@ import React from 'react';
 
 import { Drawing } from '../../types/drawings';
 import { GameMap } from '../../types/ui';
-import { renderFaIcon } from '../../utils/faIcons';
 
 import { HexAreaComponent } from './HexAreaComponent';
 
@@ -83,9 +82,6 @@ export const DrawingComponent: React.FC<{
 		// Size is 40% of hex height (which is 2 * hexRadius * sqrt(3)/2 for pointy-top)
 		const hexHeight = 10 * Math.sqrt(3);
 		const iconSize = hexHeight * 0.4;
-		// Scale factor: we render at 100px in CSS and scale down to iconSize in SVG units
-		const cssSize = 100;
-		const scale = iconSize / cssSize;
 		return (
 			<g>
 				{/* Selection circle highlight */}
@@ -100,30 +96,18 @@ export const DrawingComponent: React.FC<{
 						opacity={0.5}
 					/>
 				)}
-				{/* Icon rendered via foreignObject - scale down from CSS pixels to SVG units */}
-				<g transform={`translate(${center.x}, ${center.y}) scale(${scale})`}>
-					<foreignObject
-						x={-cssSize / 2}
-						y={-cssSize / 2}
-						width={cssSize}
-						height={cssSize}
-						style={{ pointerEvents: 'none', opacity: dragBox ? 0.6 : 1 }}
-					>
-						<div
-							style={{
-								width: cssSize,
-								height: cssSize,
-								display: 'flex',
-								alignItems: 'center',
-								justifyContent: 'center',
-								color: drawing.color,
-								fontSize: cssSize * 0.8,
-							}}
-						>
-							{renderFaIcon(drawing.icon)}
-						</div>
-					</foreignObject>
-				</g>
+				<text
+					x={center.x}
+					y={center.y}
+					fontSize={iconSize * 0.8}
+					fill='var(--text)'
+					textAnchor='middle'
+					dominantBaseline='central'
+					opacity={dragBox ? 0.6 : 1}
+					style={{ pointerEvents: 'none', userSelect: 'none' }}
+				>
+					{drawing.icon}
+				</text>
 			</g>
 		);
 	}

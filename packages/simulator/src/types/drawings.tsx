@@ -16,8 +16,8 @@ export interface AreaDrawing {
 export interface StampDrawing {
 	type: 'stamp';
 	hex: HexCoord;
+	/** An emoji. */
 	icon: string;
-	color: string;
 }
 
 export type Drawing = LineDrawing | AreaDrawing | StampDrawing;

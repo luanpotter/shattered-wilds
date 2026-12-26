@@ -553,13 +553,13 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 				});
 			} else if (isStampTool) {
 				if (lastStampIcon) {
-					addDrawing({ type: 'stamp', hex, icon: lastStampIcon, color: selectedColor });
+					addDrawing({ type: 'stamp', hex, icon: lastStampIcon });
 				} else {
 					openIconSelectionModal({
 						currentIcon: null,
 						onSelect: (icon: string) => {
 							setLastStampIcon(icon);
-							addDrawing({ type: 'stamp', hex, icon, color: selectedColor });
+							addDrawing({ type: 'stamp', hex, icon });
 						},
 					});
 				}
@@ -573,7 +573,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 				currentIcon: lastStampIcon,
 				onSelect: (icon: string) => {
 					setLastStampIcon(icon);
-					addDrawing({ type: 'stamp', hex, icon, color: selectedColor });
+					addDrawing({ type: 'stamp', hex, icon });
 				},
 			});
 		}
