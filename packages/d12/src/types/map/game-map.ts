@@ -1,3 +1,4 @@
+import { VERTEX_NAMES } from '@shattered-wilds/commons';
 import { z } from '../../zod.js';
 import { ShareString } from '../share-string.js';
 
@@ -8,7 +9,7 @@ const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const CoordinateSchema = z.int().check(z.minimum(-MAX_COORDINATE), z.maximum(MAX_COORDINATE));
 const HexSchema = z.object({ q: CoordinateSchema, r: CoordinateSchema });
 /** Same as `HexVertex` from commons. */
-const HexVertexSchema = z.object({ q: CoordinateSchema, r: CoordinateSchema, vertex: z.enum(['N', 'S']) });
+const HexVertexSchema = z.object({ q: CoordinateSchema, r: CoordinateSchema, vertex: z.enum(VERTEX_NAMES) });
 const ColorSchema = z.string().check(z.regex(HEX_COLOR, 'Invalid color'));
 
 const MapDrawingSchema = z.discriminatedUnion('type', [

@@ -1,12 +1,4 @@
-import {
-	ArmorMode,
-	BASIC_EQUIPMENT,
-	BasicEquipmentType,
-	Bonus,
-	Item,
-	ItemMode,
-	WeaponMode,
-} from '@shattered-wilds/d12';
+import { ArmorMode, BASIC_EQUIPMENT, BasicEquipmentType, Bonus, Item, ItemMode, WeaponMode } from '../../index.js';
 
 const processWeaponModes = (modes: ItemMode[], overrides: { bonus: Bonus }): ItemMode[] => {
 	if (modes.length !== 1) {

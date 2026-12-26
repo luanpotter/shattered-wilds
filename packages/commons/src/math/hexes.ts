@@ -23,6 +23,10 @@ export interface HexCoord {
 	r: number;
 }
 
+/** The vertices named by each hex: north and south. See `HexVertex`. */
+export const VERTEX_NAMES = ['N', 'S'] as const;
+export type VertexName = (typeof VERTEX_NAMES)[number];
+
 /**
  * A vertex of the grid, for any orientation or scale.
  *
@@ -43,11 +47,11 @@ export interface HexCoord {
  * See https://www.redblobgames.com/grids/parts/
  */
 export interface HexVertex extends HexCoord {
-	vertex: 'N' | 'S';
+	vertex: VertexName;
 }
 
 /** From the center of a hex to its own vertices, in axial coordinates. */
-const VERTEX_OFFSETS: Record<HexVertex['vertex'], HexCoord> = {
+const VERTEX_OFFSETS: Record<VertexName, HexCoord> = {
 	N: { q: 1 / 3, r: -2 / 3 },
 	S: { q: -1 / 3, r: 2 / 3 },
 };

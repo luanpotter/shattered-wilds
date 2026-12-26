@@ -13,9 +13,8 @@ import {
 	StatTree,
 	StatType,
 	Upbringing,
-} from '@shattered-wilds/d12';
-
-import { ItemBuilder } from './items';
+} from '../../index.js';
+import { ItemBuilder } from './items.js';
 
 const { item } = ItemBuilder;
 

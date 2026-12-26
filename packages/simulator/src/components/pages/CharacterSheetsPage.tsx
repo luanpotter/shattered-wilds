@@ -5,10 +5,10 @@ import { FaChevronDown, FaClipboard, FaEye, FaPlus, FaTrash } from 'react-icons/
 import { FaCirclePlay } from 'react-icons/fa6';
 
 import { useModals } from '../../hooks/useModals';
-import { Predefined } from '../../pregen/predefined';
 import { useStore } from '../../store';
 import { Character } from '../../types/ui';
 import { importCharacterDataFromClipboard } from '../../utils/clipboard';
+import { Predefined } from '../../utils/predefined';
 import { Navigator, Route } from '../../utils/routes';
 import { Button } from '../shared/Button';
 

@@ -4,10 +4,10 @@ import { FaCirclePlay } from 'react-icons/fa6';
 
 import { useEncounters } from '../../hooks/useEncounters';
 import { useModals } from '../../hooks/useModals';
-import { Predefined } from '../../pregen/predefined';
 import { useStore } from '../../store';
 import { createNewEncounter, Encounter } from '../../types/ui';
 import { copyEncounterToClipboard, importEncounterFromClipboard } from '../../utils/encounterShare';
+import { Predefined } from '../../utils/predefined';
 import { Navigator, Route } from '../../utils/routes';
 import { Button } from '../shared/Button';
 import { FilterableCharacterSelect } from '../shared/FilterableCharacterSelect';

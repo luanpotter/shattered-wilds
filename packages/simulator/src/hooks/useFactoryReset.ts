@@ -1,5 +1,5 @@
-import { Predefined } from '../pregen/predefined';
 import { useStore } from '../store';
+import { Predefined } from '../utils/predefined';
 import { Navigator, Route } from '../utils/routes';
 
 import { useModals } from './useModals';
