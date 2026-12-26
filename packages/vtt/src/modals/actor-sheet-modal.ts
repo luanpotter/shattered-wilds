@@ -19,6 +19,7 @@ import {
 	CircumstancesSection,
 	Condition,
 	CONDITIONS,
+	Consequence,
 	CONSEQUENCES,
 	DerivedStatType,
 	Distance,
@@ -31,7 +32,6 @@ import {
 	NumberInput,
 	PassiveCoverType,
 	Resource,
-	ResourceCost,
 	RESOURCES,
 	ShieldModeOption,
 	StatNode,
@@ -74,6 +74,9 @@ import { EquipmentEditorModal } from './equipment-editor-modal.js';
 import { confirmAction } from './modals.js';
 
 const HandlebarsActorSheetBase = createHandlebarsActorSheetBase();
+
+/** The target is the element with the `data-action`. */
+type ClickAction = (this: SWActorSheetV2, event: PointerEvent, target: HTMLElement) => Promise<void> | void;
 
 export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 	#activeTab: string = 'stats'; // Store the current active tab
@@ -220,9 +223,113 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 	}
 
-	static override get DEFAULT_OPTIONS() {
-		return { window: { title: 'Shattered Wilds' } } as Record<string, unknown>;
+	static override get DEFAULT_OPTIONS(): Record<string, unknown> {
+		return { window: { title: 'Shattered Wilds' }, actions: SWActorSheetV2.CLICK_ACTIONS };
 	}
+
+	/** What Foundry runs when something with each `data-action` is clicked; if they are nested, only the innermost one. */
+	private static readonly CLICK_ACTIONS: Record<string, ClickAction> = {
+		'sw-import'() {
+			return this.handleImport();
+		},
+		'sw-export'() {
+			return this.handleExport();
+		},
+		'select-tab'(_, { dataset }) {
+			this.selectTab(dataset.tab!);
+		},
+
+		// Circumstances
+		'resource-change'(_, { dataset }) {
+			return this.handleResourceChange(dataset.resource as Resource, Number(dataset.delta));
+		},
+		'end-turn'() {
+			return this.handleEndTurn();
+		},
+		'short-rest'() {
+			return this.handleShortRest();
+		},
+		'long-rest'() {
+			return this.handleLongRest();
+		},
+		'add-condition'() {
+			return this.handleAddCircumstance(CONDITION_KIND);
+		},
+		'remove-condition'(_, { dataset }) {
+			return this.handleRemoveCircumstance(CONDITION_KIND, dataset.condition as Condition);
+		},
+		'adjust-condition-rank'(_, { dataset: { condition, delta } }) {
+			return this.handleAdjustCircumstanceRank(CONDITION_KIND, condition as Condition, Number(delta));
+		},
+		'add-consequence'() {
+			return this.handleAddCircumstance(CONSEQUENCE_KIND);
+		},
+		'remove-consequence'(_, { dataset }) {
+			return this.handleRemoveCircumstance(CONSEQUENCE_KIND, dataset.consequence as Consequence);
+		},
+		'adjust-consequence-rank'(_, { dataset: { consequence, delta } }) {
+			return this.handleAdjustCircumstanceRank(CONSEQUENCE_KIND, consequence as Consequence, Number(delta));
+		},
+		'add-other-circumstance'() {
+			return this.handleAddOtherCircumstance();
+		},
+		'remove-other-circumstance'(_, { dataset }) {
+			return this.handleRemoveOtherCircumstance(Number(dataset.circumstanceIndex));
+		},
+
+		// Stats
+		'roll-stat'({ shiftKey }, { dataset }) {
+			return this.handleRawStatRoll({ statType: this.parseStatType(dataset.statType!), useModal: !shiftKey });
+		},
+		'roll-initiative'({ shiftKey }) {
+			return this.handleRawStatRoll({ statType: DerivedStatType.Initiative, useModal: !shiftKey });
+		},
+
+		// Equipment
+		'add-equipment-item'() {
+			return this.openEquipmentEditor();
+		},
+		'edit-equipment-item'(_, { dataset }) {
+			return this.openEquipmentEditor(Number(dataset.itemIndex));
+		},
+		'toggle-equipment'(_, header) {
+			this.toggleExpandedItem(header);
+		},
+		'toggle-equipped'(_, { dataset }) {
+			return this.handleToggleEquipped(Number(dataset.itemIndex));
+		},
+		'roll-weapon-attack'({ shiftKey }, { dataset }) {
+			const weaponMode = this.getCharacterSheet()?.equipment.weaponOptions()[Number(dataset.weaponModeOptionIdx)];
+			return this.handleWeaponAttack({ weaponMode, useModal: !shiftKey });
+		},
+		'roll-shield-block'({ shiftKey }, { dataset }) {
+			return this.handleShieldBlock({ itemIndex: Number(dataset.itemIndex), useModal: !shiftKey });
+		},
+		'roll-shield-bash'({ shiftKey }) {
+			return this.handleWeaponAttack({ weaponMode: WeaponModeOption.shieldBash, useModal: !shiftKey });
+		},
+
+		// Actions, spells and divine channeling
+		'select-actions-tab'(_, { dataset }) {
+			this.selectActionsTab(dataset.tab!);
+		},
+		'consume-action-cost'(_, { dataset }) {
+			return this.handleConsumeActionCost(dataset.actionSlug);
+		},
+		'roll-check'({ shiftKey }, { dataset: { actionSlug, parameterIndex } }) {
+			return this.handleCheckRoll({
+				slug: actionSlug,
+				parameterIndex: Number(parameterIndex),
+				useModal: !shiftKey,
+			});
+		},
+		'consume-spell-cost'() {
+			return this.handleConsumeSpellCost();
+		},
+		'fundamental-spell-roll'({ shiftKey }) {
+			return this.handleFundamentalSpellRoll({ useModal: !shiftKey });
+		},
+	};
 
 	static PARTS = {
 		content: { template: 'systems/shattered-wilds/templates/actor-sheet.html' },
@@ -869,128 +976,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 	override async _onRender(): Promise<void> {
 		const root = this.element;
-		const currentActorId = this.getCurrentActorId();
-		if (!root || !currentActorId) return;
-
-		// Restore tab state after re-render
-		this.restoreTabState(root);
-		const importBtn = root.querySelector<HTMLButtonElement>('[data-action="sw-import"]');
-		if (importBtn) {
-			importBtn.addEventListener('click', async () => {
-				const actor = getActorById(currentActorId);
-				if (!actor) {
-					return showNotification('warn', 'Actor not found');
-				}
-
-				await importActorPropsFromShareString(actor);
-				// Re-render the sheet to show updated data
-				await this.render(false);
-			});
-		}
-		const exportBtn = root.querySelector<HTMLButtonElement>('[data-action="sw-export"]');
-		if (exportBtn) {
-			exportBtn.addEventListener('click', async () => {
-				const actor = getActorById(currentActorId);
-				if (!actor) {
-					return showNotification('warn', 'Actor not found');
-				}
-
-				const shareString = exportActorPropsToShareString(actor);
-				await navigator.clipboard.writeText(shareString);
-
-				showNotification('info', 'Share string copied to clipboard');
-			});
-		}
-
-		// Add resource change handlers
-		const resourceBtns = root.querySelectorAll<HTMLButtonElement>('[data-action="resource-change"]');
-		resourceBtns.forEach(btn => {
-			btn.addEventListener('click', async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				const resource = btn.dataset.resource as Resource;
-				const delta = parseInt(btn.dataset.delta || '0');
-				if (!resource || delta === 0) return;
-
-				await this.handleResourceChange(resource, delta);
-			});
-		});
-
-		// Add end turn button handler
-		const endTurnBtn = root.querySelector<HTMLButtonElement>('[data-action="end-turn"]');
-		if (endTurnBtn) {
-			endTurnBtn.addEventListener('click', async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				await this.handleEndTurn();
-			});
-		}
-
-		const longRestBtn = root.querySelector<HTMLButtonElement>('[data-action="long-rest"]');
-		if (longRestBtn) {
-			longRestBtn.addEventListener('click', async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				const confirmed = await confirmAction({
-					title: 'Long Rest',
-					message:
-						'Are you sure you want to take a Long Rest? This will refill all points except Heroism, add 1 Heroism Point, and clear 3 ranks of Exhaustion.',
-				});
-
-				if (confirmed) {
-					await this.handleLongRest();
-				}
-			});
-		}
-
-		// Add short rest button handler
-		const shortRestBtn = root.querySelector<HTMLButtonElement>('[data-action="short-rest"]');
-		if (shortRestBtn) {
-			shortRestBtn.addEventListener('click', async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				const confirmed = await confirmAction({
-					title: 'Short Rest',
-					message:
-						'Are you sure you want to take a Short Rest? This will refill all points except Heroism and add 1 rank of Exhaustion.',
-				});
-
-				if (confirmed) {
-					await this.handleShortRest();
-				}
-			});
-		}
-
-		this.addCircumstanceListeners(root, CONDITION_KIND);
-		this.addCircumstanceListeners(root, CONSEQUENCE_KIND);
-
-		// Add other circumstances handlers
-		const addOtherCircumstanceBtn = root.querySelector<HTMLButtonElement>('[data-action="add-other-circumstance"]');
-		if (addOtherCircumstanceBtn) {
-			addOtherCircumstanceBtn.addEventListener('click', async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				const input = root.querySelector<HTMLInputElement>('[data-new-circumstance]');
-				if (input?.value.trim()) {
-					await this.handleAddOtherCircumstance(input.value.trim());
-					input.value = '';
-				}
-			});
-		}
-
-		const removeOtherCircumstanceBtns = root.querySelectorAll<HTMLButtonElement>(
-			'[data-action="remove-other-circumstance"]',
-		);
-		removeOtherCircumstanceBtns.forEach(btn => {
-			btn.addEventListener('click', async event => {
-				event.preventDefault();
-				event.stopPropagation();
-				const index = parseInt(btn.dataset.circumstanceIndex || '-1');
-				if (index >= 0) {
-					await this.handleRemoveOtherCircumstance(index);
-				}
-			});
-		});
+		if (!root || !this.getCurrentActorId()) return;
 
 		// Handle other circumstance input changes
 		const otherCircumstanceInputs = root.querySelectorAll<HTMLInputElement>(
@@ -1005,172 +991,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			});
 		});
 
-		// Add stat roll handlers
-		const statButtons = root.querySelectorAll<HTMLElement>('[data-action="roll-stat"]');
-		statButtons.forEach(btn => {
-			btn.addEventListener('click', async event => {
-				const statTypeName = btn.dataset.statType;
-				if (!statTypeName) {
-					return;
-				}
-
-				const statType = this.parseStatType(statTypeName);
-				const useModal = event.shiftKey === false;
-				await this.handleRawStatRoll({
-					statType,
-					useModal,
-				});
-			});
-		});
-
-		// Add derived stat roll handlers (for initiative)
-		const derivedStatButtons = root.querySelectorAll<HTMLElement>('[data-action="roll-derived-stat"]');
-		derivedStatButtons.forEach(btn => {
-			btn.addEventListener('click', async event => {
-				const derivedStatKey = btn.dataset.derivedStat;
-				if (derivedStatKey === 'initiative') {
-					// Initiative rolls use the initiative modifier
-					const characterSheet = this.getCharacterSheet();
-					if (characterSheet) {
-						const useModal = event.shiftKey === false;
-						await this.handleRawStatRoll({
-							statType: DerivedStatType.Initiative,
-							useModal,
-						});
-					}
-				}
-			});
-		});
-
-		// Add equipment toggle handlers
-		const equipmentToggles = root.querySelectorAll<HTMLElement>('[data-action="toggle-equipment"]');
-		equipmentToggles.forEach(toggle => {
-			toggle.addEventListener('click', () => {
-				const itemIndex = Number(toggle.dataset.itemIndex);
-				const isExpanded = !this.#expandedItems.has(itemIndex);
-				if (isExpanded) {
-					this.#expandedItems.add(itemIndex);
-				} else {
-					this.#expandedItems.delete(itemIndex);
-				}
-				toggle.closest('.equipment-item')?.classList.toggle('expanded', isExpanded);
-			});
-		});
-
-		// Add weapon attack roll handlers
-		const weaponAttackButtons = root.querySelectorAll<HTMLElement>('[data-action="roll-weapon-attack"]');
-		weaponAttackButtons.forEach(btn => {
-			btn.addEventListener('click', async event => {
-				const sheet = this.getCharacterSheet();
-				if (!sheet) {
-					showNotification('warn', 'Character sheet data not found');
-					return;
-				}
-				const weaponModeOptionIdx = parseInt(btn.dataset.weaponModeOptionIdx || '0');
-				const weaponMode = sheet.equipment.weaponOptions()[weaponModeOptionIdx];
-				if (!weaponMode) {
-					showNotification('warn', `Weapon mode not found for idx ${weaponModeOptionIdx}`);
-					return;
-				}
-				const useModal = event.shiftKey === false;
-				await this.handleWeaponAttack({ weaponMode, useModal });
-			});
-		});
-
-		// Add shield block roll handlers
-		const shieldBlockButtons = root.querySelectorAll<HTMLElement>('[data-action="roll-shield-block"]');
-		shieldBlockButtons.forEach(btn => {
-			btn.addEventListener('click', async event => {
-				const sheet = this.getCharacterSheet();
-				if (!sheet) {
-					showNotification('warn', 'Character sheet data not found');
-					return;
-				}
-				const parentItem = btn.closest<HTMLElement>('.equipment-item');
-				const indexAttr = btn.dataset.itemIndex ?? parentItem?.dataset.itemId;
-				const itemIndex = indexAttr ? parseInt(indexAttr, 10) : NaN;
-				if (Number.isNaN(itemIndex)) {
-					showNotification('warn', 'Shield not found for this entry');
-					return;
-				}
-				const item = sheet.equipment.items[itemIndex];
-				if (!item) {
-					showNotification('warn', 'Shield not found for this entry');
-					return;
-				}
-				const shieldMode = sheet.equipment.shieldModes().find(option => option.item === item);
-				if (!shieldMode) {
-					showNotification('warn', 'Selected item does not provide a shield mode');
-					return;
-				}
-				const useModal = event.shiftKey === false;
-				await this.handleShieldBlock({ shield: shieldMode, useModal });
-			});
-		});
-
-		// Add shield bash roll handlers
-		const shieldBashButtons = root.querySelectorAll<HTMLElement>('[data-action="roll-shield-bash"]');
-		shieldBashButtons.forEach(btn => {
-			btn.addEventListener('click', async event => {
-				const useModal = event.shiftKey === false;
-				await this.handleShieldBash({ useModal });
-			});
-		});
-
-		const addEquipmentButton = root.querySelector<HTMLButtonElement>('[data-action="add-equipment-item"]');
-		if (addEquipmentButton) {
-			addEquipmentButton.addEventListener('click', async () => {
-				await this.openEquipmentEditor();
-			});
-		}
-
-		const editEquipmentButtons = root.querySelectorAll<HTMLButtonElement>('[data-action="edit-equipment-item"]');
-		editEquipmentButtons.forEach(btn => {
-			btn.addEventListener('click', async () => {
-				const indexAttr = btn.dataset.itemIndex;
-				const itemIndex = indexAttr ? parseInt(indexAttr, 10) : NaN;
-				if (Number.isNaN(itemIndex)) {
-					showNotification('warn', 'Could not determine equipment entry to edit');
-					return;
-				}
-				await this.openEquipmentEditor(itemIndex);
-			});
-		});
-
-		root.querySelectorAll<HTMLButtonElement>('[data-action="toggle-equipped"]').forEach(btn => {
-			btn.addEventListener('click', async event => {
-				event.stopPropagation(); // the header that it is in expands the item
-				await this.handleToggleEquipped(Number(btn.dataset.itemIndex));
-			});
-		});
-
-		// Add tab switching handlers
-		// Add Actions-specific event handlers
 		this.addActionsEventHandlers(root);
-
-		const tabButtons = root.querySelectorAll<HTMLButtonElement>('.tab-button');
-		tabButtons.forEach(btn => {
-			btn.addEventListener('click', () => {
-				const tabId = btn.dataset.tab;
-				if (!tabId) return;
-
-				// Store the active tab state in the application instance
-				this.#activeTab = tabId;
-
-				// Update tab buttons immediately (for instant feedback)
-				tabButtons.forEach(b => b.classList.remove('active'));
-				btn.classList.add('active');
-
-				// Update tab panels immediately (for instant feedback)
-				const tabPanels = root.querySelectorAll<HTMLElement>('.tab-panel');
-				tabPanels.forEach(panel => {
-					panel.classList.remove('active');
-					if (panel.dataset.tabPanel === tabId) {
-						panel.classList.add('active');
-					}
-				});
-			});
-		});
 
 		// Add misc textarea event handler
 		const miscTextarea = root.querySelector('[data-action="update-misc"]') as HTMLTextAreaElement;
@@ -1186,46 +1007,31 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		}
 	}
 
-	private restoreTabState(root: HTMLElement): void {
-		// Restore the active tab state from our stored value
-		const tabButtons = root.querySelectorAll<HTMLButtonElement>('.tab-button');
-		const tabPanels = root.querySelectorAll<HTMLElement>('.tab-panel');
-
-		// Update tab buttons
-		tabButtons.forEach(btn => {
-			if (btn.dataset.tab === this.#activeTab) {
-				btn.classList.add('active');
-			} else {
-				btn.classList.remove('active');
-			}
-		});
-
-		// Update tab panels
-		tabPanels.forEach(panel => {
-			if (panel.dataset.tabPanel === this.#activeTab) {
-				panel.classList.add('active');
-			} else {
-				panel.classList.remove('active');
-			}
+	/** Shows the tab right away, without rendering again. */
+	private selectTab(tab: string): void {
+		this.#activeTab = tab;
+		this.element?.querySelectorAll<HTMLElement>('.tab-button, .tab-panel').forEach(({ classList, dataset }) => {
+			classList.toggle('active', (dataset.tab ?? dataset.tabPanel) === tab);
 		});
 	}
 
+	private selectActionsTab(tab: string): void {
+		this.#actionsUIState.activeTab = tab;
+		void this.render(false);
+	}
+
+	private toggleExpandedItem(header: HTMLElement): void {
+		const itemIndex = Number(header.dataset.itemIndex);
+		const isExpanded = !this.#expandedItems.has(itemIndex);
+		if (isExpanded) {
+			this.#expandedItems.add(itemIndex);
+		} else {
+			this.#expandedItems.delete(itemIndex);
+		}
+		header.closest('.equipment-item')?.classList.toggle('expanded', isExpanded);
+	}
+
 	private addActionsEventHandlers(root: HTMLElement): void {
-		// Actions sub-tab switching
-		const actionTabButtons = root.querySelectorAll<HTMLButtonElement>('.actions-tab-button');
-		actionTabButtons.forEach(btn => {
-			btn.addEventListener('click', () => {
-				const tabKey = btn.dataset.tab;
-				if (!tabKey) return;
-
-				// Update Actions UI state
-				this.#actionsUIState.activeTab = tabKey;
-
-				// Re-render to update content (preserve main tab state)
-				void this.render(false);
-			});
-		});
-
 		// Show All checkbox
 		const showAllCheckbox = root.querySelector<HTMLInputElement>('[data-action="toggle-actions-show-all"]');
 		if (showAllCheckbox) {
@@ -1235,87 +1041,6 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				void this.render(false);
 			});
 		}
-
-		// Action cost consumption
-		const costBoxes = root.querySelectorAll<HTMLElement>('[data-action="consume-action-cost"]');
-		costBoxes.forEach(box => {
-			box.addEventListener('click', async () => {
-				const actionSlug = box.dataset.actionSlug;
-				if (!actionSlug) return;
-
-				const characterSheet = this.getCharacterSheet();
-				const actorId = this.getCurrentActorId();
-				if (!characterSheet || !actorId) return;
-
-				let actionName: string | undefined;
-				let actionCosts: ResourceCost[] | undefined;
-
-				// Try to find the action in all sections by slug
-				// Check actions tab - note: actions are already prepared for template
-				const actionsData = this.prepareActionsData(characterSheet);
-				if (actionsData) {
-					for (const tab of actionsData.tabs as Array<{
-						key: string;
-						actions: Array<{
-							slug: string;
-							name: string;
-							costs: Array<{ value: string; resource: Resource; insufficient: boolean }>;
-						}>;
-					}>) {
-						const action = tab.actions.find(a => a.slug === actionSlug);
-						if (action) {
-							actionName = action.name;
-							// Need to get the original ActionRow to access cost.actionCosts
-							// Find it in the ActionsSection
-							const actionsSection = this.createActionsSection(characterSheet);
-							const actionType = tab.key as ActionType;
-							const originalAction = actionsSection.tabs[actionType]?.actions.find(
-								(a: ActionRow) => a.slug === actionSlug,
-							);
-							actionCosts = originalAction?.cost?.actionCosts || [];
-							break;
-						}
-					}
-				}
-
-				// Check divine tab
-				if (!actionName) {
-					const divineData = this.prepareDivineData(characterSheet);
-					if (divineData && divineData.pureDivineChanneling.slug === actionSlug) {
-						const divineSection = divineData.divineSection;
-						actionName = divineSection.pureDivineChanneling.title;
-						actionCosts = divineSection.pureDivineChanneling.cost?.actionCosts || [];
-					}
-				}
-
-				// Check arcane tab
-				if (!actionName) {
-					const arcaneData = this.prepareArcaneData(characterSheet);
-					if (arcaneData) {
-						const spell = arcaneData.arcaneSection.spells.find((s: ActionRow) => s.slug === actionSlug);
-						if (spell) {
-							actionName = spell.title;
-							actionCosts = spell.cost?.actionCosts || [];
-						}
-					}
-				}
-
-				if (!actionName || !actionCosts) {
-					console.warn('Action not found:', actionSlug);
-					return;
-				}
-
-				try {
-					// Check if modal is supported
-
-					// Open the consume resource modal
-					await ConsumeResourceModal.open(characterSheet, actionCosts, actionName, actorId);
-				} catch (error) {
-					console.error('Failed to open consume resource modal:', error);
-					showNotification('error', 'Failed to open resource consumption modal');
-				}
-			});
-		});
 
 		// Generic input update handler for all input types
 		// This uses the input's own setter to update state, keeping the VTT code truly generic
@@ -1458,134 +1183,88 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				}
 			});
 		});
+	}
 
-		// Arcane spell cost consumption
-		const spellCostBoxes = root.querySelectorAll<HTMLElement>('[data-action="consume-spell-cost"]');
-		spellCostBoxes.forEach(box => {
-			box.addEventListener('click', async () => {
-				const characterSheet = this.getCharacterSheet();
-				const actorId = this.getCurrentActorId();
-				if (!characterSheet || !actorId) return;
+	/** Finds an action, spell or divine channeling. */
+	private findActionRow(characterSheet: CharacterSheet, slug: string | undefined): ActionRow | undefined {
+		const { tabs } = this.createActionsSection(characterSheet, true);
+		const rows = [
+			...Object.values(tabs).flatMap(tab => tab.actions),
+			...(this.prepareArcaneData(characterSheet)?.arcaneSection.spells ?? []),
+			this.prepareDivineData(characterSheet)?.divineSection.pureDivineChanneling,
+		];
+		return rows.find(row => row?.slug === slug);
+	}
 
-				try {
-					// Get arcane data to find current cost configuration
-					const arcaneData = this.prepareArcaneData(characterSheet);
-					if (!arcaneData) return;
+	private async handleConsumeActionCost(slug: string | undefined): Promise<void> {
+		await this.withActor('open resource consumption modal', async actor => {
+			const characterSheet = this.getCharacterSheet();
+			const row = characterSheet && this.findActionRow(characterSheet, slug);
+			if (!row) {
+				console.warn('Action not found:', slug);
+				return;
+			}
+			await ConsumeResourceModal.open(characterSheet, row.cost?.actionCosts ?? [], row.title, actor.id);
+		});
+	}
 
-					// Check if modal is supported
+	private async handleConsumeSpellCost(): Promise<void> {
+		await this.withActor('open spell cost modal', async actor => {
+			const characterSheet = this.getCharacterSheet();
+			const arcaneData = this.prepareArcaneData(characterSheet);
+			if (!characterSheet || !arcaneData) return;
 
-					// Open the consume resource modal with spell costs
-					await ConsumeResourceModal.open(
-						characterSheet,
-						arcaneData.arcaneSection.fundamentalSpellCost.actionCosts,
-						'Fundamental Arcane Spell',
-						actorId,
-					);
-				} catch (error) {
-					console.error('Failed to open spell cost modal:', error);
-					showNotification('error', 'Failed to open spell cost modal');
-				}
+			const { actionCosts } = arcaneData.arcaneSection.fundamentalSpellCost;
+			await ConsumeResourceModal.open(characterSheet, actionCosts, 'Fundamental Arcane Spell', actor.id);
+		});
+	}
+
+	private async handleFundamentalSpellRoll({ useModal }: { useModal: boolean }): Promise<void> {
+		await this.withActor('roll fundamental spell', async () => {
+			const arcaneData = this.prepareArcaneData(this.getCharacterSheet());
+			if (!arcaneData) return;
+
+			await this.rollDice({
+				check: arcaneData.fundamentalCheck,
+				targetDC: 15, // TODO: reconsider
+				useModal,
 			});
 		});
+	}
 
-		// Fundamental spell roll
-		const fundamentalSpellButtons = root.querySelectorAll<HTMLElement>('[data-action="fundamental-spell-roll"]');
-		fundamentalSpellButtons.forEach(btn => {
-			btn.addEventListener('click', async (event: MouseEvent) => {
-				const characterSheet = this.getCharacterSheet();
-				if (!characterSheet) return;
-
-				try {
-					// Get arcane data to find fundamental spell modifier
-					const arcaneData = this.prepareArcaneData(characterSheet);
-					if (!arcaneData) return;
-
-					const useModal = event.shiftKey === false;
-					await this.rollDice({
-						check: arcaneData.fundamentalCheck,
-						targetDC: 15, // TODO: reconsider
-						useModal,
-					});
-				} catch (error) {
-					console.error('Failed to roll fundamental spell:', error);
-					showNotification('error', 'Failed to roll fundamental spell');
-				}
-			});
+	/** Rolls one of the checks of an action, spell or divine channeling. */
+	private async handleCheckRoll({
+		slug,
+		parameterIndex,
+		useModal,
+	}: {
+		slug: string | undefined;
+		parameterIndex: number;
+		useModal: boolean;
+	}): Promise<void> {
+		await this.withActor('roll check', async () => {
+			const characterSheet = this.getCharacterSheet();
+			const row = characterSheet && this.findActionRow(characterSheet, slug);
+			const data = row?.boxes[parameterIndex]?.data;
+			if (!(data instanceof ActionRowCheckBox)) {
+				console.warn('Could not find check data for action:', slug);
+				return;
+			}
+			await this.rollDice({ check: data.check, targetDC: data.targetDC, useModal });
 		});
+	}
 
-		// Unified check roll handler for all action rows (actions, spells, divine channeling)
-		const checkButtons = root.querySelectorAll<HTMLElement>('[data-action="roll-check"]');
-		checkButtons.forEach(btn => {
-			btn.addEventListener('click', async (event: MouseEvent) => {
-				const actionSlug = btn.dataset.actionSlug;
-				const parameterIndex = btn.dataset.parameterIndex;
+	private async handleImport(): Promise<void> {
+		await this.withActor('import character', async actor => {
+			await importActorPropsFromShareString(actor);
+			await this.render(false);
+		});
+	}
 
-				if (!actionSlug || parameterIndex === undefined) return;
-
-				const characterSheet = this.getCharacterSheet();
-				if (!characterSheet) return;
-
-				try {
-					const useModal = event.shiftKey === false;
-					const paramIndex = parseInt(parameterIndex);
-
-					// Try to find the action in different sections
-					let checkData: ActionRowCheckBox | undefined;
-
-					// First, try divine channeling
-					const divineData = this.prepareDivineData(characterSheet);
-					if (divineData && divineData.divineSection.pureDivineChanneling.slug === actionSlug) {
-						const checkBox = divineData.divineSection.pureDivineChanneling.boxes[paramIndex];
-						if (checkBox && checkBox.data instanceof ActionRowCheckBox) {
-							checkData = checkBox.data;
-						}
-					}
-
-					// If not found, try arcane spells
-					if (!checkData) {
-						const arcaneData = this.prepareArcaneData(characterSheet);
-						if (arcaneData) {
-							const spell = arcaneData.arcaneSection.spells.find(s => s.slug === actionSlug);
-							if (spell) {
-								const checkBox = spell.boxes[paramIndex];
-								if (checkBox && checkBox.data instanceof ActionRowCheckBox) {
-									checkData = checkBox.data;
-								}
-							}
-						}
-					}
-
-					// If still not found, try actions section
-					if (!checkData) {
-						const actionsSection = this.createActionsSection(characterSheet, true);
-						for (const actionType of Object.values(ActionType)) {
-							const tab = actionsSection.tabs[actionType];
-							const action = tab.actions.find(item => item.slug === actionSlug);
-							if (action) {
-								const checkBox = action.boxes[paramIndex];
-								if (checkBox && checkBox.data instanceof ActionRowCheckBox) {
-									checkData = checkBox.data;
-									break;
-								}
-							}
-						}
-					}
-
-					if (!checkData) {
-						console.warn('Could not find check data for action:', actionSlug);
-						return;
-					}
-
-					await this.rollDice({
-						check: checkData.check,
-						targetDC: checkData.targetDC,
-						useModal,
-					});
-				} catch (err) {
-					console.error('Failed to roll check:', err);
-					showNotification('error', 'Failed to roll check');
-				}
-			});
+	private async handleExport(): Promise<void> {
+		await this.withActor('export character', async actor => {
+			await navigator.clipboard.writeText(exportActorPropsToShareString(actor));
+			showNotification('info', 'Share string copied to clipboard');
 		});
 	}
 
@@ -1638,6 +1317,15 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 	// Note: Token conditions will be synced automatically when the sheet re-renders after a rest
 	private async handleLongRest(): Promise<void> {
+		const confirmed = await confirmAction({
+			title: 'Long Rest',
+			message: [
+				'Are you sure you want to take a Long Rest?',
+				'This will refill all points except Heroism, add 1 Heroism Point, and clear 3 ranks of Exhaustion.',
+			].join(' '),
+		});
+		if (!confirmed) return;
+
 		await this.withActor('perform long rest', async actor => {
 			await performLongRest(actor);
 			await updateActorProps(actor, applyRestToProps(parseCharacterProps(actor), -3));
@@ -1650,6 +1338,15 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 	}
 
 	private async handleShortRest(): Promise<void> {
+		const confirmed = await confirmAction({
+			title: 'Short Rest',
+			message: [
+				'Are you sure you want to take a Short Rest?',
+				'This will refill all points except Heroism and add 1 rank of Exhaustion.',
+			].join(' '),
+		});
+		if (!confirmed) return;
+
 		await this.withActor('perform short rest', async actor => {
 			const currentProps = parseCharacterProps(actor);
 			const characterSheet = CharacterSheet.from(currentProps);
@@ -1669,26 +1366,6 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				'info',
 				'Short rest complete: all points refilled except heroism, cleared conditions, +1 exhaustion',
 			);
-		});
-	}
-
-	private addCircumstanceListeners<T extends string>(root: HTMLElement, kind: CircumstanceKind<T>): void {
-		const key = kind.label.toLowerCase();
-
-		const onClick = (action: string, handle: (btn: HTMLButtonElement) => Promise<void>) => {
-			root.querySelectorAll<HTMLButtonElement>(`[data-action="${action}"]`).forEach(btn => {
-				btn.addEventListener('click', async event => {
-					event.preventDefault();
-					event.stopPropagation();
-					await handle(btn);
-				});
-			});
-		};
-
-		onClick(`add-${key}`, () => this.handleAddCircumstance(kind));
-		onClick(`remove-${key}`, btn => this.handleRemoveCircumstance(kind, btn.dataset[key] as T));
-		onClick(`adjust-${key}-rank`, btn => {
-			return this.handleAdjustCircumstanceRank(kind, btn.dataset[key] as T, Number(btn.dataset.delta));
 		});
 	}
 
@@ -1728,9 +1405,14 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		});
 	}
 
-	private async handleAddOtherCircumstance(value: string): Promise<void> {
+	private async handleAddOtherCircumstance(): Promise<void> {
+		const input = this.element?.querySelector<HTMLInputElement>('[data-new-circumstance]');
+		const value = input?.value.trim();
+		if (!input || !value) return;
+
 		await this.withActor('add circumstance', async actor => {
 			await updateOtherCircumstances(actor, current => [...current, value]);
+			input.value = '';
 
 			showNotification('info', 'Added circumstance');
 		});
@@ -1794,16 +1476,17 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		}
 	}
 
-	private async handleShieldBlock({
-		shield,
-		useModal,
-	}: {
-		shield: ShieldModeOption;
-		useModal: boolean;
-	}): Promise<void> {
+	private async handleShieldBlock({ itemIndex, useModal }: { itemIndex: number; useModal: boolean }): Promise<void> {
 		const characterSheet = this.getCharacterSheet();
 		if (!characterSheet) {
 			showNotification('warn', 'Character sheet data not found');
+			return;
+		}
+
+		const { equipment } = characterSheet;
+		const shield = equipment.shieldModes().find(({ item }) => item === equipment.items[itemIndex]);
+		if (!shield) {
+			showNotification('warn', 'This item is not an equipped shield');
 			return;
 		}
 
@@ -1816,10 +1499,6 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			targetDC: undefined,
 			useModal,
 		});
-	}
-
-	private async handleShieldBash({ useModal }: { useModal: boolean }): Promise<void> {
-		await this.handleWeaponAttack({ weaponMode: WeaponModeOption.shieldBash, useModal });
 	}
 
 	private async handleToggleEquipped(itemIndex: number): Promise<void> {
@@ -1853,9 +1532,12 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		weaponMode,
 		useModal,
 	}: {
-		weaponMode: WeaponModeOption;
+		weaponMode: WeaponModeOption | undefined;
 		useModal: boolean;
 	}): Promise<void> {
+		if (!weaponMode) {
+			return showNotification('warn', 'This item is not an equipped weapon');
+		}
 		const check = this.getWeaponCheck(weaponMode);
 		if (!check) {
 			return showNotification('warn', `Failed to get weapon check for ${weaponMode.toString()}`);
