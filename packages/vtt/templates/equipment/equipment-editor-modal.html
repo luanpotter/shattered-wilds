@@ -11,31 +11,29 @@
 		<div class="sw-form-field">
 			<label for="equipment-slot">Slot</label>
 			<select id="equipment-slot" class="sw-select sw-select--inline" data-field="slot">
-				{{#each slotTypeOptions}}
-				<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
+				{{#each slotOptions}}
+				<option value="{{value}}" {{selectedIf selected}}>{{value}}</option>
 				{{/each}}
 			</select>
 		</div>
 
-		{{#if hasTraits}}
 		<div class="sw-form-field">
 			<label>Traits</label>
 			<div class="sw-checkbox-list">
 				{{#each traitOptions}}
 				<label class="sw-checkbox-chip">
-					<input type="checkbox" data-action="toggle-trait" data-trait="{{value}}" {{checkedIf checked}} />
-					<span>{{label}}</span>
+					<input type="checkbox" data-trait="{{value}}" {{checkedIf checked}} />
+					<span>{{value}}</span>
 				</label>
 				{{/each}}
 			</div>
 		</div>
-		{{/if}}
 
 		<div class="sw-panel">
 			<div class="sw-panel__header">
 				<h3 class="sw-panel__title">Item Modes</h3>
 				<div class="sw-add-mode-controls">
-					<select class="sw-select sw-select--inline" data-field="newModeType">
+					<select class="sw-select sw-select--inline" data-role="new-mode-type">
 						{{#each modeTypeOptions}}
 						<option value="{{value}}">{{label}}</option>
 						{{/each}}
@@ -46,22 +44,20 @@
 				</div>
 			</div>
 			<div class="sw-panel__body">
-				{{#if hasModes}}
 				{{#each modes}}
 				<div class="sw-mode-row" data-mode-type="{{modeType}}">
 					<div class="sw-mode-row__header">
-						<span class="sw-mode-row__label">{{modeTypeLabel}}</span>
+						<span class="sw-mode-row__label">{{label}}</span>
 						<button type="button" class="sw-button sw-button--icon sw-button--danger" data-action="remove-mode" data-mode-index="{{index}}">
 							<i class="fas fa-trash"></i>
 						</button>
 					</div>
 					<div class="sw-mode-row__fields">
-						{{#if isWeapon}}
 						<div class="sw-form-field">
 							<label>Type</label>
 							<select class="sw-select" data-mode-field="type" data-mode-index="{{index}}">
 								{{#each typeOptions}}
-								<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
+								<option value="{{value}}" {{selectedIf selected}}>{{value}}</option>
 								{{/each}}
 							</select>
 						</div>
@@ -69,59 +65,18 @@
 							<label>Bonus</label>
 							<input class="sw-input" type="number" data-mode-field="bonus" data-mode-index="{{index}}" value="{{bonus}}" />
 						</div>
+
+						{{#if (isEqual modeType "weapon")}}
 						<div class="sw-form-field">
 							<label>Range (Hexes)</label>
 							<input class="sw-input" type="number" min="1" data-mode-field="range" data-mode-index="{{index}}" value="{{range}}" />
 						</div>
-						{{/if}}
-
-						{{#if isArmor}}
-						<div class="sw-form-field">
-							<label>Type</label>
-							<select class="sw-select" data-mode-field="type" data-mode-index="{{index}}">
-								{{#each typeOptions}}
-								<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
-								{{/each}}
-							</select>
-						</div>
-						<div class="sw-form-field">
-							<label>Bonus</label>
-							<input class="sw-input" type="number" data-mode-field="bonus" data-mode-index="{{index}}" value="{{bonus}}" />
-						</div>
+						{{else if (isEqual modeType "armor")}}
 						<div class="sw-form-field">
 							<label>DEX Penalty</label>
 							<input class="sw-input" type="number" data-mode-field="dexPenalty" data-mode-index="{{index}}" value="{{dexPenalty}}" />
 						</div>
-						{{/if}}
-
-						{{#if isShield}}
-						<div class="sw-form-field">
-							<label>Type</label>
-							<select class="sw-select" data-mode-field="type" data-mode-index="{{index}}">
-								{{#each typeOptions}}
-								<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
-								{{/each}}
-							</select>
-						</div>
-						<div class="sw-form-field">
-							<label>Bonus</label>
-							<input class="sw-input" type="number" data-mode-field="bonus" data-mode-index="{{index}}" value="{{bonus}}" />
-						</div>
-						{{/if}}
-
-						{{#if isArcane}}
-						<div class="sw-form-field">
-							<label>Type</label>
-							<select class="sw-select" data-mode-field="componentType" data-mode-index="{{index}}">
-								{{#each componentTypeOptions}}
-								<option value="{{value}}" {{selectedIf selected}}>{{label}}</option>
-								{{/each}}
-							</select>
-						</div>
-						<div class="sw-form-field">
-							<label>Bonus</label>
-							<input class="sw-input" type="number" data-mode-field="bonus" data-mode-index="{{index}}" value="{{bonus}}" />
-						</div>
+						{{else if (isEqual modeType "arcane")}}
 						<div class="sw-form-field">
 							<label>SP Cost</label>
 							<input class="sw-input" type="number" min="0" data-mode-field="spCost" data-mode-index="{{index}}" value="{{spCost}}" />
@@ -133,21 +88,15 @@
 						{{/if}}
 					</div>
 				</div>
-				{{/each}}
 				{{else}}
 				<p class="sw-empty-state">No modes added. Add a mode to define item capabilities.</p>
-				{{/if}}
+				{{/each}}
 			</div>
 		</div>
 	</div>
 
-	<div class="sw-inline-message" data-variant="warning" data-role="validation-message" style="{{textIf (isNot validationMessage) 'display: none;'}}">
-		{{validationMessage}}
-	</div>
-
-	<div class="sw-inline-message" data-variant="error" data-role="submission-error" style="{{textIf (isNot submissionError) 'display: none;'}}">
-		{{submissionError}}
-	</div>
+	<div class="sw-inline-message" data-variant="warning" data-role="validation-message" style="display: none;"></div>
+	<div class="sw-inline-message" data-variant="error" data-role="submission-error" style="display: none;"></div>
 
 	<footer class="sw-modal__footer">
 		{{#if canDelete}}
@@ -156,6 +105,6 @@
 		</button>
 		{{/if}}
 		<button type="button" class="sw-button" data-action="cancel">Cancel</button>
-		<button type="button" class="sw-button sw-button--primary" data-action="submit" {{disabledIf (isNot canSubmit)}}>{{submitLabel}}</button>
+		<button type="button" class="sw-button sw-button--primary" data-action="submit">{{submitLabel}}</button>
 	</footer>
 </div>
