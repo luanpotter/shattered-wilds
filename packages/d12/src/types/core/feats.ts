@@ -378,14 +378,6 @@ export class FeatInfo<T extends string | void> {
 		}
 		return undefined;
 	}
-
-	/**
-	 * Hydrates a FeatInfo from a core feat prop key/value
-	 */
-	static fromCoreProp(feat: Feat, value: string): FeatInfo<string | void> {
-		const def = FEATS[feat];
-		return new FeatInfo({ feat: def, slot: undefined, parameter: value });
-	}
 }
 
 type MindAttributes = (typeof StatType.mindAttributes)[number];
