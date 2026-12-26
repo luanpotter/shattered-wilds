@@ -55,6 +55,10 @@ export class ArcaneSectionDefaults {
 	static readonly INITIAL_CASTING_TIME_INDEX = 1; // 2 AP
 	static readonly INITIAL_FOCUS_COST_INDEX = 0; // 1 FP
 
+	static get INITIAL_CASTING_TIME(): ArcaneSectionCastingTimeOption {
+		return ArcaneSection.allCastingTimeOptions[ArcaneSectionDefaults.INITIAL_CASTING_TIME_INDEX]!;
+	}
+
 	static get INITIAL_FOCUS_COST(): ArcaneSectionFocusCostOption {
 		return ArcaneSection.focusCostOption(ArcaneSectionDefaults.INITIAL_FOCUS_COST_INDEX + 1);
 	}
@@ -66,7 +70,7 @@ export class ArcaneSectionDefaults {
 			selectedRange: ArcaneSectionDefaults.INITIAL_RANGE,
 			selectedSchool: ArcaneSectionDefaults.INITIAL_SCHOOL,
 			selectedAttackOption: ArcaneSectionDefaults.INITIAL_ATTACK_OPTION,
-			selectedCastingTime: ArcaneSection.allCastingTimeOptions[ArcaneSectionDefaults.INITIAL_CASTING_TIME_INDEX]!,
+			selectedCastingTime: ArcaneSectionDefaults.INITIAL_CASTING_TIME,
 			selectedFocusCost: ArcaneSectionDefaults.INITIAL_FOCUS_COST,
 			selectedSomaticComponent: lastOrNull(componentOptions[ArcaneSpellComponentType.Somatic]),
 			selectedVerbalComponent: lastOrNull(componentOptions[ArcaneSpellComponentType.Verbal]),

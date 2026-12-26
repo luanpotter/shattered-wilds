@@ -492,7 +492,8 @@ export class Equipment {
 		return this.itemsWithModes(WeaponMode, WeaponModeOption);
 	}
 
-	weaponOptions(): WeaponModeOption[] {
+	/** Always has at least the unarmed option, as the first one. */
+	weaponOptions(): [WeaponModeOption, ...WeaponModeOption[]] {
 		const hasShield = this.shieldOptions().length > 1;
 		const weaponModes = this.weaponModes();
 		return [WeaponModeOption.unarmed, ...(hasShield ? [WeaponModeOption.shieldBash] : []), ...weaponModes];

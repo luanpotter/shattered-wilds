@@ -70,7 +70,7 @@ const ArcaneSectionInner: React.FC<{
 	const [selectedCastingTime, setSelectedCastingTimeState] = useStateArrayItem(
 		'selectedCastingTime',
 		ArcaneSection.allCastingTimeOptions,
-		ArcaneSection.allCastingTimeOptions[ArcaneSectionDefaults.INITIAL_CASTING_TIME_INDEX],
+		defaultInputValues.selectedCastingTime,
 	);
 
 	const focusCostOptions = useMemo(
@@ -81,7 +81,7 @@ const ArcaneSectionInner: React.FC<{
 	const [selectedFocusCost, setSelectedFocusCost] = useStateArrayItem(
 		'selectedFocusCost',
 		focusCostOptions,
-		focusCostOptions[ArcaneSectionDefaults.INITIAL_FOCUS_COST_INDEX],
+		defaultInputValues.selectedFocusCost,
 	);
 
 	const [selectedSomaticComponent, setSelectedSomaticComponent] = useStateArrayItem(
@@ -115,7 +115,7 @@ const ArcaneSectionInner: React.FC<{
 	const setSelectedCastingTime = (option: ArcaneSectionCastingTimeOption) => {
 		setSelectedCastingTimeState(option);
 		if ('maxFocusCost' in option && option.maxFocusCost && selectedFocusCost.value > option.maxFocusCost) {
-			setSelectedFocusCost(focusCostOptions[0]);
+			setSelectedFocusCost(defaultInputValues.selectedFocusCost);
 		}
 	};
 

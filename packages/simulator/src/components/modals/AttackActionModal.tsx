@@ -44,21 +44,16 @@ import NumberStepper from '../shared/NumberStepper';
 
 interface WeaponModeSelectionContentProps {
 	weaponModes: WeaponModeOption[];
-	currentIndex: number;
+	current: WeaponModeOption;
 	onConfirm: (index: number) => void;
 }
 
-const WeaponModeSelectionContent: React.FC<WeaponModeSelectionContentProps> = ({
-	weaponModes,
-	currentIndex,
-	onConfirm,
-}) => {
-	const [selected, setSelected] = useState<WeaponModeOption>(weaponModes[currentIndex]);
+const WeaponModeSelectionContent: React.FC<WeaponModeSelectionContentProps> = ({ weaponModes, current, onConfirm }) => {
+	const [selected, setSelected] = useState<WeaponModeOption>(current);
 	const { removeTempModal, tempModals } = useTempModals();
 
 	const handleConfirm = () => {
-		const index = weaponModes.indexOf(selected);
-		onConfirm(index >= 0 ? index : currentIndex);
+		onConfirm(weaponModes.indexOf(selected));
 		const currentModal = tempModals[tempModals.length - 1];
 		if (currentModal) {
 			removeTempModal(currentModal.id);
@@ -219,15 +214,19 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 
 	const attackerSheet = CharacterSheet.from(attacker.props);
 	const defenderSheet = CharacterSheet.from(defender.props);
-	const attack = getBasicAttacksFor(attackerSheet)[selectedWeaponModeIndex];
-	const allWeaponModes = attackerSheet.equipment.weaponOptions();
+	const attacks = getBasicAttacksFor(attackerSheet);
+	const attack = attacks[selectedWeaponModeIndex];
 
 	const defenses = getDefensesAgainst(defenderSheet, selectedAction);
+	const selectedDefense = defenses.find(d => d.name === selectedDefenseName) ?? defenses[0];
 	const attackEffect = getAttackEffect(selectedAction);
 	const damageCode = RESOURCES[attackEffect.resource].shortCode;
 
 	if (!attack) {
 		return <div>Error: Attack not found</div>;
+	}
+	if (!selectedDefense) {
+		return <div>Error: No defenses against {selectedAction}</div>;
 	}
 
 	const attackCosts = getAttackCosts(selectedAction, attack.weaponModeOption);
@@ -263,7 +262,6 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 		.reduce((check, cm) => check.withAdditionalCM(cm), baseAttackCheck);
 
 	// Build the defense check with manual CM
-	const selectedDefense = defenses.find(d => d.name === selectedDefenseName) ?? defenses[0];
 	const defenseCheck = [createManualCM(manualDefenseCM)]
 		.filter((cm): cm is NonNullable<typeof cm> => cm !== null)
 		.reduce((check, cm) => check.withAdditionalCM(cm), selectedDefense.check);
@@ -370,8 +368,8 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 			widthPixels: 400,
 			content: (
 				<WeaponModeSelectionContent
-					weaponModes={allWeaponModes}
-					currentIndex={selectedWeaponModeIndex}
+					weaponModes={attacks.map(({ weaponModeOption }) => weaponModeOption)}
+					current={attack.weaponModeOption}
 					onConfirm={index => {
 						setSelectedWeaponModeIndex(index);
 					}}

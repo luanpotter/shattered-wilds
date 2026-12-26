@@ -1,5 +1,6 @@
-import { Comparing, getRecordValues, joinHumanReadableList, Prose, prose } from '@shattered-wilds/commons';
+import { Comparing, getRecordValues, joinHumanReadableList, prose } from '@shattered-wilds/commons';
 import {
+	CharacterClass,
 	CLASS_DEFINITIONS,
 	CLASS_FLAVORS,
 	CLASS_REALMS,
@@ -10,6 +11,7 @@ import {
 	RacialStatModifier,
 	StatType,
 	StatTypeName,
+	Upbringing,
 	UPBRINGING_DEFINITIONS,
 } from '@shattered-wilds/d12';
 import React, { useState } from 'react';
@@ -22,6 +24,25 @@ import { Button } from '../shared/Button';
 import LabeledInput from '../shared/LabeledInput';
 import { RichText } from '../shared/RichText';
 
+type OnboardingOptions = {
+	name: string;
+	realm: StatTypeName;
+	attribute: StatTypeName;
+	class: CharacterClass;
+	race: Race;
+	upbringing: Upbringing;
+};
+
+/** Other than the name, these are all replaced along the way, as each step requires a choice. */
+const INITIAL_OPTIONS: OnboardingOptions = {
+	name: '--New Character--',
+	realm: StatTypeName.Body,
+	attribute: StatTypeName.STR,
+	class: CharacterClass.Fighter,
+	race: Race.Human,
+	upbringing: Upbringing.Urban,
+};
+
 interface OnboardingPageProps {
 	onNavigateToCharacterSheets: () => void;
 }
@@ -30,8 +51,8 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 	const addCharacter = useStore(state => state.addCharacter);
 
 	const [step, setStep] = useState(1);
-	const [options, setOptions] = useState<Record<string, string> & { name: string }>({ name: '--New Character--' });
-	const nextStep = (options?: Record<string, string>) => {
+	const [options, setOptions] = useState<OnboardingOptions>(INITIAL_OPTIONS);
+	const nextStep = (options?: Partial<OnboardingOptions>) => {
 		return () => {
 			setOptions(current => ({ ...current, ...options }));
 			setStep(step + 1);
@@ -43,16 +64,6 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 		addCharacter(character);
 		onNavigateToCharacterSheets();
 	};
-
-	const getAttributeInfo = (attribute: StatType): { key: string; description: Prose } => {
-		return { key: attribute.name, description: attribute.description };
-	};
-
-	const getRealmInfo = (realm: StatType): [StatTypeName, { key: string; description: Prose }[]] => {
-		return [realm.name, StatType.childrenOf(realm).map(getAttributeInfo)];
-	};
-
-	const attributesByRealm = Object.fromEntries(StatType.realms.map(getRealmInfo));
 
 	const getClassDefinitionFor = (attribute: StatTypeName, flavor: string): ClassDefinition => {
 		return getRecordValues(CLASS_DEFINITIONS).find(
@@ -116,7 +127,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 		});
 
 	const renderClassChoices = () => {
-		const classes = getClassesByAttribute((options['attribute'] as StatTypeName) ?? StatTypeName.STR);
+		const classes = getClassesByAttribute(options.attribute);
 		return (
 			<Columns amount={classes.length}>
 				{classes.map((characterClass, idx) => {
@@ -285,20 +296,20 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 		</>,
 		<>
 			<p>
-				You chose <strong>{options['realm']}</strong> as your Realm. Now choose your <strong>Primary Attribute</strong>:
+				You chose <strong>{options.realm}</strong> as your Realm. Now choose your <strong>Primary Attribute</strong>:
 			</p>
 
 			<Columns amount={3}>
-				{attributesByRealm[options.realm ?? StatType.Body.name].map((attribute, idx) => {
+				{StatType.childrenOf(StatType.fromName(options.realm)).map((attribute, idx) => {
 					return (
-						<Column key={attribute.key} idx={idx}>
-							<Bold>{attribute.key}</Bold>
+						<Column key={attribute.name} idx={idx}>
+							<Bold>{attribute.name}</Bold>
 							<RichText>{attribute.description}</RichText>
 							<Bar />
 							<RichText>
-								{getRecordValues(CLASS_ROLES).find(role => role.primaryAttribute.name === attribute.key)!.description}
+								{getRecordValues(CLASS_ROLES).find(role => role.primaryAttribute.name === attribute.name)!.description}
 							</RichText>
-							<StepButton onClick={nextStep({ attribute: attribute.key })} text={`Choose ${attribute.key}`} />
+							<StepButton onClick={nextStep({ attribute: attribute.name })} text={`Choose ${attribute.name}`} />
 						</Column>
 					);
 				})}
@@ -306,15 +317,15 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 		</>,
 		<>
 			<p>
-				You chose <strong>{options['attribute']}</strong> as your primary attribute. Now choose your{' '}
-				<strong>Class</strong>:
+				You chose <strong>{options.attribute}</strong> as your primary attribute. Now choose your <strong>Class</strong>
+				:
 			</p>
 
 			{renderClassChoices()}
 		</>,
 		<>
 			<p>
-				You chose <strong>{options['class']}</strong> as your class. Now choose your <strong>Race</strong>:
+				You chose <strong>{options.class}</strong> as your class. Now choose your <strong>Race</strong>:
 			</p>
 			<Columns amount={4}>
 				{races.map((race, idx) => {
@@ -330,11 +341,11 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 		</>,
 		<>
 			<p>
-				You chose <strong>{options['race']}</strong> as your race. Now choose your <strong>Upbringing</strong>:
+				You chose <strong>{options.race}</strong> as your race. Now choose your <strong>Upbringing</strong>:
 			</p>
 			<RichText>
 				{prose`
-					While typical upbringings for **${options['race']}** are ${races.find(r => r.key === (options['race'] ?? Race.Human))!.typicalUpbringings},
+					While typical upbringings for **${options.race}** are ${races.find(r => r.key === options.race)!.typicalUpbringings},
 
 					you can pick any option according to your character's backstory.
 				`}
@@ -355,7 +366,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 		<>
 			<p>Perfect! Here&apos;s your character summary:</p>
 			<div style={{ textAlign: 'center', margin: '2rem 0' }}>
-				<RichText>{prose`Level 0 [[${options['race']}]] ([[${options['upbringing']}]]) [[${options['class']}]]`}</RichText>
+				<RichText>{prose`Level 0 [[${options.race}]] ([[${options.upbringing}]]) [[${options.class}]]`}</RichText>
 			</div>
 			<div>
 				Now you just have to name your character! You can always change it later:

@@ -1,11 +1,11 @@
-import { prose } from '@shattered-wilds/commons';
+import { lastOrNull, prose } from '@shattered-wilds/commons';
 import { ArcaneSection, ArcaneSectionDefaults, Bonus, Value } from '@shattered-wilds/d12';
 import { Fragment } from 'react';
 
 import { Bold, Dash, PartialComponent, PrintRichText, ValueBox } from './print-friendly-commons';
 
 export const PrintFriendlyArcane = ({ arcaneSection }: { arcaneSection: ArcaneSection }) => {
-	const defaultCastingTime = ArcaneSection.allCastingTimeOptions[ArcaneSectionDefaults.INITIAL_CASTING_TIME_INDEX];
+	const defaultCastingTime = ArcaneSectionDefaults.INITIAL_CASTING_TIME;
 	const defaultFocusCost = ArcaneSectionDefaults.INITIAL_FOCUS_COST;
 
 	return (
@@ -17,7 +17,10 @@ export const PrintFriendlyArcane = ({ arcaneSection }: { arcaneSection: ArcaneSe
 				<div style={{ display: 'flex', gap: '0.5rem', margin: '8px', justifyContent: 'center' }}>
 					<PartialComponent label='Base Modifier' value={arcaneSection.baseModifier.value} />
 					{Object.entries(arcaneSection.componentOptions).map(([key, options]) => {
-						const option = options[options.length - 1];
+						const option = lastOrNull(options);
+						if (!option) {
+							return null;
+						}
 						const modifier = option.toComponentModifier();
 						if (modifier.value.isZero) {
 							return null;

@@ -606,7 +606,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				ArcaneSectionDefaults.INITIAL_ATTACK_OPTION;
 			const selectedCastingTime =
 				ArcaneSection.allCastingTimeOptions[this.#arcaneUIState.selectedCastingTimeIndex] ??
-				ArcaneSection.allCastingTimeOptions[ArcaneSectionDefaults.INITIAL_CASTING_TIME_INDEX]!;
+				ArcaneSectionDefaults.INITIAL_CASTING_TIME;
 			const focusCostOptions = ArcaneSection.getFocusCostOptions({
 				sheet: characterSheet,
 				castingTime: selectedCastingTime,

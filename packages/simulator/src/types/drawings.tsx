@@ -72,7 +72,7 @@ const getLinePath = (hexGrid: HexGrid, { start, end }: Extract<MapDrawing, { typ
 };
 
 const toSegments = (path: Point[]): Line[] => {
-	return path.slice(1).map((end, previousIndex) => ({ start: path[previousIndex], end }));
+	return path.slice(1).map((end, previousIndex) => ({ start: path[previousIndex]!, end }));
 };
 
 export const displaceDrawing = ({
