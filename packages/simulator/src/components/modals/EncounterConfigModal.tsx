@@ -1,4 +1,4 @@
-import { HexCoord } from '@shattered-wilds/commons';
+import { findFreeHex } from '@shattered-wilds/commons';
 import { MapDrawing } from '@shattered-wilds/d12';
 import React, { useState } from 'react';
 import { FaTrash } from 'react-icons/fa';
@@ -40,7 +40,7 @@ export const EncounterConfigModal: React.FC<EncounterConfigModalProps> = ({ enco
 
 	const handleAddCharacter = (characterId: string) => {
 		const usedPositions = Object.values(encounter.characterPositions);
-		const pos = findNextEmptyPosition(usedPositions);
+		const pos = findFreeHex(usedPositions);
 		updateEncounter({
 			...encounter,
 			characterPositions: {
@@ -241,40 +241,4 @@ export const EncounterConfigModal: React.FC<EncounterConfigModalProps> = ({ enco
 			</div>
 		</div>
 	);
-};
-
-const findNextEmptyPosition = (usedPositions: HexCoord[], startQ = 0, startR = 0): HexCoord => {
-	const isOccupied = (q: number, r: number) => usedPositions.some(p => p.q === q && p.r === r);
-
-	if (!isOccupied(startQ, startR)) {
-		return { q: startQ, r: startR };
-	}
-
-	const directions = [
-		{ q: 1, r: 0 },
-		{ q: 0, r: 1 },
-		{ q: -1, r: 1 },
-		{ q: -1, r: 0 },
-		{ q: 0, r: -1 },
-		{ q: 1, r: -1 },
-	];
-
-	let q = startQ;
-	let r = startR;
-	let radius = 1;
-
-	while (radius < 20) {
-		for (let side = 0; side < 6; side++) {
-			for (let step = 0; step < radius; step++) {
-				q += directions[side].q;
-				r += directions[side].r;
-				if (!isOccupied(q, r)) {
-					return { q, r };
-				}
-			}
-		}
-		radius++;
-	}
-
-	return { q: 0, r: 0 };
 };

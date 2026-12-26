@@ -1,10 +1,9 @@
-import { VERTEX_NAMES } from '@shattered-wilds/commons';
+import { HEX_COLOR, VERTEX_NAMES } from '@shattered-wilds/commons';
 import { z } from '../../zod.js';
 import { ShareString } from '../share-string.js';
 
 /** Well beyond the largest map, as drawings can be dragged out of it, but close enough to still draw lines quickly. */
 const MAX_COORDINATE = 500;
-const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
 const CoordinateSchema = z.int().check(z.minimum(-MAX_COORDINATE), z.maximum(MAX_COORDINATE));
 const HexSchema = z.object({ q: CoordinateSchema, r: CoordinateSchema });

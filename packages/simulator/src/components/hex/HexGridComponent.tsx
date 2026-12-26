@@ -110,6 +110,16 @@ const calculateViewBox = (width: number, height: number): string => {
 	return `${minX} ${minY} ${svgWidth} ${svgHeight}`;
 };
 
+/** Hexes of the map have their coordinates in a `data-hex` attribute, as `q,r`. */
+const findHexAtScreenPoint = ({ x, y }: Point): HexCoord | null => {
+	const hexElement = document.elementFromPoint(x, y)?.closest('[data-hex]');
+	const [q, r] = hexElement?.getAttribute('data-hex')?.split(',').map(Number) ?? [];
+	if (q === undefined || r === undefined) {
+		return null;
+	}
+	return { q, r };
+};
+
 interface HexGridComponentProps {
 	encounterId: string;
 	encounter: Encounter;
@@ -252,12 +262,8 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 
 	const findDrawingAtPoint = useCallback(
 		(point: Point): number | null => {
-			for (let i = map.drawings.length - 1; i >= 0; i--) {
-				if (drawingContainsPoint({ hexGrid, drawing: map.drawings[i], point })) {
-					return i;
-				}
-			}
-			return null;
+			const index = map.drawings.findLastIndex(drawing => drawingContainsPoint({ hexGrid, drawing, point }));
+			return index === -1 ? null : index;
 		},
 		[map.drawings],
 	);
@@ -328,32 +334,11 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 		const handleMouseUp = (e: MouseEvent) => {
 			if (dragState.type === 'character' && dragState.objectId) {
 				const character = encounterCharacters.find(c => c.id === dragState.objectId);
-				if (!character) {
-					setDragState({ type: 'none' });
-					return;
-				}
-
-				const element = document.elementFromPoint(e.clientX, e.clientY);
-				if (!element) {
-					setDragState({ type: 'none' });
-					return;
-				}
-
-				let current = element;
-				while (current && !current.hasAttribute('data-hex') && current.parentElement) {
-					current = current.parentElement;
-				}
-
-				if (current && current.hasAttribute('data-hex')) {
-					const hexData = current.getAttribute('data-hex');
-					if (hexData) {
-						const [q, r] = hexData.split(',').map(Number);
-						const hex = { q, r };
-						const existingCharacter = findCharacterAtHex(hex);
-
-						if (!existingCharacter || existingCharacter.id === character.id) {
-							updateCharacterPosition(character.id, hex);
-						}
+				const hex = findHexAtScreenPoint({ x: e.clientX, y: e.clientY });
+				if (character && hex) {
+					const existingCharacter = findCharacterAtHex(hex);
+					if (!existingCharacter || existingCharacter.id === character.id) {
+						updateCharacterPosition(character.id, hex);
 					}
 				}
 			}

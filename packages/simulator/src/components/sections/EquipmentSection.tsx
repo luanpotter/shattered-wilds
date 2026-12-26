@@ -1,4 +1,4 @@
-import { CharacterSheet, Equipment, SlotType } from '@shattered-wilds/d12';
+import { CharacterSheet, Equipment, Item, SlotType } from '@shattered-wilds/d12';
 import React from 'react';
 import { IconType } from 'react-icons';
 import {
@@ -43,16 +43,16 @@ export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ characterId 
 
 	const handleMoveItem = ({ itemIndex, delta }: { itemIndex: number; delta: number }) => {
 		const newIndex = itemIndex + delta;
-		if (newIndex < 0 || newIndex >= equipment.items.length) {
+		const item = equipment.items[itemIndex];
+		if (!item || newIndex < 0 || newIndex >= equipment.items.length) {
 			return;
 		}
-		const [item] = equipment.items.splice(itemIndex, 1);
+		equipment.items.splice(itemIndex, 1);
 		equipment.items.splice(newIndex, 0, item);
 		onUpdateEquipment(equipment);
 	};
 
-	const toggleIsEquipped = (idx: number) => {
-		const item = equipment.items[idx];
+	const toggleIsEquipped = (item: Item) => {
 		item.isEquipped = !item.isEquipped;
 		onUpdateEquipment(equipment);
 	};
@@ -135,7 +135,7 @@ export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ characterId 
 						width: '100%',
 					}}
 				>
-					{slotTypeIcon(item.slot, item.isEquipped, item.isEquippable ? () => toggleIsEquipped(idx) : undefined)}
+					{slotTypeIcon(item.slot, item.isEquipped, item.isEquippable ? () => toggleIsEquipped(item) : undefined)}
 					<LabeledInput
 						variant='inline'
 						value={item.name}

@@ -27,8 +27,9 @@ export const IconSelectionModal: React.FC<IconSelectionModalProps> = ({ currentI
 	};
 
 	const handleConfirm = () => {
-		if (suggestions.length > 0) {
-			handleSelect(suggestions[0]);
+		const [firstSuggestion] = suggestions;
+		if (firstSuggestion) {
+			handleSelect(firstSuggestion);
 		}
 	};
 

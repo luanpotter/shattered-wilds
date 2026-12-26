@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { HexCoord, HexGrid, HexOrientation, HexVertex } from './hexes.js';
+import { findFreeHex, HexCoord, HexGrid, HexOrientation, HexVertex } from './hexes.js';
 
 const pointyGrid = new HexGrid({ size: 10, orientation: HexOrientation.PointyTop });
 const flatGrid = new HexGrid({ size: 10, orientation: HexOrientation.FlatTop });
@@ -312,6 +312,20 @@ describe('getHexesInRange', () => {
 	it('should return 19 hexes for range 2', () => {
 		const hexes = pointyGrid.getHexesInRange({ q: 0, r: 0 }, 2);
 		expect(hexes).toHaveLength(19);
+	});
+});
+
+describe('findFreeHex', () => {
+	it('fills every hex around the origin before moving further away', () => {
+		const grid = new HexGrid({ size: 100, orientation: HexOrientation.PointyTop });
+		const origin = { q: 0, r: 0 };
+		const usedHexes: HexCoord[] = [];
+		for (let i = 0; i < 19; i++) {
+			usedHexes.push(findFreeHex(usedHexes));
+		}
+		const distances = usedHexes.map(hex => grid.hexDistance(origin, hex));
+		expect(distances).toEqual([0, ...Array(6).fill(1), ...Array(12).fill(2)]);
+		expect(new Set(usedHexes.map(({ q, r }) => `${q},${r}`)).size).toBe(19);
 	});
 });
 

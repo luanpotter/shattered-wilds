@@ -1,4 +1,4 @@
-import { Point, HexCoord } from '@shattered-wilds/commons';
+import { findFreeHex, Point, HexCoord } from '@shattered-wilds/commons';
 import {
 	Check,
 	FeatSlot,
@@ -215,7 +215,7 @@ export const createNewEncounter = ({
 			characterPositions[id] = existingPos;
 			usedPositions.push(existingPos);
 		} else {
-			const pos = findNextEmptyHexCoordFromList(usedPositions);
+			const pos = findFreeHex(usedPositions);
 			characterPositions[id] = pos;
 			usedPositions.push(pos);
 		}
@@ -234,50 +234,10 @@ export const createNewEncounter = ({
 	};
 };
 
-const findNextEmptyHexCoordFromList = (usedPositions: HexCoord[]): HexCoord => {
-	const isOccupied = ({ q, r }: HexCoord) => usedPositions.some(p => p.q === q && p.r === r);
-	const directions = [
-		{ q: 1, r: 0 },
-		{ q: 0, r: 1 },
-		{ q: -1, r: 1 },
-		{ q: -1, r: 0 },
-		{ q: 0, r: -1 },
-		{ q: 1, r: -1 },
-	];
-
-	const currentHex = { q: 0, r: 0 };
-	if (!isOccupied(currentHex)) {
-		return currentHex;
-	}
-
-	let radius = 1;
-	while (radius < 20) {
-		for (let side = 0; side < 6; side++) {
-			for (let step = 0; step < radius; step++) {
-				currentHex.q += directions[side].q;
-				currentHex.r += directions[side].r;
-				if (!isOccupied(currentHex)) {
-					return currentHex;
-				}
-			}
-		}
-		radius++;
-	}
-
-	return { q: 0, r: 0 };
-};
-
 export const getCharacterInitials = (character: { props: { name: string } }): string => {
-	const words = character.props.name.split(' ');
-	if (words.length === 1) {
-		// Single word, return up to first 2 characters, uppercased
-		return words[0].slice(0, 2).toUpperCase();
-	} else {
-		// Multiple words, return first letter of each word, uppercased
-		return words
-			.slice(0, 2) // Take first 2 words max
-			.map(word => word.charAt(0))
-			.join('')
-			.toUpperCase();
+	const [firstWord = '', secondWord] = character.props.name.split(' ');
+	if (secondWord === undefined) {
+		return firstWord.slice(0, 2).toUpperCase();
 	}
+	return `${firstWord.charAt(0)}${secondWord.charAt(0)}`.toUpperCase();
 };

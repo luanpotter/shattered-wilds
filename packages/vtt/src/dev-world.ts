@@ -4,8 +4,8 @@
  * This is not part of the system. It is bundled separately, and loaded by Foundry as part of that world.
  */
 
-import { Comparing, HexCoord, HexGrid, HexOrientation, Point } from '@shattered-wilds/commons';
-import { GameMap, NamedMap } from '@shattered-wilds/d12';
+import { findFreeHex, Point } from '@shattered-wilds/commons';
+import { NamedMap } from '@shattered-wilds/d12';
 import { PREDEFINED_CHARACTERS, PREDEFINED_MAPS } from '@shattered-wilds/d12/predefined';
 import { Foundry } from './foundry-shim.js';
 import { MapScene } from './helpers/map-scene.js';
@@ -78,16 +78,19 @@ const createActors = async (): Promise<SetupActor[]> => {
 	return actors;
 };
 
-/** Creates a scene for the map, with the actors around its center. */
+/** Creates a scene for the map, with the actors around its center, but not on top of stamps. */
 const createMapScene = async (namedMap: NamedMap, actors: SetupActor[]): Promise<SetupScene> => {
 	const mapScene = new MapScene(namedMap);
 	const scene = await createScene(mapScene.toSceneData());
-	const hexes = findFreeHexes(namedMap.map);
-	const tokens = await Promise.all(
-		actors.map((actor, index) => actor.getTokenDocument(mapScene.getTokenPosition(hexes[index]!))),
-	);
-	const tokenData = tokens.map(token => token.toObject());
-	await scene.createEmbeddedDocuments('Token', tokenData);
+	const usedHexes = namedMap.map.drawings.flatMap(drawing => (drawing.type === 'stamp' ? [drawing.hex] : []));
+	const tokens: object[] = [];
+	for (const actor of actors) {
+		const hex = findFreeHex(usedHexes);
+		usedHexes.push(hex);
+		const token = await actor.getTokenDocument(mapScene.getTokenPosition(hex));
+		tokens.push(token.toObject());
+	}
+	await scene.createEmbeddedDocuments('Token', tokens);
 	return scene;
 };
 
@@ -98,17 +101,4 @@ const createScene = ({ grid, ...data }: Record<string, unknown> & { grid: object
 		tokenVision: false,
 		grid: { ...grid, alpha: 0.5 },
 	});
-};
-
-/** The hexes around the center that do not have a stamp, closest first. */
-const findFreeHexes = ({ drawings }: GameMap): HexCoord[] => {
-	const grid = new HexGrid({ size: 1, orientation: HexOrientation.PointyTop }); // neither affects distances
-	const center = { q: 0, r: 0 };
-	const isStamped = ({ q, r }: HexCoord): boolean => {
-		return drawings.some(drawing => drawing.type === 'stamp' && drawing.hex.q === q && drawing.hex.r === r);
-	};
-	return grid
-		.getHexesInRange(center, 5)
-		.filter(hex => !isStamped(hex))
-		.sort(Comparing.asc(hex => grid.hexDistance(center, hex)));
 };

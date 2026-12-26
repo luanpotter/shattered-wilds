@@ -1,3 +1,4 @@
+import { Color, Rgb } from '@shattered-wilds/commons';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 
 import { Button } from '../shared/Button';
@@ -40,117 +41,15 @@ const PRESET_COLORS = [
 	{ label: 'Light Gray', value: '#cccccc' },
 ];
 
-const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
-
-// Convert hex to RGB
-const hexToRgb = (hex: string): { r: number; g: number; b: number } => {
-	const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-	return result
-		? {
-				r: parseInt(result[1], 16),
-				g: parseInt(result[2], 16),
-				b: parseInt(result[3], 16),
-			}
-		: { r: 255, g: 255, b: 255 };
-};
-
-// Convert RGB to hex
-const rgbToHex = (r: number, g: number, b: number): string => {
-	return '#' + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
-};
-
-// Convert HSV to RGB
-const hsvToRgb = (h: number, s: number, v: number): { r: number; g: number; b: number } => {
-	const i = Math.floor(h * 6);
-	const f = h * 6 - i;
-	const p = v * (1 - s);
-	const q = v * (1 - f * s);
-	const t = v * (1 - (1 - f) * s);
-
-	let r: number, g: number, b: number;
-	switch (i % 6) {
-		case 0:
-			r = v;
-			g = t;
-			b = p;
-			break;
-		case 1:
-			r = q;
-			g = v;
-			b = p;
-			break;
-		case 2:
-			r = p;
-			g = v;
-			b = t;
-			break;
-		case 3:
-			r = p;
-			g = q;
-			b = v;
-			break;
-		case 4:
-			r = t;
-			g = p;
-			b = v;
-			break;
-		case 5:
-		default:
-			r = v;
-			g = p;
-			b = q;
-			break;
-	}
-
-	return {
-		r: Math.round(r * 255),
-		g: Math.round(g * 255),
-		b: Math.round(b * 255),
-	};
-};
-
-// Convert RGB to HSV
-const rgbToHsv = (r: number, g: number, b: number): { h: number; s: number; v: number } => {
-	r /= 255;
-	g /= 255;
-	b /= 255;
-
-	const max = Math.max(r, g, b);
-	const min = Math.min(r, g, b);
-	const d = max - min;
-
-	let h = 0;
-	const s = max === 0 ? 0 : d / max;
-	const v = max;
-
-	if (max !== min) {
-		switch (max) {
-			case r:
-				h = (g - b) / d + (g < b ? 6 : 0);
-				break;
-			case g:
-				h = (b - r) / d + 2;
-				break;
-			case b:
-				h = (r - g) / d + 4;
-				break;
-		}
-		h /= 6;
-	}
-
-	return { h, s, v };
-};
+const WHITE: Rgb = { r: 255, g: 255, b: 255 };
 
 export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({ currentColor, onSelect, onClose }) => {
-	const [hsv, setHsv] = useState(() => {
-		const { r, g, b } = hexToRgb(currentColor);
-		return rgbToHsv(r, g, b);
-	});
+	const [hsv, setHsv] = useState(() => Color.rgbToHsv(Color.hexToRgb(currentColor) ?? WHITE));
 	// What is typed in the hex input, while it is not a valid color yet
 	const [hexDraft, setHexDraft] = useState<string | null>(null);
 
-	const rgb = hsvToRgb(hsv.h, hsv.s, hsv.v);
-	const currentHex = rgbToHex(rgb.r, rgb.g, rgb.b);
+	const rgb = Color.hsvToRgb(hsv);
+	const currentHex = Color.rgbToHex(rgb);
 
 	const svPickerRef = useRef<HTMLDivElement>(null);
 	const hueSliderRef = useRef<HTMLDivElement>(null);
@@ -213,19 +112,20 @@ export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({ currentColor
 		};
 	}, [isDraggingSV, isDraggingHue, updateFromSVPicker, updateFromHueSlider]);
 
-	const selectRgb = ({ r, g, b }: { r: number; g: number; b: number }) => {
-		setHsv(rgbToHsv(r, g, b));
+	const selectRgb = (newRgb: Rgb) => {
+		setHsv(Color.rgbToHsv(newRgb));
 		setHexDraft(null);
 	};
 
-	const handleRgbChange = (channel: 'r' | 'g' | 'b', valueStr: string) => {
+	const handleRgbChange = (channel: keyof Rgb, valueStr: string) => {
 		const val = Math.max(0, Math.min(255, parseInt(valueStr) || 0));
 		selectRgb({ ...rgb, [channel]: val });
 	};
 
 	const handleHexChange = (hex: string) => {
-		if (HEX_COLOR.test(hex)) {
-			selectRgb(hexToRgb(hex));
+		const newRgb = Color.hexToRgb(hex);
+		if (newRgb) {
+			selectRgb(newRgb);
 		} else {
 			setHexDraft(hex);
 		}
@@ -236,7 +136,7 @@ export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({ currentColor
 		onClose();
 	};
 
-	const hueColor = rgbToHex(...(Object.values(hsvToRgb(hsv.h, 1, 1)) as [number, number, number]));
+	const hueColor = Color.rgbToHex(Color.hsvToRgb({ h: hsv.h, s: 1, v: 1 }));
 
 	return (
 		<div style={{ display: 'flex', flexDirection: 'column', gap: '16px', height: '100%' }}>
@@ -375,7 +275,7 @@ export const ColorPickerModal: React.FC<ColorPickerModalProps> = ({ currentColor
 					{PRESET_COLORS.map(preset => (
 						<button
 							key={preset.value}
-							onClick={() => selectRgb(hexToRgb(preset.value))}
+							onClick={() => handleHexChange(preset.value)}
 							onDoubleClick={() => {
 								onSelect(preset.value);
 								onClose();

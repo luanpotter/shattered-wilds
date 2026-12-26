@@ -122,7 +122,7 @@ function matchRoute(hash: string, route: Route): Record<string, string> | true |
 
 	const params: Record<string, string> = {};
 	paramNames.forEach((name, i) => {
-		params[name] = match[i + 1];
+		params[name] = match[i + 1]!; // the regex has a group for each param
 	});
 	return params;
 }

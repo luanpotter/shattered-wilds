@@ -24,6 +24,7 @@ export const FilterableCharacterSelect: React.FC<FilterableCharacterSelectProps>
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	const filteredCharacters = characters.filter(char => char.props.name.toLowerCase().includes(filter.toLowerCase()));
+	const [firstCharacter] = filteredCharacters;
 
 	const handleBlur = (e: React.FocusEvent) => {
 		// Check if the new focus target is within our container
@@ -109,9 +110,9 @@ export const FilterableCharacterSelect: React.FC<FilterableCharacterSelectProps>
 					onClick={() => setIsOpen(true)}
 					onFocus={() => setIsOpen(true)}
 					onKeyDown={e => {
-						if (e.key === 'Enter' && filteredCharacters.length > 0) {
+						if (e.key === 'Enter' && firstCharacter) {
 							e.preventDefault();
-							handleSelect(filteredCharacters[0].id);
+							handleSelect(firstCharacter.id);
 						}
 					}}
 					placeholder={selectedCharacters.length === 0 ? placeholder : ''}
@@ -210,6 +211,7 @@ export const AddCharacterDropdown: React.FC<AddCharacterDropdownProps> = ({
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	const filteredCharacters = characters.filter(char => char.props.name.toLowerCase().includes(filter.toLowerCase()));
+	const [firstCharacter] = filteredCharacters;
 
 	const handleBlur = (e: React.FocusEvent) => {
 		if (containerRef.current && !containerRef.current.contains(e.relatedTarget)) {
@@ -255,9 +257,9 @@ export const AddCharacterDropdown: React.FC<AddCharacterDropdownProps> = ({
 					onClick={() => setIsOpen(true)}
 					onFocus={() => setIsOpen(true)}
 					onKeyDown={e => {
-						if (e.key === 'Enter' && filteredCharacters.length > 0) {
+						if (e.key === 'Enter' && firstCharacter) {
 							e.preventDefault();
-							handleSelect(filteredCharacters[0].id);
+							handleSelect(firstCharacter.id);
 						}
 					}}
 					placeholder={placeholder}

@@ -92,6 +92,32 @@ const AXIAL_DIRECTIONS: HexCoord[] = [
 // These are defined before the class so they can be used inside it
 // ============================================================================
 
+/** The hexes at exactly this distance from the origin. */
+const getHexRing = (radius: number): HexCoord[] => {
+	if (radius === 0) {
+		return [{ q: 0, r: 0 }];
+	}
+	// Each side starts at a corner, and goes towards the next one
+	return AXIAL_DIRECTIONS.flatMap((corner, i) => {
+		const side = AXIAL_DIRECTIONS[(i + 2) % 6]!;
+		return Array.from({ length: radius }, (_, step) => ({
+			q: corner.q * radius + side.q * step,
+			r: corner.r * radius + side.r * step,
+		}));
+	});
+};
+
+/** Finds the hex closest to the origin that is not used. */
+export const findFreeHex = (usedHexes: HexCoord[]): HexCoord => {
+	const isFree = ({ q, r }: HexCoord) => !usedHexes.some(used => used.q === q && used.r === r);
+	for (let radius = 0; ; radius++) {
+		const freeHex = getHexRing(radius).find(isFree);
+		if (freeHex) {
+			return freeHex;
+		}
+	}
+};
+
 /**
  * Check if two vertices are approximately equal (within tolerance).
  */

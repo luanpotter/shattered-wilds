@@ -23,17 +23,8 @@ export const drawingContainsPoint = ({
 		}
 	} else if (drawing.type === 'line') {
 		const threshold = 1.0; // in pixels; "thickness" of the line clickable area
-		const pathVertices = hexGrid.findVertexPath(
-			hexGrid.vertexToPixel(drawing.start),
-			hexGrid.vertexToPixel(drawing.end),
-		);
-		for (let j = 0; j < pathVertices.length - 1; j++) {
-			const line = { start: pathVertices[j], end: pathVertices[j + 1] };
-			const dist = distanceToSegment(point, line);
-			if (dist <= threshold) {
-				return true;
-			}
-		}
+		const segments = toSegments(getLinePath(hexGrid, drawing));
+		return segments.some(segment => distanceToSegment(point, segment) <= threshold);
 	} else if (drawing.type === 'stamp') {
 		if (drawing.hex.q === clickedHex.q && drawing.hex.r === clickedHex.r) {
 			return true;
@@ -62,20 +53,8 @@ export const drawingIntersectsBox = ({
 			}
 		}
 	} else if (drawing.type === 'line') {
-		const pathVertices = hexGrid.findVertexPath(
-			hexGrid.vertexToPixel(drawing.start),
-			hexGrid.vertexToPixel(drawing.end),
-		);
-		// Check if any vertex is inside or any segment intersects
-		for (let i = 0; i < pathVertices.length; i++) {
-			if (box.contains(pathVertices[i])) {
-				return true;
-			}
-			const line = { start: pathVertices[i], end: pathVertices[i + 1] };
-			if (i < pathVertices.length - 1 && box.intersects(line)) {
-				return true;
-			}
-		}
+		const path = getLinePath(hexGrid, drawing);
+		return path.some(vertex => box.contains(vertex)) || toSegments(path).some(segment => box.intersects(segment));
 	} else if (drawing.type === 'stamp') {
 		const point = hexGrid.axialToPixel(drawing.hex);
 		if (box.contains(point)) {
@@ -85,6 +64,15 @@ export const drawingIntersectsBox = ({
 		console.error('Unknown drawing type:', drawing);
 	}
 	return false;
+};
+
+/** The vertices that a line goes through. */
+const getLinePath = (hexGrid: HexGrid, { start, end }: Extract<MapDrawing, { type: 'line' }>): Point[] => {
+	return hexGrid.findVertexPath(hexGrid.vertexToPixel(start), hexGrid.vertexToPixel(end));
+};
+
+const toSegments = (path: Point[]): Line[] => {
+	return path.slice(1).map((end, previousIndex) => ({ start: path[previousIndex], end }));
 };
 
 export const displaceDrawing = ({

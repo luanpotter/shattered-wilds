@@ -1,7 +1,6 @@
 import { Dispatch, SetStateAction, useMemo } from 'react';
 
 import { useStore } from '../store';
-import { indexOfMatching } from '../utils';
 
 /**
  * A hook that provides useState-like behavior but persists state in Zustand.
@@ -52,8 +51,8 @@ export function useUIStateFactory(baseKey: string) {
 		const [selectedIndex, setSelectedIndex] = useUIState<number | undefined>(fullKey, undefined);
 
 		const selectedItem = useMemo(() => {
-			if (selectedIndex === undefined || selectedIndex >= array.length) return defaultValue;
-			return array[selectedIndex];
+			if (selectedIndex === undefined) return defaultValue;
+			return array[selectedIndex] ?? defaultValue;
 		}, [selectedIndex, array, defaultValue]);
 
 		const setSelectedItem = useMemo(() => {
@@ -61,7 +60,7 @@ export function useUIStateFactory(baseKey: string) {
 				if (item === undefined) {
 					setSelectedIndex(undefined);
 				} else {
-					const index = indexOfMatching(array, (a: T) => a === item || JSON.stringify(a) === JSON.stringify(item));
+					const index = array.findIndex(a => a === item || JSON.stringify(a) === JSON.stringify(item));
 					setSelectedIndex(index >= 0 ? index : undefined);
 				}
 			};
