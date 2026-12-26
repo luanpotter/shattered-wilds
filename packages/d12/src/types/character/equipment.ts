@@ -113,35 +113,38 @@ export const getItemType = (item: Item): ModeType | null => {
 	return item.modes.every(mode => mode.modeType === firstModeType) ? firstModeType : null;
 };
 
-export interface ItemMode {
+interface BaseItemMode {
 	modeType: ModeType;
 	description: string;
 	costs: ResourceCost[];
 	bonus: Bonus;
 }
 
-export class WeaponMode implements ItemMode {
-	modeType = ModeType.Weapon;
+export type ItemMode = WeaponMode | ArmorMode | ShieldMode | ArcaneComponentMode;
+
+interface WeaponModeProps {
+	type: PrimaryWeaponType;
+	bonus: Bonus;
+	range?: Distance | undefined;
+	costs?: ResourceCost[];
+}
+
+export class WeaponMode implements BaseItemMode {
+	readonly modeType = ModeType.Weapon;
 	type: PrimaryWeaponType;
 	bonus: Bonus;
 	range: Distance;
 	costs: ResourceCost[];
 
-	constructor({
-		type,
-		bonus,
-		range,
-		costs = [],
-	}: {
-		type: PrimaryWeaponType;
-		bonus: Bonus;
-		range?: Distance | undefined;
-		costs?: ResourceCost[];
-	}) {
+	constructor({ type, bonus, range, costs = [] }: WeaponModeProps) {
 		this.type = type;
 		this.bonus = bonus;
 		this.range = range ?? Distance.melee();
 		this.costs = costs;
+	}
+
+	copyWith(changes: Partial<WeaponModeProps>): WeaponMode {
+		return new WeaponMode({ ...this, ...changes });
 	}
 
 	get statType(): StatType {
@@ -175,18 +178,28 @@ export class WeaponMode implements ItemMode {
 	}
 }
 
-export class ArmorMode implements ItemMode {
-	modeType = ModeType.Armor;
+interface ArmorModeProps {
+	type: ArmorType;
+	bonus: Bonus;
+	dexPenalty: Bonus;
+}
+
+export class ArmorMode implements BaseItemMode {
+	readonly modeType = ModeType.Armor;
 	type: ArmorType;
 	bonus: Bonus;
 	dexPenalty: Bonus;
 	// can't image an armor mode having costs!
 	costs: ResourceCost[] = [];
 
-	constructor({ type, bonus, dexPenalty }: { type: ArmorType; bonus: Bonus; dexPenalty: Bonus }) {
+	constructor({ type, bonus, dexPenalty }: ArmorModeProps) {
 		this.type = type;
 		this.bonus = bonus;
 		this.dexPenalty = dexPenalty;
+	}
+
+	copyWith(changes: Partial<ArmorModeProps>): ArmorMode {
+		return new ArmorMode({ ...this, ...changes });
 	}
 
 	get description(): string {
@@ -213,16 +226,26 @@ export class ArmorMode implements ItemMode {
 	}
 }
 
-export class ShieldMode implements ItemMode {
-	modeType = ModeType.Shield;
+interface ShieldModeProps {
 	type: ShieldType;
 	bonus: Bonus;
-	costs: ResourceCost[] = [];
+	costs: ResourceCost[];
+}
 
-	constructor({ type, bonus, costs }: { type: ShieldType; bonus: Bonus; costs: ResourceCost[] }) {
+export class ShieldMode implements BaseItemMode {
+	readonly modeType = ModeType.Shield;
+	type: ShieldType;
+	bonus: Bonus;
+	costs: ResourceCost[];
+
+	constructor({ type, bonus, costs }: ShieldModeProps) {
 		this.type = type;
 		this.bonus = bonus;
 		this.costs = costs;
+	}
+
+	copyWith(changes: Partial<ShieldModeProps>): ShieldMode {
+		return new ShieldMode({ ...this, ...changes });
 	}
 
 	get description(): string {
@@ -246,32 +269,46 @@ export class ShieldMode implements ItemMode {
 	}
 }
 
-export class ArcaneComponentMode implements ItemMode {
-	modeType = ModeType.Arcane;
+interface ArcaneComponentModeProps {
+	category: string;
+	component: ArcaneSpellComponentType;
+	bonus: Bonus;
+	costs: ResourceCost[];
+}
+
+export class ArcaneComponentMode implements BaseItemMode {
+	readonly modeType = ModeType.Arcane;
+	/** Typed by the player, can be empty. */
 	category: string;
 	component: ArcaneSpellComponentType;
 	bonus: Bonus;
 	costs: ResourceCost[];
 
-	constructor({
-		category,
-		component,
-		bonus,
-		costs,
-	}: {
-		category: string;
-		component: ArcaneSpellComponentType;
-		bonus: Bonus;
-		costs: ResourceCost[];
-	}) {
+	constructor({ category, component, bonus, costs }: ArcaneComponentModeProps) {
 		this.category = category;
 		this.component = component;
 		this.bonus = bonus;
 		this.costs = costs;
 	}
 
+	copyWith(changes: Partial<ArcaneComponentModeProps>): ArcaneComponentMode {
+		return new ArcaneComponentMode({ ...this, ...changes });
+	}
+
+	get spCost(): number {
+		return this.costs.find(cost => cost.resource === Resource.SpiritPoint)?.amount ?? 0;
+	}
+
+	/** Any other costs are kept. */
+	withSpCost(amount: number): ArcaneComponentMode {
+		const variable = this.costs.some(cost => cost.resource === Resource.SpiritPoint && cost.variable);
+		const spCosts = amount > 0 ? [new ResourceCost({ resource: Resource.SpiritPoint, amount, variable })] : [];
+		const otherCosts = this.costs.filter(cost => cost.resource !== Resource.SpiritPoint);
+		return this.copyWith({ costs: [...spCosts, ...otherCosts] });
+	}
+
 	get description(): string {
-		return `${this.category} (${this.bonus.description})`;
+		return `${this.category || this.component} (${this.bonus.description})`;
 	}
 
 	static simple({
@@ -295,6 +332,32 @@ export class ArcaneComponentMode implements ItemMode {
 	}
 }
 
+/** What a mode of each type starts as when added to an item. */
+export const createDefaultItemMode = (modeType: ModeType): ItemMode => {
+	const bonus = Bonus.zero();
+	switch (modeType) {
+		case ModeType.Weapon:
+			return new WeaponMode({ type: PrimaryWeaponType.LightMelee, bonus });
+		case ModeType.Armor:
+			return new ArmorMode({ type: ArmorType.LightArmor, bonus, dexPenalty: Bonus.zero() });
+		case ModeType.Shield:
+			return new ShieldMode({ type: ShieldType.SmallShield, bonus, costs: [] });
+		case ModeType.Arcane: {
+			const costs = [new ResourceCost({ resource: Resource.SpiritPoint, amount: 1 })];
+			return new ArcaneComponentMode({ component: ArcaneSpellComponentType.Focal, category: '', bonus, costs });
+		}
+	}
+};
+
+interface ItemProps {
+	name: string;
+	description?: string;
+	slot: SlotType;
+	isEquipped?: boolean;
+	traits?: Trait[];
+	modes?: ItemMode[];
+}
+
 export class Item {
 	name: string;
 	/** Typed by the player, can be empty. */
@@ -304,27 +367,17 @@ export class Item {
 	traits: Trait[];
 	modes: ItemMode[];
 
-	constructor({
-		name,
-		description = '',
-		slot,
-		isEquipped = false,
-		traits = [],
-		modes = [],
-	}: {
-		name: string;
-		description?: string;
-		slot: SlotType;
-		isEquipped?: boolean;
-		traits?: Trait[];
-		modes?: ItemMode[];
-	}) {
+	constructor({ name, description = '', slot, isEquipped = false, traits = [], modes = [] }: ItemProps) {
 		this.name = name;
 		this.description = description;
 		this.slot = slot;
 		this.isEquipped = isEquipped;
 		this.traits = traits;
 		this.modes = modes;
+	}
+
+	copyWith(changes: Partial<ItemProps>): Item {
+		return new Item({ ...this, ...changes });
 	}
 
 	get isEquippable(): boolean {

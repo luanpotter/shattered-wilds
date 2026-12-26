@@ -1,6 +1,5 @@
 import { Prose } from '@shattered-wilds/commons';
 import {
-	ArcaneComponentMode,
 	ArmorMode,
 	CharacterSheet,
 	Equipment,
@@ -143,17 +142,13 @@ const buildModeDisplay = (mode: ItemMode, weaponIndexByMode: Map<WeaponMode, num
 		};
 	}
 
-	if (mode instanceof ArcaneComponentMode) {
-		return {
-			modeType: ModeType.Arcane,
-			bonus: mode.bonus.description,
-			category: mode.category,
-			componentType: mode.component,
-			costs: formatResourceCosts(mode.costs),
-		};
-	}
-
-	throw new Error(`Unknown item mode: ${mode.modeType}`);
+	return {
+		modeType: ModeType.Arcane,
+		bonus: mode.bonus.description,
+		category: mode.category,
+		componentType: mode.component,
+		costs: formatResourceCosts(mode.costs),
+	};
 };
 
 const formatResourceCosts = (costs: ResourceCost[]): string => {

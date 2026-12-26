@@ -231,24 +231,3 @@
 	border-bottom: 1px solid var(--sw-border);
 	margin: 4px 0;
 }
-
-/* Messaging */
-.sw-inline-message {
-	padding: 10px 14px;
-	border-radius: 4px;
-	font-size: 0.9em;
-	line-height: 1.4;
-	border: 1px solid transparent;
-}
-
-.sw-inline-message[data-variant='warning'] {
-	background: rgba(255, 200, 111, 0.16);
-	border-color: rgba(255, 200, 111, 0.35);
-	color: var(--sw-accent-strong);
-}
-
-.sw-inline-message[data-variant='error'] {
-	background: rgba(245, 120, 140, 0.18);
-	border-color: rgba(245, 120, 140, 0.42);
-	color: var(--sw-danger-strong);
-}

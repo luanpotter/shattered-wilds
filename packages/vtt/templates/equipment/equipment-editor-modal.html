@@ -2,7 +2,7 @@
 	<div class="sw-modal__body">
 		<div class="sw-form-field">
 			<label for="equipment-name">Name</label>
-			<input id="equipment-name" class="sw-input" type="text" value="{{name}}" data-field="name" autocomplete="off" />
+			<input id="equipment-name" class="sw-input" type="text" value="{{name}}" data-field="name" autocomplete="off" required pattern=".*\S.*" title="The name cannot be blank" />
 		</div>
 		<div class="sw-form-field">
 			<label for="equipment-description">Description</label>
@@ -63,23 +63,23 @@
 						</div>
 						<div class="sw-form-field">
 							<label>Bonus</label>
-							<input class="sw-input" type="number" data-mode-field="bonus" data-mode-index="{{index}}" value="{{bonus}}" />
+							<input class="sw-input" type="number" required data-mode-field="bonus" data-mode-index="{{index}}" value="{{bonus}}" />
 						</div>
 
 						{{#if (isEqual modeType "weapon")}}
 						<div class="sw-form-field">
 							<label>Range (Hexes)</label>
-							<input class="sw-input" type="number" min="1" data-mode-field="range" data-mode-index="{{index}}" value="{{range}}" />
+							<input class="sw-input" type="number" required min="1" data-mode-field="range" data-mode-index="{{index}}" value="{{range}}" />
 						</div>
 						{{else if (isEqual modeType "armor")}}
 						<div class="sw-form-field">
 							<label>DEX Penalty</label>
-							<input class="sw-input" type="number" data-mode-field="dexPenalty" data-mode-index="{{index}}" value="{{dexPenalty}}" />
+							<input class="sw-input" type="number" required data-mode-field="dexPenalty" data-mode-index="{{index}}" value="{{dexPenalty}}" />
 						</div>
 						{{else if (isEqual modeType "arcane")}}
 						<div class="sw-form-field">
 							<label>SP Cost</label>
-							<input class="sw-input" type="number" min="0" data-mode-field="spCost" data-mode-index="{{index}}" value="{{spCost}}" />
+							<input class="sw-input" type="number" required min="0" data-mode-field="spCost" data-mode-index="{{index}}" value="{{spCost}}" />
 						</div>
 						<div class="sw-form-field sw-form-field--full">
 							<label>Category</label>
@@ -94,9 +94,6 @@
 			</div>
 		</div>
 	</div>
-
-	<div class="sw-inline-message" data-variant="warning" data-role="validation-message" style="display: none;"></div>
-	<div class="sw-inline-message" data-variant="error" data-role="submission-error" style="display: none;"></div>
 
 	<footer class="sw-modal__footer">
 		{{#if canDelete}}

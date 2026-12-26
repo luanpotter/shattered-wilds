@@ -3,8 +3,10 @@ import {
 	ArcaneComponentMode,
 	BASIC_EQUIPMENT,
 	BasicEquipmentType,
+	createDefaultItemMode,
 	Equipment,
 	Item,
+	ModeType,
 	PrimaryWeaponType,
 	SlotType,
 	WeaponMode,
@@ -13,6 +15,52 @@ import { Bonus, Distance } from '../stats/value';
 import { Resource, ResourceCost } from '../stats/resources';
 import { ArcaneSpellComponentType } from '../core/arcane';
 import { Trait } from '../core/traits';
+
+describe('editing items', () => {
+	it('keeps everything that is not changed', () => {
+		const reload = new ResourceCost({ resource: Resource.ActionPoint, amount: 1 });
+		const mode = new WeaponMode({
+			type: PrimaryWeaponType.Ranged,
+			bonus: Bonus.of(2),
+			range: Distance.of(8),
+			costs: [reload],
+		});
+		const bow = new Item({
+			name: 'Bow',
+			description: 'Old',
+			slot: SlotType.TwoHands,
+			isEquipped: true,
+			traits: [Trait.TwoHanded],
+			modes: [mode],
+		});
+
+		const newMode = mode.copyWith({ bonus: Bonus.of(3) });
+		expect(newMode).toEqual(
+			new WeaponMode({ type: PrimaryWeaponType.Ranged, bonus: Bonus.of(3), range: Distance.of(8), costs: [reload] }),
+		);
+		const newBow = bow.copyWith({ name: 'Better Bow', modes: [newMode] });
+		expect({ ...newBow }).toEqual({ ...bow, name: 'Better Bow', modes: [newMode] });
+	});
+
+	it('only changes the SP cost', () => {
+		const ap = new ResourceCost({ resource: Resource.ActionPoint, amount: 1 });
+		const sp = (amount: number) => new ResourceCost({ resource: Resource.SpiritPoint, amount, variable: true });
+		const mode = new ArcaneComponentMode({
+			category: '',
+			component: ArcaneSpellComponentType.Focal,
+			bonus: Bonus.of(1),
+			costs: [sp(1), ap],
+		});
+
+		expect(mode.withSpCost(3).costs).toEqual([sp(3), ap]);
+		expect(mode.withSpCost(0).costs).toEqual([ap]);
+		expect(mode.withSpCost(0).spCost).toBe(0);
+	});
+
+	it.each(Object.values(ModeType))('has a default %s mode', modeType => {
+		expect(createDefaultItemMode(modeType).modeType).toBe(modeType);
+	});
+});
 
 describe('equipment serialization and rehydration', () => {
 	it('simple weapons can be serialized and de-serialized', () => {

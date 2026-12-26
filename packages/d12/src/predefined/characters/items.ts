@@ -1,4 +1,4 @@
-import { ArmorMode, BASIC_EQUIPMENT, BasicEquipmentType, Bonus, Item, ItemMode, WeaponMode } from '../../index.js';
+import { ArmorMode, BASIC_EQUIPMENT, BasicEquipmentType, Bonus, ItemMode, WeaponMode } from '../../index.js';
 
 const processWeaponModes = (modes: ItemMode[], overrides: { bonus: Bonus }): ItemMode[] => {
 	if (modes.length !== 1) {
@@ -8,12 +8,7 @@ const processWeaponModes = (modes: ItemMode[], overrides: { bonus: Bonus }): Ite
 	if (!(mode instanceof WeaponMode)) {
 		throw new Error('Only weapon modes are supported in this shortcut function.');
 	}
-	return [
-		new WeaponMode({
-			...mode,
-			bonus: Bonus.add([mode.bonus, overrides.bonus]),
-		}),
-	];
+	return [mode.copyWith({ bonus: Bonus.add([mode.bonus, overrides.bonus]) })];
 };
 
 const processArmorModes = (modes: ItemMode[], overrides: { bonus?: Bonus; dexPenalty?: Bonus }): ItemMode[] => {
@@ -25,8 +20,7 @@ const processArmorModes = (modes: ItemMode[], overrides: { bonus?: Bonus; dexPen
 		throw new Error('Only armor modes are supported in this shortcut function.');
 	}
 	return [
-		new ArmorMode({
-			type: mode.type,
+		mode.copyWith({
 			bonus: overrides.bonus ? Bonus.add([mode.bonus, overrides.bonus]) : mode.bonus,
 			dexPenalty: overrides.dexPenalty ? Bonus.add([mode.dexPenalty, overrides.dexPenalty]) : mode.dexPenalty,
 		}),
@@ -50,8 +44,7 @@ const item = (
 	if (overrides.armorMode) {
 		modes = processArmorModes(modes, overrides.armorMode);
 	}
-	return new Item({
-		...item,
+	return item.copyWith({
 		name: overrides.name ?? item.name,
 		modes,
 		isEquipped: overrides.isEquipped,

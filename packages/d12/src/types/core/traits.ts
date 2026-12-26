@@ -210,3 +210,7 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		`,
 	}),
 };
+
+export const EQUIPMENT_TRAITS: Trait[] = Object.values(TRAITS)
+	.filter(({ target }) => target === TraitTarget.Equipment)
+	.map(({ key }) => key);

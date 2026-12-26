@@ -68,17 +68,13 @@ const serializeItemMode = (mode: ItemMode): unknown => {
 		};
 	}
 
-	if (mode instanceof ArcaneComponentMode) {
-		return {
-			__type: 'ArcaneComponentMode',
-			category: mode.category,
-			component: mode.component,
-			bonus: serializeBonus(mode.bonus),
-			costs: mode.costs.map(serializeResourceCost),
-		};
-	}
-
-	throw new Error(`Unsupported ItemMode subtype: ${mode.constructor.name}`);
+	return {
+		__type: 'ArcaneComponentMode',
+		category: mode.category,
+		component: mode.component,
+		bonus: serializeBonus(mode.bonus),
+		costs: mode.costs.map(serializeResourceCost),
+	};
 };
 
 const deserializeItem = (data: string): Item => {

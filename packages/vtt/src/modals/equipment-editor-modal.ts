@@ -5,52 +5,24 @@ import {
 	ArmorMode,
 	ArmorType,
 	Bonus,
+	createDefaultItemMode,
 	Distance,
 	Equipment,
+	EQUIPMENT_TRAITS,
 	Item,
 	ItemMode,
 	MODE_TYPE_LABELS,
 	ModeType,
 	PrimaryWeaponType,
-	Resource,
-	ResourceCost,
-	ShieldMode,
 	ShieldType,
 	SlotType,
 	Trait,
-	TraitTarget,
-	TRAITS,
 	WeaponMode,
 } from '@shattered-wilds/d12';
 import { createHandlebarsApplicationBase, getActorById, showNotification } from '../foundry-shim.js';
 import { parseCharacterProps } from '../helpers/character.js';
 import { updateActorProps } from '../helpers/resources.js';
 import { confirmAction } from './modals.js';
-
-const EQUIPMENT_TRAITS = getEnumKeys(Trait).filter(trait => TRAITS[trait].target === TraitTarget.Equipment);
-
-/** The options for the type of each kind of mode. */
-const MODE_SUBTYPES: Record<ModeType, Record<string, string>> = {
-	[ModeType.Weapon]: PrimaryWeaponType,
-	[ModeType.Armor]: ArmorType,
-	[ModeType.Shield]: ShieldType,
-	[ModeType.Arcane]: ArcaneSpellComponentType,
-};
-
-/** Numbers are kept as typed, as they can be invalid until the form is submitted. */
-type ModeFormState =
-	| { modeType: ModeType.Weapon; type: PrimaryWeaponType; bonus: string; range: string }
-	| { modeType: ModeType.Armor; type: ArmorType; bonus: string; dexPenalty: string }
-	| { modeType: ModeType.Shield; type: ShieldType; bonus: string }
-	| { modeType: ModeType.Arcane; type: ArcaneSpellComponentType; bonus: string; spCost: string; category: string };
-
-interface EquipmentFormState {
-	name: string;
-	description: string;
-	slot: SlotType;
-	traits: Trait[];
-	modes: ModeFormState[];
-}
 
 interface EquipmentEditorOptions {
 	actorId: string;
@@ -63,12 +35,10 @@ const HandlebarsAppBase = createHandlebarsApplicationBase();
 
 class EquipmentEditorModalImpl extends HandlebarsAppBase {
 	#options: EquipmentEditorOptions;
-	#state: EquipmentFormState;
-	#submitAttempted = false;
-	#submissionError: string | undefined;
+	#item: Item;
 	#boundRoot: HTMLElement | undefined;
 
-	constructor(options: EquipmentEditorOptions, initialState: EquipmentFormState) {
+	constructor(options: EquipmentEditorOptions, item: Item) {
 		super({
 			window: {
 				title: options.itemIndex === undefined ? 'Add Equipment Item' : 'Edit Equipment Item',
@@ -79,7 +49,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 			classes: ['sw-equipment-editor-app'],
 		});
 		this.#options = options;
-		this.#state = initialState;
+		this.#item = item;
 	}
 
 	static override get DEFAULT_OPTIONS() {
@@ -100,17 +70,18 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 	}
 
 	override async _prepareContext(): Promise<Record<string, unknown>> {
-		const { name, description, slot, traits, modes } = this.#state;
+		const { name, description, slot, traits, modes } = this.#item;
 		return {
 			name,
 			description,
 			slotOptions: toOptions(SlotType, slot),
 			traitOptions: EQUIPMENT_TRAITS.map(trait => ({ value: trait, checked: traits.includes(trait) })),
 			modes: modes.map((mode, index) => ({
-				...mode,
 				index,
+				modeType: mode.modeType,
 				label: MODE_TYPE_LABELS[mode.modeType],
-				typeOptions: toOptions(MODE_SUBTYPES[mode.modeType], mode.type),
+				bonus: mode.bonus.value,
+				...getModeFields(mode),
 			})),
 			modeTypeOptions: getEnumKeys(ModeType).map(value => ({ value, label: MODE_TYPE_LABELS[value] })),
 			submitLabel: this.isEditing ? 'Save Item' : 'Add Item',
@@ -118,16 +89,10 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 		};
 	}
 
+	/** The root is kept when rendering again, so events must only be bound once. */
 	override async _onRender(): Promise<void> {
 		const root = this.element;
-		if (!root) return;
-		this.bindRootEvents(root);
-		this.refreshSubmissionUI();
-	}
-
-	/** The root is kept when rendering again, so this must only be done once. */
-	private bindRootEvents(root: HTMLElement): void {
-		if (this.#boundRoot === root) return;
+		if (!root || this.#boundRoot === root) return;
 		root.addEventListener('click', event => this.handleClick(event));
 		root.addEventListener('input', event => this.handleInput(event));
 		this.#boundRoot = root;
@@ -162,6 +127,9 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 			this.toggleTrait(target.dataset.trait, target.checked);
 			return;
 		}
+		// numbers that are still being typed are not applied, and prevent the item from being saved
+		if (target instanceof HTMLInputElement && target.type === 'number' && !target.validity.valid) return;
+
 		const isField =
 			target instanceof HTMLInputElement ||
 			target instanceof HTMLTextAreaElement ||
@@ -170,87 +138,42 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 
 		const { field, modeField, modeIndex } = target.dataset;
 		if (modeField) {
-			const modes = this.#state.modes.map((mode, index) => {
+			const modes = this.#item.modes.map((mode, index) => {
 				return index === Number(modeIndex) ? updateMode(mode, modeField, target.value) : mode;
 			});
-			this.updateState({ modes });
+			this.#item = this.#item.copyWith({ modes });
 		} else if (field) {
-			this.updateField(field, target.value);
-		}
-	}
-
-	private updateField(field: string, value: string): void {
-		switch (field) {
-			case 'name':
-				this.updateState({ name: value });
-				break;
-			case 'description':
-				this.updateState({ description: value });
-				break;
-			case 'slot':
-				if (isEnumValue(SlotType)(value)) {
-					this.updateState({ slot: value });
-				}
-				break;
+			this.#item = updateField(this.#item, field, target.value);
 		}
 	}
 
 	private toggleTrait(trait: string, isChecked: boolean): void {
 		if (!isEnumValue(Trait)(trait)) return;
-		const otherTraits = this.#state.traits.filter(e => e !== trait);
-		this.updateState({ traits: isChecked ? [...otherTraits, trait] : otherTraits });
+		const otherTraits = this.#item.traits.filter(e => e !== trait);
+		this.#item = this.#item.copyWith({ traits: isChecked ? [...otherTraits, trait] : otherTraits });
 	}
 
 	private addMode(): void {
 		const modeType = this.element?.querySelector<HTMLSelectElement>('[data-role="new-mode-type"]')?.value;
 		if (!isEnumValue(ModeType)(modeType)) return;
-		this.updateState({ modes: [...this.#state.modes, createDefaultMode(modeType)] });
+		this.#item = this.#item.copyWith({ modes: [...this.#item.modes, createDefaultItemMode(modeType)] });
 		void this.render(false);
 	}
 
 	private removeMode(index: number): void {
-		this.updateState({ modes: this.#state.modes.filter((_, idx) => idx !== index) });
+		this.#item = this.#item.copyWith({ modes: this.#item.modes.toSpliced(index, 1) });
 		void this.render(false);
 	}
 
-	private updateState(changes: Partial<EquipmentFormState>): void {
-		this.#state = { ...this.#state, ...changes };
-		this.#submissionError = undefined;
-		this.refreshSubmissionUI();
-	}
-
-	/** Updates the parts that depend on the state without rendering again, as that would lose the focus while typing. */
-	private refreshSubmissionUI(): void {
-		const errors = getErrors(this.#state);
-		const submitButton = this.element?.querySelector<HTMLButtonElement>('[data-action="submit"]');
-		if (submitButton) {
-			submitButton.disabled = errors.length > 0;
-		}
-		this.showMessage('validation-message', this.#submitAttempted ? errors[0] : undefined);
-		this.showMessage('submission-error', this.#submissionError);
-	}
-
-	private showMessage(role: string, message: string | undefined): void {
-		const messageElement = this.element?.querySelector<HTMLElement>(`[data-role="${role}"]`);
-		if (!messageElement) return;
-		messageElement.textContent = message ?? '';
-		messageElement.style.display = message ? 'block' : 'none';
-	}
-
 	private async handleSubmit(): Promise<void> {
-		if (getErrors(this.#state).length > 0) {
-			this.#submitAttempted = true;
-			this.refreshSubmissionUI();
-			return;
-		}
+		// shows what is wrong next to the first invalid input
+		const inputs = [...(this.element?.querySelectorAll('input') ?? [])];
+		if (!inputs.every(input => input.reportValidity())) return;
 
+		const { name, description } = this.#item;
+		const item = this.#item.copyWith({ name: name.trim(), description: description.trim() });
 		await this.updateItems({
-			update: items => {
-				const item = toItem(this.#state);
-				return this.isEditing
-					? items.map((current, index) => (index === this.#options.itemIndex ? item : current))
-					: [...items, item];
-			},
+			update: items => items.toSpliced(this.#options.itemIndex ?? items.length, 1, item),
 			success: this.isEditing ? 'Equipment item updated' : 'Equipment item added',
 			failure: 'Failed to save equipment item.',
 		});
@@ -270,7 +193,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 		});
 	}
 
-	/** Saves the result of `update` to the actor and closes the modal, or shows the failure on it. */
+	/** Saves the result of `update` to the actor and closes the modal, which stays open if it fails. */
 	private async updateItems({
 		update,
 		success,
@@ -297,8 +220,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 			await this.close();
 		} catch (error) {
 			console.error(failure, error);
-			this.#submissionError = failure;
-			this.refreshSubmissionUI();
+			showNotification('error', failure);
 		}
 	}
 }
@@ -312,7 +234,9 @@ export const EquipmentEditorModal = {
 		}
 
 		if (options.itemIndex === undefined) {
-			await new EquipmentEditorModalImpl(options, createDefaultState()).render(true);
+			const modes = [createDefaultItemMode(ModeType.Weapon)];
+			const item = new Item({ name: '', slot: SlotType.None, modes });
+			await new EquipmentEditorModalImpl(options, item).render(true);
 			return;
 		}
 
@@ -330,7 +254,7 @@ export const EquipmentEditorModal = {
 			showNotification('warn', 'Selected equipment entry no longer exists.');
 			return;
 		}
-		await new EquipmentEditorModalImpl(options, toFormState(item)).render(true);
+		await new EquipmentEditorModalImpl(options, item).render(true);
 	},
 };
 
@@ -338,151 +262,65 @@ const toOptions = (values: Record<string, string>, current: string) => {
 	return getEnumKeys(values).map(value => ({ value, selected: value === current }));
 };
 
-const createDefaultState = (): EquipmentFormState => ({
-	name: '',
-	description: '',
-	slot: SlotType.None,
-	traits: [],
-	modes: [createDefaultMode(ModeType.Weapon)],
-});
-
-const createDefaultMode = (modeType: ModeType): ModeFormState => {
-	switch (modeType) {
-		case ModeType.Weapon:
-			return { modeType, type: PrimaryWeaponType.LightMelee, bonus: '0', range: '1' };
-		case ModeType.Armor:
-			return { modeType, type: ArmorType.LightArmor, bonus: '0', dexPenalty: '0' };
-		case ModeType.Shield:
-			return { modeType, type: ShieldType.SmallShield, bonus: '0' };
-		case ModeType.Arcane:
-			return { modeType, type: ArcaneSpellComponentType.Focal, bonus: '0', spCost: '0', category: '' };
-	}
-};
-
-const toFormState = ({ name, description, slot, traits, modes }: Item): EquipmentFormState => ({
-	name,
-	description,
-	slot,
-	traits,
-	modes: modes.map(toModeFormState),
-});
-
-const toModeFormState = (mode: ItemMode): ModeFormState => {
-	const bonus = `${mode.bonus.value}`;
-	if (mode instanceof WeaponMode) {
-		return { modeType: ModeType.Weapon, type: mode.type, bonus, range: `${mode.range.value}` };
-	}
-	if (mode instanceof ArmorMode) {
-		return { modeType: ModeType.Armor, type: mode.type, bonus, dexPenalty: `${mode.dexPenalty.value}` };
-	}
-	if (mode instanceof ShieldMode) {
-		return { modeType: ModeType.Shield, type: mode.type, bonus };
-	}
-	if (mode instanceof ArcaneComponentMode) {
-		const spCost = mode.costs.find(cost => cost.resource === Resource.SpiritPoint)?.amount ?? 0;
-		return {
-			modeType: ModeType.Arcane,
-			type: mode.component,
-			bonus,
-			spCost: `${spCost}`,
-			category: mode.category,
-		};
-	}
-	throw new Error(`Unknown item mode: ${mode.modeType}`);
-};
-
-const updateMode = (mode: ModeFormState, field: string, value: string): ModeFormState => {
-	if (field === 'bonus') {
-		return { ...mode, bonus: value };
-	}
-	if (field === 'type') {
-		return updateModeSubtype(mode, value);
-	}
+/** The inputs that depend on the type of the mode. */
+const getModeFields = (mode: ItemMode): Record<string, unknown> => {
 	switch (mode.modeType) {
 		case ModeType.Weapon:
-			return field === 'range' ? { ...mode, range: value } : mode;
+			return { typeOptions: toOptions(PrimaryWeaponType, mode.type), range: mode.range.value };
 		case ModeType.Armor:
-			return field === 'dexPenalty' ? { ...mode, dexPenalty: value } : mode;
+			return { typeOptions: toOptions(ArmorType, mode.type), dexPenalty: mode.dexPenalty.value };
 		case ModeType.Shield:
+			return { typeOptions: toOptions(ShieldType, mode.type) };
+		case ModeType.Arcane:
+			return {
+				typeOptions: toOptions(ArcaneSpellComponentType, mode.component),
+				spCost: mode.spCost,
+				category: mode.category,
+			};
+	}
+};
+
+const updateField = (item: Item, field: string, value: string): Item => {
+	switch (field) {
+		case 'name':
+			return item.copyWith({ name: value });
+		case 'description':
+			return item.copyWith({ description: value });
+		case 'slot':
+			return isEnumValue(SlotType)(value) ? item.copyWith({ slot: value }) : item;
+		default:
+			return item;
+	}
+};
+
+const updateMode = (mode: ItemMode, field: string, value: string): ItemMode => {
+	switch (field) {
+		case 'type':
+			return updateModeType(mode, value);
+		case 'bonus':
+			return mode.copyWith({ bonus: Bonus.of(Number(value)) });
+		case 'range':
+			return mode instanceof WeaponMode ? mode.copyWith({ range: Distance.of(Number(value)) }) : mode;
+		case 'dexPenalty':
+			return mode instanceof ArmorMode ? mode.copyWith({ dexPenalty: Bonus.of(Number(value)) }) : mode;
+		case 'spCost':
+			return mode instanceof ArcaneComponentMode ? mode.withSpCost(Number(value)) : mode;
+		case 'category':
+			return mode instanceof ArcaneComponentMode ? mode.copyWith({ category: value }) : mode;
+		default:
 			return mode;
-		case ModeType.Arcane:
-			if (field === 'spCost') {
-				return { ...mode, spCost: value };
-			}
-			return field === 'category' ? { ...mode, category: value } : mode;
 	}
 };
 
-const updateModeSubtype = (mode: ModeFormState, type: string): ModeFormState => {
+const updateModeType = (mode: ItemMode, type: string): ItemMode => {
 	switch (mode.modeType) {
 		case ModeType.Weapon:
-			return isEnumValue(PrimaryWeaponType)(type) ? { ...mode, type } : mode;
+			return isEnumValue(PrimaryWeaponType)(type) ? mode.copyWith({ type }) : mode;
 		case ModeType.Armor:
-			return isEnumValue(ArmorType)(type) ? { ...mode, type } : mode;
+			return isEnumValue(ArmorType)(type) ? mode.copyWith({ type }) : mode;
 		case ModeType.Shield:
-			return isEnumValue(ShieldType)(type) ? { ...mode, type } : mode;
+			return isEnumValue(ShieldType)(type) ? mode.copyWith({ type }) : mode;
 		case ModeType.Arcane:
-			return isEnumValue(ArcaneSpellComponentType)(type) ? { ...mode, type } : mode;
-	}
-};
-
-const parseNumber = (value: string): number => Number.parseInt(value, 10);
-const isNumber = (value: string): boolean => !Number.isNaN(parseNumber(value));
-
-const getErrors = ({ name, modes }: EquipmentFormState): string[] => {
-	return [
-		...(name.trim() ? [] : ['Name is required.']),
-		...modes.flatMap((mode, index) => {
-			return getModeErrors(mode).map(error => `${MODE_TYPE_LABELS[mode.modeType]} mode ${index + 1} ${error}`);
-		}),
-	];
-};
-
-const getModeErrors = (mode: ModeFormState): string[] => {
-	const bonusErrors = isNumber(mode.bonus) ? [] : ['bonus must be a number.'];
-	const otherError = getSpecificModeError(mode);
-	return otherError ? [...bonusErrors, otherError] : bonusErrors;
-};
-
-const getSpecificModeError = (mode: ModeFormState): string | undefined => {
-	switch (mode.modeType) {
-		case ModeType.Weapon: {
-			// melee weapons can leave the range empty
-			const isValid = !mode.range.trim() || parseNumber(mode.range) >= 1;
-			return isValid ? undefined : 'needs a range of 1 or greater.';
-		}
-		case ModeType.Armor:
-			return isNumber(mode.dexPenalty) ? undefined : 'DEX penalty must be a number.';
-		case ModeType.Shield:
-			return undefined;
-		case ModeType.Arcane:
-			return parseNumber(mode.spCost) >= 0 ? undefined : 'SP cost must be zero or a positive number.';
-	}
-};
-
-const toItem = ({ name, description, slot, traits, modes }: EquipmentFormState): Item => {
-	return new Item({ name: name.trim(), description: description.trim(), slot, traits, modes: modes.map(toItemMode) });
-};
-
-const toItemMode = (mode: ModeFormState): ItemMode => {
-	const bonus = Bonus.of(parseNumber(mode.bonus));
-	switch (mode.modeType) {
-		case ModeType.Weapon: {
-			const range = mode.range.trim() ? Distance.of(parseNumber(mode.range)) : undefined;
-			return new WeaponMode({ type: mode.type, bonus, range });
-		}
-		case ModeType.Armor:
-			return new ArmorMode({ type: mode.type, bonus, dexPenalty: Bonus.of(parseNumber(mode.dexPenalty)) });
-		case ModeType.Shield:
-			return new ShieldMode({ type: mode.type, bonus, costs: [] });
-		case ModeType.Arcane: {
-			const amount = parseNumber(mode.spCost);
-			return new ArcaneComponentMode({
-				component: mode.type,
-				category: mode.category.trim() || mode.type,
-				bonus,
-				costs: amount > 0 ? [new ResourceCost({ resource: Resource.SpiritPoint, amount })] : [],
-			});
-		}
+			return isEnumValue(ArcaneSpellComponentType)(type) ? mode.copyWith({ component: type }) : mode;
 	}
 };
