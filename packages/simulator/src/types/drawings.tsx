@@ -1,26 +1,26 @@
-import { Box, HexCoord, HexGrid, Line, Point, distanceToSegment } from '@shattered-wilds/commons';
+import { Box, HexGrid, Line, Point, distanceToSegment } from '@shattered-wilds/commons';
+import { z } from 'zod';
 
-export interface LineDrawing {
-	type: 'line';
-	start: Point;
-	end: Point;
-	color: string;
-}
+import { findEmoji } from '../utils/emoji';
 
-export interface AreaDrawing {
-	type: 'area';
-	hexes: HexCoord[];
-	color: string;
-}
+/** Well beyond the largest map, as drawings can be dragged out of it, but close enough to still draw lines quickly. */
+const MAX_COORDINATE = 5000;
+/** Either a hex color or a CSS variable, e.g. `#ffb300` or `var(--accent)`. */
+const COLOR = /^(#[0-9a-f]{6}|var\(--[a-z-]+\))$/i;
 
-export interface StampDrawing {
-	type: 'stamp';
-	hex: HexCoord;
-	/** An emoji. */
-	icon: string;
-}
+const CoordinateSchema = z.number().min(-MAX_COORDINATE).max(MAX_COORDINATE);
+const PointSchema = z.object({ x: CoordinateSchema, y: CoordinateSchema });
+const HexSchema = z.object({ q: CoordinateSchema.int(), r: CoordinateSchema.int() });
+const ColorSchema = z.string().regex(COLOR, 'Invalid color');
+const EmojiSchema = z.string().refine(icon => findEmoji(icon) !== undefined, 'Unknown emoji');
 
-export type Drawing = LineDrawing | AreaDrawing | StampDrawing;
+export const DrawingSchema = z.discriminatedUnion('type', [
+	z.object({ type: z.literal('line'), start: PointSchema, end: PointSchema, color: ColorSchema }),
+	z.object({ type: z.literal('area'), hexes: z.array(HexSchema), color: ColorSchema }),
+	z.object({ type: z.literal('stamp'), hex: HexSchema, icon: EmojiSchema }),
+]);
+
+export type Drawing = z.infer<typeof DrawingSchema>;
 
 export const drawingContainsPoint = ({
 	hexGrid,

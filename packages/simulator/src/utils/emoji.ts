@@ -8,6 +8,9 @@ const lens = new EmojiLens({ extraKeywords: { '🦤': ['kiwi'] } });
 /** Most recently used first, starting from the defaults. */
 let recentEmojis: Emoji[] = DEFAULT_EMOJIS.map(emoji => lens.findByEmoji(emoji)).filter(emoji => emoji !== undefined);
 
+/** Looks up a single emoji, if it is one that can be stamped. */
+export const findEmoji = (value: string): Emoji | undefined => lens.findByEmoji(value);
+
 /** Finds emojis for the query, or the recent ones if it is empty. */
 export const getEmojiSuggestions = (query: string, limit = 5): Emoji[] => {
 	if (!query.trim()) {

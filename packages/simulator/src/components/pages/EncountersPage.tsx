@@ -96,6 +96,7 @@ export const EncountersPage: React.FC<EncountersPageProps> = ({ encounterId }) =
 			setError(result);
 			return;
 		}
+		setError(null);
 		addEncounter(result);
 		handleViewEncounter(result);
 	};
@@ -140,6 +141,22 @@ export const EncountersPage: React.FC<EncountersPageProps> = ({ encounterId }) =
 					</div>
 				</div>
 
+				{error && (
+					<div
+						style={{
+							padding: '0.5rem 1rem',
+							marginBottom: '1rem',
+							backgroundColor: 'var(--background-alt)',
+							border: '1px solid var(--error-color)',
+							borderRadius: '4px',
+							color: 'var(--error-color)',
+							overflowWrap: 'anywhere',
+						}}
+					>
+						{error}
+					</div>
+				)}
+
 				{showCreateForm && (
 					<div
 						style={{
@@ -151,20 +168,6 @@ export const EncountersPage: React.FC<EncountersPageProps> = ({ encounterId }) =
 						}}
 					>
 						<h3 style={{ margin: '0 0 1rem 0' }}>Create New Encounter</h3>
-						{error && (
-							<div
-								style={{
-									padding: '0.5rem 1rem',
-									marginBottom: '1rem',
-									backgroundColor: 'var(--background-alt)',
-									border: '1px solid var(--error-color)',
-									borderRadius: '4px',
-									color: 'var(--error-color)',
-								}}
-							>
-								{error}
-							</div>
-						)}
 						<div style={{ marginBottom: '1rem' }}>
 							<label htmlFor='encounter-name' style={{ display: 'block', marginBottom: '0.5rem' }}>
 								Name

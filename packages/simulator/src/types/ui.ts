@@ -1,4 +1,4 @@
-import { Point, HexCoord, Dimensions } from '@shattered-wilds/commons';
+import { Point, HexCoord } from '@shattered-wilds/commons';
 import {
 	Check,
 	FeatSlot,
@@ -9,18 +9,23 @@ import {
 	Action,
 	Distance,
 } from '@shattered-wilds/d12';
+import { z } from 'zod';
 
 import { OmniBoxContext } from '../components/omni/OmniBoxContext';
 
-import { Drawing } from './drawings';
+import { DrawingSchema } from './drawings';
 
 export type MapMode = 'map' | 'encounter';
 export type MapTool = 'select' | 'line' | 'area' | 'stamp';
 
-export interface GameMap {
-	size: Dimensions;
-	drawings: Drawing[];
-}
+const MapSideSchema = z.int().min(1).max(50);
+
+export const GameMapSchema = z.object({
+	size: z.object({ width: MapSideSchema, height: MapSideSchema }),
+	drawings: z.array(DrawingSchema),
+});
+
+export type GameMap = z.infer<typeof GameMapSchema>;
 
 export interface LineToolState {
 	startVertex: Point;

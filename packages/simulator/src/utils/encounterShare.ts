@@ -1,17 +1,21 @@
 // Encounter import/export share string utility
 // Format: base64 encoded JSON
 
-import { Encounter, createNewEncounter } from '../types/ui';
+import { z } from 'zod';
+
+import { Encounter, GameMapSchema, createNewEncounter } from '../types/ui';
 
 // Version for future compatibility
 const SHARE_VERSION = 1;
 
-interface EncounterShareData {
-	version: number;
-	name: string;
-	map: Encounter['map'];
-	// Note: characterPositions are NOT exported as they reference local character IDs
-}
+// Note: characterPositions are NOT exported as they reference local character IDs
+const EncounterShareSchema = z.object({
+	version: z.literal(SHARE_VERSION),
+	name: z.string().trim().min(1),
+	map: GameMapSchema,
+});
+
+type EncounterShareData = z.infer<typeof EncounterShareSchema>;
 
 function encode(value: string): string {
 	const bytes = new TextEncoder().encode(value);
@@ -34,25 +38,25 @@ export function encounterToShareString(encounter: Encounter): string {
 	return encode(JSON.stringify(data));
 }
 
+/** Throws an error meant for the user if the string is invalid. */
 export function parseEncounterFromShareString(shareString: string): Encounter {
-	const json = decode(shareString);
-	const data = JSON.parse(json) as EncounterShareData;
-
-	if (!data.version || !data.name || !data.map) {
-		throw new Error('Invalid encounter share string format');
+	const { success, data, error } = EncounterShareSchema.safeParse(parseJson(shareString));
+	if (!success) {
+		const { message, path } = error.issues[0];
+		throw new Error(`${message} (at ${z.core.toDotPath(path) || 'root'})`);
 	}
 
-	// Create a new encounter with the imported data
-	const encounter = createNewEncounter({
-		name: data.name,
-		characterIds: [],
-		mapSize: data.map.size,
-	});
+	const { name, map } = data;
+	const encounter = createNewEncounter({ name, characterIds: [], mapSize: map.size });
+	return { ...encounter, map };
+}
 
-	// Override the map with the imported one (including drawings)
-	encounter.map = data.map;
-
-	return encounter;
+function parseJson(shareString: string): unknown {
+	try {
+		return JSON.parse(decode(shareString));
+	} catch {
+		throw new Error('This is not an encounter share string');
+	}
 }
 
 export function copyEncounterToClipboard(encounter: Encounter): void {
@@ -62,15 +66,21 @@ export function copyEncounterToClipboard(encounter: Encounter): void {
 	});
 }
 
+/** Returns either the encounter or an error message. */
 export async function importEncounterFromClipboard(): Promise<Encounter | string> {
+	let clipboardText: string;
 	try {
-		const clipboardText = await window.navigator.clipboard.readText();
-		if (!clipboardText.trim()) {
-			return 'Clipboard is empty';
-		}
-
-		return parseEncounterFromShareString(clipboardText);
+		clipboardText = await window.navigator.clipboard.readText();
 	} catch {
-		return 'Failed to import encounter. Make sure the clipboard contains a valid encounter share string.';
+		return 'Failed to read the clipboard. Make sure you have clipboard permissions.';
+	}
+	if (!clipboardText.trim()) {
+		return 'Clipboard is empty';
+	}
+
+	try {
+		return parseEncounterFromShareString(clipboardText);
+	} catch (error) {
+		return `Failed to import encounter: ${(error as Error).message}`;
 	}
 }
