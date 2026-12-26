@@ -141,6 +141,11 @@ export interface CombatLike {
 }
 
 export interface FoundryConstants {
+	DRAWING_FILL_TYPES: {
+		NONE: 0;
+		SOLID: 1;
+		PATTERN: 2;
+	};
 	GRID_TYPES: {
 		GRIDLESS: 0;
 		HEXEVENQ: 5;

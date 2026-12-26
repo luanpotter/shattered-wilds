@@ -2,6 +2,14 @@ import { ActorLike, Foundry } from '../foundry-shim.js';
 import { CharacterSheet, Resource } from '@shattered-wilds/d12';
 import { parseCharacterProps, sanitizeProps } from './character.js';
 
+/** The data to create an actor for a character. */
+export const createActorData = (character: CharacterSheet) => ({
+	name: character.name,
+	type: 'character',
+	system: { resources: getSystemResourceData(character) },
+	flags: { 'shattered-wilds': { props: sanitizeProps(character.toProps()) } },
+});
+
 /**
  * Centralized resource management for all resource updates.
  * This is the single source of truth for resource changes.

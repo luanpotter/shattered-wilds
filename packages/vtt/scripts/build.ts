@@ -13,6 +13,17 @@ function safeMkdir(path: string) {
 	if (!existsSync(path)) mkdirSync(path, { recursive: true });
 }
 
+/**
+ * Bundles compiled JS into a single file that inlines workspace deps (e.g., @shattered-wilds/commons).
+ * Note: this cannot be output to buildDir, as it would overwrite the compiled files, which are the input.
+ */
+function bundle(entry: string, output: string) {
+	execSync(
+		`bun build "${join(buildDir, entry)}" --outfile="${output}" --format=esm --target=browser --minify --sourcemap`,
+		{ stdio: 'inherit' },
+	);
+}
+
 function main() {
 	// Ensure working directory is the package root regardless of invocation origin
 	process.chdir(root);
@@ -26,15 +37,9 @@ function main() {
 	cpSync(join(root, 'system.json'), join(systemOut, 'system.json'));
 	cpSync(join(root, 'template.json'), join(systemOut, 'template.json'));
 
-	// Bundle compiled JS into a single system.js that inlines workspace deps (e.g., @shattered-wilds/commons)
-	const entry = join(buildDir, 'index.js');
-	// Note: this cannot be output to buildDir, as it would overwrite the compiled system.ts, which is part of the input
-	execSync(
-		`bun build "${entry}" --outfile="${join(systemOut, 'system.js')}" --format=esm --target=browser --minify --sourcemap`,
-		{
-			stdio: 'inherit',
-		},
-	);
+	bundle('index.js', join(systemOut, 'system.js'));
+	// Only for run-foundry.sh, so it is kept out of the system
+	bundle('dev-world.js', join(outDir, 'dev-world.js'));
 
 	// Copy templates
 	safeMkdir(join(systemOut, 'templates'));

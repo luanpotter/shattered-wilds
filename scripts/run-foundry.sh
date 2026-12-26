@@ -28,7 +28,7 @@ quietly() {
 # Creates a world with our system, that sets itself up when first opened
 create_world() {
     mkdir -p "$1/data" "$1/scenes" "$1/scripts"
-    cp "$ROOT/scripts/foundry-dev-world.mjs" "$1/scripts/setup.mjs"
+    cp "$ROOT/packages/vtt/dist/dev-world.js" "$1/scripts/setup.js"
     cat >"$1/world.json" <<EOF
 {
   "id": "$WORLD",
@@ -37,7 +37,7 @@ create_world() {
   "systemVersion": "$(jq -r .version "$ROOT/packages/vtt/system.json")",
   "coreVersion": "$VERSION.$(jq -r .release.build "$PACKAGE")",
   "compatibility": { "minimum": "$VERSION", "verified": "$VERSION" },
-  "esmodules": ["scripts/setup.mjs"]
+  "esmodules": ["scripts/setup.js"]
 }
 EOF
 }
