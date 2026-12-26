@@ -1,4 +1,3 @@
-import { getRecordValues } from '@shattered-wilds/commons';
 import { CharacterSheet } from '@shattered-wilds/d12';
 import React, { useEffect, useRef, useState } from 'react';
 import { IconType } from 'react-icons';
@@ -6,9 +5,9 @@ import { FaChevronDown, FaClipboard, FaEye, FaPlus, FaTrash } from 'react-icons/
 import { FaCirclePlay } from 'react-icons/fa6';
 
 import { useModals } from '../../hooks/useModals';
-import { PREDEFINED_CHARACTERS } from '../../pregen/predefined-characters';
+import { Predefined } from '../../pregen/predefined';
 import { useStore } from '../../store';
-import { Character, createNewCharacter } from '../../types/ui';
+import { Character } from '../../types/ui';
 import { importCharacterDataFromClipboard } from '../../utils/clipboard';
 import { Navigator, Route } from '../../utils/routes';
 import { Button } from '../shared/Button';
@@ -84,10 +83,7 @@ export const CharacterSheetsPage: React.FC<CharacterSheetsPageProps> = ({
 
 	const handlePredefinedCharacterImport = async () => {
 		const currentCharacters = [...characters];
-		const predefinedCharacters = getRecordValues(PREDEFINED_CHARACTERS).map(shareString => {
-			const props = CharacterSheet.parsePropsFromShareString(shareString);
-			return createNewCharacter({ props });
-		});
+		const predefinedCharacters = Predefined.createCharacters();
 		const findExisting = (character: Character): Character | undefined => {
 			return currentCharacters.find(existing => existing.props.name === character.props.name);
 		};

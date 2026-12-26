@@ -22,6 +22,8 @@ type UpdateModal = (modal: Modal) => void;
 type RemoveModal = (id: string) => void;
 type UpdateGridState = (state: Partial<GridState>) => void;
 type ToggleEditMode = () => void;
+/** Resets everything to its initial state, except for the data provided. */
+type ReplaceAllData = (data: Pick<AppState, 'characters' | 'encounters'>) => void;
 
 interface AppState {
 	modals: Modal[];
@@ -47,6 +49,7 @@ interface AppState {
 	updateGridState: UpdateGridState;
 	toggleEditMode: ToggleEditMode;
 	setUIState: <T>(key: string, value: T | ((prev: T) => T)) => void;
+	replaceAllData: ReplaceAllData;
 }
 
 const isAboutCharacter = (modal: Modal, characterId: string): boolean => {
@@ -56,7 +59,7 @@ const isAboutCharacter = (modal: Modal, characterId: string): boolean => {
 
 export const useStore = create<AppState>()(
 	persist(
-		set => ({
+		(set, _, api) => ({
 			modals: [],
 			characters: [],
 			encounters: [],
@@ -164,6 +167,7 @@ export const useStore = create<AppState>()(
 					const next = typeof valueOrUpdater === 'function' ? (valueOrUpdater as (prev: T) => T)(prev) : valueOrUpdater;
 					return { uiState: { ...state.uiState, [key]: next } };
 				}),
+			replaceAllData: ({ characters, encounters }) => set({ ...api.getInitialState(), characters, encounters }),
 		}),
 		{
 			name: 'd12-simulator-storage',

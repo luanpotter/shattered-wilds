@@ -1,18 +1,13 @@
-import { getRecordValues } from '@shattered-wilds/commons';
 import React, { useState } from 'react';
 import { FaDownload, FaEye, FaPlus, FaTrash, FaUpload } from 'react-icons/fa';
 import { FaCirclePlay } from 'react-icons/fa6';
 
 import { useEncounters } from '../../hooks/useEncounters';
 import { useModals } from '../../hooks/useModals';
-import { PREDEFINED_ENCOUNTERS } from '../../pregen/predefined-encounters';
+import { Predefined } from '../../pregen/predefined';
 import { useStore } from '../../store';
 import { createNewEncounter, Encounter } from '../../types/ui';
-import {
-	copyEncounterToClipboard,
-	importEncounterFromClipboard,
-	parseEncounterFromShareString,
-} from '../../utils/encounterShare';
+import { copyEncounterToClipboard, importEncounterFromClipboard } from '../../utils/encounterShare';
 import { Navigator, Route } from '../../utils/routes';
 import { Button } from '../shared/Button';
 import { FilterableCharacterSelect } from '../shared/FilterableCharacterSelect';
@@ -102,10 +97,7 @@ export const EncountersPage: React.FC<EncountersPageProps> = ({ encounterId }) =
 	};
 
 	const handleAddPredefined = () => {
-		getRecordValues(PREDEFINED_ENCOUNTERS).map(shareString => {
-			const encounter = parseEncounterFromShareString(shareString);
-			addEncounter(encounter);
-		});
+		Predefined.createEncounters().forEach(addEncounter);
 	};
 
 	if (encounterId) {

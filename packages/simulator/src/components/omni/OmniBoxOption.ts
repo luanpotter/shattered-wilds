@@ -10,4 +10,5 @@ export enum OmniBoxOptionType {
 	Act = 'Act',
 	Lexicon = 'Lexicon',
 	Misc = 'Misc',
+	Danger = 'Danger',
 }

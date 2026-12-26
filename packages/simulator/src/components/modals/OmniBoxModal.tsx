@@ -13,6 +13,7 @@ import {
 import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useEncounters } from '../../hooks/useEncounters';
+import { useFactoryReset } from '../../hooks/useFactoryReset';
 import { useModals } from '../../hooks/useModals';
 import { useStore } from '../../store';
 import { Character, Encounter } from '../../types/ui';
@@ -36,11 +37,10 @@ export const OmniBoxModal: React.FC<OmniBoxModalProps> = ({ context, onClose }) 
 
 	const characters = useStore(state => state.characters);
 	const encounters = useStore(state => state.encounters);
-	const { closeAllModals } = useModals();
+	const { closeAllModals, openLexiconModal } = useModals();
+	const factoryReset = useFactoryReset();
 
 	const [currentContext, updateContext] = useState<OmniBoxContext>(context);
-
-	const { openLexiconModal } = useModals();
 
 	const allOptions: OmniBoxOption[] = useMemo(
 		() => [
@@ -49,8 +49,9 @@ export const OmniBoxModal: React.FC<OmniBoxModalProps> = ({ context, onClose }) 
 			...buildContextOptions({ characters, encounters, updateContext }),
 			...buildActOptions({ context: currentContext, characters }),
 			...buildLexiconOptions(openLexiconModal),
+			...buildDangerOptions({ factoryReset }),
 		],
-		[characters, closeAllModals, currentContext, encounters, openLexiconModal],
+		[characters, closeAllModals, currentContext, encounters, factoryReset, openLexiconModal],
 	);
 
 	const filteredOptions = useMemo(() => {
@@ -211,6 +212,7 @@ const TypeBadge: React.FC<{ type: OmniBoxOptionType; inverted: boolean }> = ({ t
 		[OmniBoxOptionType.Act]: 'act',
 		[OmniBoxOptionType.Lexicon]: 'def',
 		[OmniBoxOptionType.Misc]: '...',
+		[OmniBoxOptionType.Danger]: '!!!',
 	};
 	return (
 		<span
@@ -327,6 +329,10 @@ const buildSimpleNavigationOptions = (): OmniBoxOption[] =>
 const buildMiscOptions = ({ closeAllModals }: { closeAllModals: () => void }): OmniBoxOption[] => [
 	{ type: OmniBoxOptionType.Misc, label: 'Close All', action: closeAllModals },
 	{ type: OmniBoxOptionType.Misc, label: 'Close', action: () => {} }, // just closes the omni-box
+];
+
+const buildDangerOptions = ({ factoryReset }: { factoryReset: () => Promise<void> }): OmniBoxOption[] => [
+	{ type: OmniBoxOptionType.Danger, label: 'Danger: Factory Reset', action: () => void factoryReset() },
 ];
 
 const buildContextOptions = ({
