@@ -209,9 +209,4 @@ export const Navigator = {
 	toWiki(slug: string): void {
 		window.location.pathname = wikiPath(slug);
 	},
-
-	/** Get all navigable routes (excludes 404) */
-	getNavigableRoutes(): Route[] {
-		return Object.values(Route).filter(r => r !== Route.NotFound);
-	},
 } as const;
