@@ -1,4 +1,4 @@
-import { CharacterSheet, Condition } from '@shattered-wilds/d12';
+import { CharacterSheet } from '@shattered-wilds/d12';
 import { ActorLike, showNotification } from '../foundry-shim.js';
 import { configureDefaultTokenBars } from '../token-bars.js';
 import { promptText } from '../modals/modals.js';
@@ -49,12 +49,7 @@ export function getCharacterProps(actor: ActorLike): Record<string, string> {
 	return { ...flags?.props };
 }
 
-export function getCharacterConditions(actor: ActorLike): Condition[] {
-	const flags = getRawCharacterFlags(actor) as { conditions?: Condition[] } | undefined;
-	return [...(flags?.conditions || [])];
-}
-
-export function getRawCharacterFlags(actor: ActorLike): Record<string, unknown> {
+function getRawCharacterFlags(actor: ActorLike): Record<string, unknown> {
 	try {
 		const flags = actor.flags;
 		return (flags?.['shattered-wilds'] as Record<string, unknown>) || {};
