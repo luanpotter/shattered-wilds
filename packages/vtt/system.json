@@ -29,7 +29,7 @@
 	"languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
 	"grid": {
 		"distance": 1,
-		"units": "m"
+		"units": "hexes"
 	},
 	"primaryTokenAttribute": "system.resources.vp",
 	"secondaryTokenAttribute": "system.resources.fp",
