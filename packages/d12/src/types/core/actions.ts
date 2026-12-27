@@ -996,7 +996,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		description: prose`
 			The **Luck Die** is a special mechanic that allows you to enhance your Active Checks by calling upon your [[Fortune]] skill.
 
-			When you make an **Active Check**, you may spend 1 [[Heroism Points | Heroism Point]] to roll an additional d12 alongside your normal check. See the [Rules > Basics](/rules/basics) section for details.
+			When you make an **Active Check**, except for [[LCK]] or any of its **Skills**, you may spend 1 [[Heroism Points | Heroism Point]] to roll an additional d12 alongside your normal check. See the [Rules > Basics](/rules/basics) section for details.
 
 			In order for this extra die to be valid, it must be less than or equal to the character's [[Fortune]] score. If it is, that is a valid **Luck Die** that can be picked as one of the two for the final total. Note that, regardless of whether you pick the **Luck Die**, or whether it is even valid, it still counts for **Crit Modifiers** and **Auto Fail** when applicable.
 
@@ -1013,7 +1013,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Heroic,
 		name: 'Extra Die',
 		description: prose`
-			The **Extra Die** is a special mechanic that allows you to enhance your **Active Skill Checks** by leveraging a different **Attribute** alongside your main **Skill**.
+			The **Extra Die** is a special mechanic that allows you to enhance your **Skill Checks**, **Active** or **Resisted**, by leveraging a different **Attribute** alongside your main **Skill**. It can be any **Attribute** other than [[LCK]] and the **Skill**'s own.
 
 			For example, imagine you are trying to deceive a guard with a [[Speechcraft]] check, but you have a high [[WIS]]. You can leverage your **Wisdom score** to complement your **Speechcraft Check** by paying 1 [[Heroism Points | Heroism Point]]. You then roll an extra, visually distinct \`d12\` for the **Check** (check the [[CHA]] attribute for more examples of Extras).
 

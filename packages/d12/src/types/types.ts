@@ -25,6 +25,7 @@ export * from './sections/common/action-row.js';
 export * from './sections/common/section-inputs.js';
 export * from './sections/divine/divine-section.js';
 export * from './sections/feats/feats-section.js';
+export * from './stats/bonus-dice.js';
 export * from './stats/check.js';
 export * from './stats/derived-stat.js';
 export * from './stats/dice-roller.js';

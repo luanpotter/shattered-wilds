@@ -43,7 +43,7 @@ The probability of an Auto Fail, if rolling two dice, is of 0.69% (though that i
 
 ### Extra Die
 
-It is possible to roll an additional d12 when doing a **Check** by invoking the [[Extra Die]] mechanic. You can do that when you are in a situation in which you can leverage a different **Attribute** to perform a **Skill Check**.
+It is possible to roll an additional d12 when doing a **Check** by invoking the [[Extra Die]] mechanic. You can do that when you are in a situation in which you can leverage a different **Attribute** to perform a **Skill Check**, be it **Active** or **Resisted**. It can be any **Attribute** other than [[LCK]] and the **Skill**'s own.
 
 For example, imagine you are trying to deceive a guard with a [[Speechcraft]] check, but you have a high [[WIS]]. You can leverage your **Wisdom score** to complement your **Speechcraft Check** by paying 1 [[Heroism Points | Heroism Point]]. You then roll an extra, visually distinct d12 for the **Check** (check the [[CHA]] attribute for more examples of Extras).
 
@@ -53,4 +53,4 @@ The **Extra Die** (and **Luck Die**) must be invoked before the roll is made.
 
 ### Luck Die
 
-Similarly (and potentially additionally) to the **Extra Die** mechanic, you can invoke your supernatural [[Fortune]] to aid you in any roll by invoking the [[Luck Die]] mechanic. You similarly must pay 1 [[Heroism Points | Heroism Point]], and add one distinct Luck d12 to the pool. In order for it to be valid, it must be less than or equal to your **Fortune** score. The exact same rules as for the **Extra Die** apply, including the extended chance of **Crit Modifiers** and **Auto Fail**. Pushing your luck goes both ways.
+Similarly (and potentially additionally) to the **Extra Die** mechanic, you can invoke your supernatural [[Fortune]] to aid you in any **Active Check**, except for [[LCK]] or any of its **Skills**, by invoking the [[Luck Die]] mechanic. You similarly must pay 1 [[Heroism Points | Heroism Point]], and add one distinct Luck d12 to the pool. In order for it to be valid, it must be less than or equal to your **Fortune** score. The exact same rules as for the **Extra Die** apply, including the extended chance of **Crit Modifiers** and **Auto Fail**. Pushing your luck goes both ways.

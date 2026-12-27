@@ -1,9 +1,9 @@
 import {
+	BonusDice,
 	calculateResults,
 	CharacterSheet,
 	Check,
 	CHECK_TYPES,
-	CheckNature,
 	CheckType,
 	DiceRoll,
 	DiceRollEncoder,
@@ -147,27 +147,33 @@ const DiceRollModalContent: React.FC<{
 	const [dc, setDc] = useState<number | null>(initialTargetDC ?? null);
 	const [useExtra, setUseExtra] = useState(false);
 	const [useLuck, setUseLuck] = useState(false);
-	const [extraSkill, setExtraSkill] = useState<StatType>(StatType.STR);
+	const extraAttributes = BonusDice.getExtraAttributes(check);
+	const [extraAttribute, setExtraAttribute] = useState(extraAttributes[0]);
 	const [rollResults, setRollResults] = useState<RollResults | null>(null);
+
+	const currentCheck = useMemo(() => check.withType(checkType), [check, checkType]);
+	const canUseLuck = BonusDice.canUseLuck(currentCheck);
 
 	const buildDiceRoll = useCallback(
 		(): DiceRoll => ({
 			characterName: sheet.name,
-			check: check.withType(checkType),
+			check: currentCheck,
 			targetDC: dc ?? undefined,
-			extra: useExtra
-				? {
-						name: extraSkill.name,
-						value: tree.valueOf(extraSkill).value,
-					}
-				: undefined,
-			luck: useLuck
-				? {
-						value: tree.valueOf(StatType.Fortune).value,
-					}
-				: undefined,
+			extra:
+				useExtra && extraAttribute
+					? {
+							name: extraAttribute.name,
+							value: tree.valueOf(extraAttribute).value,
+						}
+					: undefined,
+			luck:
+				useLuck && canUseLuck
+					? {
+							value: tree.valueOf(StatType.Fortune).value,
+						}
+					: undefined,
 		}),
-		[check, checkType, dc, extraSkill, sheet.name, tree, useExtra, useLuck],
+		[canUseLuck, currentCheck, dc, extraAttribute, sheet.name, tree, useExtra, useLuck],
 	);
 
 	// Memoized calculations that update when dependencies change (e.g., DC or check type)
@@ -236,8 +242,8 @@ const DiceRollModalContent: React.FC<{
 					{results.dice.map((die, displayIdx) => {
 						const isValidDie = die.type === 'base' || die.valid === true;
 						const label =
-							die.type === 'extra'
-								? `${extraSkill.name} (${tree.valueOf(extraSkill).value})`
+							die.type === 'extra' && extraAttribute
+								? `${extraAttribute.name} (${tree.valueOf(extraAttribute).value})`
 								: die.type === 'luck'
 									? `Fortune (${tree.valueOf(StatType.Fortune).value})`
 									: undefined;
@@ -364,25 +370,21 @@ const DiceRollModalContent: React.FC<{
 
 			{/* Extra and Luck Options */}
 			<div style={{ marginBottom: '16px' }}>
-				<LabeledCheckbox label='Use Extra' checked={useExtra} onChange={setUseExtra} />
-				{useExtra && (
+				{extraAttribute && <LabeledCheckbox label='Use Extra' checked={useExtra} onChange={setUseExtra} />}
+				{useExtra && extraAttribute && (
 					<div style={{ marginTop: '4px', marginLeft: '24px' }}>
 						<LabeledDropdown
-							options={StatType.attributes.filter(
-								attr => attr !== check.statModifier.statType && attr !== StatType.LCK,
-							)}
+							options={extraAttributes}
 							describe={stat => stat.name}
-							value={extraSkill}
-							onChange={setExtraSkill}
-							label='Skill'
+							value={extraAttribute}
+							onChange={setExtraAttribute}
+							label='Attribute'
 						/>
 					</div>
 				)}
 
 				<div style={{ marginTop: '8px' }}>
-					{checkType.endsWith(`-${CheckNature.Active}`) ? (
-						<LabeledCheckbox label='Use Luck' checked={useLuck} onChange={setUseLuck} />
-					) : null}
+					{canUseLuck && <LabeledCheckbox label='Use Luck' checked={useLuck} onChange={setUseLuck} />}
 				</div>
 			</div>
 

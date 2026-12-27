@@ -1,11 +1,11 @@
 import {
 	Bonus,
+	BonusDice,
 	CharacterSheet,
 	Check,
 	CircumstanceModifier,
 	DiceRoll,
 	ModifierSource,
-	StatHierarchy,
 	StatType,
 } from '@shattered-wilds/d12';
 import { useState } from 'react';
@@ -149,25 +149,6 @@ const DiceForm = ({ characterSheet, check, initialTargetDC, onCancel, onRoll }: 
 			)}
 		</ModalForm>
 	);
-};
-
-/** Which dice can be added to a check, on top of the usual two. */
-const BonusDice = {
-	/** The attributes that can be used for the Extra Die: for skills only, any but the skill's own. */
-	getExtraAttributes({ statModifier: { statType } }: Check): StatType[] {
-		if (!(statType instanceof StatType) || statType.hierarchy !== StatHierarchy.Skill) {
-			return [];
-		}
-		return StatType.attributes.filter(attribute => attribute !== statType.parent);
-	},
-
-	/** Luck cannot be used to help itself. */
-	canUseLuck({ statModifier: { statType } }: Check): boolean {
-		if (!(statType instanceof StatType)) {
-			return true;
-		}
-		return statType !== StatType.LCK && statType.parent !== StatType.LCK;
-	},
 };
 
 const addCircumstanceModifier = (check: Check, value: number): Check => {

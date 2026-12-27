@@ -74,7 +74,8 @@ describe('openDiceModal', () => {
 	it('only offers the Extra Die for skills, with the other attributes', async () => {
 		const skill = await openFor(StatType.Finesse);
 		const names = [...skill.findByLabel('Attribute')!.querySelectorAll('option')].map(({ value }) => value);
-		expect(names).toEqual(StatType.attributes.filter(stat => stat !== StatType.DEX).map(({ name }) => name));
+		const others = StatType.attributes.filter(stat => stat !== StatType.DEX && stat !== StatType.LCK);
+		expect(names).toEqual(others.map(({ name }) => name));
 
 		const attribute = await openFor(StatType.DEX);
 		expect(attribute.findByLabel('Use Extra Die')).toBeUndefined();
