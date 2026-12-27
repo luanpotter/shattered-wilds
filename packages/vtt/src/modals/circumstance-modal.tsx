@@ -6,7 +6,7 @@ import { ApplicationV2Instance, showNotification } from '../foundry-shim.js';
 import { CircumstanceDefinition, CircumstanceKind } from '../helpers/circumstances.js';
 import { RichText } from '../helpers/rich-text-view.js';
 import { NumberField, SelectField } from './form-fields.js';
-import { ModalForm } from './modal-form.js';
+import { ModalColumns, ModalForm, ModalText } from './modal-form.js';
 import { ReactModal } from './react-modal.js';
 
 interface CircumstanceModalOptions<T extends string> {
@@ -57,16 +57,20 @@ const CircumstanceForm = <T extends string>({ label, available, onAnswer }: Circ
 
 	return (
 		<ModalForm submitLabel='Add' onSubmit={submit} onCancel={() => onAnswer(undefined)}>
-			<SelectField
-				label={label}
-				data-autofocus
-				value={name}
-				options={available.map(def => def.name)}
-				describe={option => `${option}${getDefinition(option).ranked ? ' ★' : ''}`}
-				onChange={setName}
-			/>
-			{ranked && <NumberField label='Rank' min={1} max={10} value={rank} onChange={setRank} />}
-			<RichText className='sw-panel sw-panel--text' text={description} />
+			<ModalColumns>
+				<SelectField
+					label={label}
+					data-autofocus
+					value={name}
+					options={available.map(def => def.name)}
+					describe={option => `${option}${getDefinition(option).ranked ? ' ★' : ''}`}
+					onChange={setName}
+				/>
+				{ranked && <NumberField label='Rank' min={1} max={10} value={rank} onChange={setRank} />}
+			</ModalColumns>
+			<ModalText>
+				<RichText text={description} />
+			</ModalText>
 		</ModalForm>
 	);
 };

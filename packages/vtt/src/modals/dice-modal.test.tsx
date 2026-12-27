@@ -31,7 +31,8 @@ const openFor = async (statType: StatType) => {
 
 	const findByLabel = (text: string) => {
 		const label = [...element.querySelectorAll('label')].find(({ textContent }) => textContent?.includes(text));
-		return label && (label.querySelector('input') ?? element.querySelector(`[id="${label.htmlFor}"]`));
+		if (!label) return element.querySelector(`[aria-label="${text}"]`) ?? undefined;
+		return label.querySelector('input') ?? element.querySelector(`[id="${label.htmlFor}"]`);
 	};
 	const toggle = (label: string) => FormTesting.click(findByLabel(label)!);
 	const fill = (label: string, value: string) => FormTesting.fill(findByLabel(label)!, value);

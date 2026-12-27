@@ -3,6 +3,8 @@ import { useState } from 'react';
 
 import { ActorLike, ApplicationV2Instance, showNotification } from '../foundry-shim.js';
 import { consumeActionResources } from '../helpers/resources.js';
+import { Button } from './button.js';
+import { ModalForm, ModalRow } from './modal-form.js';
 import { ReactModal } from './react-modal.js';
 
 interface ConsumeResourceModalOptions {
@@ -36,7 +38,7 @@ export const openConsumeResourceModal = async ({
 		id: 'sw-consume-resource-modal',
 		parent,
 		title: `Consume Resources - ${actionName}`,
-		width: 450,
+		width: 400,
 		render: close => {
 			const onConsume = async (adjustedCosts: ResourceCost[]) => {
 				if (await consume(adjustedCosts)) close();
@@ -62,40 +64,23 @@ const ConsumeResources = ({ characterSheet, costs, onCancel, onConsume }: Consum
 	};
 
 	return (
-		<div className='sw-consume-resource-modal'>
-			<div className='sw-consume-modal-header'>
-				<h3>
-					<i className='fas fa-coins'></i> Consume Resources
-				</h3>
+		<ModalForm
+			submitLabel='Consume'
+			canSubmit={canAfford}
+			onSubmit={() => void onConsume(adjustedCosts)}
+			onCancel={onCancel}
+		>
+			<div>
+				{adjustedCosts.map((cost, index) => (
+					<CostRow
+						key={cost.resource}
+						characterSheet={characterSheet}
+						cost={cost}
+						onChange={changed => setCost(index, changed)}
+					/>
+				))}
 			</div>
-
-			<div className='sw-consume-modal-content'>
-				<div className='sw-consume-resources-list'>
-					{adjustedCosts.map((cost, index) => (
-						<CostRow
-							key={cost.resource}
-							characterSheet={characterSheet}
-							cost={cost}
-							onChange={changed => setCost(index, changed)}
-						/>
-					))}
-				</div>
-			</div>
-
-			<div className='sw-consume-modal-footer'>
-				<button type='button' className='sw-consume-modal-btn cancel' onClick={onCancel}>
-					<i className='fas fa-times'></i> Cancel
-				</button>
-				<button
-					type='button'
-					className='sw-consume-modal-btn confirm'
-					disabled={!canAfford}
-					onClick={() => void onConsume(adjustedCosts)}
-				>
-					<i className='fas fa-check'></i> Consume
-				</button>
-			</div>
-		</div>
+		</ModalForm>
 	);
 };
 
@@ -108,43 +93,22 @@ interface CostRowProps {
 const CostRow = ({ characterSheet, cost, onChange }: CostRowProps) => {
 	const { shortName } = RESOURCES[cost.resource];
 	const { current, max } = characterSheet.getResource(cost.resource);
-	const insufficient = current < cost.amount ? 'insufficient' : '';
+	const isInsufficient = current < cost.amount;
 
 	const adjust = (delta: number) => onChange(new ResourceCost({ ...cost, amount: cost.amount + delta }));
 
 	return (
-		<div className='sw-consume-resource-item'>
-			<div className='sw-consume-resource-info'>
-				<div className={`sw-consume-resource-name ${insufficient}`}>{shortName}</div>
-				<div className='sw-consume-resource-available'>
-					{current}/{max} available
-				</div>
-			</div>
-
-			<div className='sw-consume-resource-controls'>
-				{cost.variable && (
-					<button
-						type='button'
-						className='sw-consume-adjust-btn'
-						aria-label={`Decrease ${shortName} cost`}
-						disabled={cost.amount <= 0}
-						onClick={() => adjust(-1)}
-					>
-						<i className='fas fa-minus'></i>
-					</button>
-				)}
-				<div className={`sw-consume-cost-amount ${insufficient}`}>{cost.amount}</div>
-				{cost.variable && (
-					<button
-						type='button'
-						className='sw-consume-adjust-btn'
-						aria-label={`Increase ${shortName} cost`}
-						onClick={() => adjust(1)}
-					>
-						<i className='fas fa-plus'></i>
-					</button>
-				)}
-			</div>
-		</div>
+		<ModalRow label={shortName} note={`${current}/${max} available`} {...(isInsufficient && { variant: 'error' })}>
+			{cost.variable && (
+				<Button
+					icon='fa-minus'
+					aria-label={`Decrease ${shortName} cost`}
+					disabled={cost.amount <= 0}
+					onClick={() => adjust(-1)}
+				/>
+			)}
+			{cost.amount}
+			{cost.variable && <Button icon='fa-plus' aria-label={`Increase ${shortName} cost`} onClick={() => adjust(1)} />}
+		</ModalRow>
 	);
 };

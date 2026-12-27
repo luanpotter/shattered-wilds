@@ -1,211 +1,216 @@
-/* Shared Shattered Wilds UI Styles */
+/* Shared by all modals and the sheet. Foundry already styles inputs and buttons, so this only adjusts them. */
 
 :root {
-	--sw-surface: #1a1a1f;
-	--sw-surface-soft: rgba(255, 255, 255, 0.04);
 	--sw-border: rgba(255, 255, 255, 0.18);
-	--sw-border-strong: rgba(255, 255, 255, 0.32);
 	--sw-text: #f3f3f7;
 	--sw-text-muted: rgba(243, 243, 247, 0.7);
 	--sw-accent: #ffb300;
 	--sw-accent-strong: #ffc94d;
-	--sw-danger: #d14949;
-	--sw-danger-strong: #f16969;
+	--sw-danger: #f16969;
+	--sw-control-height: 1.75rem;
 }
 
-/* Generic modal/form containers */
-.sw-modal__body {
-	padding-bottom: 12px;
+/* Modals; the window around them already has a padding */
+.sw-modal {
 	display: flex;
 	flex-direction: column;
-	gap: 14px;
+	gap: 12px;
+}
+
+.sw-modal__body {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
 	max-height: 60vh;
 	overflow-y: auto;
 }
 
 .sw-modal__footer {
 	display: flex;
-	justify-content: flex-end;
-	gap: 10px;
-	padding: 12px 0;
+	gap: 8px;
+	padding-top: 12px;
 	border-top: 1px solid var(--sw-border);
-	background: transparent;
 }
 
-/* Form helpers */
-.sw-form-field {
+.sw-modal__extra-buttons {
+	margin-right: auto;
+}
+
+/* A group of fields under a title */
+.sw-section {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	gap: 8px;
+	padding-top: 12px;
+	border-top: 1px solid var(--sw-border);
 }
 
-.sw-form-field label,
-.sw-form-field__label {
-	font-size: 0.85em;
-	font-weight: 600;
-	color: var(--sw-text-muted);
-}
-
-.sw-input,
-.sw-select,
-.sw-textarea {
-	background: #121217;
-	border: 1px solid var(--sw-border);
-	border-radius: 4px;
-	color: var(--sw-text);
-	padding: 6px 8px;
-	font-size: 0.9em;
-	transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.sw-input:focus,
-.sw-select:focus,
-.sw-textarea:focus {
-	outline: none;
-	border-color: var(--sw-accent);
-	background: #18181f;
-	box-shadow: 0 0 0 1px rgba(255, 179, 0, 0.25);
-}
-
-.sw-textarea {
-	min-height: 80px;
-	resize: vertical;
-}
-
-.sw-checkbox-list {
+.sw-section__header {
 	display: flex;
-	flex-wrap: wrap;
+	align-items: center;
 	gap: 8px;
 }
 
-.sw-checkbox-chip {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 4px 8px;
-	border: 1px solid var(--sw-border);
-	border-radius: 4px;
-	background: var(--sw-surface-soft);
-	cursor: pointer;
-	font-size: 0.8em;
-	transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.sw-checkbox-chip input {
+.sw-section__header h4 {
+	flex: 1;
 	margin: 0;
-	width: 16px;
-	height: 16px;
-}
-
-.sw-checkbox-chip span {
-	pointer-events: none;
-}
-
-.sw-checkbox-chip input:checked + span {
-	color: var(--sw-accent-strong);
+	border: none;
+	font-family: inherit;
+	font-size: 0.9em;
 	font-weight: 600;
+	color: var(--sw-accent);
 }
 
-/* Panels (grouped sections) */
-.sw-panel {
-	background: var(--sw-surface-soft);
-	border: 1px solid var(--sw-border);
-	border-radius: 4px;
-	padding: 12px 14px;
+.sw-section__header .sw-input {
+	width: auto;
+}
+
+/* Fields side by side, while they fit */
+.sw-columns {
 	display: flex;
-	flex-direction: column;
-	gap: 12px;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 8px;
 }
 
-.sw-panel--text {
-	display: block;
-	max-height: 200px;
-	overflow-y: auto;
+.sw-columns > :not(.sw-button) {
+	flex: 1 1 100px;
+	min-width: 0;
 }
 
-.sw-panel__header {
+/* Names and values */
+.sw-row {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
+	gap: 8px;
+	min-height: var(--sw-control-height);
 }
 
-.sw-panel__title {
-	margin: 0;
-	font-size: 0.9em;
-	font-weight: 600;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
+.sw-row small {
+	margin-left: 4px;
 	color: var(--sw-text-muted);
 }
 
-.sw-panel__body {
+.sw-row__value {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-weight: 600;
+}
+
+.sw-row--total {
+	border-top: 1px solid var(--sw-border);
+	font-weight: 600;
+}
+
+.sw-row--total .sw-row__value {
+	color: var(--sw-accent);
+}
+
+.sw-row--error {
+	color: var(--sw-danger);
+}
+
+.sw-text {
+	margin: 0;
+	font-size: 0.9em;
+	line-height: 1.4;
+}
+
+/* Fields */
+.sw-field {
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
+	gap: 4px;
+}
+
+.sw-field label {
+	font-size: 0.8em;
+	line-height: normal;
+	color: var(--sw-text-muted);
+}
+
+.sw-input {
+	height: var(--sw-control-height);
+	padding: 0 8px;
+	background: rgba(0, 0, 0, 0.3);
+	border: 1px solid var(--sw-border);
+	border-radius: 4px;
+	color: var(--sw-text);
+	font-family: inherit;
+	font-size: 0.9em;
+}
+
+.sw-input:focus {
+	outline: none;
+	border-color: var(--sw-accent);
+}
+
+.sw-input:disabled {
+	opacity: 0.5;
+}
+
+.sw-input--multiline {
+	height: auto;
+	min-height: 60px;
+	padding: 4px 8px;
+}
+
+.sw-checkbox {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: var(--sw-control-height);
+	font-size: 0.9em;
+	cursor: pointer;
+}
+
+.sw-checkbox input {
+	margin: 0;
+}
+
+.sw-checkbox-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+	column-gap: 8px;
 }
 
 /* Buttons */
 .sw-button {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: 6px;
-	padding: 6px 12px;
-	border-radius: 4px;
-	border: 1px solid var(--sw-border);
-	background: rgba(0, 0, 0, 0.2);
-	color: inherit;
+	height: var(--sw-control-height);
+	min-height: var(--sw-control-height);
+	padding: 0 12px;
 	font-size: 0.85em;
-	cursor: pointer;
-	transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.sw-button:hover:not(:disabled) {
-	background: rgba(255, 255, 255, 0.08);
-	border-color: var(--sw-border-strong);
+.sw-button:has(> i:only-child) {
+	padding: 0 8px;
 }
 
 .sw-button:disabled {
 	opacity: 0.5;
-	cursor: not-allowed;
 }
 
-.sw-button--primary {
-	background: #1f66ff;
-	border-color: #1f66ff;
-	color: #fff;
+.sw-button--primary,
+.sw-button--primary:hover {
+	background: var(--sw-accent);
+	border-color: var(--sw-accent);
+	color: #1a1a1f;
 	font-weight: 600;
 }
 
 .sw-button--primary:hover:not(:disabled) {
-	background: #3c7bff;
-	border-color: #3c7bff;
+	background: var(--sw-accent-strong);
+	border-color: var(--sw-accent-strong);
 }
 
 .sw-button--danger {
+	color: var(--sw-danger);
+}
+
+.sw-button--danger:hover {
 	background: var(--sw-danger);
 	border-color: var(--sw-danger);
-	color: #fff;
-	font-weight: 600;
-}
-
-.sw-button--danger:hover:not(:disabled) {
-	background: var(--sw-danger-strong);
-	border-color: var(--sw-danger-strong);
-}
-
-.sw-button--icon {
-	padding: 6px;
-	min-width: 32px;
-}
-
-/* Grid helpers */
-.sw-form-grid {
-	display: grid;
-	gap: 10px;
-}
-
-.sw-form-grid--cols-auto {
-	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+	color: #1a1a1f;
 }

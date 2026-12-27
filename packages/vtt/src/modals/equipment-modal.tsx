@@ -14,15 +14,15 @@ import {
 	PrimaryWeaponType,
 	ShieldType,
 	SlotType,
-	Trait,
 } from '@shattered-wilds/d12';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { ActorLike, ApplicationV2Instance, showNotification } from '../foundry-shim.js';
 import { parseCharacterProps } from '../helpers/character.js';
 import { updateActorProps } from '../helpers/resources.js';
-import { NumberField, Select, SelectField, TextAreaField, TextField } from './form-fields.js';
-import { ModalForm } from './modal-form.js';
+import { Button } from './button.js';
+import { CheckboxList, NumberField, Select, SelectField, TextAreaField, TextField } from './form-fields.js';
+import { ModalColumns, ModalForm, ModalSection, ModalText } from './modal-form.js';
 import { confirmAction } from './modals.js';
 import { ReactModal } from './react-modal.js';
 
@@ -138,87 +138,69 @@ const ItemForm = ({ initialItem, submitLabel, onSubmit, onDelete, onCancel }: It
 	const submit = () => onSubmit(item.copyWith({ name: name.trim(), description: description.trim() }));
 
 	const deleteButton = onDelete && (
-		<button type='button' className='sw-button sw-button--danger' onClick={onDelete}>
-			<i className='fas fa-trash'></i> Delete
-		</button>
+		<Button variant='danger' onClick={onDelete}>
+			Delete
+		</Button>
 	);
 
 	return (
 		<ModalForm submitLabel={submitLabel} onSubmit={submit} onCancel={onCancel} extraButtons={deleteButton}>
-			<TextField
-				label='Name'
-				value={name}
-				autoComplete='off'
-				required
-				pattern='.*\S.*'
-				title='The name cannot be blank'
-				onChange={name => updateItem({ name })}
-			/>
+			<ModalColumns>
+				<TextField
+					label='Name'
+					value={name}
+					autoComplete='off'
+					required
+					pattern='.*\S.*'
+					title='The name cannot be blank'
+					onChange={name => updateItem({ name })}
+				/>
+				<SelectField
+					label='Slot'
+					value={slot}
+					options={getEnumKeys(SlotType)}
+					onChange={slot => updateItem({ slot })}
+				/>
+			</ModalColumns>
 			<TextAreaField label='Description' value={description} onChange={description => updateItem({ description })} />
-			<SelectField label='Slot' value={slot} options={getEnumKeys(SlotType)} onChange={slot => updateItem({ slot })} />
-			<TraitsField traits={traits} onChange={traits => updateItem({ traits })} />
-			<ModesPanel modes={modes} onChange={modes => updateItem({ modes })} />
+			<ModalSection title='Traits'>
+				<CheckboxList options={EQUIPMENT_TRAITS} selected={traits} onChange={traits => updateItem({ traits })} />
+			</ModalSection>
+			<ModesSection modes={modes} onChange={modes => updateItem({ modes })} />
 		</ModalForm>
 	);
 };
 
-const TraitsField = ({ traits, onChange }: { traits: Trait[]; onChange: (traits: Trait[]) => void }) => {
-	const labelId = useId();
-	const toggle = (trait: Trait) => {
-		onChange(traits.includes(trait) ? traits.filter(e => e !== trait) : [...traits, trait]);
-	};
-
-	return (
-		<div className='sw-form-field' role='group' aria-labelledby={labelId}>
-			<span id={labelId} className='sw-form-field__label'>
-				Traits
-			</span>
-			<div className='sw-checkbox-list'>
-				{EQUIPMENT_TRAITS.map(trait => (
-					<label key={trait} className='sw-checkbox-chip'>
-						<input type='checkbox' checked={traits.includes(trait)} onChange={() => toggle(trait)} />
-						<span>{trait}</span>
-					</label>
-				))}
-			</div>
-		</div>
-	);
-};
-
-const ModesPanel = ({ modes, onChange }: { modes: ItemMode[]; onChange: (modes: ItemMode[]) => void }) => {
+const ModesSection = ({ modes, onChange }: { modes: ItemMode[]; onChange: (modes: ItemMode[]) => void }) => {
 	const [newModeType, setNewModeType] = useState(ModeType.Weapon);
 
+	const addMode = (
+		<>
+			<Select
+				aria-label='Type of the new mode'
+				value={newModeType}
+				options={getEnumKeys(ModeType)}
+				describe={type => MODE_TYPE_LABELS[type]}
+				onChange={setNewModeType}
+			/>
+			<Button icon='fa-plus' onClick={() => onChange([...modes, createDefaultItemMode(newModeType)])}>
+				Add Mode
+			</Button>
+		</>
+	);
+
 	return (
-		<div className='sw-panel'>
-			<div className='sw-panel__header'>
-				<h3 className='sw-panel__title'>Item Modes</h3>
-				<Select
-					aria-label='Type of the new mode'
-					value={newModeType}
-					options={getEnumKeys(ModeType)}
-					describe={type => MODE_TYPE_LABELS[type]}
-					onChange={setNewModeType}
+		<ModalSection title='Modes' actions={addMode}>
+			{modes.length === 0 && <ModalText>No modes added. Add a mode to define item capabilities.</ModalText>}
+			{modes.map((mode, index) => (
+				<ModeFields
+					key={`${modes.length}-${index}`} // adding or removing modes resets the inputs, as indexes may shift
+					mode={mode}
+					onChange={mode => onChange(modes.with(index, mode))}
+					onRemove={() => onChange(modes.toSpliced(index, 1))}
 				/>
-				<button
-					type='button'
-					className='sw-button'
-					onClick={() => onChange([...modes, createDefaultItemMode(newModeType)])}
-				>
-					<i className='fas fa-plus'></i> Add Mode
-				</button>
-			</div>
-			<div className='sw-panel__body'>
-				{modes.length === 0 && <p>No modes added. Add a mode to define item capabilities.</p>}
-				{modes.map((mode, index) => (
-					<ModeFields
-						key={`${modes.length}-${index}`} // adding or removing modes resets the inputs, as indexes may shift
-						mode={mode}
-						onChange={mode => onChange(modes.with(index, mode))}
-						onRemove={() => onChange(modes.toSpliced(index, 1))}
-					/>
-				))}
-			</div>
-		</div>
+			))}
+		</ModalSection>
 	);
 };
 
@@ -227,40 +209,31 @@ interface ModeProps {
 	onChange: (mode: ItemMode) => void;
 }
 
-const ModeFields = ({ mode, onChange, onRemove }: ModeProps & { onRemove: () => void }) => {
-	const label = MODE_TYPE_LABELS[mode.modeType];
-	return (
-		<div>
-			<div className='sw-panel__header'>
-				<span>{label}</span>
-				<button
-					type='button'
-					className='sw-button sw-button--icon sw-button--danger'
-					aria-label={`Remove ${label} mode`}
-					onClick={onRemove}
-				>
-					<i className='fas fa-trash'></i>
-				</button>
-			</div>
-			<div className='sw-form-grid sw-form-grid--cols-auto'>
-				<ModeTypeField mode={mode} onChange={onChange} />
-				<NumberField
-					label='Bonus'
-					value={mode.bonus.value}
-					onChange={bonus => onChange(mode.copyWith({ bonus: Bonus.of(bonus) }))}
-				/>
-				<SpecificModeFields mode={mode} onChange={onChange} />
-			</div>
-		</div>
-	);
-};
+const ModeFields = ({ mode, onChange, onRemove }: ModeProps & { onRemove: () => void }) => (
+	<ModalColumns>
+		<ModeTypeField mode={mode} onChange={onChange} />
+		<NumberField
+			label='Bonus'
+			value={mode.bonus.value}
+			onChange={bonus => onChange(mode.copyWith({ bonus: Bonus.of(bonus) }))}
+		/>
+		<SpecificModeFields mode={mode} onChange={onChange} />
+		<Button
+			variant='danger'
+			icon='fa-trash'
+			aria-label={`Remove ${MODE_TYPE_LABELS[mode.modeType]} mode`}
+			onClick={onRemove}
+		/>
+	</ModalColumns>
+);
 
 const ModeTypeField = ({ mode, onChange }: ModeProps) => {
+	const label = MODE_TYPE_LABELS[mode.modeType];
 	switch (mode.modeType) {
 		case ModeType.Weapon:
 			return (
 				<SelectField
-					label='Type'
+					label={label}
 					value={mode.type}
 					options={getEnumKeys(PrimaryWeaponType)}
 					onChange={type => onChange(mode.copyWith({ type }))}
@@ -269,7 +242,7 @@ const ModeTypeField = ({ mode, onChange }: ModeProps) => {
 		case ModeType.Armor:
 			return (
 				<SelectField
-					label='Type'
+					label={label}
 					value={mode.type}
 					options={getEnumKeys(ArmorType)}
 					onChange={type => onChange(mode.copyWith({ type }))}
@@ -278,7 +251,7 @@ const ModeTypeField = ({ mode, onChange }: ModeProps) => {
 		case ModeType.Shield:
 			return (
 				<SelectField
-					label='Type'
+					label={label}
 					value={mode.type}
 					options={getEnumKeys(ShieldType)}
 					onChange={type => onChange(mode.copyWith({ type }))}
@@ -287,7 +260,7 @@ const ModeTypeField = ({ mode, onChange }: ModeProps) => {
 		case ModeType.Arcane:
 			return (
 				<SelectField
-					label='Type'
+					label={label}
 					value={mode.component}
 					options={getEnumKeys(ArcaneSpellComponentType)}
 					onChange={component => onChange(mode.copyWith({ component }))}

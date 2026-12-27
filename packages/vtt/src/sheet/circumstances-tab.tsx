@@ -12,6 +12,7 @@ import { type KeyboardEvent, useState } from 'react';
 import { CircumstanceKind, CONDITION_KIND, CONSEQUENCE_KIND } from '../helpers/circumstances.js';
 import { RichText } from '../helpers/rich-text-view.js';
 import { SheetActions } from './sheet-actions.js';
+import { TextInput } from './sheet-fields.js';
 import { useSheet } from './sheet-state.js';
 
 const CONDITION_ICONS: Record<Condition, string> = {
@@ -233,9 +234,7 @@ const OtherCircumstances = ({ circumstances }: { circumstances: string[] }) => {
 			</div>
 			<div className='other-circumstances'>
 				<div className='other-circumstance-row'>
-					<input
-						type='text'
-						className='other-circumstance-input'
+					<TextInput
 						placeholder='Add new circumstance...'
 						aria-label='New circumstance'
 						value={added}
@@ -251,9 +250,7 @@ const OtherCircumstances = ({ circumstances }: { circumstances: string[] }) => {
 						key={`${index}-${circumstance}`} // so that the input is reset whenever the saved text changes
 						className='other-circumstance-row'
 					>
-						<input
-							type='text'
-							className='other-circumstance-input'
+						<TextInput
 							aria-label={`Circumstance ${index + 1}`}
 							defaultValue={circumstance}
 							onBlur={event => update(index, event.target.value.trim())}

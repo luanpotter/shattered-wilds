@@ -1032,23 +1032,6 @@ code {
 	text-transform: uppercase;
 }
 
-.header-select,
-.header-input-field {
-	padding: 5px 8px;
-	border: 1px solid var(--text);
-	border-radius: 4px;
-	background: var(--background);
-	color: var(--text);
-	font-size: 0.9em;
-}
-
-.header-select:focus,
-.header-input-field:focus {
-	outline: none;
-	border-color: #4a90e2;
-	box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
-}
-
 .header-value {
 	padding: 6px 8px;
 	background: var(--background-alt);
@@ -1264,12 +1247,8 @@ code {
 }
 
 .spell-select {
-	font-size: 0.75em;
-	padding: 2px 4px;
-	border: 1px solid var(--text);
-	border-radius: 2px;
-	background: var(--background);
-	color: var(--text);
+	height: 1.5rem;
+	padding: 0 4px;
 }
 
 /* Augmentation Parameter Boxes */
@@ -1282,13 +1261,9 @@ code {
 }
 
 .augmentation-input {
-	width: 30px;
-	padding: 1px 2px;
-	border: 1px solid var(--text);
-	border-radius: 2px;
-	background: var(--background);
-	color: var(--text);
-	font-size: 0.7em;
+	width: 36px;
+	height: 1.25rem;
+	padding: 0 2px;
 	text-align: center;
 }
 
@@ -1583,19 +1558,6 @@ code {
 	gap: 6px;
 }
 
-.other-circumstance-input {
+.other-circumstance-row .sw-input {
 	flex: 1;
-	padding: 4px 8px;
-	background: rgba(0, 0, 0, 0.3);
-	border: 1px solid rgba(255, 255, 255, 0.15);
-	border-radius: 3px;
-	color: inherit;
-	font-family: inherit;
-	font-size: 0.9em;
-}
-
-.other-circumstance-input:focus {
-	outline: none;
-	border-color: rgba(255, 255, 255, 0.3);
-	background: rgba(0, 0, 0, 0.4);
 }

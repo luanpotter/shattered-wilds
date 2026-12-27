@@ -21,6 +21,10 @@ export const Clickable = ({ onClick, ...divProps }: ClickableProps) => {
 	return <div {...divProps} role='button' tabIndex={0} onClick={onClick} onKeyDown={handleKeyDown} />;
 };
 
+export const TextInput = (props: Omit<ComponentProps<'input'>, 'type' | 'className'>) => (
+	<input {...props} type='text' className='sw-input' />
+);
+
 interface NumberInputProps extends Omit<ComponentProps<'input'>, 'value' | 'onChange'> {
 	value: number;
 	min?: number;
@@ -28,7 +32,7 @@ interface NumberInputProps extends Omit<ComponentProps<'input'>, 'value' | 'onCh
 }
 
 /** While it is being edited it shows what is typed, even if that is not a valid number yet. */
-export const NumberInput = ({ value, min = -Infinity, onChange, ...inputProps }: NumberInputProps) => {
+export const NumberInput = ({ value, min = -Infinity, onChange, className = '', ...inputProps }: NumberInputProps) => {
 	const [typed, setTyped] = useState<string>();
 
 	const handleChange = (text: string) => {
@@ -39,6 +43,7 @@ export const NumberInput = ({ value, min = -Infinity, onChange, ...inputProps }:
 	return (
 		<input
 			{...inputProps}
+			className={`sw-input ${className}`}
 			type='number'
 			{...(Number.isFinite(min) && { min })}
 			value={typed ?? value}
@@ -61,11 +66,17 @@ export const OptionSelect = <T,>({
 	selectedIndex,
 	describe,
 	onChange,
+	className = '',
 	...selectProps
 }: OptionSelectProps<T>) => {
 	const select = (index: number) => onChange(options[index]!, index);
 	return (
-		<select {...selectProps} value={selectedIndex} onChange={event => select(Number(event.target.value))}>
+		<select
+			{...selectProps}
+			className={`sw-input ${className}`}
+			value={selectedIndex}
+			onChange={event => select(Number(event.target.value))}
+		>
 			{options.map((option, index) => (
 				<option key={index} value={index}>
 					{describe(option)}
@@ -96,7 +107,7 @@ export const HeaderNumber = ({ label, ...inputProps }: HeaderFieldProps & Number
 			<label className='header-label' htmlFor={id}>
 				{label}
 			</label>
-			<NumberInput {...inputProps} id={id} className='header-input-field' />
+			<NumberInput {...inputProps} id={id} />
 		</div>
 	);
 };
@@ -108,7 +119,7 @@ export const HeaderSelect = <T,>({ label, ...selectProps }: HeaderFieldProps & O
 			<label className='header-label' htmlFor={id}>
 				{label}
 			</label>
-			<OptionSelect {...selectProps} id={id} className='header-select' />
+			<OptionSelect {...selectProps} id={id} />
 		</div>
 	);
 };

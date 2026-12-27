@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { ApplicationV2Instance } from '../foundry-shim.js';
 import { TextField } from './form-fields.js';
-import { ModalForm } from './modal-form.js';
+import { ModalForm, ModalText } from './modal-form.js';
 import { ReactModal } from './react-modal.js';
 
 interface ConfirmOptions {
@@ -23,17 +23,15 @@ export const confirmAction = async ({ parent, title, message }: ConfirmOptions):
 };
 
 const Confirmation = ({ message, onAnswer }: { message: string; onAnswer: (confirmed: boolean) => void }) => (
-	<>
-		<p>{message}</p>
-		<footer className='sw-modal__footer'>
-			<button type='button' className='sw-button sw-button--primary' onClick={() => onAnswer(true)}>
-				Yes
-			</button>
-			<button type='button' className='sw-button' data-autofocus onClick={() => onAnswer(false)}>
-				No
-			</button>
-		</footer>
-	</>
+	<ModalForm
+		submitLabel='Yes'
+		cancelLabel='No'
+		isCancelFocused
+		onSubmit={() => onAnswer(true)}
+		onCancel={() => onAnswer(false)}
+	>
+		<ModalText>{message}</ModalText>
+	</ModalForm>
 );
 
 interface PromptOptions {
