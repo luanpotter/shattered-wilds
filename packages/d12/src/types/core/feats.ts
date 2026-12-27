@@ -878,7 +878,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassRole.Melee],
 		level: 2,
 		description: prose`
-			You can spend \`1\` [[Spirit Points | SP]] to reduce by \`1\` (min \`1\`) the amount of [[Action Points | AP]] you would spend to perform the [[Opportunity Attack]] reaction.
+			You can spend \`1\` [[Spirit Points | SP]] to reduce by \`1\` (min \`1\`) the amount of [[Action Points | AP]] you would spend on the attack of an [[Opportunity Attack]].
 		`,
 	}),
 	[Feat.SpinAttack]: new FeatDefinition<void>({
@@ -899,7 +899,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassRole.Ranged],
 		level: 1,
 		description: prose`
-			When using the [[Aimed Strike]] action, you can increase the base range of your **Ranged Weapon** by your [[Finesse]] modifier.
+			When you [[Aim]], you can increase the base range of your **Ranged Weapon** by your [[Finesse]] modifier.
 		`,
 	}),
 	[Feat.RapidFire]: new FeatDefinition<void>({
@@ -1073,9 +1073,9 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassFlavor.Martial],
 		level: 4,
 		description: prose`
-			Whenever a creature misses a **Melee Body Attack** against you, you can spend 1 [[Focus Points | FP]] to perform the [[Opportunity Attack]] reaction against them; you still pay the [[Action Points | AP]] (and any other) cost.
+			Whenever a creature misses a **Melee Body Attack** against you, you can spend 1 [[Focus Points | FP]] to perform the [[Opportunity Attack]] reaction against them; you still pay the [[Action Points | AP]] (and any other) cost of the attack.
 
-			For example, if you choose a [[Strike]] as your reaction, you will pay 2 [[Action Points | AP]] and 1 [[Focus Points | FP]] in total.
+			For example, if you choose a [[Strike]] as your attack, you will pay 2 [[Action Points | AP]] and 1 [[Focus Points | FP]] in total.
 		`,
 	}),
 	[Feat.KnowThyEnemy]: new FeatDefinition<void>({

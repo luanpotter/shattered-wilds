@@ -9,6 +9,7 @@ import {
 	Action,
 	Distance,
 	GameMap,
+	SelectedSetup,
 } from '@shattered-wilds/d12';
 
 import { OmniBoxContext } from '../components/omni/OmniBoxContext';
@@ -61,6 +62,7 @@ export enum ModalPositionType {
 
 export interface AttackActionInitialConfig {
 	attackAction: Action;
+	setup: SelectedSetup;
 	weaponModeIndex: number;
 	range: Distance;
 }

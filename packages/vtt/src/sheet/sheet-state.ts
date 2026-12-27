@@ -7,6 +7,7 @@ import {
 	ArcaneSpellComponentType,
 	CharacterSheet,
 	PassiveCoverType,
+	SelectedSetup,
 	StatType,
 } from '@shattered-wilds/d12';
 import { createContext, useContext } from 'react';
@@ -35,6 +36,7 @@ export interface EquipmentSelection {
 export interface ActionsState extends EquipmentSelection {
 	tab: ActionType;
 	showAll: boolean;
+	setup: SelectedSetup;
 	range: number;
 	defenseRealm: StatType;
 	passiveCover: PassiveCoverType;
@@ -70,6 +72,7 @@ export const INITIAL_SHEET_STATE: SheetState = {
 		...INITIAL_EQUIPMENT_SELECTION,
 		tab: ActionType.Movement,
 		showAll: true,
+		setup: 'None',
 		range: 0,
 		defenseRealm: StatType.Body,
 		passiveCover: PassiveCoverType.None,

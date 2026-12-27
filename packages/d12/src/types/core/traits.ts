@@ -13,6 +13,7 @@ export enum Trait {
 	Ranged = 'Ranged',
 	Concentrate = 'Concentrate',
 	Channel = 'Channel',
+	Setup = 'Setup',
 	BodyAttack = 'Body Attack',
 	MindAttack = 'Mind Attack',
 	SoulAttack = 'Soul Attack',
@@ -103,6 +104,16 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		name: 'Channel',
 		description: prose`
 			Cannot be performed while [[Distraught]].
+		`,
+	}),
+	[Trait.Setup]: new TraitDefinition({
+		target: TraitTarget.Action,
+		key: Trait.Setup,
+		name: 'Setup',
+		description: prose`
+			This action sets up a [[Body Attack]], which must follow immediately. You declare and pay for both together, and each attack can have at most one **Setup**.
+
+			For example, you can [[Aim]] and then [[Strike]], for a total of 3 [[Action Points | AP]] and 1 [[Focus Points | FP]].
 		`,
 	}),
 	[Trait.BodyAttack]: new TraitDefinition({

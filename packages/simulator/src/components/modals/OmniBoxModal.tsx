@@ -5,6 +5,7 @@ import {
 	ACTIONS,
 	ActionType,
 	CharacterSheet,
+	isSetupAction,
 	Trait,
 	WeaponModeOption,
 	WIKI,
@@ -410,8 +411,8 @@ const buildActOptions = ({
 
 const buildActionActOptions = (character: Character, action: Action): OmniBoxOption[] => {
 	const def = ACTIONS[action];
-	const isAttack = def.type === ActionType.Attack;
-	if (isAttack) {
+	const needsWeapon = def.type === ActionType.Attack || isSetupAction(action);
+	if (needsWeapon) {
 		return buildAttackActOptions(character, def);
 	} else {
 		return [buildSimpleActOption(character, def)];

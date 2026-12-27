@@ -63,8 +63,6 @@ export class ActionCheckParameter {
 	statType: StatType | StandardCheck;
 	includeEquipmentModifiers: IncludeEquipmentModifier[];
 	circumstanceModifier: CircumstanceModifier | undefined;
-	/** How many range increments past the base range have no penalty. */
-	ignoredRangeIncrements: number;
 	targetDC: number | undefined;
 
 	constructor({
@@ -73,7 +71,6 @@ export class ActionCheckParameter {
 		statType,
 		includeEquipmentModifiers,
 		circumstanceModifier,
-		ignoredRangeIncrements,
 		targetDC,
 	}: {
 		mode: CheckMode;
@@ -81,7 +78,6 @@ export class ActionCheckParameter {
 		statType: StatType | StandardCheck;
 		includeEquipmentModifiers?: IncludeEquipmentModifier[];
 		circumstanceModifier?: CircumstanceModifier | undefined;
-		ignoredRangeIncrements?: number | undefined;
 		targetDC?: number | undefined;
 	}) {
 		this.mode = mode;
@@ -89,7 +85,6 @@ export class ActionCheckParameter {
 		this.statType = statType;
 		this.includeEquipmentModifiers = includeEquipmentModifiers ?? [];
 		this.circumstanceModifier = circumstanceModifier ?? undefined;
-		this.ignoredRangeIncrements = ignoredRangeIncrements ?? 0;
 		this.targetDC = targetDC ?? undefined;
 	}
 
@@ -97,41 +92,25 @@ export class ActionCheckParameter {
 		return this.statType.toString();
 	}
 
-	static bodyAttack({
-		statType = StandardCheck.BodyAttack,
-		circumstanceModifier,
-		ignoredRangeIncrements,
-	}: {
-		statType?: StatType | StandardCheck;
-		circumstanceModifier?: CircumstanceModifier;
-		ignoredRangeIncrements?: number;
-	} = {}): ActionCheckParameter {
+	static bodyAttack(): ActionCheckParameter {
 		return this.attack({
-			statType,
+			statType: StandardCheck.BodyAttack,
 			includeEquipmentModifiers: [IncludeEquipmentModifier.Weapon],
-			circumstanceModifier,
-			ignoredRangeIncrements,
 		});
 	}
 
 	static attack({
 		statType,
 		includeEquipmentModifiers = [],
-		circumstanceModifier,
-		ignoredRangeIncrements,
 	}: {
 		statType: StatType | StandardCheck;
 		includeEquipmentModifiers?: IncludeEquipmentModifier[];
-		circumstanceModifier?: CircumstanceModifier | undefined;
-		ignoredRangeIncrements?: number | undefined;
 	}): ActionCheckParameter {
 		return new ActionCheckParameter({
 			mode: CheckMode.Contested,
 			nature: CheckNature.Active,
 			statType,
 			includeEquipmentModifiers,
-			circumstanceModifier,
-			ignoredRangeIncrements,
 		});
 	}
 
@@ -207,7 +186,7 @@ export class ActionDefinition {
 }
 
 export enum Action {
-	AimedStrike = 'AimedStrike',
+	Aim = 'Aim',
 	Stride = 'Stride',
 	Stun = 'Stun',
 	CatchBreath = 'CatchBreath',
@@ -224,7 +203,7 @@ export enum Action {
 	OpportunityAttack = 'OpportunityAttack',
 	Run = 'Run',
 	ShrugOff = 'ShrugOff',
-	FocusedStrike = 'FocusedStrike',
+	Steady = 'Steady',
 	Demoralize = 'Demoralize',
 	Trip = 'Trip',
 	LuckDie = 'LuckDie',
@@ -423,10 +402,10 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Movement,
 		name: 'Charge',
 		description: prose`
-			Move \`Movement + 1\` hexes in a straight line, followed by a Melee **Body Attack** with [[Muscles]] instead (you still pay the [[Action Points | AP]] cost for that action). This can be used for a "tackle" if the [[Shove]] Attack Action is chosen, in which case a \`+3\` [[Circumstance Modifier | CM]] is granted to the attacker.
+			Move \`Movement + 1\` hexes in a straight line to set up a melee **Body Attack**, rolling with [[Muscles]] instead. If you [[Shove]] (a "tackle"), you also get a \`+3\` [[Circumstance Modifier | CM]].
 		`,
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 2 })],
-		traits: [Trait.BodyAttack, Trait.Melee],
+		traits: [Trait.Setup, Trait.Melee],
 		parameters: [
 			new ActionValueParameter({
 				name: 'Distance',
@@ -470,45 +449,31 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.defense({ statType: StatType.Tenacity })],
 	}),
-	[Action.FocusedStrike]: new ActionDefinition({
-		key: Action.FocusedStrike,
+	[Action.Steady]: new ActionDefinition({
+		key: Action.Steady,
 		type: ActionType.Attack,
-		name: 'Focused Strike',
+		name: 'Steady',
 		description: prose`
-			Spend 1 [[Focus Points | FP]] to perform a [[Strike]] with a +3 [[Circumstance Modifier | CM]].
+			Spend 1 [[Focus Points | FP]] to set up a melee **Body Attack** with a \`+3\` [[Circumstance Modifier | CM]].
 		`,
 		costs: [
-			new ResourceCost({ resource: Resource.ActionPoint, amount: 3 }),
+			new ResourceCost({ resource: Resource.ActionPoint, amount: 1 }),
 			new ResourceCost({ resource: Resource.FocusPoint, amount: 1 }),
 		],
-		traits: [Trait.BodyAttack, Trait.BasicAttack, Trait.Concentrate, Trait.Melee],
-		parameters: [
-			ActionCheckParameter.bodyAttack({
-				circumstanceModifier: new CircumstanceModifier({
-					source: ModifierSource.Circumstance,
-					name: 'Focused Strike',
-					value: Bonus.of(3),
-				}),
-			}),
-			ActionCheckParameter.bodyDefense(),
-		],
+		traits: [Trait.Setup, Trait.Concentrate, Trait.Melee],
 	}),
-	[Action.AimedStrike]: new ActionDefinition({
-		key: Action.AimedStrike,
+	[Action.Aim]: new ActionDefinition({
+		key: Action.Aim,
 		type: ActionType.Attack,
-		name: 'Aimed Strike',
+		name: 'Aim',
 		description: prose`
-			Spend 1 [[Focus Points | FP]] to perform a ranged [[Strike]] against a target that you can see clearly, rolling with [[Finesse]] instead, and reducing the number of range increments by \`1\` (min \`0\`).
+			Spend 1 [[Focus Points | FP]] to set up a ranged **Body Attack** against a target that you can see clearly, rolling with [[Finesse]] instead, and reducing the number of range increments by \`1\` (min \`0\`).
 		`,
 		costs: [
-			new ResourceCost({ resource: Resource.ActionPoint, amount: 3 }),
+			new ResourceCost({ resource: Resource.ActionPoint, amount: 1 }),
 			new ResourceCost({ resource: Resource.FocusPoint, amount: 1 }),
 		],
-		traits: [Trait.BodyAttack, Trait.BasicAttack, Trait.Concentrate, Trait.Ranged],
-		parameters: [
-			ActionCheckParameter.bodyAttack({ statType: StatType.Finesse, ignoredRangeIncrements: 1 }),
-			ActionCheckParameter.bodyDefense(),
-		],
+		traits: [Trait.Setup, Trait.Concentrate, Trait.Ranged],
 	}),
 	[Action.Trip]: new ActionDefinition({
 		key: Action.Trip,
@@ -577,10 +542,10 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Attack,
 		name: 'Opportunity Attack',
 		description: prose`
-			Triggered by an opponent either (1) leaving your threat area or (2) performing a [[Concentrate]] action on your threat area. You can choose any **Melee Body Attack** to perform as your Opportunity Attack (this will cost the same amount of [[Action Points | AP]] as that action would (at least \`1\`)).
+			Triggered by an opponent either (1) leaving your threat area or (2) performing a [[Concentrate]] action on your threat area. Sets up any melee **Body Attack** against them as a reaction; you only pay for the attack itself.
 		`,
-		traits: [Trait.Reaction, Trait.BodyAttack, Trait.Melee],
-		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1, variable: true })],
+		traits: [Trait.Setup, Trait.Reaction, Trait.Melee],
+		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 0 })],
 	}),
 
 	// Defense

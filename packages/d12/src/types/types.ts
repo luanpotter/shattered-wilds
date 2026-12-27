@@ -6,6 +6,7 @@ export * from './character/personality.js';
 export * from './character/race-info.js';
 export * from './core/actions.js';
 export * from './core/arcane.js';
+export * from './core/attack-setups.js';
 export * from './core/classes.js';
 export * from './core/conditions.js';
 export * from './core/consequences.js';

@@ -1,8 +1,10 @@
 import { getEnumKeys } from '@shattered-wilds/commons';
 import { CharacterSheet } from '../../character/character-sheet.js';
 import { ArmorModeOption, ShieldModeOption, WeaponModeOption } from '../../character/equipment.js';
-import { ActionType } from '../../core/actions.js';
+import { Action, ActionType } from '../../core/actions.js';
+import { ATTACK_SETUPS, AttackSetups, SelectedSetup } from '../../core/attack-setups.js';
 import { PassiveCoverType } from '../../core/cover.js';
+import { Feat } from '../../core/feats.js';
 import { Trait } from '../../core/traits.js';
 import { DerivedStatType } from '../../stats/derived-stat.js';
 import { Resource } from '../../stats/resources.js';
@@ -23,6 +25,7 @@ import { HEIGHT_INCREMENTS_TOOLTIP, Ranged, RangeAdjustments } from '../../core/
 
 export class ActionTabInputValues {
 	selectedWeaponMode: WeaponModeOption;
+	selectedSetup: SelectedSetup;
 	selectedRangeValue: number;
 	selectedDefenseRealm: StatType;
 	selectedPassiveCover: PassiveCoverType;
@@ -32,6 +35,7 @@ export class ActionTabInputValues {
 
 	constructor({
 		selectedWeaponMode,
+		selectedSetup,
 		selectedRangeValue,
 		selectedDefenseRealm,
 		selectedPassiveCover,
@@ -40,6 +44,7 @@ export class ActionTabInputValues {
 		selectedShield,
 	}: {
 		selectedWeaponMode: WeaponModeOption;
+		selectedSetup: SelectedSetup;
 		selectedRangeValue: number;
 		selectedDefenseRealm: StatType;
 		selectedPassiveCover: PassiveCoverType;
@@ -48,6 +53,7 @@ export class ActionTabInputValues {
 		selectedShield: ShieldModeOption | 'None';
 	}) {
 		this.selectedWeaponMode = selectedWeaponMode;
+		this.selectedSetup = AttackSetups.forWeapon(selectedSetup, selectedWeaponMode);
 		this.selectedRangeValue = selectedRangeValue;
 		this.selectedDefenseRealm = selectedDefenseRealm;
 		this.selectedPassiveCover = selectedPassiveCover;
@@ -58,6 +64,7 @@ export class ActionTabInputValues {
 
 	copyWith({
 		selectedWeapon,
+		selectedSetup,
 		selectedRangeValue,
 		selectedDefenseRealm,
 		selectedPassiveCover,
@@ -66,6 +73,7 @@ export class ActionTabInputValues {
 		selectedShield,
 	}: {
 		selectedWeapon?: WeaponModeOption;
+		selectedSetup?: SelectedSetup;
 		selectedRangeValue?: number;
 		selectedDefenseRealm?: StatType;
 		selectedPassiveCover?: PassiveCoverType;
@@ -75,6 +83,7 @@ export class ActionTabInputValues {
 	}): ActionTabInputValues {
 		return new ActionTabInputValues({
 			selectedWeaponMode: selectedWeapon ?? this.selectedWeaponMode,
+			selectedSetup: selectedSetup ?? this.selectedSetup,
 			selectedRangeValue: selectedRangeValue ?? this.selectedRangeValue,
 			selectedDefenseRealm: selectedDefenseRealm ?? this.selectedDefenseRealm,
 			selectedPassiveCover: selectedPassiveCover ?? this.selectedPassiveCover,
@@ -92,7 +101,17 @@ export class ActionTabInputValues {
 		return this.selectedWeaponMode?.getEquipmentModifier();
 	};
 
-	rangeIncrementModifier = (adjustments?: RangeAdjustments): CircumstanceModifier | null => {
+	rangeAdjustments = (sheet: CharacterSheet): RangeAdjustments => {
+		const setup = this.selectedSetup === 'None' ? undefined : ATTACK_SETUPS[this.selectedSetup];
+		const hasRefinedAiming = this.selectedSetup === Action.Aim && sheet.feats.hasFeat(Feat.RefinedAiming);
+		const finesse = sheet.getStatTree().getModifier(StatType.Finesse).value.value;
+		return {
+			baseRangeBonus: hasRefinedAiming ? Math.max(0, finesse) : 0,
+			ignoredIncrements: setup?.ignoredRangeIncrements ?? 0,
+		};
+	};
+
+	rangeIncrementModifier = (sheet: CharacterSheet): CircumstanceModifier | null => {
 		if (
 			!this.selectedWeaponMode ||
 			!this.selectedRangeValue ||
@@ -104,7 +123,7 @@ export class ActionTabInputValues {
 		return Ranged.computeRangeIncrementModifier({
 			weaponModeOption: this.selectedWeaponMode,
 			range: Distance.of(this.selectedRangeValue),
-			adjustments,
+			adjustments: this.rangeAdjustments(sheet),
 		});
 	};
 
@@ -162,6 +181,7 @@ export class ActionsSectionInputFactory {
 			case ActionType.Attack:
 				return [
 					this.weaponMode(),
+					this.setup(),
 					...(hasRangedWeapon
 						? [
 								this.rangeIncrement(),
@@ -223,6 +243,20 @@ export class ActionsSectionInputFactory {
 		});
 	}
 
+	private setup(): SectionInput {
+		return new DropdownInput<SelectedSetup>({
+			key: `action-inputs-setup`,
+			label: 'Setup',
+			tooltip: 'Used before any Body Attack. Its cost is added to the cost of the attack.',
+			options: AttackSetups.getOptions(this.inputValues.selectedWeaponMode),
+			describe: AttackSetups.describe,
+			getter: () => this.inputValues.selectedSetup,
+			setter: setup => {
+				this.update(this.inputValues.copyWith({ selectedSetup: setup }));
+			},
+		});
+	}
+
 	private rangeIncrement(): SectionInput | undefined {
 		const range = this.inputValues.selectedWeaponMode?.mode.range;
 		if (range === undefined) {
@@ -238,7 +272,7 @@ export class ActionsSectionInputFactory {
 	}
 
 	private rangeCM(): SectionInput | undefined {
-		const rangeIncrementModifier = this.inputValues.rangeIncrementModifier();
+		const rangeIncrementModifier = this.inputValues.rangeIncrementModifier(this.sheet);
 		if (rangeIncrementModifier === null) {
 			return undefined;
 		}

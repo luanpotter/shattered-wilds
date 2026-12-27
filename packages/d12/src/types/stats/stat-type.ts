@@ -219,7 +219,7 @@ export class StatType {
 			Raw power that can be imparted in a short burst, e.g. pulling a stuck lever, breaking down an inanimate object, smashing a mug on one's hands.
 		`,
 		exampleUsages: [
-			prose`Can be used instead of [[STR]] to perform an attack with the [[Charge]] action.`,
+			prose`Used instead of [[STR]] or [[DEX]] to attack after the [[Charge]] action.`,
 			prose`A Contested Check can be used to resist certain [[Transfiguration]] Arcane Spells.`,
 			prose`A Contested Check can be used to resist a [[Disarm]] Special Attack.`,
 			prose`A Contested Check can be used to resist a [[Drag Grappler]] Special Attack.`,
@@ -254,10 +254,10 @@ export class StatType {
 		parent: StatType.DEX,
 		name: StatTypeName.Finesse,
 		description: prose`
-			Aim, quick fingers, sleight of hand, stealth; delicate movement of the hands and the body; used for the [[Aimed Strike]] action.
+			Aim, quick fingers, sleight of hand, stealth; delicate movement of the hands and the body; used for attacks after the [[Aim]] action.
 		`,
 		exampleUsages: [
-			prose`A Check can be used to aim a particularly tricky shot or reduce range increment penalties through the [[Aimed Strike]] action.`,
+			prose`A Check can be used to aim a particularly tricky shot or reduce range increment penalties through the [[Aim]] action.`,
 			prose`A Check can be used to perform a [[Sneak]] or [[Hide]] action.`,
 			prose`A Check can be used to disarm a trap, pick a lock or a pocket.`,
 		],

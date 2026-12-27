@@ -8,6 +8,7 @@ import {
 	FixedInput,
 	PassiveCoverType,
 	ResourceInput,
+	SelectedSetup,
 	StatType,
 	TextInput,
 	WeaponModeOption,
@@ -65,8 +66,11 @@ const ActionsSectionInner: React.FC<ActionsSectionInnerProps> = ({ characterId, 
 	const shields = sheet.equipment.shieldOptions();
 	const [selectedShield, setSelectedShield] = useStateArrayItem('selectedShield', shields, 'None');
 
+	const [selectedSetup, setSelectedSetup] = useState<SelectedSetup>('selectedSetup', 'None');
+
 	const inputValues = new ActionTabInputValues({
 		selectedWeaponMode,
+		selectedSetup,
 		selectedRangeValue,
 		selectedDefenseRealm,
 		selectedPassiveCover,
@@ -92,6 +96,7 @@ const ActionsSectionInner: React.FC<ActionsSectionInnerProps> = ({ characterId, 
 		inputValues,
 		update: updatedValues => {
 			updateSelectedWeapon(updatedValues.selectedWeaponMode);
+			setSelectedSetup(updatedValues.selectedSetup);
 			setSelectedRangeValue(updatedValues.selectedRangeValue);
 			setSelectedDefenseRealm(updatedValues.selectedDefenseRealm);
 			setSelectedPassiveCover(updatedValues.selectedPassiveCover);

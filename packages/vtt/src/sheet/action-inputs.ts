@@ -16,6 +16,7 @@ export const ActionInputs = {
 		const weapons = equipment.weaponOptions();
 		return new ActionTabInputValues({
 			selectedWeaponMode: weapons[state.weaponIndex] ?? weapons[0],
+			selectedSetup: state.setup,
 			selectedRangeValue: state.range,
 			selectedDefenseRealm: state.defenseRealm,
 			selectedPassiveCover: state.passiveCover,
@@ -28,6 +29,7 @@ export const ActionInputs = {
 	fromValues: (values: ActionTabInputValues, equipment: Equipment): Omit<ActionsState, 'tab' | 'showAll'> => {
 		return {
 			weaponIndex: findOptionIndex(equipment.weaponOptions(), values.selectedWeaponMode),
+			setup: values.selectedSetup,
 			range: values.selectedRangeValue,
 			defenseRealm: values.selectedDefenseRealm,
 			passiveCover: values.selectedPassiveCover,

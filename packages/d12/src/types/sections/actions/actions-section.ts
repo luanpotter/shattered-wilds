@@ -1,7 +1,6 @@
 import { mapEnumToRecord, slugify } from '@shattered-wilds/commons';
 import { CharacterSheet } from '../../character/character-sheet.js';
 import {
-	Action,
 	ActionCheckParameter,
 	ActionDefinition,
 	ACTIONS,
@@ -11,8 +10,7 @@ import {
 	IncludeEquipmentModifier,
 	StandardCheck,
 } from '../../core/actions.js';
-import { Feat } from '../../core/feats.js';
-import { RangeAdjustments } from '../../core/ranged.js';
+import { ATTACK_SETUPS, AttackSetups } from '../../core/attack-setups.js';
 import { DEFENSE_TRAITS, DefenseTrait, Trait } from '../../core/traits.js';
 import { CheckFactory } from '../../engine/check-factory.js';
 import { Check } from '../../stats/check.js';
@@ -72,8 +70,8 @@ export class ActionsSection {
 								cost: new ActionRowCost({
 									characterId,
 									characterSheet,
-									name: action.name,
-									actionCosts: action.costs,
+									name: AttackSetups.getName(inputValues.selectedSetup, action),
+									actionCosts: AttackSetups.getCosts(inputValues.selectedSetup, action),
 								}),
 								title: action.name,
 								traits: action.traits,
@@ -134,41 +132,26 @@ export const ActionTabParameterCalculator = {
 		parameter: ActionCheckParameter;
 		inputValues: ActionTabInputValues;
 	}): Check => {
+		// A setup only changes the attack roll, and not the defense against it
+		const setup = parameter.statType === StandardCheck.BodyAttack ? inputValues.selectedSetup : 'None';
 		const statType = ActionTabParameterCalculator.computeStatType(parameter.statType, inputValues);
-		const rangeAdjustments = ActionTabParameterCalculator.computeRangeAdjustments({
-			characterSheet: checkFactory.characterSheet,
-			action,
-			parameter,
-		});
 		const cms = parameter.includeEquipmentModifiers.flatMap(includeModifierFor =>
-			ActionTabParameterCalculator.computeIncludedModifiers(includeModifierFor, rangeAdjustments, inputValues),
+			ActionTabParameterCalculator.computeIncludedModifiers(
+				includeModifierFor,
+				checkFactory.characterSheet,
+				inputValues,
+			),
 		);
-		const circumstanceModifiers = [parameter.circumstanceModifier, ...cms].filter(e => e !== undefined);
+		const setupModifier = AttackSetups.getModifier(setup, action.key);
+		const circumstanceModifiers = [parameter.circumstanceModifier, setupModifier, ...cms].filter(e => e !== undefined);
 
 		return checkFactory.action({
 			mode: parameter.mode,
-			descriptor: action.name,
+			descriptor: AttackSetups.getName(setup, action),
 			nature: parameter.nature,
 			statType,
 			circumstanceModifiers,
 		});
-	},
-
-	computeRangeAdjustments: ({
-		characterSheet,
-		action,
-		parameter,
-	}: {
-		characterSheet: CharacterSheet;
-		action: ActionDefinition;
-		parameter: ActionCheckParameter;
-	}): RangeAdjustments => {
-		const hasRefinedAiming = action.key === Action.AimedStrike && characterSheet.feats.hasFeat(Feat.RefinedAiming);
-		const finesse = characterSheet.getStatTree().getModifier(StatType.Finesse).value.value;
-		return {
-			baseRangeBonus: hasRefinedAiming ? Math.max(0, finesse) : 0,
-			ignoredIncrements: parameter.ignoredRangeIncrements,
-		};
 	},
 
 	computeStatType: (statType: StatType | StandardCheck, inputValues: ActionTabInputValues): StatType => {
@@ -176,10 +159,11 @@ export const ActionTabParameterCalculator = {
 			return statType;
 		}
 
-		const weaponMode = inputValues.selectedWeaponMode;
+		const { selectedWeaponMode: weaponMode, selectedSetup } = inputValues;
 		switch (statType) {
 			case StandardCheck.BodyAttack: {
-				return weaponMode ? weaponMode.mode.statType : StatType.STR;
+				const setupStatType = selectedSetup === 'None' ? undefined : ATTACK_SETUPS[selectedSetup].statType;
+				return setupStatType ?? weaponMode?.mode.statType ?? StatType.STR;
 			}
 			case StandardCheck.Defense: {
 				return inputValues.selectedDefenseRealm;
@@ -189,7 +173,7 @@ export const ActionTabParameterCalculator = {
 
 	computeIncludedModifiers: (
 		includeModifierFor: IncludeEquipmentModifier,
-		rangeAdjustments: RangeAdjustments,
+		characterSheet: CharacterSheet,
 		inputValues: ActionTabInputValues,
 	): CircumstanceModifier[] => {
 		switch (includeModifierFor) {
@@ -204,7 +188,7 @@ export const ActionTabParameterCalculator = {
 
 				// Only include range modifier if RangeCM input should be visible
 				if (hasRangedWeapon && inputValues.selectedRangeValue !== null) {
-					modifiers.push(inputValues.rangeIncrementModifier(rangeAdjustments));
+					modifiers.push(inputValues.rangeIncrementModifier(characterSheet));
 				}
 
 				// Only include passive cover if PassiveCover input should be visible

@@ -10,6 +10,7 @@ import {
 	Distance,
 	Formula,
 	GameMap,
+	isSetupAction,
 	MapDrawing,
 	MapGrid,
 } from '@shattered-wilds/d12';
@@ -43,7 +44,7 @@ import { TokenContextMenu } from '../TokenContextMenu';
 
 import { BoxedText } from './BoxedText';
 import { DrawingComponent } from './DrawingComponent';
-import { ATTACK_ACTIONS, GridActionSelectionData, GridActionTool, gridActionRegistry } from './GridActions';
+import { GridActionSelectionData, GridActionTool, gridActionRegistry, isTargetedAction } from './GridActions';
 import { HexAreaComponent } from './HexAreaComponent';
 import { StaticHexGrid } from './StaticHexGrid';
 
@@ -389,7 +390,8 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 				return;
 			}
 
-			if (actionState?.data?.action && ATTACK_ACTIONS.includes(actionState?.data?.action as Action)) {
+			const action = actionState?.data?.action;
+			if (action && isTargetedAction(action)) {
 				const attackerPos = getCharacterPosition(actionState.character.id);
 				const targetPos = getCharacterPosition(character.id);
 
@@ -407,7 +409,10 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 						attackerId: actionState.character.id,
 						defenderId: character.id,
 						initialConfig: {
-							attackAction: actionState.data.action as Action,
+							// The attack to follow a setup is picked in the popup
+							...(isSetupAction(action)
+								? { attackAction: Action.Strike, setup: action }
+								: { attackAction: action, setup: 'None' }),
 							weaponModeIndex: selectedWeaponModeIndex,
 							range: Distance.of(hexGrid.hexDistance(attackerPos, targetPos)),
 						},
@@ -624,7 +629,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 		if (distanceParameter) {
 			return { type: OverlayType.Movement, range: distanceParameter };
 		}
-		if (ATTACK_ACTIONS.includes(data.action as Action)) {
+		if (isTargetedAction(data.action)) {
 			const selectedWeaponModeIndex = data.selectedWeaponModeIndex;
 			if (selectedWeaponModeIndex === undefined) {
 				fail(`No weapon mode selected for attack action.`);

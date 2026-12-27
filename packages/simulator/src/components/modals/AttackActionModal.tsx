@@ -1,6 +1,7 @@
 import {
 	Action,
 	ACTIONS,
+	AttackSetups,
 	Bonus,
 	calculateShifts,
 	CharacterSheet,
@@ -14,6 +15,7 @@ import {
 	Ranged,
 	ResourceCost,
 	RESOURCES,
+	SelectedSetup,
 	WeaponModeOption,
 } from '@shattered-wilds/d12';
 import React, { useState } from 'react';
@@ -186,6 +188,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 
 	// Configurable attack parameters (can be changed via gear icons)
 	const [selectedAction, setSelectedAction] = useState<Action>(initialConfig.attackAction);
+	const [selectedSetup, setSelectedSetup] = useState<SelectedSetup>(initialConfig.setup);
 	const [selectedWeaponModeIndex, setSelectedWeaponModeIndex] = useState<number>(initialConfig.weaponModeIndex);
 	const [selectedRange, setSelectedRange] = useState<Distance>(initialConfig.range);
 	const [selectedCover, setSelectedCover] = useState<PassiveCoverType>(PassiveCoverType.None);
@@ -229,7 +232,8 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 		return <div>Error: No defenses against {selectedAction}</div>;
 	}
 
-	const attackCosts = getAttackCosts(selectedAction, attack.weaponModeOption);
+	const setup = AttackSetups.forWeapon(selectedSetup, attack.weaponModeOption);
+	const attackCosts = getAttackCosts(selectedAction, setup, attack.weaponModeOption);
 
 	// Helper to create a manual CM
 	const createManualCM = (value: number): CircumstanceModifier | null => {
@@ -247,6 +251,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 	const { check: baseAttackCheck, rangeAdjustments } = getAttackCheck(
 		attackerSheet,
 		selectedAction,
+		setup,
 		attack.weaponModeOption,
 	);
 	const rangeIncrementModifier = Ranged.computeRangeIncrementModifier({
@@ -355,6 +360,12 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 		setSelectedAction(action);
 		setRolledAttack(null);
 		setRolledDefense(null);
+	};
+
+	/** Clears the attack roll, as the setup changes its modifiers. */
+	const handleChangeSetup = (setup: SelectedSetup) => {
+		setSelectedSetup(setup);
+		setRolledAttack(null);
 	};
 
 	// ============================================
@@ -487,8 +498,18 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 							variant='inline'
 							value={selectedAction}
 							options={ATTACK_ACTIONS}
-							describe={action => withCosts(ACTIONS[action].name, getAttackCosts(action, attack.weaponModeOption))}
+							describe={action => {
+								return withCosts(ACTIONS[action].name, getAttackCosts(action, 'None', attack.weaponModeOption));
+							}}
 							onChange={handleChangeAction}
+						/>
+						<LabeledDropdown
+							label='Setup'
+							variant='inline'
+							value={setup}
+							options={AttackSetups.getOptions(attack.weaponModeOption)}
+							describe={AttackSetups.describe}
+							onChange={handleChangeSetup}
 						/>
 						<MissingCostsWarning sheet={attackerSheet} costs={attackCosts} />
 						<EditableItems

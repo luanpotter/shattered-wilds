@@ -1,8 +1,13 @@
-import { Action } from '@shattered-wilds/d12';
+import { Action, isSetupAction } from '@shattered-wilds/d12';
 
 import { Character } from '../../types/ui';
 
-export const ATTACK_ACTIONS = [Action.Strike, Action.Stun, Action.Feint, Action.FocusedStrike, Action.AimedStrike];
+export const ATTACK_ACTIONS = [Action.Strike, Action.Stun, Action.Feint];
+
+/** Attacks, and the setups for them, need a weapon and a target. */
+export const isTargetedAction = (action: Action | GridActionTool): action is Action => {
+	return isSetupAction(action) || ATTACK_ACTIONS.some(attack => attack === action);
+};
 
 export enum GridActionTool {
 	OpenCharacterSheet = 'Open Character Sheet',

@@ -5,6 +5,7 @@ import {
 	ActionTabInputValues,
 	ActionTabParameterCalculator,
 	ActionType,
+	AttackSetups,
 	CharacterSheet,
 	Check,
 	CheckFactory,
@@ -17,6 +18,7 @@ import {
 	RangeAdjustments,
 	Resource,
 	ResourceCost,
+	SelectedSetup,
 	StatType,
 	Trait,
 	WeaponModeOption,
@@ -50,8 +52,6 @@ export interface AttackEffect {
 export const getAttackEffect = (action: Action): AttackEffect => {
 	switch (action) {
 		case Action.Strike:
-		case Action.FocusedStrike:
-		case Action.AimedStrike:
 			return { resource: Resource.VitalityPoint, baseDamage: 1 };
 		case Action.Stun:
 			return { resource: Resource.VitalityPoint, baseDamage: 0, condition: Condition.OffGuard };
@@ -75,6 +75,7 @@ export const getBasicAttacksFor = (character: CharacterSheet): BasicAttack[] => 
 export const getAttackCheck = (
 	character: CharacterSheet,
 	action: Action,
+	setup: SelectedSetup,
 	weaponMode: WeaponModeOption,
 ): { check: Check; rangeAdjustments: RangeAdjustments } => {
 	const definition = ACTIONS[action];
@@ -82,23 +83,19 @@ export const getAttackCheck = (
 	if (!parameter) {
 		throw new Error(`Attack action ${definition.name} is missing a check parameter`);
 	}
+	const inputValues = defaultInputValues(character).copyWith({ selectedWeapon: weaponMode, selectedSetup: setup });
 	const check = ActionTabParameterCalculator.computeCheck({
 		checkFactory: new CheckFactory({ characterSheet: character }),
 		action: definition,
 		parameter,
-		inputValues: defaultInputValues(character).copyWith({ selectedWeapon: weaponMode }),
+		inputValues,
 	});
-	const rangeAdjustments = ActionTabParameterCalculator.computeRangeAdjustments({
-		characterSheet: character,
-		action: definition,
-		parameter,
-	});
-	return { check, rangeAdjustments };
+	return { check, rangeAdjustments: inputValues.rangeAdjustments(character) };
 };
 
-/** The costs of the action itself, plus any that the weapon has. */
-export const getAttackCosts = (action: Action, { mode }: WeaponModeOption): ResourceCost[] => {
-	return ResourceCost.combine([...ACTIONS[action].costs, ...mode.costs]);
+/** The costs of the action and its setup, plus any that the weapon has. */
+export const getAttackCosts = (action: Action, setup: SelectedSetup, { mode }: WeaponModeOption): ResourceCost[] => {
+	return ResourceCost.combine([...AttackSetups.getCosts(setup, ACTIONS[action]), ...mode.costs]);
 };
 
 /** Special Attacks are resisted with specific Skills, and all others with any Body Defense. */
@@ -146,6 +143,7 @@ const getDefensesForRealm = (character: CharacterSheet, realm: DefenseTrait): De
 const defaultInputValues = ({ equipment }: CharacterSheet): ActionTabInputValues => {
 	return new ActionTabInputValues({
 		selectedWeaponMode: equipment.defaultWeaponMode(),
+		selectedSetup: 'None',
 		selectedRangeValue: 0,
 		selectedDefenseRealm: StatType.Body,
 		selectedPassiveCover: PassiveCoverType.None,
