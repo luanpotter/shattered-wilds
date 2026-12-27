@@ -19,7 +19,7 @@ function safeMkdir(path: string) {
  */
 function bundle(entry: string, output: string) {
 	execSync(
-		`bun build "${join(buildDir, entry)}" --outfile="${output}" --format=esm --target=browser --minify --sourcemap`,
+		`NODE_ENV=production bun build "${join(buildDir, entry)}" --outfile="${output}" --format=esm --target=browser --minify --sourcemap`,
 		{ stdio: 'inherit' },
 	);
 }

@@ -250,14 +250,14 @@ class DiceRollModalImpl extends HandlebarsAppBase {
 			targetDC,
 		});
 
-		this.close();
+		await this.close();
 	}
 
 	private handleCancel(): void {
 		if (this.#options.onCancel) {
 			this.#options.onCancel();
 		}
-		this.close();
+		void this.close();
 	}
 }
 

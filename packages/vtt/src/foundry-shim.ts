@@ -97,9 +97,14 @@ export interface DocumentSheetConfigLike {
 }
 
 export interface ApplicationV2Instance {
-	close(): void;
+	close(options?: { animate?: boolean }): Promise<unknown>;
 	element?: HTMLElement;
 	render(force?: boolean): Promise<void>;
+
+	/** The result is passed to `_replaceHTML`, which puts it in the window. */
+	_renderHTML(): Promise<unknown>;
+	_replaceHTML(result: unknown, content: HTMLElement): void;
+	_onClose(options: Record<string, unknown>): void;
 }
 
 export interface HandlebarsApplicationV2Instance extends ApplicationV2Instance {
@@ -280,6 +285,8 @@ interface FoundryGlobals {
 			sheets: {
 				ActorSheet: ActorSheetV2Factory;
 			};
+			/** The windows that are open, by id. */
+			instances: Map<string, ApplicationV2Instance>;
 		};
 		canvas: {
 			placeables: {

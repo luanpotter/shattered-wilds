@@ -17,7 +17,7 @@ files = ["packages/simulator/**", "scripts/**"]
 "import/order" = ["error", { groups = ["builtin", "external", "internal", "parent", "sibling", "index"], "newlines-between" = "always", alphabetize = { order = "asc", caseInsensitive = true } }]
 
 [[lint.overrides]]
-files = ["packages/simulator/**"]
+files = ["packages/simulator/**", "packages/vtt/src/**"]
 
 [lint.overrides.rules]
 "react/display-name" = "error"
@@ -85,3 +85,18 @@ files = ["packages/simulator/**"]
 "jsx-a11y/role-supports-aria-props" = "error"
 "jsx-a11y/scope" = "error"
 "jsx-a11y/tabindex-no-positive" = "error"
+
+# Foundry can move our windows to a separate browser window, where the globals still refer to the main one.
+[[lint.overrides]]
+files = ["packages/vtt/src/**/*.tsx"]
+
+[lint.overrides.rules]
+"no-restricted-globals" = ["error", { name = "document", message = "Use the ownerDocument of an element instead." }, { name = "window", message = "Use the ownerDocument.defaultView of an element instead." }]
+"no-restricted-imports" = ["error", { paths = [{ name = "react-dom", importNames = ["createPortal"], message = "Render inside of the Foundry window instead." }] }]
+"react/only-export-components" = "off" # this is for fast refresh, which Foundry does not have
+
+[[lint.overrides]]
+files = ["packages/vtt/src/**/*.test.tsx"]
+
+[lint.overrides.rules]
+"no-restricted-globals" = "off"

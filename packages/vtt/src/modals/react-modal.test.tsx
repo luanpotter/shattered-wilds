@@ -1,0 +1,105 @@
+// @vitest-environment happy-dom
+import { act, useEffect, useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const instances = new Map<string, FakeApplicationV2>();
+
+/** Does the same as Foundry's own window, in the same order, but only for what we use. */
+class FakeApplicationV2 {
+	readonly #id: string;
+	element: HTMLElement | undefined;
+
+	constructor({ id }: { id: string }) {
+		this.#id = id;
+	}
+
+	async render(): Promise<void> {
+		this.element ??= document.body.appendChild(document.createElement('section'));
+		instances.set(this.#id, this);
+		this._replaceHTML(await this._renderHTML(), this.element);
+	}
+
+	async close(): Promise<void> {
+		this.element?.remove();
+		this.element = undefined;
+		instances.delete(this.#id);
+		this._onClose({});
+	}
+
+	async _renderHTML(): Promise<unknown> {
+		return undefined;
+	}
+	_replaceHTML(_result: unknown, _content: HTMLElement): void {}
+	_onClose(_options: Record<string, unknown>): void {}
+}
+
+vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+vi.stubGlobal('foundry', { applications: { api: { ApplicationV2: FakeApplicationV2 }, instances } });
+const { ReactModal } = await import('./react-modal.js');
+
+const onUnmount = vi.fn();
+
+const Counter = ({ close }: { close: () => void }) => {
+	const [count, setCount] = useState(0);
+	useEffect(() => onUnmount, []);
+	return (
+		<div>
+			<button type='button' className='count' onClick={() => setCount(count + 1)}>
+				{count}
+			</button>
+			<button type='button' className='close' onClick={close}>
+				Close
+			</button>
+		</div>
+	);
+};
+
+const openCounter = async (id = 'counter') => {
+	await act(() => ReactModal.open({ id, title: 'Counter', width: 100, render: close => <Counter close={close} /> }));
+	const modal = instances.get(id)!;
+	const element = modal.element!;
+	const find = (name: string) => element.querySelector<HTMLButtonElement>(`.${name}`)!;
+	return { modal, element, find, click: (name: string) => act(async () => find(name).click()) };
+};
+
+describe('ReactModal', () => {
+	afterEach(async () => {
+		await act(async () => {
+			await Promise.all([...instances.values()].map(modal => modal.close()));
+		});
+		onUnmount.mockClear();
+	});
+
+	it('keeps the state when Foundry renders it again', async () => {
+		const { modal, find, click } = await openCounter();
+		await click('count');
+		await act(() => modal.render());
+		expect(find('count').textContent).toBe('1');
+	});
+
+	it('keeps working after being moved to another browser window', async () => {
+		const { element, find, click } = await openCounter();
+		await click('count');
+
+		const otherDocument = document.implementation.createHTMLDocument();
+		otherDocument.body.append(otherDocument.adoptNode(element));
+		await click('count');
+
+		expect(element.ownerDocument).toBe(otherDocument);
+		expect(find('count').textContent).toBe('2');
+	});
+
+	it('unmounts when closed', async () => {
+		const { click } = await openCounter();
+		await click('close');
+		expect(onUnmount).toHaveBeenCalledOnce();
+		expect(instances.size).toBe(0);
+	});
+
+	it('replaces the open modal with the same id', async () => {
+		await openCounter();
+		await openCounter();
+		expect(onUnmount).toHaveBeenCalledOnce();
+		expect(document.querySelectorAll('.count')).toHaveLength(1);
+	});
+});

@@ -68,7 +68,7 @@ import {
 import { prepareInputForTemplate } from '../input-renderer.js';
 import { configureDefaultTokenBars } from '../token-bars.js';
 import { addCircumstanceModal } from './circumstance-modal.js';
-import { ConsumeResourceModal } from './consume-resource-modal.js';
+import { openConsumeResourceModal } from './consume-resource-modal.js';
 import { prepareEquipmentDisplayData } from './equipment-display-data.js';
 import { EquipmentEditorModal } from './equipment-editor-modal.js';
 import { confirmAction } from './modals.js';
@@ -1204,7 +1204,8 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				console.warn('Action not found:', slug);
 				return;
 			}
-			await ConsumeResourceModal.open(characterSheet, row.cost?.actionCosts ?? [], row.title, actor.id);
+			const costs = row.cost?.actionCosts ?? [];
+			await openConsumeResourceModal({ actor, characterSheet, costs, actionName: row.title });
 		});
 	}
 
@@ -1214,8 +1215,8 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			const arcaneData = this.prepareArcaneData(characterSheet);
 			if (!characterSheet || !arcaneData) return;
 
-			const { actionCosts } = arcaneData.arcaneSection.fundamentalSpellCost;
-			await ConsumeResourceModal.open(characterSheet, actionCosts, 'Fundamental Arcane Spell', actor.id);
+			const costs = arcaneData.arcaneSection.fundamentalSpellCost.actionCosts;
+			await openConsumeResourceModal({ actor, characterSheet, costs, actionName: 'Fundamental Arcane Spell' });
 		});
 	}
 
