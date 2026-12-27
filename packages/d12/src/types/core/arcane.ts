@@ -127,22 +127,6 @@ export class ArcaneSpellComponentDefinition implements ArcaneSpellComponentOptio
 
 const allCasterFlavors = [ClassFlavor.Arcanist, ClassFlavor.Mechanist, ClassFlavor.Musicist, ClassFlavor.Naturalist];
 
-export const SOMATIC_BASE_COMPONENTS = [
-	new ArcaneSpellComponentDefinition({
-		type: ArcaneSpellComponentType.Somatic,
-		name: 'No Somatic Component',
-		flavors: allCasterFlavors,
-		bonus: Bonus.of(0),
-	}),
-	new ArcaneSpellComponentDefinition({
-		type: ArcaneSpellComponentType.Somatic,
-		name: 'Basic Gesturing',
-		cost: 'Not [[Immobilized]]',
-		flavors: [ClassFlavor.Arcanist, ClassFlavor.Mechanist],
-		bonus: Bonus.of(1),
-	}),
-];
-
 export const ARCANE_SPELL_COMPONENTS: ArcaneSpellComponentDefinition[] = [
 	new ArcaneSpellComponentDefinition({
 		type: ArcaneSpellComponentType.Somatic,
