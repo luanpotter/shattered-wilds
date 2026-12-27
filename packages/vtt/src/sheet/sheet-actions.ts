@@ -1,4 +1,4 @@
-import { getEnumKeys } from '@shattered-wilds/commons';
+import { getEnumKeys, prose } from '@shattered-wilds/commons';
 import {
 	CharacterSheet,
 	Check,
@@ -19,6 +19,7 @@ import {
 	importActorPropsFromShareString,
 	parseCharacterProps,
 } from '../helpers/character.js';
+import { postToChat } from '../helpers/chat.js';
 import {
 	applyRestToProps,
 	CircumstanceKind,
@@ -79,7 +80,7 @@ export const SheetActions = {
 			const { max } = CharacterSheet.from(props).getResource(Resource.ActionPoint);
 			await updateActorProps(actor, { ...props, [Resource.ActionPoint]: max.toString() });
 
-			showNotification('info', 'Turn ended: Action Points restored');
+			await postToChat(actor, prose`**Ended their turn:** Action Points restored to ${max}.`);
 		});
 	},
 
@@ -102,9 +103,9 @@ export const SheetActions = {
 				.map(resource => [resource, characterSheet.getResource(resource).max.toString()]);
 			await updateActorProps(actor, { ...applyRestToProps(props, 1), ...Object.fromEntries(refilled) });
 
-			showNotification(
-				'info',
-				'Short rest complete: all points refilled except heroism, cleared conditions, +1 exhaustion',
+			await postToChat(
+				actor,
+				prose`**Took a [[Short Rest]]:** all points refilled except Heroism, conditions cleared, +1 rank of Exhaustion.`,
 			);
 		});
 	},
@@ -124,9 +125,9 @@ export const SheetActions = {
 			await performLongRest(actor);
 			await updateActorProps(actor, applyRestToProps(parseCharacterProps(actor), -3));
 
-			showNotification(
-				'info',
-				'Long rest complete: all points refilled, +1 heroism, cleared conditions, -3 exhaustion',
+			await postToChat(
+				actor,
+				prose`**Took a [[Long Rest]]:** all points refilled, +1 Heroism Point, conditions cleared, -3 ranks of Exhaustion.`,
 			);
 		});
 	},

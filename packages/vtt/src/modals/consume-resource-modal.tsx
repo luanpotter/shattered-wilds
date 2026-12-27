@@ -1,7 +1,10 @@
+import { Prose, prose } from '@shattered-wilds/commons';
 import { CharacterSheet, ResourceCost, RESOURCES } from '@shattered-wilds/d12';
 import { useState } from 'react';
 
 import { ActorLike, ApplicationV2Instance, showNotification } from '../foundry-shim.js';
+import { parseCharacterProps } from '../helpers/character.js';
+import { postToChat } from '../helpers/chat.js';
 import { consumeActionResources } from '../helpers/resources.js';
 import { Button } from './button.js';
 import { ModalForm, ModalRow } from './modal-form.js';
@@ -25,7 +28,7 @@ export const openConsumeResourceModal = async ({
 	const consume = async (adjustedCosts: ResourceCost[]): Promise<boolean> => {
 		try {
 			await consumeActionResources(actor, adjustedCosts);
-			showNotification('info', `Resources consumed for ${actionName}`);
+			await postToChat(actor, describeConsumption(actor, { costs: adjustedCosts, actionName }));
 			return true;
 		} catch (error) {
 			console.error('Failed to consume resources:', error);
@@ -46,6 +49,18 @@ export const openConsumeResourceModal = async ({
 			return <ConsumeResources characterSheet={characterSheet} costs={costs} onCancel={close} onConsume={onConsume} />;
 		},
 	});
+};
+
+const describeConsumption = (
+	actor: ActorLike,
+	{ costs, actionName }: Pick<ConsumeResourceModalOptions, 'costs' | 'actionName'>,
+): Prose => {
+	const characterSheet = CharacterSheet.from(parseCharacterProps(actor));
+	const lines = costs.map(({ resource, amount }) => {
+		const { current, max } = characterSheet.getResource(resource);
+		return prose`• ${RESOURCES[resource].fullName}: -${amount} (${current}/${max} left)`;
+	});
+	return prose`${[prose`**${actionName}**`, ...lines]}`;
 };
 
 interface ConsumeResourcesProps {

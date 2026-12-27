@@ -63,6 +63,10 @@ export interface GameLike {
 		id: string;
 		name: string;
 	};
+	settings: {
+		/** The message mode is who can see new chat messages, as picked by the user below the chat. */
+		get: (scope: 'core', key: 'messageMode') => string;
+	};
 	/** Unlike the browser's own, it also works from a popped out window, and without HTTPS. */
 	clipboard: {
 		copyPlainText: (text: string) => Promise<void>;
@@ -166,7 +170,7 @@ export interface FoundryRollFactory {
 }
 
 export interface FoundryChatMessage {
-	create(data: { content: string; speaker?: { alias?: string } }): Promise<unknown>;
+	create(data: { content: string; speaker?: { alias?: string } }, options?: { messageMode?: string }): Promise<unknown>;
 }
 
 export interface StatusEffectLike {
