@@ -71,15 +71,27 @@ describe('openDiceModal', () => {
 		expect(roll.targetDC).toBeUndefined();
 	});
 
-	it('can change the type of the check, which can make luck unavailable', async () => {
+	it('can change the Circumstance Modifier with buttons', async () => {
+		const { check, toggle, fill, submit } = await openFor(StatType.Finesse);
+		await toggle('Decrease Circumstance Modifier');
+		expect((await submit()).check.modifierValue.value).toBe(check.modifierValue.value - 1);
+
+		await fill('Circumstance Modifier', '+2');
+		await toggle('Increase Circumstance Modifier');
+		expect((await submit()).check.modifierValue.value).toBe(check.modifierValue.value + 3);
+	});
+
+	it('can change the type of the check, which can make luck and the DC unavailable', async () => {
 		const { findByLabel, toggle, fill, submit } = await openFor(StatType.Finesse);
 		await toggle('Use Luck Die');
 		await fill('Check Type', 'Contested-Resisted');
 		expect(findByLabel('Use Luck Die')).toBeUndefined();
+		expect(findByLabel('Target DC')).toBeUndefined();
 
 		const roll = await submit();
 		expect(roll.check.type).toBe('Contested-Resisted');
 		expect(roll.luck).toBeUndefined();
+		expect(roll.targetDC).toBeUndefined();
 	});
 
 	it('only offers the Extra Die for skills, with the other attributes', async () => {

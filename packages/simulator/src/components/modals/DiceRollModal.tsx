@@ -31,9 +31,6 @@ interface DiceRollModalProps {
 	initialTargetDC?: number;
 }
 
-const showTargetDC = (checkType: CheckType) =>
-	['Static-Active', 'Static-Resisted', 'Contested-Active'].includes(checkType);
-
 export const DiceRollModal: React.FC<DiceRollModalProps> = ({
 	characterId,
 	check,
@@ -158,7 +155,7 @@ const DiceRollModalContent: React.FC<{
 		(): DiceRoll => ({
 			characterName: sheet.name,
 			check: currentCheck,
-			targetDC: dc ?? undefined,
+			targetDC: currentCheck.hasTargetDC ? (dc ?? undefined) : undefined,
 			extra:
 				useExtra && extraAttribute
 					? {
@@ -230,7 +227,7 @@ const DiceRollModalContent: React.FC<{
 							onChange={handleCheckTypeChange}
 						/>
 					</div>
-					{showTargetDC(checkType) && (
+					{currentCheck.hasTargetDC && (
 						<div style={{ flex: 1 }}>
 							<LabeledInput label='DC' value={dc?.toString() || ''} onChange={handleDcInputChange} />
 						</div>
@@ -344,7 +341,7 @@ const DiceRollModalContent: React.FC<{
 						onChange={handleCheckTypeChange}
 					/>
 				</div>
-				{showTargetDC(checkType) && (
+				{currentCheck.hasTargetDC && (
 					<div style={{ flex: 1 }}>
 						<LabeledInput label='DC' value={dc?.toString() || ''} onChange={handleDcInputChange} />
 					</div>

@@ -12,7 +12,7 @@ import {
 import { useState } from 'react';
 
 import { ApplicationV2Instance } from '../foundry-shim.js';
-import { Checkbox, OptionalNumberField, Select, SelectField } from './form-fields.js';
+import { Checkbox, OptionalNumberField, Select, SelectField, StepperField } from './form-fields.js';
 import { ModalColumns, ModalForm, ModalRow, ModalSection } from './modal-form.js';
 import { ReactModal } from './react-modal.js';
 
@@ -74,20 +74,20 @@ const DiceForm = ({ characterSheet, check, initialTargetDC, onCancel, onRoll }: 
 	const [useExtra, setUseExtra] = useState(false);
 	const [extraAttribute, setExtraAttribute] = useState(extraAttributes[0]);
 	const [useLuck, setUseLuck] = useState(false);
-	const [circumstanceModifier, setCircumstanceModifier] = useState<number>();
+	const [circumstanceModifier, setCircumstanceModifier] = useState(0);
 	const [targetDC, setTargetDC] = useState(initialTargetDC);
 
 	const getAttribute = (name: string) => extraAttributes.find(attribute => attribute.name === name)!;
 
 	const buildRoll = (): DiceRoll => ({
 		characterName: characterSheet.name,
-		check: addCircumstanceModifier(typedCheck, circumstanceModifier ?? 0),
+		check: addCircumstanceModifier(typedCheck, circumstanceModifier),
 		extra:
 			useExtra && extraAttribute
 				? { name: extraAttribute.name, value: statTree.valueOf(extraAttribute).value }
 				: undefined,
 		luck: useLuck && canUseLuck ? { value: fortune } : undefined,
-		targetDC,
+		targetDC: typedCheck.hasTargetDC ? targetDC : undefined,
 	});
 
 	return (
@@ -103,24 +103,25 @@ const DiceForm = ({ characterSheet, check, initialTargetDC, onCancel, onRoll }: 
 				</ModalRow>
 			</div>
 
-			<SelectField label='Check Type' value={checkType} options={CHECK_TYPES} onChange={setCheckType} />
 			<ModalColumns>
-				<OptionalNumberField
-					label='Circumstance Modifier'
-					title='Additional bonus or penalty to the roll'
-					placeholder='None'
-					value={circumstanceModifier}
-					onChange={setCircumstanceModifier}
-				/>
-				<OptionalNumberField
-					label='Target DC'
-					title='Difficulty Class to beat, if known'
-					placeholder='None'
-					min={1}
-					value={targetDC}
-					onChange={setTargetDC}
-				/>
+				<SelectField label='Check Type' value={checkType} options={CHECK_TYPES} onChange={setCheckType} />
+				{typedCheck.hasTargetDC && (
+					<OptionalNumberField
+						label='Target DC'
+						title='Difficulty Class to beat, if known'
+						placeholder='None'
+						min={1}
+						value={targetDC}
+						onChange={setTargetDC}
+					/>
+				)}
 			</ModalColumns>
+			<StepperField
+				label='Circumstance Modifier'
+				title='Additional bonus or penalty to the roll'
+				value={circumstanceModifier}
+				onChange={setCircumstanceModifier}
+			/>
 
 			{(extraAttribute || canUseLuck) && (
 				<ModalSection title='Bonus Dice'>

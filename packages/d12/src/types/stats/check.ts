@@ -45,6 +45,11 @@ export class Check {
 		return `${this.mode}-${this.nature}`;
 	}
 
+	/** Whether it is compared to a number; if not, its result is what the opponent has to beat. */
+	get hasTargetDC(): boolean {
+		return !(this.mode === CheckMode.Contested && this.nature === CheckNature.Resisted);
+	}
+
 	get modifierValue(): Bonus {
 		return this.statModifier.value;
 	}

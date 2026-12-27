@@ -1,6 +1,8 @@
 import { type ComponentProps, type ReactNode, useId } from 'react';
 
 import { NumberInput, OptionalNumberInput } from '../helpers/number-input.js';
+import { Button } from './button.js';
+import { ModalColumns } from './modal-form.js';
 
 interface FieldProps<T> {
 	label: string;
@@ -64,6 +66,22 @@ export const OptionalNumberField = ({
 	return (
 		<Field label={label} id={id}>
 			<OptionalNumberInput {...inputProps} id={id} />
+		</Field>
+	);
+};
+
+type StepperFieldProps = { label: string } & Omit<ComponentProps<typeof NumberInput>, 'min' | 'max'>;
+
+/** A number with buttons to change it by 1. */
+export const StepperField = ({ label, value, onChange, ...inputProps }: StepperFieldProps) => {
+	const id = useId();
+	return (
+		<Field label={label} id={id}>
+			<ModalColumns>
+				<Button icon='fa-minus' aria-label={`Decrease ${label}`} onClick={() => onChange(value - 1)} />
+				<NumberInput {...inputProps} id={id} value={value} onChange={onChange} />
+				<Button icon='fa-plus' aria-label={`Increase ${label}`} onClick={() => onChange(value + 1)} />
+			</ModalColumns>
 		</Field>
 	);
 };
