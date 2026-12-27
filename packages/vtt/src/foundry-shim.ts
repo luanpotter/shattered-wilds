@@ -123,12 +123,7 @@ export type HandlebarsApplicationMixinFn = <T extends ApplicationV2Factory>(
 	new (options?: Record<string, unknown>): HandlebarsApplicationV2Instance;
 };
 
-export interface HandlebarsApplicationBase extends ApplicationV2Instance {
-	_prepareContext?(): Promise<Record<string, unknown>>;
-	_onRender?(): Promise<void>;
-}
-
-export interface HandlebarsActorSheetBase extends HandlebarsApplicationBase {
+export interface HandlebarsActorSheetBase extends HandlebarsApplicationV2Instance {
 	actor: ActorLike;
 }
 
@@ -296,23 +291,6 @@ export function getDocumentSheetConfig(): DocumentSheetConfigLike {
 export function getHandlebarsApplicationMixin(): HandlebarsApplicationMixinFn {
 	const mixin = Foundry.foundry.applications.api.HandlebarsApplicationMixin;
 	return (typeof mixin === 'function' ? mixin : undefined) as HandlebarsApplicationMixinFn;
-}
-
-/**
- * Creates a properly typed base class for Handlebars ApplicationV2 modals/apps.
- * This eliminates the need for unsafe type casting in modal implementations.
- *
- * @returns A typed base class that can be extended
- */
-export function createHandlebarsApplicationBase(): (new (
-	options?: Record<string, unknown>,
-) => HandlebarsApplicationBase) & {
-	DEFAULT_OPTIONS?: Record<string, unknown>;
-} {
-	const ApplicationV2 = Foundry.foundry.applications.api.ApplicationV2;
-	const HbsMixin = getHandlebarsApplicationMixin();
-
-	return HbsMixin(ApplicationV2);
 }
 
 /**

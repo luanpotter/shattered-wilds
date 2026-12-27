@@ -1,6 +1,7 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { ApplicationV2Instance } from '../foundry-shim.js';
+import { TextField } from './form-fields.js';
 import { ModalForm } from './modal-form.js';
 import { ReactModal } from './react-modal.js';
 
@@ -54,22 +55,11 @@ export const promptText = async ({ parent, title, label }: PromptOptions): Promi
 };
 
 const TextPrompt = ({ label, onAnswer }: { label: string; onAnswer: (text: string | undefined) => void }) => {
-	const id = useId();
 	const [text, setText] = useState('');
 
 	return (
 		<ModalForm submitLabel='OK' onSubmit={() => onAnswer(text)} onCancel={() => onAnswer(undefined)}>
-			<div className='sw-form-field'>
-				<label htmlFor={id}>{label}</label>
-				<input
-					id={id}
-					className='sw-input'
-					type='text'
-					data-autofocus
-					value={text}
-					onChange={event => setText(event.target.value)}
-				/>
-			</div>
+			<TextField label={label} data-autofocus value={text} onChange={setText} />
 		</ModalForm>
 	);
 };

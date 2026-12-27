@@ -1,10 +1,11 @@
 import { Comparing, getRecordValues } from '@shattered-wilds/commons';
 import { AppliedCircumstance } from '@shattered-wilds/d12';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { ApplicationV2Instance, showNotification } from '../foundry-shim.js';
 import { CircumstanceDefinition, CircumstanceKind } from '../helpers/circumstances.js';
 import { processRichText } from '../helpers/rich-text.js';
+import { NumberField, SelectField } from './form-fields.js';
 import { ModalForm } from './modal-form.js';
 import { ReactModal } from './react-modal.js';
 
@@ -47,49 +48,24 @@ interface CircumstanceFormProps<T extends string> {
 }
 
 const CircumstanceForm = <T extends string>({ label, available, onAnswer }: CircumstanceFormProps<T>) => {
-	const nameId = useId();
-	const rankId = useId();
-	const [selected, setSelected] = useState(available[0]!);
-	const [rank, setRank] = useState('1');
+	const [name, setName] = useState(available[0]!.name);
+	const [rank, setRank] = useState(1);
 
-	const { name, ranked, description } = selected;
-	const select = (name: string) => setSelected(available.find(def => def.name === name)!);
-	const submit = () => onAnswer({ name, rank: ranked ? Number(rank) : 0 });
+	const getDefinition = (name: T) => available.find(def => def.name === name)!;
+	const { ranked, description } = getDefinition(name);
+	const submit = () => onAnswer({ name, rank: ranked ? rank : 0 });
 
 	return (
 		<ModalForm submitLabel='Add' onSubmit={submit} onCancel={() => onAnswer(undefined)}>
-			<div className='sw-form-field'>
-				<label htmlFor={nameId}>{label}</label>
-				<select
-					id={nameId}
-					className='sw-select'
-					data-autofocus
-					value={name}
-					onChange={event => select(event.target.value)}
-				>
-					{available.map(def => (
-						<option key={def.name} value={def.name}>
-							{def.name}
-							{def.ranked ? ' ★' : ''}
-						</option>
-					))}
-				</select>
-			</div>
-			{ranked && (
-				<div className='sw-form-field'>
-					<label htmlFor={rankId}>Rank</label>
-					<input
-						id={rankId}
-						className='sw-input'
-						type='number'
-						required
-						min={1}
-						max={10}
-						value={rank}
-						onChange={event => setRank(event.target.value)}
-					/>
-				</div>
-			)}
+			<SelectField
+				label={label}
+				data-autofocus
+				value={name}
+				options={available.map(def => def.name)}
+				describe={option => `${option}${getDefinition(option).ranked ? ' ★' : ''}`}
+				onChange={setName}
+			/>
+			{ranked && <NumberField label='Rank' min={1} max={10} value={rank} onChange={setRank} />}
 			{/* game text is always safe to render */}
 			<div className='sw-panel sw-panel--text' dangerouslySetInnerHTML={{ __html: processRichText(description) }} />
 		</ModalForm>

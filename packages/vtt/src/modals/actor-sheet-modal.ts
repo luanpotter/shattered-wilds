@@ -69,7 +69,7 @@ import { configureDefaultTokenBars } from '../token-bars.js';
 import { askForCircumstance } from './circumstance-modal.js';
 import { openConsumeResourceModal } from './consume-resource-modal.js';
 import { prepareEquipmentDisplayData } from './equipment-display-data.js';
-import { EquipmentEditorModal } from './equipment-editor-modal.js';
+import { openEquipmentModal } from './equipment-modal.js';
 import { confirmAction, promptText } from './modals.js';
 
 const HandlebarsActorSheetBase = createHandlebarsActorSheetBase();
@@ -1524,13 +1524,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 	private async openEquipmentEditor(itemIndex?: number): Promise<void> {
 		await this.withActor('open equipment editor', async actor => {
-			await EquipmentEditorModal.open({
-				actorId: actor.id,
-				...(itemIndex !== undefined ? { itemIndex } : {}),
-				onUpdate: () => {
-					void this.render(false);
-				},
-			});
+			await openEquipmentModal({ parent: this, actor, itemIndex });
 		});
 	}
 

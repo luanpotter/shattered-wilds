@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 import { CharacterSheet, CheckFactory, CheckMode, CheckNature, DiceRoll, StatType } from '@shattered-wilds/d12';
 import { PREDEFINED_CHARACTERS } from '@shattered-wilds/d12/predefined';
-import { act, type ReactNode } from 'react';
-import { createRoot } from 'react-dom/client';
+import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+
+import { FormTesting } from './form-testing.js';
 
 vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 
@@ -25,26 +26,17 @@ const openFor = async (statType: StatType) => {
 	const close = vi.fn();
 	await openDiceModal({ parent: undefined!, characterSheet, check, targetDC: 15, onRoll });
 
-	const element = document.createElement('div');
-	document.body.replaceChildren(element); // forms are only submitted if they are in the document
 	const { render } = open.mock.lastCall![0] as { render: (close: () => void) => ReactNode };
-	await act(async () => createRoot(element).render(render(close)));
+	const element = await FormTesting.render(render(close));
 
 	const findByLabel = (text: string) => {
 		const label = [...element.querySelectorAll('label')].find(({ textContent }) => textContent?.includes(text));
 		return label && (label.querySelector('input') ?? element.querySelector(`[id="${label.htmlFor}"]`));
 	};
-	const toggle = (label: string) => act(async () => (findByLabel(label) as HTMLInputElement).click());
-	const fill = (label: string, value: string) => {
-		return act(async () => {
-			const input = findByLabel(label) as HTMLInputElement;
-			// React overrides the setter of each input, to know when it is changed by code instead of by the user
-			Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), 'value')!.set!.call(input, value);
-			input.dispatchEvent(new Event(input.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
-		});
-	};
+	const toggle = (label: string) => FormTesting.click(findByLabel(label)!);
+	const fill = (label: string, value: string) => FormTesting.fill(findByLabel(label)!, value);
 	const submit = async () => {
-		await act(async () => element.querySelector<HTMLButtonElement>('[type="submit"]')!.click());
+		await FormTesting.click(element.querySelector('[type="submit"]')!);
 		return onRoll.mock.lastCall![0];
 	};
 	return { check, close, findByLabel, toggle, fill, submit };

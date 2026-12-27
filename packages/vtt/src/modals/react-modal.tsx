@@ -13,7 +13,8 @@ interface ReactModalOptions {
 	parent: ApplicationV2Instance;
 	title: string;
 	width: number;
-	render: (close: () => void) => ReactNode;
+	/** The modal itself is only needed as the parent of others. */
+	render: (close: () => void, modal: ApplicationV2Instance) => ReactNode;
 	/** Runs whenever it is closed, no matter how. */
 	onClose?: () => void;
 }
@@ -63,7 +64,7 @@ export class ReactModal extends api.ApplicationV2 {
 	}
 
 	override async _renderHTML(): Promise<ReactNode> {
-		return this.#options.render(() => void this.close());
+		return this.#options.render(() => void this.close(), this);
 	}
 
 	override _replaceHTML(node: ReactNode, content: HTMLElement): void {

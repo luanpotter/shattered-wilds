@@ -63,7 +63,8 @@
 	gap: 6px;
 }
 
-.sw-form-field label {
+.sw-form-field label,
+.sw-form-field__label {
 	font-size: 0.85em;
 	font-weight: 600;
 	color: var(--sw-text-muted);
