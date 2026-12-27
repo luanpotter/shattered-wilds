@@ -4,6 +4,7 @@ import { Component, type ComponentType, type ReactNode, useEffect, useState } fr
 
 import { ActionsTab } from './actions-tab.js';
 import { ArcaneTab } from './arcane-tab.js';
+import { CircumstanceChips } from './circumstance-chips.js';
 import { CircumstancesTab } from './circumstances-tab.js';
 import { DivineTab } from './divine-tab.js';
 import { EquipmentTab } from './equipment-tab.js';
@@ -77,6 +78,7 @@ export const CharacterView = ({ props, initialState, onStateChange, ...sheet }: 
 				<CharacterHeader />
 				<DerivedStats />
 				<Resources />
+				<CircumstanceChips />
 			</div>
 			<Tabs props={props} />
 		</SheetContext>
@@ -119,7 +121,6 @@ const CharacterHeader = () => {
 const DerivedStats = () => {
 	const sheet = useSheet();
 	const { characterSheet } = sheet;
-	const { race, characterClass, size } = characterSheet;
 	const statTree = characterSheet.getStatTree();
 	const movement = statTree.getDistance(DerivedStatType.Movement);
 	const influenceRange = statTree.getDistance(DerivedStatType.InfluenceRange);
@@ -127,9 +128,7 @@ const DerivedStats = () => {
 
 	return (
 		<div className='derived-stats-row'>
-			<DerivedStat name='Race' value={race.primaryRace} />
-			<DerivedStat name='Class' value={characterClass.characterClass} />
-			<DerivedStat name='Size' value={size} />
+			<DerivedStat name='Size' value={characterSheet.size} />
 			<DerivedStat name='Movement' value={movement.value.description} title={movement.description} />
 			<DerivedStat name='Influence Range' value={influenceRange.value.description} title={influenceRange.description} />
 			<HeaderStat name='Initiative'>
@@ -154,49 +153,55 @@ const DerivedStat = ({ name, value, title }: { name: string; value: string; titl
 	</HeaderStat>
 );
 
-const Resources = () => {
+const Resources = () => (
+	<div className='resources-row'>
+		{getEnumKeys(Resource).map(resource => (
+			<ResourceBar key={resource} resource={resource} />
+		))}
+	</div>
+);
+
+const ResourceBar = ({ resource }: { resource: Resource }) => {
 	const sheet = useSheet();
+	const { fullName, shortCode, color } = RESOURCES[resource];
+	const { current, max } = sheet.characterSheet.getResource(resource);
+	const progress = max > 0 ? current / max : 0;
+
 	return (
-		<div className='resources-row'>
-			{getEnumKeys(Resource).map(resource => {
-				const { fullName, shortCode } = RESOURCES[resource];
-				const { current, max } = sheet.characterSheet.getResource(resource);
-				return (
-					<HeaderStat key={resource} name={shortCode} title={fullName}>
-						<div className='resource-buttons'>
-							<button
-								type='button'
-								className='resource-btn minus'
-								aria-label={`Decrease ${fullName}`}
-								onClick={() => SheetActions.changeResource(sheet, resource, -1)}
-							>
-								<i className='fas fa-minus'></i>
-							</button>
-							<span className='resource-value'>
-								{current}/{max}
-							</span>
-							<button
-								type='button'
-								className='resource-btn plus'
-								aria-label={`Increase ${fullName}`}
-								onClick={() => SheetActions.changeResource(sheet, resource, 1)}
-							>
-								<i className='fas fa-plus'></i>
-							</button>
-						</div>
-					</HeaderStat>
-				);
-			})}
+		<div className='resource-bar-container'>
+			<span className='resource-label' title={fullName}>
+				{shortCode}
+			</span>
+			<div className='resource-bar'>
+				<div className='resource-bar-fill' style={{ width: `${progress * 100}%`, backgroundColor: color }}></div>
+				<div className='resource-bar-text'>
+					{current}/{max}
+				</div>
+			</div>
+			<button
+				type='button'
+				className='resource-btn'
+				aria-label={`Decrease ${fullName}`}
+				onClick={() => SheetActions.changeResource(sheet, resource, -1)}
+			>
+				<i className='fas fa-minus'></i>
+			</button>
+			<button
+				type='button'
+				className='resource-btn'
+				aria-label={`Increase ${fullName}`}
+				onClick={() => SheetActions.changeResource(sheet, resource, 1)}
+			>
+				<i className='fas fa-plus'></i>
+			</button>
 		</div>
 	);
 };
 
 /** A label with its value below. */
-const HeaderStat = ({ name, title, children }: { name: string; title?: string; children: ReactNode }) => (
+const HeaderStat = ({ name, children }: { name: string; children: ReactNode }) => (
 	<div className='derived-stat-item'>
-		<span className='derived-stat-label' title={title}>
-			{name}
-		</span>
+		<span className='derived-stat-label'>{name}</span>
 		{children}
 	</div>
 );

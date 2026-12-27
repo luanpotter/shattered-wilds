@@ -56,7 +56,7 @@ export const useModals = () => {
 				const yOffset = -150; // prop it up a bit from exact center (entirely feelings based)
 				return {
 					x: (screenWidth - modalWidth) / 2,
-					y: (screenHeight - modalHeight) / 2 + yOffset,
+					y: Math.max(8, (screenHeight - modalHeight) / 2 + yOffset), // or its title bar could be out of reach
 				};
 			} else if (positionType === ModalPositionType.MousePosition) {
 				const mousePosition = Mouse.getPosition();
@@ -180,6 +180,7 @@ export const useModals = () => {
 			type: 'character-sheet',
 			saved: { characterId },
 			widthPixels: 750,
+			heightPixels: 760, // fixed, so that it does not change with each tab
 		});
 	};
 

@@ -5,24 +5,17 @@ import { RemovableCard } from './RemovableCard';
 
 interface CardSectionProps {
 	title: string;
-	cards: Array<{ key: string; title: string; tooltip: string; children: React.ReactNode; href?: string }>;
+	cards: Array<{ title: string; tooltip: string; children: React.ReactNode; href: string; onRemove: () => void }>;
 	onAdd: () => void;
-	onRemove?: (key: string) => void;
 }
 
-export const CardSection: React.FC<CardSectionProps> = ({ title, cards, onAdd, onRemove }) => {
+export const CardSection: React.FC<CardSectionProps> = ({ title, cards, onAdd }) => {
 	return (
 		<div style={{ marginBottom: '16px' }}>
 			<h4 style={{ margin: '0 0 8px 0' }}>{title}</h4>
 			<div style={{ display: 'grid', gap: '8px', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))' }}>
 				{cards.map((card, idx) => (
-					<RemovableCard
-						key={idx}
-						title={card.title}
-						tooltip={card.tooltip}
-						{...(card.href ? { href: card.href } : {})}
-						{...(onRemove ? { onRemove: () => onRemove(card.key) } : {})}
-					>
+					<RemovableCard key={idx} title={card.title} tooltip={card.tooltip} href={card.href} onRemove={card.onRemove}>
 						{card.children}
 					</RemovableCard>
 				))}

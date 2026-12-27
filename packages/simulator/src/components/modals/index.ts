@@ -7,6 +7,7 @@ export { AddConsequenceModal } from './AddConsequenceModal';
 export { AttackActionModal } from './AttackActionModal';
 export { AttackModal } from './AttackModal';
 export { CharacterCreationModal } from './CharacterCreationModal';
+export { CharacterSheetModal } from './CharacterSheetModal';
 export { ClassSetupModal } from './ClassSetupModal';
 export { ColorPickerModal } from './ColorPickerModal';
 export { ConsumeResourceModal } from './ConsumeResourceModal';

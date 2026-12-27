@@ -9,28 +9,20 @@ import { Button } from './shared/Button';
 import LabeledInput from './shared/LabeledInput';
 
 interface ResourceInputComponentProps {
-	variant: 'inline' | 'normal';
 	character: Character;
 	sheet: CharacterSheet;
 	resource: Resource;
 }
 
-export const ResourceInputComponent: React.FC<ResourceInputComponentProps> = ({
-	variant,
-	character,
-	sheet,
-	resource,
-}) => {
+export const ResourceInputComponent: React.FC<ResourceInputComponentProps> = ({ character, sheet, resource }) => {
 	const { updateResourceByDelta } = usePropUpdates(character, sheet);
 
 	const { max, current } = sheet.getResource(resource);
-	const { fullName, shortCode } = RESOURCES[resource];
+	const { fullName } = RESOURCES[resource];
 
 	return (
 		<LabeledInput
-			variant={variant}
-			key={resource}
-			label={variant === 'inline' ? shortCode : fullName}
+			label={fullName}
 			value={`${current}/${max}`}
 			disabled={true}
 			buttons={
@@ -39,13 +31,13 @@ export const ResourceInputComponent: React.FC<ResourceInputComponentProps> = ({
 						variant='inline'
 						onClick={() => updateResourceByDelta(resource, -1)}
 						icon={FaMinus}
-						tooltip={`Decrease ${resource}`}
+						tooltip={`Decrease ${fullName}`}
 					/>
 					<Button
 						variant='inline'
 						onClick={() => updateResourceByDelta(resource, 1)}
 						icon={FaPlus}
-						tooltip={`Increase ${resource}`}
+						tooltip={`Increase ${fullName}`}
 					/>
 				</div>
 			}

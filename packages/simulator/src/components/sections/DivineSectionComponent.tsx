@@ -4,7 +4,6 @@ import React from 'react';
 import { useStore } from '../../store';
 import { ActionRowComponent } from '../ActionRowComponent';
 import { Bar } from '../shared/Bar';
-import Block from '../shared/Block';
 import LabeledInput from '../shared/LabeledInput';
 
 interface DivineSectionProps {
@@ -31,7 +30,7 @@ const DivineSectionInner: React.FC<{
 	const { influenceRange, baseModifier, pureDivineChanneling } = divineSection;
 
 	return (
-		<Block>
+		<>
 			<h3 style={{ margin: '0 0 16px 0', fontSize: '1.1em' }}>Divine</h3>
 			<div style={{ display: 'flex', gap: '8px' }}>
 				<LabeledInput
@@ -51,6 +50,6 @@ const DivineSectionInner: React.FC<{
 			</div>
 			<Bar />
 			<ActionRowComponent actionRow={pureDivineChanneling} characterId={characterId} />
-		</Block>
+		</>
 	);
 };

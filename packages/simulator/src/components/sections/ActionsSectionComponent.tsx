@@ -19,7 +19,6 @@ import { useStore } from '../../store';
 import { ActionRowComponent } from '../ActionRowComponent';
 import { ResourceInputComponent } from '../ResourceInputComponent';
 import { Bar } from '../shared/Bar';
-import Block from '../shared/Block';
 import { LabeledCheckbox } from '../shared/LabeledCheckbox';
 import LabeledDropdown from '../shared/LabeledDropdown';
 import LabeledInput from '../shared/LabeledInput';
@@ -124,7 +123,6 @@ const ActionsSectionInner: React.FC<ActionsSectionInnerProps> = ({ characterId, 
 				return (
 					<ResourceInputComponent
 						key={`action-inputs-${input.resource}`}
-						variant='normal'
 						character={character}
 						sheet={sheet}
 						resource={input.resource}
@@ -197,7 +195,7 @@ const ActionsSectionInner: React.FC<ActionsSectionInnerProps> = ({ characterId, 
 	};
 
 	return (
-		<Block>
+		<>
 			<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 				<h3 style={{ margin: '0 0 16px 0', fontSize: '1.1em' }}>Actions</h3>
 				<LabeledCheckbox label='Show All' checked={showAll} onChange={setShowAll} />
@@ -205,7 +203,7 @@ const ActionsSectionInner: React.FC<ActionsSectionInnerProps> = ({ characterId, 
 
 			{renderTabButtons()}
 			{renderActionsByType(activeTab)}
-		</Block>
+		</>
 	);
 };
 

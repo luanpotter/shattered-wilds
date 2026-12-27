@@ -11,7 +11,7 @@ import { useStore } from '../../store';
 import { Character, TurnTracker } from '../../types/ui';
 import { semanticClick } from '../../utils';
 import { diceRoller } from '../../utils/dice-roller';
-import { DiamondIcon } from '../circumstances/ResourceDiamonds';
+import { DiamondIcon } from '../circumstances/DiamondIcon';
 import { Button } from '../shared/Button';
 
 interface TurnTrackerModalProps {

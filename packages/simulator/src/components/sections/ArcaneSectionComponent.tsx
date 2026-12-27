@@ -20,7 +20,6 @@ import { ActionRowComponent } from '../ActionRowComponent';
 import { CostBoxComponent } from '../CostBoxComponent';
 import { ParameterBoxComponent } from '../ParameterBoxComponent';
 import { Bar } from '../shared/Bar';
-import Block from '../shared/Block';
 import LabeledDropdown from '../shared/LabeledDropdown';
 import LabeledInput from '../shared/LabeledInput';
 import { RichText } from '../shared/RichText';
@@ -170,7 +169,7 @@ const ArcaneSectionInner: React.FC<{
 	];
 
 	return (
-		<Block>
+		<>
 			<h3 style={{ margin: '0 0 16px 0', fontSize: '1.1em' }}>Arcane</h3>
 			<div style={{ display: 'flex', gap: '8px' }}>
 				<LabeledInput
@@ -310,7 +309,7 @@ const ArcaneSectionInner: React.FC<{
 					/>
 				))}
 			</div>
-		</Block>
+		</>
 	);
 };
 

@@ -1,26 +1,14 @@
-import { Prose, prose, slugify } from '@shattered-wilds/commons';
-import {
-	CharacterSheet,
-	CircumstancesSection,
-	Condition,
-	CONDITIONS,
-	Consequence,
-	CONSEQUENCES,
-	Resource,
-	RESOURCES,
-	wikiPath,
-} from '@shattered-wilds/d12';
-import React, { JSX, useState } from 'react';
+import { prose, slugify } from '@shattered-wilds/commons';
+import { CharacterSheet, CircumstancesSection, Consequence, Resource, wikiPath } from '@shattered-wilds/d12';
+import React, { useState } from 'react';
 import { FaCoffee, FaHourglassEnd, FaMinus, FaMoon, FaPlus, FaTrash } from 'react-icons/fa';
 
+import { useCircumstanceGroups } from '../../hooks/useCircumstanceGroups';
 import { useModals } from '../../hooks/useModals';
 import { usePropUpdates } from '../../hooks/usePropUpdates';
 import { useStore } from '../../store';
 import { CardSection } from '../circumstances/CardSection';
-import { ResourceBar } from '../circumstances/ResourceBar';
-import { ResourceDiamonds } from '../circumstances/ResourceDiamonds';
 import { Bar } from '../shared/Bar';
-import Block from '../shared/Block';
 import { Button } from '../shared/Button';
 import LabeledInput from '../shared/LabeledInput';
 import { RichText } from '../shared/RichText';
@@ -34,140 +22,8 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 	const [newOtherCircumstance, setNewOtherCircumstance] = useState('');
 
 	const propUpdater = usePropUpdates(character, characterSheet);
-	const { openAddConditionModal, openAddConsequenceModal, displayConfirmationModal } = useModals();
-
-	const resourceBar = (resource: Resource): JSX.Element[] => {
-		const def = RESOURCES[resource];
-		const value = circumstancesSection.resources[resource];
-		return [
-			<div key={`${resource}-name`} style={{ display: 'flex', alignItems: 'flex-end' }}>
-				{def.shortName}
-			</div>,
-			<div key={`${resource}-bar`} style={{ display: 'flex', alignItems: 'flex-end' }}>
-				<ResourceBar
-					label={def.fullName}
-					current={value.current}
-					max={value.max}
-					color={def.color}
-					onIncrement={() => propUpdater.updateResourceByDelta(resource, 1)}
-					onDecrement={() => propUpdater.updateResourceByDelta(resource, -1)}
-				/>
-			</div>,
-		];
-	};
-
-	const resourceDiamonds = (resource: Resource): JSX.Element[] => {
-		const def = RESOURCES[resource];
-		const label = def.fullName;
-		const value = circumstancesSection.resources[resource];
-		if (value.max === 0) {
-			return [
-				<div key={`${resource}-name`} style={{ textEmphasis: 'italics' }}>
-					No {label}
-				</div>,
-			];
-		}
-		return [
-			<ResourceDiamonds
-				key={`${resource}-diamonds`}
-				count={value.current}
-				total={value.max}
-				color={def.color}
-				onToggle={index => {
-					const isIndexActive = index < value.current;
-					const newIndex = isIndexActive ? index : index + 1;
-					propUpdater.updateResourceToValue(resource, newIndex);
-				}}
-			/>,
-			<div key={`${resource}-buttons`} style={{ display: 'flex', gap: '4px', marginLeft: '12px' }}>
-				<Button
-					variant='inline'
-					onClick={() => propUpdater.updateResourceByDelta(resource, -1)}
-					icon={FaMinus}
-					tooltip={`Decrease ${label}`}
-				/>
-				<Button
-					variant='inline'
-					onClick={() => propUpdater.updateResourceByDelta(resource, 1)}
-					icon={FaPlus}
-					tooltip={`Increase ${label}`}
-				/>
-			</div>,
-		];
-	};
-
-	const cards = ({
-		label,
-		items,
-		handleAdd,
-		addItem,
-		removeItem,
-	}: {
-		label: string;
-		items: {
-			key: string;
-			name: string;
-			ranked: boolean;
-			description: Prose;
-			rank: number;
-			descriptionForRank?: ((rank: number) => string) | undefined;
-		}[];
-		handleAdd: () => void;
-		addItem: (key: string, rank: number) => void;
-		removeItem: (key: string) => void;
-	}) => {
-		return (
-			<CardSection
-				title={label}
-				cards={items.map(item => {
-					return {
-						key: item.key,
-						title: `${item.name}${item.ranked ? ` (${item.rank})` : ''}`,
-						tooltip: `${item.description}`,
-						href: wikiPath(slugify(item.name)),
-						children: (
-							<div style={{ textAlign: 'justify' }}>
-								<RichText>{item.description.firstParagraph()}</RichText>
-								{item.ranked && (
-									<>
-										<Bar />
-										<div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
-											<Button
-												variant='inline'
-												icon={FaMinus}
-												tooltip='Decrease Rank'
-												onClick={() => {
-													if (item.rank <= 1) {
-														removeItem(item.key);
-													} else {
-														addItem(item.key, item.rank - 1);
-													}
-												}}
-											/>
-											Current Rank: {item.rank}
-											<Button
-												variant='inline'
-												icon={FaPlus}
-												tooltip='Increase Rank'
-												onClick={() => addItem(item.key, item.rank + 1)}
-											/>
-										</div>
-										{item.descriptionForRank && (
-											<div style={{ marginTop: '8px', fontStyle: 'italic', textAlign: 'center' }}>
-												{item.descriptionForRank(item.rank)}
-											</div>
-										)}
-									</>
-								)}
-							</div>
-						),
-					};
-				})}
-				onAdd={handleAdd}
-				onRemove={removeItem}
-			/>
-		);
-	};
+	const circumstanceGroups = useCircumstanceGroups(character, characterSheet);
+	const { displayConfirmationModal } = useModals();
 
 	const healAttributePoints = () => {
 		[Resource.VitalityPoint, Resource.FocusPoint, Resource.SpiritPoint].forEach(resource =>
@@ -247,24 +103,6 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 		}
 	};
 
-	const handleAddCondition = () => {
-		openAddConditionModal({
-			characterId,
-			onConfirm: (condition, rank) => {
-				propUpdater.addCondition({ name: condition, rank });
-			},
-		});
-	};
-
-	const handleAddConsequence = () => {
-		openAddConsequenceModal({
-			characterId,
-			onConfirm: (consequence, rank) => {
-				propUpdater.addConsequence({ name: consequence, rank });
-			},
-		});
-	};
-
 	const serializeOtherCircumstances = (circumstances: string[]) => {
 		updateCharacterProp(character, 'otherCircumstances', circumstances.join('\n'));
 	};
@@ -289,70 +127,35 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 	};
 
 	return (
-		<Block>
-			<div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
-				<h3 style={{ margin: 0, fontSize: '1.1em' }}>Circumstances</h3>
-			</div>
-			<h4 style={{ margin: '0 0 8px 0' }}>Resource Points</h4>
-			<div
-				style={{
-					display: 'grid',
-					gridTemplateRows: '1fr 8px repeat(3, 1fr)',
-					gridTemplateColumns: 'minmax(100px, auto) 1fr auto',
-					gap: '8px',
-				}}
-			>
-				<div style={{ display: 'flex', alignItems: 'center' }}>Heroism</div>
-				<div style={{ display: 'flex', alignItems: 'bottom', justifyContent: 'space-between' }}>
-					<div style={{ display: 'flex', alignItems: 'bottom' }}>{...resourceDiamonds(Resource.HeroismPoint)}</div>
-					<div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-						<div>Action</div>
-						{...resourceDiamonds(Resource.ActionPoint)}
-					</div>
-				</div>
-				<div
-					style={{
-						gridRow: 'span 5',
-						display: 'flex',
-						flexDirection: 'column',
-						gap: '8px',
-						paddingLeft: '12px',
-						borderLeft: '1px solid var(--text)',
-						justifyContent: 'flex-end',
-					}}
-				>
-					<Button variant='normal' title='End Turn' icon={FaHourglassEnd} onClick={handleEndTurn} />
-					<Button variant='normal' title='Short Rest' icon={FaCoffee} onClick={handleShortRest} />
-					<Button variant='normal' title='Long Rest' icon={FaMoon} onClick={handleLongRest} />
-				</div>
-				<div style={{ gridColumn: 'span 2' }} />
-				{...resourceBar(Resource.VitalityPoint)}
-				{...resourceBar(Resource.FocusPoint)}
-				{...resourceBar(Resource.SpiritPoint)}
+		<>
+			<div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+				<h3 style={{ margin: 0, fontSize: '1.1em', flex: 1 }}>Circumstances</h3>
+				<Button variant='inline' title='End Turn' icon={FaHourglassEnd} onClick={handleEndTurn} />
+				<Button variant='inline' title='Short Rest' icon={FaCoffee} onClick={handleShortRest} />
+				<Button variant='inline' title='Long Rest' icon={FaMoon} onClick={handleLongRest} />
 			</div>
 			<Bar />
-			{cards({
-				label: 'Conditions',
-				items: circumstancesSection.conditions.map(c => {
-					const def = CONDITIONS[c.name];
-					return { key: def.name, rank: c.rank, ...def };
-				}),
-				handleAdd: handleAddCondition,
-				addItem: (key, rank) => propUpdater.addCondition({ name: key as Condition, rank }),
-				removeItem: key => propUpdater.removeCondition(key as Condition),
-			})}
-			<Bar />
-			{cards({
-				label: 'Consequences',
-				items: circumstancesSection.consequences.map(c => {
-					const def = CONSEQUENCES[c.name];
-					return { key: def.name, rank: c.rank, ...def };
-				}),
-				handleAdd: handleAddConsequence,
-				addItem: (key, rank) => propUpdater.addConsequence({ name: key as Consequence, rank }),
-				removeItem: key => propUpdater.removeConsequence(key as Consequence),
-			})}
-			<Bar />
+			{circumstanceGroups.map(({ label, items, add }) => (
+				<React.Fragment key={label}>
+					<CardSection
+						title={`${label}s`}
+						cards={items.map(item => ({
+							title: `${item.name}${item.ranked ? ` (${item.rank})` : ''}`,
+							tooltip: `${item.description}`,
+							href: wikiPath(slugify(item.name)),
+							onRemove: item.remove,
+							children: (
+								<div style={{ textAlign: 'justify' }}>
+									<RichText>{item.description.firstParagraph()}</RichText>
+									{item.ranked && <RankControls {...item} />}
+								</div>
+							),
+						}))}
+						onAdd={add}
+					/>
+					<Bar />
+				</React.Fragment>
+			))}
 			<div style={{ marginBottom: '8px' }}>
 				<div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', alignItems: 'center' }}>
 					<h4 style={{ margin: 0, fontSize: '1em' }}>Other Circumstances</h4>
@@ -397,6 +200,26 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 					</div>
 				))}
 			</div>
-		</Block>
+		</>
 	);
 };
+
+interface RankControlsProps {
+	rank: number;
+	rankDescription?: string | undefined;
+	setRank: (rank: number) => void;
+}
+
+const RankControls = ({ rank, rankDescription, setRank }: RankControlsProps) => (
+	<>
+		<Bar />
+		<div style={{ display: 'flex', gap: '8px', justifyContent: 'center' }}>
+			<Button variant='inline' icon={FaMinus} tooltip='Decrease Rank' onClick={() => setRank(rank - 1)} />
+			Current Rank: {rank}
+			<Button variant='inline' icon={FaPlus} tooltip='Increase Rank' onClick={() => setRank(rank + 1)} />
+		</div>
+		{rankDescription && (
+			<div style={{ marginTop: '8px', fontStyle: 'italic', textAlign: 'center' }}>{rankDescription}</div>
+		)}
+	</>
+);

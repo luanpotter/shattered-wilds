@@ -21,13 +21,13 @@ export const ResourceBar: React.FC<ResourceBarProps> = ({ label, current, max, c
 				display: 'grid',
 				gridTemplateColumns: '1fr auto',
 				alignItems: 'center',
-				gap: '8px',
+				gap: '4px',
 				width: '100%',
 			}}
 		>
 			<div
 				style={{
-					height: '24px',
+					height: '20px',
 					backgroundColor: 'var(--background-alt)',
 					border: '1px solid var(--text)',
 					borderRadius: '4px',
@@ -65,7 +65,7 @@ export const ResourceBar: React.FC<ResourceBarProps> = ({ label, current, max, c
 					{current}/{max}
 				</div>
 			</div>
-			<div style={{ display: 'flex', gap: '4px' }}>
+			<div style={{ display: 'flex', gap: '2px' }}>
 				<Button variant='inline' onClick={onDecrement} icon={FaMinus} tooltip={`Decrease ${label}`} />
 				<Button variant='inline' onClick={onIncrement} icon={FaPlus} tooltip={`Increase ${label}`} />
 			</div>

@@ -2,7 +2,6 @@ import { Comparing, Ordering } from 'comparrot';
 import React from 'react';
 
 import { useStore } from '../../store';
-import Block from '../shared/Block';
 
 interface DebugSectionProps {
 	characterId: string;
@@ -12,18 +11,14 @@ export const DebugSection: React.FC<DebugSectionProps> = ({ characterId }) => {
 	const character = useStore(state => state.characters.find(c => c.id === characterId));
 
 	if (!character) {
-		return (
-			<Block>
-				<div style={{ color: 'var(--error-color)', textAlign: 'center', padding: '1rem' }}>Character not found</div>
-			</Block>
-		);
+		return <div style={{ color: 'var(--error-color)', textAlign: 'center', padding: '1rem' }}>Character not found</div>;
 	}
 
 	const props = character.props || {};
 	const propEntries = Object.entries(props).sort(Comparing.asc(([key]) => key, Ordering.text()));
 
 	return (
-		<Block>
+		<>
 			<h3 style={{ margin: '0 0 1rem 0', fontSize: '1.1rem', color: 'var(--text)' }}>Debug Information</h3>
 			<div
 				style={{
@@ -78,6 +73,6 @@ export const DebugSection: React.FC<DebugSectionProps> = ({ characterId }) => {
 					</div>
 				)}
 			</div>
-		</Block>
+		</>
 	);
 };

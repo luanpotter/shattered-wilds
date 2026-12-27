@@ -19,7 +19,6 @@ import { FaHandBackFist, FaHandHoldingHand } from 'react-icons/fa6';
 import { useModals } from '../../hooks/useModals';
 import { useStore } from '../../store';
 import { semanticClick } from '../../utils';
-import Block from '../shared/Block';
 import { Button } from '../shared/Button';
 import LabeledInput from '../shared/LabeledInput';
 
@@ -96,7 +95,7 @@ export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ characterId 
 	const warnings = equipment.warnings();
 
 	return (
-		<Block>
+		<>
 			<div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
 				<h3 style={{ margin: '0 0 8px 0', fontSize: '1.1em' }}>Equipment</h3>
 				{editMode && <Button onClick={() => openAddItemModal({ characterId })} title='Add Item' icon={FaPlus} />}
@@ -184,6 +183,6 @@ export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ characterId 
 					)}
 				</div>
 			))}
-		</Block>
+		</>
 	);
 };

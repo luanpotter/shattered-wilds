@@ -1,28 +1,38 @@
-import { CharacterSheet, Resource } from '@shattered-wilds/d12';
+import { CharacterSheet, Resource, RESOURCES } from '@shattered-wilds/d12';
 import React from 'react';
 
-import { useStore } from '../store';
+import { usePropUpdates } from '../hooks/usePropUpdates';
+import { Character } from '../types/ui';
 
-import { ResourceInputComponent } from './ResourceInputComponent';
+import { ResourceBar } from './circumstances/ResourceBar';
 
-export const ResourcesRowComponent: React.FC<{
-	variant: 'normal' | 'inline';
-	characterId: string;
-}> = ({ variant, characterId }) => {
-	const character = useStore(state => state.characters.find(c => c.id === characterId))!;
-	const sheet = CharacterSheet.from(character.props);
+export const ResourcesRowComponent: React.FC<{ character: Character; sheet: CharacterSheet }> = ({
+	character,
+	sheet,
+}) => {
+	const { updateResourceByDelta } = usePropUpdates(character, sheet);
 
 	return (
-		<>
-			{Object.values(Resource).map(resource => (
-				<ResourceInputComponent
-					key={resource}
-					variant={variant}
-					character={character}
-					sheet={sheet}
-					resource={resource}
-				/>
-			))}
-		</>
+		<div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 8px' }}>
+			{Object.values(Resource).map(resource => {
+				const { fullName, shortCode, color } = RESOURCES[resource];
+				const { current, max } = sheet.getResource(resource);
+				return (
+					<div key={resource} style={{ flex: '1 1 125px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+						<span title={fullName} style={{ fontSize: '0.9em' }}>
+							{shortCode}
+						</span>
+						<ResourceBar
+							label={fullName}
+							current={current}
+							max={max}
+							color={color}
+							onIncrement={() => updateResourceByDelta(resource, 1)}
+							onDecrement={() => updateResourceByDelta(resource, -1)}
+						/>
+					</div>
+				);
+			})}
+		</div>
 	);
 };

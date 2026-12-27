@@ -9,7 +9,6 @@ import { StatValueComponent } from './StatValueComponent';
 interface StatTreeGridComponentProps {
 	characterSheet: CharacterSheet;
 	onUpdateCharacterProp: (key: string, value: string) => void;
-	disabled?: boolean;
 	characterId: string;
 }
 
@@ -25,38 +24,25 @@ export const StatTreeGridComponent: React.FC<StatTreeGridComponentProps> = ({
 	const valueProps: StatValueProps = { characterSheet, tree, onUpdateCharacterProp, characterId };
 
 	return (
-		<div style={{ width: '100%', padding: '1rem', boxSizing: 'border-box' }}>
-			{/* Level Section */}
+		<div>
 			<LevelSection
 				tree={tree}
 				onUpdateCharacterProp={onUpdateCharacterProp}
 				attributeValueNode={<StatValueComponent {...valueProps} node={tree.root} />}
-				variant='default'
 			/>
 
-			{/* Main Grid Layout */}
-			<div style={{ display: 'flex', gap: '1rem' }}>
-				{/* Vertical Realm Labels Column */}
-				<div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-					{StatType.realms.map(realm => (
-						<RealmLabel key={realm.name} realm={tree.getNode(realm)} valueProps={valueProps} />
+			{/* One row per realm, with its label followed by its attributes */}
+			<div style={{ display: 'grid', gridTemplateColumns: '80px repeat(3, 1fr)', gap: '6px' }}>
+				{StatType.realms
+					.map(realm => tree.getNode(realm))
+					.map(realm => (
+						<React.Fragment key={realm.type.name}>
+							<RealmLabel realm={realm} valueProps={valueProps} />
+							{realm.children.map(attribute => (
+								<AttributePanel key={attribute.type.name} attribute={attribute} valueProps={valueProps} />
+							))}
+						</React.Fragment>
 					))}
-				</div>
-
-				{/* 3x3 Attribute Grid, with one row per realm */}
-				<div
-					style={{
-						display: 'grid',
-						gridTemplateColumns: 'repeat(3, 1fr)',
-						gridTemplateRows: 'repeat(3, 1fr)',
-						gap: '1rem',
-						flex: 1,
-					}}
-				>
-					{StatType.attributes.map(attribute => (
-						<AttributePanel key={attribute.name} attribute={tree.getNode(attribute)} valueProps={valueProps} />
-					))}
-				</div>
 			</div>
 		</div>
 	);
@@ -67,17 +53,14 @@ const AttributePanel: React.FC<{ attribute: StatNode; valueProps: StatValueProps
 		<div
 			style={{
 				border: '1px solid var(--text)',
-				borderRadius: '8px',
+				borderRadius: '6px',
 				backgroundColor: 'var(--background-alt)',
 				overflow: 'hidden',
-				display: 'flex',
-				flexDirection: 'column',
 			}}
 		>
-			{/* Header */}
 			<div
 				style={{
-					padding: '0.75rem',
+					padding: '4px 6px',
 					borderBottom: '1px solid var(--text)',
 					backgroundColor: 'var(--background)',
 					display: 'flex',
@@ -85,15 +68,14 @@ const AttributePanel: React.FC<{ attribute: StatNode; valueProps: StatValueProps
 					alignItems: 'center',
 				}}
 			>
-				<div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-					<span style={{ fontWeight: 'bold', fontSize: '1.1rem' }}>{attribute.type.name}</span>
+				<div style={{ display: 'flex', alignItems: 'center' }}>
+					<span style={{ fontWeight: 'bold' }}>{attribute.type.name}</span>
 					<PointAllocationWarning node={attribute} />
 				</div>
 				<StatValueComponent {...valueProps} node={attribute} />
 			</div>
 
-			{/* Skills */}
-			<div style={{ padding: '0.5rem 0.75rem' }}>
+			<div style={{ padding: '2px 6px' }}>
 				{attribute.children.map((skill, index) => (
 					<div
 						key={skill.type.name}
@@ -101,14 +83,14 @@ const AttributePanel: React.FC<{ attribute: StatNode; valueProps: StatValueProps
 							display: 'flex',
 							justifyContent: 'space-between',
 							alignItems: 'center',
-							padding: '0.25rem 0',
+							padding: '2px 0',
 							...(index < attribute.children.length - 1 && {
 								borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
 							}),
-							fontSize: '0.9rem',
+							fontSize: '0.9em',
 						}}
 					>
-						<span style={{ flex: 1 }}>{skill.type.name}</span>
+						<span>{skill.type.name}</span>
 						<StatValueComponent {...valueProps} node={skill} />
 					</div>
 				))}
@@ -121,40 +103,30 @@ const RealmLabel: React.FC<{ realm: StatNode; valueProps: StatValueProps }> = ({
 	return (
 		<div
 			style={{
-				width: '120px',
-				height: '100%',
 				border: '1px solid var(--text)',
-				borderRadius: '8px',
+				borderRadius: '6px',
 				backgroundColor: getRealmBackgroundColor(realm.type),
 				display: 'flex',
 				flexDirection: 'column',
 				alignItems: 'center',
 				justifyContent: 'center',
-				gap: '0.5rem',
-				padding: '1rem 0.5rem',
-				boxSizing: 'border-box',
+				gap: '4px',
+				padding: '6px 4px',
 			}}
 		>
-			<div
+			<span
 				style={{
-					writingMode: 'vertical-lr',
-					textOrientation: 'mixed',
+					writingMode: 'vertical-rl',
+					transform: 'rotate(180deg)',
 					textTransform: 'uppercase',
 					fontWeight: 'bold',
-					fontSize: '2rem',
-					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'center',
-					gap: '0.5rem',
-					transform: 'rotate(180deg)',
+					fontSize: '1.5em',
 				}}
 			>
-				<span>{realm.type.name}</span>
-			</div>
-			<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
-				<StatValueComponent {...valueProps} node={realm} />
-				<PointAllocationWarning node={realm} />
-			</div>
+				{realm.type.name}
+			</span>
+			<StatValueComponent {...valueProps} node={realm} />
+			<PointAllocationWarning node={realm} />
 		</div>
 	);
 };

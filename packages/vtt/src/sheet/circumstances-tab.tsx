@@ -1,12 +1,4 @@
-import { getEnumKeys } from '@shattered-wilds/commons';
-import {
-	AppliedCircumstance,
-	CircumstancesSection,
-	Condition,
-	CONSEQUENCES,
-	Resource,
-	RESOURCES,
-} from '@shattered-wilds/d12';
+import { AppliedCircumstance, CircumstancesSection, Condition, CONSEQUENCES } from '@shattered-wilds/d12';
 import { type KeyboardEvent, useState } from 'react';
 
 import { CircumstanceKind, CONDITION_KIND, CONSEQUENCE_KIND } from '../helpers/circumstances.js';
@@ -35,7 +27,7 @@ export const CircumstancesTab = () => {
 
 	return (
 		<div className='circumstances-section'>
-			<ResourcePoints />
+			<RestButtons />
 			<hr />
 			<CircumstanceCards
 				kind={CONDITION_KIND}
@@ -54,66 +46,19 @@ export const CircumstancesTab = () => {
 	);
 };
 
-const ResourcePoints = () => {
+const RestButtons = () => {
 	const sheet = useSheet();
 	return (
-		<>
-			<div className='circumstances-section-header'>
-				<h3>Resource Points</h3>
-			</div>
-			<div className='resource-grid'>
-				{getEnumKeys(Resource).map(resource => (
-					<ResourceRow key={resource} resource={resource} />
-				))}
-			</div>
-			<div className='rest-buttons'>
-				<button type='button' className='rest-button' onClick={() => SheetActions.endTurn(sheet)}>
-					<i className='fas fa-hourglass-end'></i> End Turn
-				</button>
-				<button type='button' className='rest-button' onClick={() => SheetActions.shortRest(sheet)}>
-					<i className='fas fa-coffee'></i> Short Rest
-				</button>
-				<button type='button' className='rest-button' onClick={() => SheetActions.longRest(sheet)}>
-					<i className='fas fa-moon'></i> Long Rest
-				</button>
-			</div>
-		</>
-	);
-};
-
-const ResourceRow = ({ resource }: { resource: Resource }) => {
-	const sheet = useSheet();
-	const { shortName, fullName, color } = RESOURCES[resource];
-	const { current, max } = sheet.characterSheet.getResource(resource);
-	const progress = max > 0 ? current / max : 0;
-
-	return (
-		<div className='resource-row'>
-			<div className='resource-label'>{shortName}</div>
-			<div className='resource-bar-container'>
-				<div className='resource-bar'>
-					<div className='resource-bar-fill' style={{ width: `${progress * 100}%`, backgroundColor: color }}></div>
-					<div className='resource-bar-text'>
-						{current}/{max}
-					</div>
-				</div>
-				<button
-					type='button'
-					className='resource-btn'
-					title={`Decrease ${fullName}`}
-					onClick={() => SheetActions.changeResource(sheet, resource, -1)}
-				>
-					<i className='fas fa-minus'></i>
-				</button>
-				<button
-					type='button'
-					className='resource-btn'
-					title={`Increase ${fullName}`}
-					onClick={() => SheetActions.changeResource(sheet, resource, 1)}
-				>
-					<i className='fas fa-plus'></i>
-				</button>
-			</div>
+		<div className='rest-buttons'>
+			<button type='button' className='rest-button' onClick={() => SheetActions.endTurn(sheet)}>
+				<i className='fas fa-hourglass-end'></i> End Turn
+			</button>
+			<button type='button' className='rest-button' onClick={() => SheetActions.shortRest(sheet)}>
+				<i className='fas fa-coffee'></i> Short Rest
+			</button>
+			<button type='button' className='rest-button' onClick={() => SheetActions.longRest(sheet)}>
+				<i className='fas fa-moon'></i> Long Rest
+			</button>
 		</div>
 	);
 };

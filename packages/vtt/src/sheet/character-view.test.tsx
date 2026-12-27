@@ -5,6 +5,8 @@ import {
 	AttackChoices,
 	Bonus,
 	CharacterSheet,
+	Circumstances,
+	Condition,
 	Equipment,
 	Item,
 	Resource,
@@ -48,6 +50,8 @@ const createShield = (name: string) => {
 	const mode = new ShieldMode({ type: ShieldType.SmallShield, bonus: Bonus.of(2), costs: [] });
 	return new Item({ name, slot: SlotType.OneHand, isEquipped: true, modes: [mode] });
 };
+
+const PRONE = { name: Condition.Prone, rank: 0 };
 
 const parent = {} as ApplicationV2Instance;
 
@@ -130,6 +134,16 @@ describe('CharacterView', () => {
 
 		const { current } = character.getResource(Resource.ActionPoint);
 		expect(getSavedProps()[Resource.ActionPoint]).toBe(`${current - 1}`);
+	});
+
+	it('shows the conditions in the header, no matter the tab', async () => {
+		const props = { ...PREDEFINED_CHARACTERS[0]!.toProps(), conditions: Circumstances.serialize([PRONE]) };
+		const { click, getState, getSavedProps } = await renderSheet(CharacterSheet.from(props), { tab: 'misc' });
+
+		await click('.circumstance-chip [title="See details"]');
+		expect(getState().tab).toBe('circumstances');
+		await click('[aria-label="Remove Prone"]');
+		expect(getSavedProps().conditions).toBe('');
 	});
 
 	it('rolls right away if Shift is held', async () => {

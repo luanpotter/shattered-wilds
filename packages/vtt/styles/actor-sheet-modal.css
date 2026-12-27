@@ -194,7 +194,7 @@ code {
 
 /* Character Info Section */
 .character-info {
-	margin-bottom: 15px;
+	margin-bottom: 4px;
 }
 
 /* Character Header Section */
@@ -202,7 +202,7 @@ code {
 	display: flex;
 	justify-content: space-between;
 	align-items: center;
-	margin-bottom: 15px;
+	margin-bottom: 8px;
 	gap: 16px;
 }
 
@@ -574,63 +574,110 @@ code {
 /* Resources styling */
 .resources-row {
 	display: flex;
-	align-items: center;
-	margin: 8px 0;
 	flex-wrap: wrap;
+	gap: 4px 8px;
+	margin: 8px 0;
 }
 
-.resources-row > :not(:last-child) {
-	border-right: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.resource-buttons {
+.resource-bar-container {
+	flex: 1 1 120px;
 	display: flex;
 	align-items: center;
-	gap: 2px;
+	gap: 3px;
+}
+
+.resource-label {
+	color: rgba(255, 255, 255, 0.9);
+	font-weight: bold;
+	font-size: 0.85em;
+}
+
+.resource-bar {
+	flex: 1;
+	height: 20px;
+	background: rgba(0, 0, 0, 0.3);
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	border-radius: 3px;
+	position: relative;
+	overflow: hidden;
+}
+
+.resource-bar-fill {
+	position: absolute;
+	top: 0;
+	left: 0;
+	height: 100%;
+	transition: width 0.3s ease;
+}
+
+.resource-bar-text {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 0.75em;
+	font-weight: bold;
+	text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
 }
 
 .resource-btn {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 18px;
-	height: 18px;
-	border: 1px solid rgba(255, 255, 255, 0.3);
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.15);
 	border-radius: 3px;
-	background: rgba(255, 255, 255, 0.1);
+	background: rgba(255, 255, 255, 0.08);
 	color: white;
 	cursor: pointer;
 	font-size: 9px;
-	padding: 0;
+	transition: all 0.15s;
 }
 
 .resource-btn:hover {
-	background: rgba(255, 255, 255, 0.2);
-	border-color: rgba(255, 255, 255, 0.5);
+	background: rgba(255, 255, 255, 0.15);
 }
 
 .resource-btn:active {
 	background: rgba(255, 255, 255, 0.3);
 }
 
-.resource-btn.minus:hover {
-	background: rgba(255, 100, 100, 0.2);
-	border-color: rgba(255, 100, 100, 0.5);
-}
-
-.resource-btn.plus:hover {
-	background: rgba(100, 255, 100, 0.2);
-	border-color: rgba(100, 255, 100, 0.5);
-}
-
-.resource-value {
+/* Conditions and consequences in the header */
+.circumstance-chips {
 	display: flex;
-	align-items: center;
-	justify-content: center;
-	min-width: 28px;
-	font-size: 0.8em;
-	font-weight: bold;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.circumstance-chip {
+	display: flex;
+	border: 1px solid rgba(255, 255, 255, 0.15);
+	border-radius: 3px;
+	background: rgba(255, 255, 255, 0.08);
+}
+
+/* Foundry gives its own size, border and background to every button */
+.circumstance-chip button {
+	width: auto;
+	height: 20px;
+	min-height: 0;
+	padding: 0 6px;
+	border: none;
+	background: none;
 	color: white;
+	cursor: pointer;
+	font-size: 0.8em;
+	line-height: 1;
+}
+
+.circumstance-chip button:hover {
+	background: rgba(255, 255, 255, 0.15);
 }
 
 /* Debug section styling */
@@ -1288,93 +1335,10 @@ code {
 	font-size: 1.1em;
 }
 
-/* Resource Grid */
-.resource-grid {
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	margin-bottom: 12px;
-}
-
-.resource-row {
-	display: grid;
-	grid-template-columns: 60px 1fr;
-	align-items: center;
-	gap: 6px;
-}
-
-.resource-label {
-	color: rgba(255, 255, 255, 0.9);
-	text-align: center;
-	font-weight: bold;
-	font-size: 0.85em;
-}
-
-.resource-bar-container {
-	display: flex;
-	align-items: center;
-	gap: 3px;
-}
-
-.resource-bar {
-	flex: 1;
-	height: 20px;
-	background: rgba(0, 0, 0, 0.3);
-	border: 1px solid rgba(255, 255, 255, 0.15);
-	border-radius: 3px;
-	position: relative;
-	overflow: hidden;
-}
-
-.resource-bar-fill {
-	position: absolute;
-	top: 0;
-	left: 0;
-	height: 100%;
-	transition: width 0.3s ease;
-}
-
-.resource-bar-text {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font-size: 0.75em;
-	font-weight: bold;
-	text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
-}
-
-.resource-btn {
-	width: 20px;
-	height: 20px;
-	padding: 0;
-	background: rgba(255, 255, 255, 0.08);
-	border: 1px solid rgba(255, 255, 255, 0.15);
-	border-radius: 3px;
-	cursor: pointer;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	transition: all 0.15s;
-}
-
-.resource-btn:hover {
-	background: rgba(255, 255, 255, 0.15);
-}
-
-.resource-btn i {
-	font-size: 0.7em;
-}
-
 /* Rest Buttons */
 .rest-buttons {
 	display: flex;
 	gap: 6px;
-	margin: 12px 0;
 }
 
 .rest-button {

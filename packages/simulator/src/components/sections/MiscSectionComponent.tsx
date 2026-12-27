@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { useStore } from '../../store';
-import Block from '../shared/Block';
 import LabeledTextArea from '../shared/LabeledTextArea';
 
 interface MiscSectionProps {
@@ -14,7 +13,7 @@ export const MiscSectionComponent: React.FC<MiscSectionProps> = ({ characterId }
 	const updateCharacterProp = useStore(state => state.updateCharacterProp);
 
 	return (
-		<Block>
+		<>
 			<h3 style={{ margin: '0 0 8px 0', fontSize: '1.1em' }}>Misc</h3>
 			<LabeledTextArea
 				rows={8}
@@ -22,6 +21,6 @@ export const MiscSectionComponent: React.FC<MiscSectionProps> = ({ characterId }
 				onBlur={value => updateCharacterProp(character, 'misc', value)}
 				disabled={!editMode}
 			/>
-		</Block>
+		</>
 	);
 };

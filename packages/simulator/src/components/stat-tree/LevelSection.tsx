@@ -12,20 +12,11 @@ interface LevelSectionProps {
 	tree: StatTree;
 	onUpdateCharacterProp: (key: string, value: string) => void;
 	attributeValueNode: React.ReactNode;
-	variant?: 'default' | 'compact';
 }
 
-export const LevelSection: React.FC<LevelSectionProps> = ({
-	tree,
-	onUpdateCharacterProp,
-	attributeValueNode,
-	variant = 'default',
-}) => {
+export const LevelSection: React.FC<LevelSectionProps> = ({ tree, onUpdateCharacterProp, attributeValueNode }) => {
 	const editMode = useStore(state => state.editMode);
 	const { displayConfirmationModal } = useModals();
-
-	const fontSize = variant === 'default' ? '1.2rem' : '1rem';
-	const gap = variant === 'default' ? '1rem' : '8px';
 
 	const handleResetAllPoints = async () => {
 		const confirmed = await displayConfirmationModal({
@@ -44,23 +35,22 @@ export const LevelSection: React.FC<LevelSectionProps> = ({
 		<div
 			style={{
 				display: 'flex',
-				justifyContent: 'space-between',
+				justifyContent: 'center',
 				alignItems: 'center',
-				marginBottom: variant === 'default' ? '1rem' : '12px',
+				gap: '8px',
+				marginBottom: '6px',
 				backgroundColor: 'var(--background-alt)',
-				borderRadius: variant === 'default' ? '8px' : '4px',
+				borderRadius: '6px',
 				padding: '4px',
 			}}
 		>
-			<div style={{ display: 'flex', alignItems: 'center', gap }}>
-				<span style={{ fontWeight: 'bold', fontSize }}>Level{variant === 'default' ? ':' : ''}</span>
-				{attributeValueNode}
-			</div>
+			<span style={{ fontWeight: 'bold' }}>Level:</span>
+			{attributeValueNode}
 			{editMode && (
-				<div style={{ display: 'flex', alignItems: 'center', gap }}>
+				<>
 					<PointAllocationWarning node={tree.root} />
 					<Button variant='inline' icon={FaUndo} title='Reset all points' onClick={handleResetAllPoints} />
-				</div>
+				</>
 			)}
 		</div>
 	);

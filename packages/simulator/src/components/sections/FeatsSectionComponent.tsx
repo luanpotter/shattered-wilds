@@ -5,7 +5,6 @@ import { FaCog, FaExclamationTriangle } from 'react-icons/fa';
 import { useModals } from '../../hooks/useModals';
 import { useStore } from '../../store';
 import { FeatBox } from '../FeatBox';
-import Block from '../shared/Block';
 import { Button } from '../shared/Button';
 
 export const FeatsSectionComponent: React.FC<{ characterId: string }> = ({ characterId }) => {
@@ -18,7 +17,7 @@ export const FeatsSectionComponent: React.FC<{ characterId: string }> = ({ chara
 
 	const wrap = (children: React.ReactNode) => {
 		return (
-			<Block>
+			<>
 				<div style={{ display: 'flex', justifyContent: 'space-between' }}>
 					<h3 style={{ margin: '0 0 8px 0', fontSize: '1.1em' }}>Feats</h3>
 					{editMode && (
@@ -26,7 +25,7 @@ export const FeatsSectionComponent: React.FC<{ characterId: string }> = ({ chara
 					)}
 				</div>
 				{children}
-			</Block>
+			</>
 		);
 	};
 

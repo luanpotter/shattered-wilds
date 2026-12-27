@@ -1,9 +1,11 @@
 import React from 'react';
+import { FaExclamationTriangle } from 'react-icons/fa';
 
 interface TabItem<T extends string> {
 	key: T;
 	label: string;
 	icon?: React.ComponentType<{ size?: number }>;
+	warning?: string | undefined;
 }
 
 interface TabsProps<T extends string> {
@@ -11,15 +13,18 @@ interface TabsProps<T extends string> {
 	activeKey: T;
 	onChange: (key: T) => void;
 	iconSize?: number;
+	/** Shows the labels as tooltips instead, for when there are too many tabs to fit. */
+	iconsOnly?: boolean;
 }
 
-export function Tabs<T extends string>({ tabs, activeKey, onChange, iconSize = 14 }: TabsProps<T>) {
+export function Tabs<T extends string>({ tabs, activeKey, onChange, iconSize = 14, iconsOnly = false }: TabsProps<T>) {
 	return (
 		<div
 			style={{
 				display: 'flex',
+				justifyContent: iconsOnly ? 'center' : 'flex-start',
 				borderBottom: '1px solid var(--text)',
-				marginBottom: '16px',
+				marginBottom: '8px',
 				gap: '2px',
 			}}
 		>
@@ -29,6 +34,8 @@ export function Tabs<T extends string>({ tabs, activeKey, onChange, iconSize = 1
 				return (
 					<button
 						key={tab.key}
+						title={tab.label}
+						aria-label={tab.label}
 						onClick={() => onChange(tab.key)}
 						style={{
 							display: 'flex',
@@ -46,7 +53,8 @@ export function Tabs<T extends string>({ tabs, activeKey, onChange, iconSize = 1
 						}}
 					>
 						{Icon ? <Icon size={iconSize} /> : null}
-						{tab.label}
+						{!iconsOnly && tab.label}
+						{tab.warning && <FaExclamationTriangle size={10} color='var(--warning-color)' title={tab.warning} />}
 					</button>
 				);
 			})}

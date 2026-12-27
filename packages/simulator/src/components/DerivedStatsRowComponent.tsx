@@ -2,19 +2,15 @@ import { CharacterSheet, CheckFactory, DerivedStatType } from '@shattered-wilds/
 import React from 'react';
 
 import { useModals } from '../hooks/useModals';
-import { useStore } from '../store';
 
 import LabeledInput from './shared/LabeledInput';
 
-export const DerivedStatsRowComponent: React.FC<{ variant: 'normal' | 'inline'; characterId: string }> = ({
-	variant,
+export const DerivedStatsRowComponent: React.FC<{ characterId: string; sheet: CharacterSheet }> = ({
 	characterId,
+	sheet,
 }) => {
 	const { openDiceRollModal } = useModals();
 
-	const character = useStore(state => state.characters.find(c => c.id === characterId))!;
-
-	const sheet = CharacterSheet.from(character.props);
 	const tree = sheet.getStatTree();
 	const movement = tree.getDistance(DerivedStatType.Movement);
 	const initiative = tree.getModifier(DerivedStatType.Initiative);
@@ -23,35 +19,30 @@ export const DerivedStatsRowComponent: React.FC<{ variant: 'normal' | 'inline'; 
 	const checkFactory = new CheckFactory({ characterSheet: sheet });
 
 	return (
-		<>
-			<LabeledInput variant={variant} label='Size' value={sheet.size} tooltip={sheet.race.toString()} disabled />
+		<div style={{ display: 'flex', gap: '8px' }}>
+			<LabeledInput variant='inline' label='Size' value={sheet.size} tooltip={sheet.race.toString()} disabled />
 			<LabeledInput
-				variant={variant}
+				variant='inline'
 				label='Movement'
 				value={movement.value.description}
 				tooltip={movement.description}
 				disabled
 			/>
 			<LabeledInput
-				variant={variant}
+				variant='inline'
 				label='Influence Range'
 				value={influenceRange.value.description}
 				tooltip={influenceRange.description}
 				disabled
 			/>
 			<LabeledInput
-				variant={variant}
+				variant='inline'
 				label='Initiative'
 				value={initiative.value.description}
 				tooltip={initiative.description}
 				disabled
-				onClick={() => {
-					openDiceRollModal({
-						characterId,
-						check: checkFactory.initiative(),
-					});
-				}}
+				onClick={() => openDiceRollModal({ characterId, check: checkFactory.initiative() })}
 			/>
-		</>
+		</div>
 	);
 };

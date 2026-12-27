@@ -7,7 +7,6 @@ import { Modal as ModalType } from '../types/ui';
 import { copyCharacterDataToClipboard } from '../utils/clipboard';
 import { Navigator, Route } from '../utils/routes';
 
-import { CharacterSheetModal } from './CharacterSheet';
 import {
 	AddConditionModal,
 	AddConsequenceModal,
@@ -15,6 +14,7 @@ import {
 	AttackActionModal,
 	AttackModal,
 	CharacterCreationModal,
+	CharacterSheetModal,
 	ClassSetupModal,
 	ColorPickerModal,
 	ConsumeResourceModal,
@@ -123,7 +123,7 @@ export const ModalRenderer: React.FC<ModalRendererProps> = ({ modal, onStartDrag
 				if (!character) {
 					return renderCharacterNotFound(modal.saved.characterId);
 				}
-				return <CharacterSheetModal character={character} />;
+				return <CharacterSheetModal modal={modal} character={character} />;
 			}
 			case 'race-setup': {
 				const character = characters.find(c => c.id === modal.saved.characterId);
