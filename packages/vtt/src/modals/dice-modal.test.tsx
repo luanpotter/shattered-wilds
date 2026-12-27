@@ -71,6 +71,17 @@ describe('openDiceModal', () => {
 		expect(roll.targetDC).toBeUndefined();
 	});
 
+	it('can change the type of the check, which can make luck unavailable', async () => {
+		const { findByLabel, toggle, fill, submit } = await openFor(StatType.Finesse);
+		await toggle('Use Luck Die');
+		await fill('Check Type', 'Contested-Resisted');
+		expect(findByLabel('Use Luck Die')).toBeUndefined();
+
+		const roll = await submit();
+		expect(roll.check.type).toBe('Contested-Resisted');
+		expect(roll.luck).toBeUndefined();
+	});
+
 	it('only offers the Extra Die for skills, with the other attributes', async () => {
 		const skill = await openFor(StatType.Finesse);
 		const names = [...skill.findByLabel('Attribute')!.querySelectorAll('option')].map(({ value }) => value);

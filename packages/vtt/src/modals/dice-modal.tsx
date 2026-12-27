@@ -3,6 +3,7 @@ import {
 	BonusDice,
 	CharacterSheet,
 	Check,
+	CHECK_TYPES,
 	CircumstanceModifier,
 	DiceRoll,
 	ModifierSource,
@@ -11,7 +12,7 @@ import {
 import { useState } from 'react';
 
 import { ApplicationV2Instance } from '../foundry-shim.js';
-import { Checkbox, OptionalNumberField, Select } from './form-fields.js';
+import { Checkbox, OptionalNumberField, Select, SelectField } from './form-fields.js';
 import { ModalColumns, ModalForm, ModalRow, ModalSection } from './modal-form.js';
 import { ReactModal } from './react-modal.js';
 
@@ -65,7 +66,10 @@ const DiceForm = ({ characterSheet, check, initialTargetDC, onCancel, onRoll }: 
 	const statTree = characterSheet.getStatTree();
 	const fortune = statTree.valueOf(StatType.Fortune).value;
 	const extraAttributes = BonusDice.getExtraAttributes(check);
-	const canUseLuck = BonusDice.canUseLuck(check);
+
+	const [checkType, setCheckType] = useState(check.type);
+	const typedCheck = check.withType(checkType);
+	const canUseLuck = BonusDice.canUseLuck(typedCheck);
 
 	const [useExtra, setUseExtra] = useState(false);
 	const [extraAttribute, setExtraAttribute] = useState(extraAttributes[0]);
@@ -77,12 +81,12 @@ const DiceForm = ({ characterSheet, check, initialTargetDC, onCancel, onRoll }: 
 
 	const buildRoll = (): DiceRoll => ({
 		characterName: characterSheet.name,
-		check: addCircumstanceModifier(check, circumstanceModifier ?? 0),
+		check: addCircumstanceModifier(typedCheck, circumstanceModifier ?? 0),
 		extra:
 			useExtra && extraAttribute
 				? { name: extraAttribute.name, value: statTree.valueOf(extraAttribute).value }
 				: undefined,
-		luck: useLuck ? { value: fortune } : undefined,
+		luck: useLuck && canUseLuck ? { value: fortune } : undefined,
 		targetDC,
 	});
 
@@ -99,6 +103,7 @@ const DiceForm = ({ characterSheet, check, initialTargetDC, onCancel, onRoll }: 
 				</ModalRow>
 			</div>
 
+			<SelectField label='Check Type' value={checkType} options={CHECK_TYPES} onChange={setCheckType} />
 			<ModalColumns>
 				<OptionalNumberField
 					label='Circumstance Modifier'
