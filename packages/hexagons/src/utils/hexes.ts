@@ -2,13 +2,6 @@ import { Comparing, findVertexPathAStar, vertexKey, verticesEqual } from '@shatt
 import type { Point } from '@shattered-wilds/commons';
 
 /**
- * Gets the hex size from Foundry VTT's canvas grid.
- */
-export const getHexSize = (): number | undefined => {
-	return canvas?.grid?.size;
-};
-
-/**
  * Get the 6 vertices (corners) of the hex containing the given pixel point.
  * Uses Foundry VTT's canvas grid native API to handle grid orientation and offset.
  */
