@@ -100,6 +100,18 @@ describe('CharacterView', () => {
 		expect(element.querySelectorAll('.action-item').length).toBeGreaterThan(0);
 	});
 
+	it('expands the description of an action, unless a link in it is clicked', async () => {
+		const { element, click } = await renderSheet(PREDEFINED_CHARACTERS[0]!, { tab: 'actions' });
+		const details = element.querySelector('.action-details:has(a)')!;
+		const isExpanded = () => details.getAttribute('aria-expanded');
+
+		await click('.action-details:has(a) a');
+		expect(isExpanded()).toBe('false');
+		await FormTesting.click(details);
+		expect(isExpanded()).toBe('true');
+		expect(details.querySelector('.collapsed')).toBeNull();
+	});
+
 	it('changes tabs, and keeps the state outside of React', async () => {
 		const { element, click, getState } = await renderSheet(PREDEFINED_CHARACTERS[0]!);
 		await click('[title="Misc"]');

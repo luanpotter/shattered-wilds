@@ -1,4 +1,4 @@
-import { type ComponentProps, type KeyboardEvent, useId } from 'react';
+import { type ComponentProps, type KeyboardEvent, type MouseEvent, useId } from 'react';
 
 import { NumberInput } from '../helpers/number-input.js';
 import type { ClickModifiers } from './sheet-actions.js';
@@ -11,6 +11,10 @@ interface ClickableProps extends Omit<ComponentProps<'div'>, 'onClick' | 'onKeyD
 
 /** A button for things that do not look like one, as Foundry styles every actual `button`. */
 export const Clickable = ({ onClick, ...divProps }: ClickableProps) => {
+	const handleClick = (event: MouseEvent) => {
+		const isFromLink = (event.target as Element).closest('a'); // it already opens its own page
+		if (!isFromLink) onClick(event);
+	};
 	const handleKeyDown = (event: KeyboardEvent) => {
 		const isFromChild = event.target !== event.currentTarget; // such as a button inside of it
 		if (isFromChild || !['Enter', ' '].includes(event.key)) return;
@@ -19,7 +23,7 @@ export const Clickable = ({ onClick, ...divProps }: ClickableProps) => {
 		event.stopPropagation(); // or it could also trigger one of Foundry's shortcuts
 		onClick(event);
 	};
-	return <div {...divProps} role='button' tabIndex={0} onClick={onClick} onKeyDown={handleKeyDown} />;
+	return <div {...divProps} role='button' tabIndex={0} onClick={handleClick} onKeyDown={handleKeyDown} />;
 };
 
 export const TextInput = (props: Omit<ComponentProps<'input'>, 'type' | 'className'>) => (

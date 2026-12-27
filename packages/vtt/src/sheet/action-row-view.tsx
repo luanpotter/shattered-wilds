@@ -7,7 +7,7 @@ import {
 	ARCANE_SCHOOLS,
 	RESOURCES,
 } from '@shattered-wilds/d12';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 
 import { NumberInput } from '../helpers/number-input.js';
 import { RichText } from '../helpers/rich-text-view.js';
@@ -24,10 +24,16 @@ interface ActionRowViewProps {
 /** An action, spell or divine channeling. */
 export const ActionRowView = ({ row, onVariableChange }: ActionRowViewProps) => {
 	const { cost, title, traits, description, boxes } = row;
+	const [isExpanded, setIsExpanded] = useState(false);
 	return (
 		<div className='action-item'>
 			{cost && cost.actionCosts.length > 0 && <CostBox cost={cost} actionName={title} />}
-			<div className='action-details'>
+			<Clickable
+				className='action-details clickable'
+				title={isExpanded ? 'Click to show less' : 'Click to show the full description'}
+				aria-expanded={isExpanded}
+				onClick={() => setIsExpanded(!isExpanded)}
+			>
 				<div className='action-header'>
 					<div className='action-name-traits'>
 						<span className='action-name'>{title}</span>
@@ -38,8 +44,11 @@ export const ActionRowView = ({ row, onVariableChange }: ActionRowViewProps) => 
 						))}
 					</div>
 				</div>
-				<RichText className='action-description' text={description.firstParagraph()} />
-			</div>
+				<RichText
+					className={`action-description ${isExpanded ? '' : 'collapsed'}`}
+					text={isExpanded ? description : description.firstParagraph()}
+				/>
+			</Clickable>
 			{boxes.map(box => (
 				<div key={box.key} className='action-parameter'>
 					<ParameterBox box={box} onChange={value => onVariableChange?.(box.key, value)} />

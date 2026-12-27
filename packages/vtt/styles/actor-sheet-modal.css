@@ -1097,6 +1097,10 @@ code {
 	width: 0; /* Force flex to calculate from content */
 }
 
+.action-details.clickable {
+	cursor: pointer;
+}
+
 .action-header {
 	display: flex;
 	justify-content: space-between;
@@ -1124,6 +1128,14 @@ code {
 	word-wrap: break-word;
 	overflow-wrap: break-word;
 	min-width: 0;
+}
+
+/* Ends in an ellipsis after 2 lines; despite the prefix, this is how all browsers support it */
+.action-description.collapsed {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
 }
 
 .action-description code {
