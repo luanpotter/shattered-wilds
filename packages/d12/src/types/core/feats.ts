@@ -1,4 +1,5 @@
 import { Prose, prose } from '@shattered-wilds/commons';
+import { Ordering } from 'comparrot';
 import { CLASS_ROLES, ClassDefinition, ClassFlavor, ClassRealm, ClassRole } from './classes.js';
 import { Race, RACE_DEFINITIONS, RacialStatModifier, Upbringing } from './races.js';
 import { InherentModifier, ModifierSource } from '../stats/stat-tree.js';
@@ -11,6 +12,9 @@ export enum FeatType {
 	Major = 'Major',
 	Minor = 'Minor',
 }
+
+/** From the most to the least important. */
+export const FEAT_TYPE_ORDER = Ordering.list([FeatType.Core, FeatType.Major, FeatType.Minor]);
 
 export enum FeatCategory {
 	Racial = 'Racial',

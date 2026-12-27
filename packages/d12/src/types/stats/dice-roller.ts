@@ -1,4 +1,4 @@
-import { Comparing } from '@shattered-wilds/commons';
+import { Comparing } from 'comparrot';
 import { CheckNature, CheckType } from './check.js';
 import { DiceRoll } from './dice.js';
 

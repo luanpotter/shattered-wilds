@@ -1,4 +1,4 @@
-import { Comparing } from '@shattered-wilds/commons';
+import { Comparing, Ordering } from 'comparrot';
 import React from 'react';
 
 import { useStore } from '../../store';
@@ -20,7 +20,7 @@ export const DebugSection: React.FC<DebugSectionProps> = ({ characterId }) => {
 	}
 
 	const props = character.props || {};
-	const propEntries = Object.entries(props).sort(Comparing.asc(([key]) => key, Comparing.text));
+	const propEntries = Object.entries(props).sort(Comparing.asc(([key]) => key, Ordering.text()));
 
 	return (
 		<Block>

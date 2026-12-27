@@ -1,4 +1,4 @@
-import { Comparing } from '@shattered-wilds/commons';
+import { Comparing } from 'comparrot';
 
 import { Character } from './types/ui';
 

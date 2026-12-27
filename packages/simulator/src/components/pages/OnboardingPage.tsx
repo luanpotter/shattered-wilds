@@ -1,4 +1,4 @@
-import { Comparing, getRecordValues, joinHumanReadableList, prose } from '@shattered-wilds/commons';
+import { getRecordValues, joinHumanReadableList, prose } from '@shattered-wilds/commons';
 import {
 	CharacterClass,
 	CLASS_DEFINITIONS,
@@ -14,6 +14,7 @@ import {
 	Upbringing,
 	UPBRINGING_DEFINITIONS,
 } from '@shattered-wilds/d12';
+import { Comparing, Ordering } from 'comparrot';
 import React, { useState } from 'react';
 import { FaArrowLeft } from 'react-icons/fa';
 
@@ -118,7 +119,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 	});
 
 	const upbringings = getRecordValues(UPBRINGING_DEFINITIONS)
-		.sort(Comparing.desc(c => c.name))
+		.sort(Comparing.asc(c => c.name, Ordering.text()))
 		.map(def => {
 			return {
 				key: def.name,

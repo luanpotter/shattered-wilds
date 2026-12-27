@@ -1,4 +1,3 @@
-import { Comparing } from '@shattered-wilds/commons';
 import {
 	ArcaneSection,
 	ArcaneSectionDefaults,
@@ -9,6 +8,7 @@ import {
 	FeatsSection,
 	StatType,
 } from '@shattered-wilds/d12';
+import { Comparing } from 'comparrot';
 
 import { useStore } from '../../store';
 import { Blocks, Bold, PartialComponent, PrintRichText, ValueBox } from '../print/print-friendly-commons';

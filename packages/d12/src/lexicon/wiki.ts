@@ -1,4 +1,5 @@
-import { Comparing, getEnumKeys, Prose, prose, slugify } from '@shattered-wilds/commons';
+import { getEnumKeys, Prose, prose, slugify } from '@shattered-wilds/commons';
+import { Comparing, Ordering } from 'comparrot';
 
 import { CONDITIONS, COVER_TYPES, LEXICON, UPBRINGING_DEFINITIONS } from '../generated/index.js';
 import {
@@ -451,4 +452,4 @@ export const WIKI: WikiDatum[] = [
 ]
 
 	.filter(e => e.slug)
-	.sort(Comparing.asc(e => e.title, Comparing.text));
+	.sort(Comparing.asc(e => e.title, Ordering.text()));

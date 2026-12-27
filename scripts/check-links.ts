@@ -7,6 +7,8 @@ import { Glob } from 'bun';
 import { existsSync, statSync } from 'fs';
 import { join } from 'path';
 
+import { Comparing } from 'comparrot';
+
 import { BUILD_DIR } from './assemble';
 
 /** Internal links should all be relative to it (e.g. `/wiki/strike`), so that they work wherever it is served from. */
@@ -46,7 +48,7 @@ const findProblem = (link: string, page: string): string | undefined => {
 	return isExternal || isServed(pathname) ? undefined : `${pathname} does not exist`;
 };
 
-const pages = [...new Glob('**/*.html').scanSync(BUILD_DIR)].sort();
+const pages = [...new Glob('**/*.html').scanSync(BUILD_DIR)].sort(Comparing.asc());
 if (pages.length === 0) {
 	console.error(`No pages found in ${BUILD_DIR}`);
 	process.exit(1);

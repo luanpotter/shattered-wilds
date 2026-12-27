@@ -1,5 +1,6 @@
-import { Comparing, getRecordValues } from '@shattered-wilds/commons';
+import { getRecordValues } from '@shattered-wilds/commons';
 import { AppliedCircumstance } from '@shattered-wilds/d12';
+import { Comparing, Ordering } from 'comparrot';
 import { useState } from 'react';
 
 import { ApplicationV2Instance, showNotification } from '../foundry-shim.js';
@@ -24,7 +25,7 @@ export const askForCircumstance = async <T extends string>({
 	const existingNames = existing.map(c => c.name);
 	const available = getRecordValues(definitions)
 		.filter(def => !existingNames.includes(def.name))
-		.sort(Comparing.asc(def => def.name, Comparing.text));
+		.sort(Comparing.asc(def => def.name, Ordering.text()));
 
 	if (available.length === 0) {
 		showNotification('warn', `All ${prop} already applied`);

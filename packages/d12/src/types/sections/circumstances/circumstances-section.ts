@@ -3,7 +3,8 @@ import { CharacterSheet } from '../../character/character-sheet.js';
 import { Condition } from '../../core/conditions.js';
 import { Consequence } from '../../core/consequences.js';
 import { Resource, ResourceValue } from '../../stats/resources.js';
-import { Comparing, mapEnumToRecord } from '@shattered-wilds/commons';
+import { mapEnumToRecord } from '@shattered-wilds/commons';
+import { Comparing, Ordering } from 'comparrot';
 
 export class CircumstancesSection {
 	resources: Record<Resource, ResourceValue>;
@@ -34,8 +35,8 @@ export class CircumstancesSection {
 
 		return new CircumstancesSection({
 			resources: mapEnumToRecord(Resource, resource => currentResources.get(statTree, resource)),
-			conditions: conditions.toSorted(Comparing.asc(c => c.name)),
-			consequences: consequences.toSorted(Comparing.asc(c => c.name)),
+			conditions: conditions.toSorted(Comparing.asc(c => c.name, Ordering.text())),
+			consequences: consequences.toSorted(Comparing.asc(c => c.name, Ordering.text())),
 			otherCircumstances,
 		});
 	}

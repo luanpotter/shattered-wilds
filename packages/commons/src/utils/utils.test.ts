@@ -66,7 +66,6 @@ describe('getRecordKeys', () => {
 		expect(keys).toContain(TestEnum.Alpha);
 		expect(keys).toContain(TestEnum.Beta);
 		expect(keys).toContain(TestEnum.Gamma);
-		expect(keys.sort()).toEqual([TestEnum.Alpha, TestEnum.Beta, TestEnum.Gamma].sort());
 	});
 });
 

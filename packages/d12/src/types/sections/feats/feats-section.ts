@@ -1,5 +1,5 @@
-import { Comparing } from '@shattered-wilds/commons';
-import { FeatDefinition, FeatInfo, FEATS, FeatSlot, FeatType } from '../../core/feats.js';
+import { Comparing } from 'comparrot';
+import { FEAT_TYPE_ORDER, FeatDefinition, FeatInfo, FEATS, FeatSlot } from '../../core/feats.js';
 import { CharacterSheet } from '../../character/character-sheet.js';
 
 /// Each precomputed "card" we want to show in the feats section in character sheet; either:
@@ -108,7 +108,7 @@ export class FeatsSection {
 				.sort(
 					Comparing.by(
 						Comparing.desc(feat => feat.level),
-						Comparing.desc(feat => feat.type === FeatType.Major),
+						Comparing.asc(feat => feat.type, FEAT_TYPE_ORDER),
 						Comparing.asc(feat => feat.isGeneral),
 					),
 				)

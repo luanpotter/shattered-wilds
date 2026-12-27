@@ -1,4 +1,4 @@
-import { Comparing } from '@shattered-wilds/commons';
+import { Comparing, Ordering } from 'comparrot';
 
 import { useStore } from '../store';
 import { Character, Encounter } from '../types/ui';
@@ -31,7 +31,7 @@ export const useTurnTrackerHooks = (): {
 			.filter((item): item is CharacterWithInitiative => item.character !== undefined);
 
 		// Sort: characters with initiative (highest first), then characters without initiative
-		return withInitiatives.sort(Comparing.desc(c => c.initiative, Comparing.nullsLast()));
+		return withInitiatives.sort(Comparing.desc(c => c.initiative, Ordering.nullsLast()));
 	};
 
 	const resetCharacterAP = useResetCharacterAP();

@@ -1,5 +1,5 @@
-import { Comparing } from '@shattered-wilds/commons';
 import { wikiPath } from '@shattered-wilds/d12';
+import { Comparing } from 'comparrot';
 
 export enum Route {
 	Home = 'home',

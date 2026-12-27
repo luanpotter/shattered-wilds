@@ -5,8 +5,8 @@ import markdownItAnchor from 'markdown-it-anchor';
 import markdownItAttrs from 'markdown-it-attrs';
 import { toTemplateEntry } from './src/_config/templateEntry.js';
 import { TextProcessor } from './src/_config/TextProcessor.js';
-import { Comparing } from '@shattered-wilds/commons';
 import { LEXICON, WIKI, wikiPath } from '@shattered-wilds/d12';
+import { Comparing, Ordering } from 'comparrot';
 
 export default function (eleventyConfig) {
 	// NOTE: kept to allow for a different prefix in the future
@@ -20,7 +20,7 @@ export default function (eleventyConfig) {
 	const lexiconPages = wikiPages.filter(e => e.title in LEXICON);
 
 	const groupPages = pages => {
-		const inGroups = pages.filter(e => e.group).sort(Comparing.asc(e => e.group.name));
+		const inGroups = pages.filter(e => e.group).sort(Comparing.asc(e => e.group.name, Ordering.text()));
 		return Object.groupBy(inGroups, e => e.group.name);
 	};
 	// Any lexicon entry can be a group, and most of them are empty

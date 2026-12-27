@@ -6,6 +6,8 @@
 import { Glob } from 'bun';
 import { join } from 'path';
 
+import { Comparing } from 'comparrot';
+
 import { ROOT } from './tasks';
 
 const SOURCE_DIR = join(ROOT, 'packages/simulator/src');
@@ -23,7 +25,7 @@ const findNames = (text: string, pattern: RegExp): string[] => [...text.matchAll
 
 const defined = new Set(findNames(await Bun.file(LIBRARY_STYLESHEET).text(), DEFINITIONS));
 const usesByFile = new Map<string, Set<string>>();
-for (const file of [...new Glob('**/*.{css,ts,tsx}').scanSync(SOURCE_DIR)].sort()) {
+for (const file of [...new Glob('**/*.{css,ts,tsx}').scanSync(SOURCE_DIR)].sort(Comparing.asc())) {
 	const text = await Bun.file(join(SOURCE_DIR, file)).text();
 	usesByFile.set(file, new Set(findNames(text, USES)));
 	if (file.endsWith('.css')) {

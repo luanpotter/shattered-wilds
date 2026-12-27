@@ -1,5 +1,6 @@
-import { Comparing, findVertexPathAStar, vertexKey, verticesEqual } from '@shattered-wilds/commons';
+import { findVertexPathAStar, vertexKey, verticesEqual } from '@shattered-wilds/commons';
 import type { Point } from '@shattered-wilds/commons';
+import { Comparing } from 'comparrot';
 
 /**
  * Get the 6 vertices (corners) of the hex containing the given pixel point.

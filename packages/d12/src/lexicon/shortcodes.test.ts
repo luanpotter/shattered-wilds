@@ -1,4 +1,4 @@
-import { Comparing } from '@shattered-wilds/commons';
+import { Comparing } from 'comparrot';
 import { describe, expect, it } from 'vitest';
 
 import { ActionType } from '../types/types.js';

@@ -20,7 +20,7 @@ describe.each(SHAPES)('MapGrid of $layout, $size.width x $size.height', ({ layou
 
 	it('only contains its own hexes', () => {
 		const nearbyHexes = grid.getHexesInRange({ q: 0, r: 0 }, 12);
-		const toKeys = (list: typeof hexes) => list.map(({ q, r }) => `${q},${r}`).sort();
+		const toKeys = (list: typeof hexes) => new Set(list.map(({ q, r }) => `${q},${r}`));
 		expect(toKeys(nearbyHexes.filter(hex => grid.containsHex(hex)))).toEqual(toKeys(hexes));
 	});
 

@@ -1,4 +1,5 @@
-import { Comparing, isEnumValue, slugify, WIKI_NAME } from '@shattered-wilds/commons';
+import { isEnumValue, slugify, WIKI_NAME } from '@shattered-wilds/commons';
+import { Comparing } from 'comparrot';
 
 import {
 	CLASS_DEFINITIONS,
@@ -6,10 +7,15 @@ import {
 	CLASS_ROLES,
 	ClassDefinition,
 	ClassRealm,
-	FeatType,
+	FEAT_TYPE_ORDER,
 } from '../types/types.js';
 import { WikiMetadata, WikiMetadataComponent } from './metadata.js';
 import { WikiDatum, WikiDatumOf } from './wiki.js';
+
+const BY_LEVEL_AND_TYPE = Comparing.by<WikiDatumOf<'feat'>>(
+	Comparing.asc(feat => feat.level),
+	Comparing.asc(feat => feat.type, FEAT_TYPE_ORDER),
+);
 
 /** The Role x Flavor matrix of classes for a given realm. */
 export interface ClassTable {
@@ -104,26 +110,18 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 			if (entry.kind !== 'class') {
 				throw new Error(`Not a class: ${className}`);
 			}
-			const byLevel = Comparing.by<WikiDatumOf<'feat'>>(
-				Comparing.asc(feat => feat.level),
-				Comparing.asc(feat => feat.type === FeatType.Minor),
-			);
 			return renderList({
 				description: `Feats for class ${className}`,
-				entries: findFeats(entry.role, entry.flavor, entry.realm).sort(byLevel),
+				entries: findFeats(entry.role, entry.flavor, entry.realm).sort(BY_LEVEL_AND_TYPE),
 			});
 		},
 		list_feats_for_source: (source, ...filters) => {
 			const pairs = toPairs(filters);
-			const byLevel = Comparing.by<WikiDatumOf<'feat'>>(
-				Comparing.asc(feat => feat.level),
-				Comparing.asc(feat => feat.type !== FeatType.Core),
-			);
 			return renderList({
 				description: ['Feats for source', source, ...filters].join(' '),
 				entries: findFeats(source)
 					.filter(feat => matches(feat, pairs))
-					.sort(byLevel),
+					.sort(BY_LEVEL_AND_TYPE),
 				excludedTags: ['source', ...filters],
 			});
 		},
