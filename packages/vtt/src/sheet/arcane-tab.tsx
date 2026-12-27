@@ -31,7 +31,7 @@ export const ArcaneTab = () => {
 				<div className='actions-header-controls'>
 					<HeaderValue label='Base Mod' title={baseModifier.description} value={baseModifier.value.description} />
 					<HeaderValue label='Range Inc' title={influenceRange.description} value={influenceRange.value.description} />
-					<HeaderNumber label='Target (Hexes)' value={arcane.range} onChange={range => update({ range })} />
+					<HeaderNumber label='Target (Hexes)' min={0} value={arcane.range} onChange={range => update({ range })} />
 					<HeaderValue
 						label='Combined Mod'
 						title={combinedModifier.description}

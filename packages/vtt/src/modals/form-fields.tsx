@@ -1,4 +1,6 @@
-import { type ComponentProps, type ReactNode, useId, useState } from 'react';
+import { type ComponentProps, type ReactNode, useId } from 'react';
+
+import { NumberInput, OptionalNumberInput } from '../helpers/number-input.js';
 
 interface FieldProps<T> {
 	label: string;
@@ -45,43 +47,23 @@ export const TextAreaField = ({ label, value, onChange }: FieldProps<string>) =>
 	);
 };
 
-export const NumberField = ({ onChange, ...props }: FieldProps<number> & InputProps) => (
-	<OptionalNumberField
-		{...props}
-		required
-		onChange={value => onChange(value!)} // it is not called when empty, as that is not valid
-	/>
-);
-
-/** While what is typed is not a valid number, `onChange` is not called, and the form around it cannot be submitted. */
-export const OptionalNumberField = ({
-	label,
-	value,
-	onChange,
-	...inputProps
-}: FieldProps<number | undefined> & InputProps) => {
+export const NumberField = ({ label, ...inputProps }: { label: string } & ComponentProps<typeof NumberInput>) => {
 	const id = useId();
-	const [invalidText, setInvalidText] = useState<string>();
-
-	const handleChange = ({ value: text, validity }: HTMLInputElement) => {
-		if (!validity.valid) {
-			setInvalidText(text);
-			return;
-		}
-		setInvalidText(undefined);
-		onChange(text === '' ? undefined : Number(text));
-	};
-
 	return (
 		<Field label={label} id={id}>
-			<input
-				{...inputProps}
-				id={id}
-				className='sw-input'
-				type='number'
-				value={invalidText ?? value ?? ''}
-				onChange={event => handleChange(event.target)}
-			/>
+			<NumberInput {...inputProps} id={id} />
+		</Field>
+	);
+};
+
+export const OptionalNumberField = ({
+	label,
+	...inputProps
+}: { label: string } & ComponentProps<typeof OptionalNumberInput>) => {
+	const id = useId();
+	return (
+		<Field label={label} id={id}>
+			<OptionalNumberInput {...inputProps} id={id} />
 		</Field>
 	);
 };

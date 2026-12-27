@@ -1,5 +1,6 @@
-import { type ComponentProps, type KeyboardEvent, useId, useState } from 'react';
+import { type ComponentProps, type KeyboardEvent, useId } from 'react';
 
+import { NumberInput } from '../helpers/number-input.js';
 import type { ClickModifiers } from './sheet-actions.js';
 
 export const ROLL_HINT = 'Click for modal • Shift+Click for quick roll';
@@ -24,34 +25,6 @@ export const Clickable = ({ onClick, ...divProps }: ClickableProps) => {
 export const TextInput = (props: Omit<ComponentProps<'input'>, 'type' | 'className'>) => (
 	<input {...props} type='text' className='sw-input' />
 );
-
-interface NumberInputProps extends Omit<ComponentProps<'input'>, 'value' | 'onChange'> {
-	value: number;
-	min?: number;
-	onChange: (value: number) => void;
-}
-
-/** While it is being edited it shows what is typed, even if that is not a valid number yet. */
-export const NumberInput = ({ value, min = -Infinity, onChange, className = '', ...inputProps }: NumberInputProps) => {
-	const [typed, setTyped] = useState<string>();
-
-	const handleChange = (text: string) => {
-		setTyped(text);
-		onChange(Math.max(min, parseInt(text) || 0));
-	};
-
-	return (
-		<input
-			{...inputProps}
-			className={`sw-input ${className}`}
-			type='number'
-			{...(Number.isFinite(min) && { min })}
-			value={typed ?? value}
-			onChange={event => handleChange(event.target.value)}
-			onBlur={() => setTyped(undefined)}
-		/>
-	);
-};
 
 interface OptionSelectProps<T> extends Omit<ComponentProps<'select'>, 'value' | 'onChange'> {
 	options: readonly T[];
@@ -100,7 +73,7 @@ export const HeaderValue = ({ label, title, value }: HeaderFieldProps & { value:
 	</div>
 );
 
-export const HeaderNumber = ({ label, ...inputProps }: HeaderFieldProps & NumberInputProps) => {
+export const HeaderNumber = ({ label, ...inputProps }: HeaderFieldProps & ComponentProps<typeof NumberInput>) => {
 	const id = useId();
 	return (
 		<div className='header-input'>

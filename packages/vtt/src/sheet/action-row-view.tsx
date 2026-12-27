@@ -9,9 +9,10 @@ import {
 } from '@shattered-wilds/d12';
 import { Fragment } from 'react';
 
+import { NumberInput } from '../helpers/number-input.js';
 import { RichText } from '../helpers/rich-text-view.js';
 import { SheetActions } from './sheet-actions.js';
-import { Clickable, NumberInput, ROLL_HINT } from './sheet-fields.js';
+import { Clickable, ROLL_HINT } from './sheet-fields.js';
 import { useSheet } from './sheet-state.js';
 
 interface ActionRowViewProps {
