@@ -246,6 +246,7 @@ code {
 }
 
 .derived-stat-item {
+	flex: 1;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -573,31 +574,13 @@ code {
 /* Resources styling */
 .resources-row {
 	display: flex;
-	gap: 8px;
 	align-items: center;
 	margin: 8px 0;
 	flex-wrap: wrap;
 }
 
-.resource-control {
-	display: flex;
-	align-items: center;
-	gap: 2px;
-	position: relative;
-}
-
-.resource-control:not(:last-child) {
-	padding-right: 8px;
-	border-right: 1px solid white;
-}
-
-.resource-label {
-	font-weight: bold;
-	font-size: 0.8em;
-	text-transform: uppercase;
-	color: rgba(255, 255, 255, 0.9);
-	min-width: 20px;
-	text-align: center;
+.resources-row > :not(:last-child) {
+	border-right: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .resource-buttons {
@@ -1309,6 +1292,8 @@ code {
 }
 
 .resource-label {
+	color: rgba(255, 255, 255, 0.9);
+	text-align: center;
 	font-weight: bold;
 	font-size: 0.85em;
 }

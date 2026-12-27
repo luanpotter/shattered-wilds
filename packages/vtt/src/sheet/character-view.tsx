@@ -132,8 +132,7 @@ const DerivedStats = () => {
 			<DerivedStat name='Size' value={size} />
 			<DerivedStat name='Movement' value={movement.value.description} title={movement.description} />
 			<DerivedStat name='Influence Range' value={influenceRange.value.description} title={influenceRange.description} />
-			<div className='derived-stat-item'>
-				<span className='derived-stat-label'>Initiative</span>
+			<HeaderStat name='Initiative'>
 				<Clickable
 					className='derived-stat-value clickable'
 					title={`${initiative.description} • ${ROLL_HINT}`}
@@ -142,18 +141,17 @@ const DerivedStats = () => {
 					{initiative.value.description}
 					<i className='fas fa-dice-d12 dice-icon'></i>
 				</Clickable>
-			</div>
+			</HeaderStat>
 		</div>
 	);
 };
 
 const DerivedStat = ({ name, value, title }: { name: string; value: string; title?: string }) => (
-	<div className='derived-stat-item'>
-		<span className='derived-stat-label'>{name}</span>
+	<HeaderStat name={name}>
 		<span className='derived-stat-value' title={title ?? `Character ${name.toLowerCase()}: ${value}`}>
 			{value}
 		</span>
-	</div>
+	</HeaderStat>
 );
 
 const Resources = () => {
@@ -164,10 +162,7 @@ const Resources = () => {
 				const { fullName, shortCode } = RESOURCES[resource];
 				const { current, max } = sheet.characterSheet.getResource(resource);
 				return (
-					<div key={resource} className='resource-control'>
-						<span className='resource-label' title={fullName}>
-							{shortCode}
-						</span>
+					<HeaderStat key={resource} name={shortCode} title={fullName}>
 						<div className='resource-buttons'>
 							<button
 								type='button'
@@ -189,12 +184,22 @@ const Resources = () => {
 								<i className='fas fa-plus'></i>
 							</button>
 						</div>
-					</div>
+					</HeaderStat>
 				);
 			})}
 		</div>
 	);
 };
+
+/** A label with its value below. */
+const HeaderStat = ({ name, title, children }: { name: string; title?: string; children: ReactNode }) => (
+	<div className='derived-stat-item'>
+		<span className='derived-stat-label' title={title}>
+			{name}
+		</span>
+		{children}
+	</div>
+);
 
 const Tabs = ({ props }: TabProps) => {
 	const { characterSheet, state, updateState } = useSheet();
