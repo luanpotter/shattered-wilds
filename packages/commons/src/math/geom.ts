@@ -4,12 +4,6 @@ export interface Point {
 	y: number;
 }
 
-/** The size of a AA rectangle in 2D cartesian space. */
-export interface Dimensions {
-	width: number;
-	height: number;
-}
-
 export interface Line {
 	start: Point;
 	end: Point;
