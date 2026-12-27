@@ -2,6 +2,7 @@
 set -euo pipefail
 
 # Runs a local Foundry VTT with the current versions of our system and the Hexagons module, in a test world.
+# It also has the other modules that we support: Dice So Nice, and Bar Brawl if it is installed.
 # To see further changes, build the changed packages in another terminal and refresh the page.
 #
 # Requires the Node.js version of Foundry, from https://foundryvtt.com, with its main.js symlinked as `foundry` on the PATH.
@@ -14,6 +15,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 WORLD="dev"
 READY_MESSAGE="Server started and listening on port"
+DICE_SO_NICE_VERSION="6.4.6"
+DICE_SO_NICE_URL="https://gitlab.com/riccisi/foundryvtt-dice-so-nice/-/jobs/artifacts/$DICE_SO_NICE_VERSION/raw/dist/dice-so-nice.zip?job=build"
 
 # Runs a command, showing its output only if it fails
 quietly() {
@@ -28,7 +31,6 @@ quietly() {
 # Creates a world with our system, that sets itself up when first opened
 create_world() {
     mkdir -p "$1/data" "$1/scenes" "$1/scripts"
-    cp "$ROOT/packages/vtt/dist/dev-world.js" "$1/scripts/setup.js"
     cat >"$1/world.json" <<EOF
 {
   "id": "$WORLD",
@@ -40,6 +42,19 @@ create_world() {
   "esmodules": ["scripts/setup.js"]
 }
 EOF
+}
+
+# Only warns if it fails, as Foundry also works without it
+install_dice_so_nice() {
+    local target="$1" temp
+    temp="$(mktemp -d)"
+    echo "📥 Downloading Dice So Nice $DICE_SO_NICE_VERSION..."
+    if curl -fsSL "$DICE_SO_NICE_URL" -o "$temp/module.zip" && unzip -q "$temp/module.zip" -d "$temp/module"; then
+        mv "$temp/module" "$target"
+    else
+        echo "⚠️  Could not install Dice So Nice, continuing without it" >&2
+    fi
+    rm -rf "$temp"
 }
 
 if ! FOUNDRY="$(command -v foundry)"; then
@@ -73,6 +88,18 @@ ln -sfnT "$ROOT/packages/hexagons/dist/module" "$DATA/Data/modules/hexagons"
 if [[ ! -d "$DATA/Data/worlds/$WORLD" ]]; then
     echo "🌍 Creating world '$WORLD'..."
     create_world "$DATA/Data/worlds/$WORLD"
+fi
+cp "$ROOT/packages/vtt/dist/dev-world.js" "$DATA/Data/worlds/$WORLD/scripts/setup.js"
+
+if [[ ! -d "$DATA/Data/modules/dice-so-nice" ]]; then
+    install_dice_so_nice "$DATA/Data/modules/dice-so-nice"
+fi
+# GitLab only lets browsers download this one, so neither we nor the setup screen of Foundry can install it
+if [[ ! -f "$DATA/Data/modules/barbrawl/module.json" ]]; then
+    echo "⚠️  Bar Brawl is missing, so tokens will not have all 3 bars. To install it:"
+    echo "    1. Open the manifest of its latest version in a browser, from https://foundryvtt.com/packages/barbrawl"
+    echo "    2. Download the zip from the \"download\" link in it"
+    echo "    3. Extract it to $DATA/Data/modules/barbrawl, with module.json directly inside"
 fi
 
 echo "🎲 Starting Foundry $VERSION..."

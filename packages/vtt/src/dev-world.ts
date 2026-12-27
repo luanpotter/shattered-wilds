@@ -1,6 +1,6 @@
 /**
- * Sets up the test world of `scripts/run-foundry.sh`, on its first load: enables Hexagons, and creates the predefined
- * characters and maps, plus an empty scene with flat-top hexes.
+ * Sets up the test world of `scripts/run-foundry.sh`: on its first load, creates the predefined characters and maps,
+ * plus an empty scene with flat-top hexes. Also enables the modules that we support, once each is installed.
  * This is not part of the system. It is bundled separately, and loaded by Foundry as part of that world.
  */
 
@@ -26,6 +26,7 @@ interface SetupGlobals {
 	game: {
 		user: { isActiveGM: boolean };
 		nue: { initialize: () => void };
+		modules: { has(id: string): boolean };
 		settings: {
 			get(scope: string, key: string): Record<string, boolean>;
 			set(scope: string, key: string, value: Record<string, boolean>): Promise<unknown>;
@@ -38,17 +39,30 @@ interface SetupGlobals {
 const Setup = globalThis as unknown as SetupGlobals;
 
 const MODULE_SETTINGS = ['core', 'moduleConfiguration'] as const;
+const MODULES = ['hexagons', 'barbrawl', 'dice-so-nice'];
 
 Foundry.Hooks.once('ready', async () => {
 	const { game } = Setup; // only exists once Foundry is ready
-	const modules = game.settings.get(...MODULE_SETTINGS);
-	const isSetUp = 'hexagons' in modules;
-	if (isSetUp || !game.user.isActiveGM) {
-		return;
-	}
+	if (!game.user.isActiveGM) return;
 
+	const modules = game.settings.get(...MODULE_SETTINGS);
+	// the ones that were disabled by hand are also in the settings, so they stay that way
+	const newModules = MODULES.filter(id => game.modules.has(id) && !(id in modules));
+	if (newModules.length === 0) return;
+
+	const isSetUp = 'hexagons' in modules;
+	if (!isSetUp) await createContent();
+
+	const enabled = Object.fromEntries(newModules.map(id => [id, true]));
+	await game.settings.set(...MODULE_SETTINGS, { ...modules, ...enabled });
+
+	// modules are only loaded with the page
+	window.location.reload();
+});
+
+const createContent = async (): Promise<void> => {
 	// skips the welcome tour, which runs right after this hook and would create and activate its own scene
-	game.nue.initialize = () => {};
+	Setup.game.nue.initialize = () => {};
 
 	const actors = await createActors();
 	const scenes: SetupScene[] = [];
@@ -63,11 +77,7 @@ Foundry.Hooks.once('ready', async () => {
 		grid: { type: Foundry.CONST.GRID_TYPES.HEXODDQ, size: 100 },
 	});
 	await scenes[0]?.activate();
-	await game.settings.set(...MODULE_SETTINGS, { ...modules, hexagons: true });
-
-	// modules are only loaded with the page
-	window.location.reload();
-});
+};
 
 const createActors = async (): Promise<SetupActor[]> => {
 	const actors = await Setup.Actor.createDocuments(PREDEFINED_CHARACTERS.map(createActorData));
