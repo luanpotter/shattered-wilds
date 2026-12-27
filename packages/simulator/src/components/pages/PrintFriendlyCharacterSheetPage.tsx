@@ -39,7 +39,7 @@ const maybeCreateArcaneSection = ({
 		return null; // not a caster
 	}
 
-	const inputValues = ArcaneSectionDefaults.createDefaultInputValues(ArcaneSection.getComponentsForFlavor(sheet));
+	const inputValues = ArcaneSectionDefaults.createDefaultInputValues(sheet);
 	return ArcaneSection.create({ characterId, sheet, inputValues });
 };
 

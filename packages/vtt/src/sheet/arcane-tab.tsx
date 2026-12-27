@@ -4,6 +4,7 @@ import {
 	ArcaneSectionDefaults,
 	ArcaneSpellComponentOption,
 	ArcaneSpellComponentType,
+	CharacterSheet,
 	Distance,
 } from '@shattered-wilds/d12';
 
@@ -47,13 +48,18 @@ export const ArcaneTab = () => {
 								key={type}
 								label={type}
 								options={options}
-								selectedIndex={getValidIndex(options, componentIndexes[type])}
+								selectedIndex={getComponentIndex(characterSheet, options, componentIndexes[type])}
 								describe={component => component.name}
 								onChange={(_, index) => update({ componentIndexes: { ...componentIndexes, [type]: index } })}
 							/>
 						);
 					})}
 				</div>
+				{section.componentWarnings.map(warning => (
+					<div key={warning} className='arcane-warning'>
+						⚠️ {warning}
+					</div>
+				))}
 			</div>
 
 			<hr className='actions-divider' />
@@ -83,7 +89,7 @@ const useArcaneSection = (): ArcaneSection => {
 	const components = ArcaneSection.getComponentsForFlavor(characterSheet);
 	const getComponent = (type: ArcaneSpellComponentType): ArcaneSpellComponentOption | null => {
 		const options = components[type] ?? [];
-		return options[getValidIndex(options, arcane.componentIndexes[type])] ?? null;
+		return options[getComponentIndex(characterSheet, options, arcane.componentIndexes[type])] ?? null;
 	};
 	const focusCosts = ArcaneSection.getFocusCostOptions({ sheet: characterSheet, castingTime });
 
@@ -105,8 +111,18 @@ const useArcaneSection = (): ArcaneSection => {
 	});
 };
 
-/** Falls back to the first option if there are now less of them, such as after unequipping an item. */
-const getValidIndex = (options: readonly unknown[], index = 0): number => (index < options.length ? index : 0);
+/** Falls back to the first option if there are now less of them, such as after changing the casting time. */
+const getValidIndex = (options: readonly unknown[], index: number): number => (index < options.length ? index : 0);
+
+/** Falls back to the default if none was selected, or if there are now less of them, such as after unequipping an item. */
+const getComponentIndex = (
+	characterSheet: CharacterSheet,
+	options: readonly ArcaneSpellComponentOption[],
+	index: number | undefined,
+): number => {
+	if (index !== undefined && index < options.length) return index;
+	return ArcaneSectionDefaults.getComponentIndex(characterSheet, options);
+};
 
 interface FundamentalSpellProps {
 	section: ArcaneSection;

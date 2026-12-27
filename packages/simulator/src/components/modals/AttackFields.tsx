@@ -13,6 +13,7 @@ import React from 'react';
 import { LabeledCheckbox } from '../shared/LabeledCheckbox';
 import LabeledDropdown from '../shared/LabeledDropdown';
 import NumberStepper from '../shared/NumberStepper';
+import { Warning } from '../shared/Warning';
 
 interface AttackFieldsProps {
 	sheet: CharacterSheet;
@@ -97,7 +98,3 @@ export const AttackFields: React.FC<AttackFieldsProps> = ({
 		</>
 	);
 };
-
-export const Warning = ({ text }: { text: string }) => (
-	<div style={{ color: 'var(--error-color)', fontSize: '0.9em' }}>⚠️ {text}</div>
-);

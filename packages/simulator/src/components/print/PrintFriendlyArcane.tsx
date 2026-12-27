@@ -1,4 +1,4 @@
-import { lastOrNull, prose } from '@shattered-wilds/commons';
+import { prose } from '@shattered-wilds/commons';
 import { ArcaneSection, ArcaneSectionDefaults, Bonus, Value } from '@shattered-wilds/d12';
 import { Fragment } from 'react';
 
@@ -16,27 +16,17 @@ export const PrintFriendlyArcane = ({ arcaneSection }: { arcaneSection: ArcaneSe
 				</div>
 				<div style={{ display: 'flex', gap: '0.5rem', margin: '8px', justifyContent: 'center' }}>
 					<PartialComponent label='Base Modifier' value={arcaneSection.baseModifier.value} />
-					{Object.entries(arcaneSection.componentOptions).map(([key, options]) => {
-						const option = lastOrNull(options);
-						if (!option) {
-							return null;
-						}
-						const modifier = option.toComponentModifier();
-						if (modifier.value.isZero) {
-							return null;
-						}
-						return (
-							<Fragment key={key}>
-								<span>+</span>
-								<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-									<PartialComponent label={option.name} value={modifier.value} />
-									{option.cost && (
-										<PrintRichText style={{ fontSize: '0.5em' }}>{prose`[${`${option.cost}`}]`}</PrintRichText>
-									)}
-								</div>
-							</Fragment>
-						);
-					})}
+					{arcaneSection.components.map(component => (
+						<Fragment key={component.type}>
+							<span>+</span>
+							<div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+								<PartialComponent label={component.name} value={component.toComponentModifier().value} />
+								{component.cost && (
+									<PrintRichText style={{ fontSize: '0.5em' }}>{prose`[${`${component.cost}`}]`}</PrintRichText>
+								)}
+							</div>
+						</Fragment>
+					))}
 					<span>=</span>
 					<PartialComponent label='Total' value={arcaneSection.fundamentalCheck.statModifier.value} />
 					<span>(&ge;</span>

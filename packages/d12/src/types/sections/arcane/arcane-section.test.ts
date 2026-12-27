@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { CharacterSheet } from '../../character/character-sheet.js';
+import { BASIC_EQUIPMENT, BasicEquipmentType, Equipment } from '../../character/equipment.js';
 import { CharacterClass } from '../../core/classes.js';
 import { Resource } from '../../stats/resources.js';
-import { ArcaneSection } from './arcane-section.js';
+import { ArcaneSection, ArcaneSectionDefaults, ArcaneSectionInputValues } from './arcane-section.js';
 
 // Has a Mind of +2, and so 6 FP
 const wizard = CharacterSheet.from({ name: 'Wizard', class: CharacterClass.Wizard, Level: '2', Mind: '1' });
@@ -12,6 +13,18 @@ const focusCosts = (castingTimeName: string): string[] => {
 	const castingTime = ArcaneSection.allCastingTimeOptions.find(option => option.name === castingTimeName)!;
 	const options = ArcaneSection.getFocusCostOptions({ sheet: wizard, castingTime });
 	return options.map(option => `${option.name}: ${option.modifier.description}`);
+};
+
+const withItems = (...types: BasicEquipmentType[]): CharacterSheet => {
+	const items = types.map(type => BASIC_EQUIPMENT[type].generator().copyWith({ isEquipped: true }));
+	return CharacterSheet.from({ ...wizard.toProps(), equipment: new Equipment(items).toProp() });
+};
+
+const getDefaults = (sheet: CharacterSheet) => ArcaneSectionDefaults.createDefaultInputValues(sheet);
+
+const getWarnings = (sheet: CharacterSheet, changes: Partial<ArcaneSectionInputValues> = {}): string[] => {
+	const inputValues = { ...getDefaults(sheet), ...changes };
+	return ArcaneSection.create({ characterId: 'wizard', sheet, inputValues }).componentWarnings;
 };
 
 describe('ArcaneSection', () => {
@@ -25,5 +38,30 @@ describe('ArcaneSection', () => {
 		expect(wizard.getResource(Resource.FocusPoint).max).toBe(6);
 		expect(focusCosts('Ritual')).toHaveLength(6);
 		expect(focusCosts('Ritual').at(-1)).toBe('6 FP: +5');
+	});
+
+	it('starts with the best components that the caster can use', () => {
+		const { PuzzleGearBox, Wand } = BasicEquipmentType;
+		const { selectedSomaticComponent, selectedFocalComponent } = getDefaults(withItems(PuzzleGearBox, Wand));
+		expect(selectedSomaticComponent!.name).toBe('Basic Gesturing');
+		expect(selectedFocalComponent!.name).toBe('Wand');
+	});
+
+	it('warns about components meant for other casters', () => {
+		const sheet = withItems(BasicEquipmentType.PuzzleGearBox);
+		const gearBox = ArcaneSection.getComponentsForFlavor(sheet).Somatic!.at(-1)!;
+		expect(getWarnings(sheet)).toEqual([]);
+		expect(getWarnings(sheet, { selectedSomaticComponent: gearBox })).toEqual([
+			'Puzzle Gear Box: only Mechanists can use tools',
+		]);
+	});
+
+	it('warns about spells without any component', () => {
+		const noComponents = {
+			selectedSomaticComponent: ArcaneSection.getComponentsForFlavor(wizard).Somatic![0]!,
+			selectedVerbalComponent: null,
+			selectedFocalComponent: null,
+		};
+		expect(getWarnings(wizard, noComponents)).toEqual(['Every spell needs at least one component']);
 	});
 });

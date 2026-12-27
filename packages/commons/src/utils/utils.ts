@@ -108,19 +108,6 @@ export const isEnumValue = <T extends Record<string, string | number>>(
 };
 
 /**
- * Returns the last element of an array, or null if the array is empty.
- */
-export const lastOrNull = <T>(array?: readonly T[]): T | null => {
-	if (!array) {
-		return null;
-	}
-	if (array.length === 0) {
-		return null;
-	}
-	return array[array.length - 1] ?? null;
-};
-
-/**
  * Joins a list of strings into a human-readable list in the format "A, B, and C".
  * @param items - The list of strings to join
  * @returns The human-readable list

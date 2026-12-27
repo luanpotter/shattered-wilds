@@ -23,6 +23,7 @@ import { Bar } from '../shared/Bar';
 import LabeledDropdown from '../shared/LabeledDropdown';
 import LabeledInput from '../shared/LabeledInput';
 import { RichText } from '../shared/RichText';
+import { Warning } from '../shared/Warning';
 
 interface ArcaneSectionProps {
 	characterId: string;
@@ -46,13 +47,8 @@ const ArcaneSectionInner: React.FC<{
 }> = ({ character, sheet }) => {
 	const { useState, useStateArrayItem } = useUIStateFactory(`arcane-${character.id}`);
 
-	// Get component options to create defaults
 	const componentOptions = useMemo(() => ArcaneSection.getComponentsForFlavor(sheet), [sheet]);
-
-	const defaultInputValues = useMemo(
-		() => ArcaneSectionDefaults.createDefaultInputValues(componentOptions),
-		[componentOptions],
-	);
+	const defaultInputValues = useMemo(() => ArcaneSectionDefaults.createDefaultInputValues(sheet), [sheet]);
 
 	// State management
 	const [selectedRange, setSelectedRange] = useState<Distance>('selectedRange', ArcaneSectionDefaults.INITIAL_RANGE);
@@ -220,6 +216,9 @@ const ArcaneSectionInner: React.FC<{
 					disabled
 				/>
 			</div>
+			{arcaneSection.componentWarnings.map(warning => (
+				<Warning key={warning} text={warning} />
+			))}
 			<Bar />
 			<div style={{ display: 'flex', gap: '2px' }}>
 				<CostBoxComponent cost={arcaneSection.fundamentalSpellCost} />

@@ -86,7 +86,18 @@ export type ArcaneSpellComponentOption = {
 	name: string;
 	type: ArcaneSpellComponentType;
 	cost?: string | undefined;
+	/** The casters who can use it. */
+	flavors: ClassFlavor[];
+	/** Whether it stands for not using this type of component. */
+	isNone?: boolean;
 	toComponentModifier(): CircumstanceModifier;
+};
+
+/** The items that can be used as each type of component, and the casters who can use them. */
+export const ARCANE_COMPONENT_ITEMS: Record<ArcaneSpellComponentType, { plural: string; flavors: ClassFlavor[] }> = {
+	[ArcaneSpellComponentType.Somatic]: { plural: 'tools', flavors: [ClassFlavor.Mechanist] },
+	[ArcaneSpellComponentType.Verbal]: { plural: 'instruments', flavors: [ClassFlavor.Musicist] },
+	[ArcaneSpellComponentType.Focal]: { plural: 'foci', flavors: [ClassFlavor.Arcanist, ClassFlavor.Naturalist] },
 };
 
 export class ArcaneSpellComponentDefinition implements ArcaneSpellComponentOption {
@@ -94,6 +105,7 @@ export class ArcaneSpellComponentDefinition implements ArcaneSpellComponentOptio
 	name: string;
 	cost?: string | undefined;
 	flavors: ClassFlavor[];
+	isNone: boolean;
 	bonus: Bonus;
 
 	constructor({
@@ -101,18 +113,21 @@ export class ArcaneSpellComponentDefinition implements ArcaneSpellComponentOptio
 		name,
 		cost,
 		flavors,
+		isNone = false,
 		bonus,
 	}: {
 		type: ArcaneSpellComponentType;
 		name: string;
 		cost?: string | undefined;
 		flavors: ClassFlavor[];
+		isNone?: boolean;
 		bonus: Bonus;
 	}) {
 		this.type = type;
 		this.name = name;
 		this.cost = cost;
 		this.flavors = flavors;
+		this.isNone = isNone;
 		this.bonus = bonus;
 	}
 
@@ -132,6 +147,7 @@ export const ARCANE_SPELL_COMPONENTS: ArcaneSpellComponentDefinition[] = [
 		type: ArcaneSpellComponentType.Somatic,
 		name: 'No Somatic Component',
 		flavors: allCasterFlavors,
+		isNone: true,
 		bonus: Bonus.of(0),
 	}),
 	new ArcaneSpellComponentDefinition({
@@ -145,6 +161,7 @@ export const ARCANE_SPELL_COMPONENTS: ArcaneSpellComponentDefinition[] = [
 		type: ArcaneSpellComponentType.Verbal,
 		name: 'No Verbal Component',
 		flavors: allCasterFlavors,
+		isNone: true,
 		bonus: Bonus.of(0),
 	}),
 	new ArcaneSpellComponentDefinition({
@@ -158,6 +175,7 @@ export const ARCANE_SPELL_COMPONENTS: ArcaneSpellComponentDefinition[] = [
 		type: ArcaneSpellComponentType.Focal,
 		name: 'No Focal Component',
 		flavors: allCasterFlavors,
+		isNone: true,
 		bonus: Bonus.of(0),
 	}),
 ];

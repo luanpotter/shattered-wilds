@@ -1277,6 +1277,11 @@ code {
 	color: #f06292;
 }
 
+.arcane-warning {
+	color: var(--sw-danger);
+	font-size: 0.9em;
+}
+
 /* Spell Controls for Fundamental Spell Row */
 .parameter-box.spell-controls {
 	min-width: 80px;

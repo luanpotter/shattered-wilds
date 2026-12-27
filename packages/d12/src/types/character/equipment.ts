@@ -1,5 +1,5 @@
 import { filterInstanceOf } from '@shattered-wilds/commons';
-import { ArcaneSpellComponentOption, ArcaneSpellComponentType } from '../core/arcane.js';
+import { ARCANE_COMPONENT_ITEMS, ArcaneSpellComponentOption, ArcaneSpellComponentType } from '../core/arcane.js';
 import { Trait } from '../core/traits.js';
 import { Resource, ResourceCost } from '../stats/resources.js';
 import { CircumstanceModifier, ModifierSource } from '../stats/stat-tree.js';
@@ -495,6 +495,7 @@ export class ArcaneComponentModeOption extends ItemModeOption<ArcaneComponentMod
 			name: item.name,
 			type: mode.component,
 			cost: this.mode.costs.map(cost => cost.shortDescription).join(', '),
+			flavors: ARCANE_COMPONENT_ITEMS[mode.component].flavors,
 			toComponentModifier: () => this.getEquipmentModifier(),
 		};
 	}

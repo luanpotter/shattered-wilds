@@ -1,6 +1,7 @@
-import { lastOrNull, numberToOrdinal, Prose, slugify } from '@shattered-wilds/commons';
+import { joinHumanReadableList, numberToOrdinal, Prose, slugify } from '@shattered-wilds/commons';
 import { CharacterSheet } from '../../character/character-sheet.js';
 import {
+	ARCANE_COMPONENT_ITEMS,
 	ARCANE_SCHOOLS,
 	ARCANE_SPELL_COMPONENTS,
 	ArcaneSpellComponentOption,
@@ -63,18 +64,27 @@ export class ArcaneSectionDefaults {
 		return ArcaneSection.focusCostOption(ArcaneSectionDefaults.INITIAL_FOCUS_COST_INDEX + 1);
 	}
 
-	static createDefaultInputValues(
-		componentOptions: Partial<Record<ArcaneSpellComponentType, readonly ArcaneSpellComponentOption[]>>,
-	): ArcaneSectionInputValues {
+	/** The last one that the character can use, as those from the equipment come after the basic ones. */
+	static getComponentIndex(sheet: CharacterSheet, options: readonly ArcaneSpellComponentOption[]): number {
+		const { flavor } = sheet.characterClass.definition;
+		return options.findLastIndex(({ flavors }) => flavors.includes(flavor));
+	}
+
+	static createDefaultInputValues(sheet: CharacterSheet): ArcaneSectionInputValues {
+		const components = ArcaneSection.getComponentsForFlavor(sheet);
+		const getComponent = (type: ArcaneSpellComponentType): ArcaneSpellComponentOption | null => {
+			const options = components[type] ?? [];
+			return options[ArcaneSectionDefaults.getComponentIndex(sheet, options)] ?? null;
+		};
 		return {
 			selectedRange: ArcaneSectionDefaults.INITIAL_RANGE,
 			selectedSchool: ArcaneSectionDefaults.INITIAL_SCHOOL,
 			selectedAttackOption: ArcaneSectionDefaults.INITIAL_ATTACK_OPTION,
 			selectedCastingTime: ArcaneSectionDefaults.INITIAL_CASTING_TIME,
 			selectedFocusCost: ArcaneSectionDefaults.INITIAL_FOCUS_COST,
-			selectedSomaticComponent: lastOrNull(componentOptions[ArcaneSpellComponentType.Somatic]),
-			selectedVerbalComponent: lastOrNull(componentOptions[ArcaneSpellComponentType.Verbal]),
-			selectedFocalComponent: lastOrNull(componentOptions[ArcaneSpellComponentType.Focal]),
+			selectedSomaticComponent: getComponent(ArcaneSpellComponentType.Somatic),
+			selectedVerbalComponent: getComponent(ArcaneSpellComponentType.Verbal),
+			selectedFocalComponent: getComponent(ArcaneSpellComponentType.Focal),
 			spellAugmentationValues: {},
 		};
 	}
@@ -202,6 +212,31 @@ export class ArcaneSection {
 		return ArcaneSection.componentsForFlavor({ sheet });
 	}
 
+	private static getUsedComponents = (inputValues: ArcaneSectionInputValues): ArcaneSpellComponentOption[] => {
+		const { selectedSomaticComponent, selectedVerbalComponent, selectedFocalComponent } = inputValues;
+		return [selectedSomaticComponent, selectedVerbalComponent, selectedFocalComponent]
+			.filter(component => component !== null)
+			.filter(({ isNone }) => !isNone);
+	};
+
+	/** These do not prevent casting, so that the DM can still allow it. */
+	private static getComponentWarnings = (
+		sheet: CharacterSheet,
+		components: readonly ArcaneSpellComponentOption[],
+	): string[] => {
+		const { flavor } = sheet.characterClass.definition;
+		if (components.length === 0) {
+			return ['Every spell needs at least one component'];
+		}
+
+		return components
+			.filter(({ flavors }) => !flavors.includes(flavor))
+			.map(({ name, type, flavors }) => {
+				const casters = joinHumanReadableList(flavors.map(allowed => `${allowed}s`));
+				return `${name}: only ${casters} can use ${ARCANE_COMPONENT_ITEMS[type].plural}`;
+			});
+	};
+
 	private static computeInfluenceRange = ({
 		sheet,
 		inputValues,
@@ -314,9 +349,10 @@ export class ArcaneSection {
 	schoolOptions: readonly ArcaneSectionSchoolOption[];
 	castingTimeOptions: readonly ArcaneSectionCastingTimeOption[];
 	focusCostOptions: readonly ArcaneSectionFocusCostOption[];
-	componentOptions: Partial<Record<ArcaneSpellComponentType, readonly ArcaneSpellComponentOption[]>>;
 	attackOptions: readonly ArcaneSectionAttackOption[];
 
+	components: readonly ArcaneSpellComponentOption[];
+	componentWarnings: string[];
 	influenceRange: ArcaneSectionInfluenceRange;
 	baseModifier: StatModifier;
 	combinedModifier: StatModifier;
@@ -329,7 +365,8 @@ export class ArcaneSection {
 		schoolOptions,
 		castingTimeOptions,
 		focusCostOptions,
-		componentOptions,
+		components,
+		componentWarnings,
 		influenceRange,
 		baseModifier,
 		combinedModifier,
@@ -341,7 +378,8 @@ export class ArcaneSection {
 		schoolOptions: readonly ArcaneSectionSchoolOption[];
 		castingTimeOptions: readonly ArcaneSectionCastingTimeOption[];
 		focusCostOptions: readonly ArcaneSectionFocusCostOption[];
-		componentOptions: Partial<Record<ArcaneSpellComponentType, readonly ArcaneSpellComponentOption[]>>;
+		components: readonly ArcaneSpellComponentOption[];
+		componentWarnings: string[];
 		influenceRange: ArcaneSectionInfluenceRange;
 		baseModifier: StatModifier;
 		combinedModifier: StatModifier;
@@ -353,7 +391,8 @@ export class ArcaneSection {
 		this.schoolOptions = schoolOptions;
 		this.castingTimeOptions = castingTimeOptions;
 		this.focusCostOptions = focusCostOptions;
-		this.componentOptions = componentOptions;
+		this.components = components;
+		this.componentWarnings = componentWarnings;
 		this.attackOptions = ArcaneSection.allAttackOptions;
 		this.influenceRange = influenceRange;
 		this.baseModifier = baseModifier;
@@ -377,17 +416,11 @@ export class ArcaneSection {
 		const primaryAttribute = sheet.characterClass.definition.primaryAttribute;
 		const influenceRange = ArcaneSection.computeInfluenceRange({ sheet, inputValues });
 
-		// Extract component modifiers
-		const somaticModifier = inputValues.selectedSomaticComponent?.toComponentModifier();
-		const verbalModifier = inputValues.selectedVerbalComponent?.toComponentModifier();
-		const focalModifier = inputValues.selectedFocalComponent?.toComponentModifier();
-
+		const components = ArcaneSection.getUsedComponents(inputValues);
 		const combinedModifiers = [
 			influenceRange.rangeIncrementModifier,
-			somaticModifier,
-			verbalModifier,
-			focalModifier,
-		].filter((e): e is CircumstanceModifier => e !== undefined);
+			...components.map(component => component.toComponentModifier()),
+		];
 
 		const fundamentalModifiers = [
 			...combinedModifiers,
@@ -435,7 +468,8 @@ export class ArcaneSection {
 			schoolOptions: ArcaneSection.allSchoolOptions,
 			castingTimeOptions: ArcaneSection.allCastingTimeOptions,
 			focusCostOptions: ArcaneSection.getFocusCostOptions({ sheet, castingTime: inputValues.selectedCastingTime }),
-			componentOptions: ArcaneSection.componentsForFlavor({ sheet }),
+			components,
+			componentWarnings: ArcaneSection.getComponentWarnings(sheet, components),
 			influenceRange,
 			baseModifier,
 			combinedModifier,

@@ -4,7 +4,6 @@ import {
 	getRecordKeys,
 	numberToOrdinal,
 	isEnumValue,
-	lastOrNull,
 	joinHumanReadableList,
 	slugify,
 } from './utils.js';
@@ -114,15 +113,6 @@ describe('numberToOrdinal', () => {
 			const array = ['one', 'two', 'four', 'five', 1, null, undefined, {}, []];
 			const filtered = array.filter(isEnumValue(SampleEnum));
 			expect(filtered).toEqual(['one', 'two']);
-		});
-	});
-
-	describe('lastOrNull', () => {
-		it('should return the last element of an array or null if empty', () => {
-			expect(lastOrNull([1, 2, 3])).toBe(3);
-			expect(lastOrNull(['a', 'b', 'c'])).toBe('c');
-			expect(lastOrNull([])).toBeNull();
-			expect(lastOrNull()).toBeNull();
 		});
 	});
 

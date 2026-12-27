@@ -30,8 +30,9 @@ import { Button } from '../shared/Button';
 import LabeledDropdown from '../shared/LabeledDropdown';
 import ModifierRow from '../shared/ModifierRow';
 import NumberStepper from '../shared/NumberStepper';
+import { Warning } from '../shared/Warning';
 
-import { AttackFields, Warning } from './AttackFields';
+import { AttackFields } from './AttackFields';
 import { AttackOutcomeFields } from './AttackOutcomeFields';
 
 interface AttackActionModalProps {
