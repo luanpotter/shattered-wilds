@@ -181,6 +181,7 @@ class EquipmentEditorModalImpl extends HandlebarsAppBase {
 
 	private async handleDelete(): Promise<void> {
 		const confirmed = await confirmAction({
+			parent: this,
 			title: 'Delete Equipment Item',
 			message: 'Remove this equipment item from the character?',
 		});

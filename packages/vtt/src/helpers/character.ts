@@ -1,16 +1,13 @@
 import { CharacterSheet } from '@shattered-wilds/d12';
 import { ActorLike, showNotification } from '../foundry-shim.js';
 import { configureDefaultTokenBars } from '../token-bars.js';
-import { promptText } from '../modals/modals.js';
 
 export function exportActorPropsToShareString(actor: ActorLike): string {
 	const props = parseCharacterProps(actor);
 	return CharacterSheet.toShareString(props);
 }
 
-export async function importActorPropsFromShareString(actor: ActorLike) {
-	const shareString = await promptText({ title: 'Import Character', label: 'Share String' });
-	if (!shareString) return;
+export async function importActorPropsFromShareString(actor: ActorLike, shareString: string): Promise<void> {
 	try {
 		const props = CharacterSheet.parsePropsFromShareString(shareString);
 		const sanitizedProps = sanitizeProps(props);

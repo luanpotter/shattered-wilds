@@ -66,11 +66,11 @@ import {
 } from '../helpers/resources.js';
 import { prepareInputForTemplate } from '../input-renderer.js';
 import { configureDefaultTokenBars } from '../token-bars.js';
-import { addCircumstanceModal } from './circumstance-modal.js';
+import { askForCircumstance } from './circumstance-modal.js';
 import { openConsumeResourceModal } from './consume-resource-modal.js';
 import { prepareEquipmentDisplayData } from './equipment-display-data.js';
 import { EquipmentEditorModal } from './equipment-editor-modal.js';
-import { confirmAction } from './modals.js';
+import { confirmAction, promptText } from './modals.js';
 
 const HandlebarsActorSheetBase = createHandlebarsActorSheetBase();
 
@@ -1257,7 +1257,10 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 	private async handleImport(): Promise<void> {
 		await this.withActor('import character', async actor => {
-			await importActorPropsFromShareString(actor);
+			const shareString = await promptText({ parent: this, title: 'Import Character', label: 'Share String' });
+			if (!shareString) return;
+
+			await importActorPropsFromShareString(actor, shareString);
 			await this.render(false);
 		});
 	}
@@ -1319,6 +1322,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 	// Note: Token conditions will be synced automatically when the sheet re-renders after a rest
 	private async handleLongRest(): Promise<void> {
 		const confirmed = await confirmAction({
+			parent: this,
 			title: 'Long Rest',
 			message: [
 				'Are you sure you want to take a Long Rest?',
@@ -1340,6 +1344,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 	private async handleShortRest(): Promise<void> {
 		const confirmed = await confirmAction({
+			parent: this,
 			title: 'Short Rest',
 			message: [
 				'Are you sure you want to take a Short Rest?',
@@ -1372,7 +1377,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 
 	private async handleAddCircumstance<T extends string>(kind: CircumstanceKind<T>): Promise<void> {
 		await this.withActor(`add ${kind.label.toLowerCase()}`, async actor => {
-			const added = await addCircumstanceModal(kind, getCircumstances(actor, kind));
+			const added = await askForCircumstance({ parent: this, kind, existing: getCircumstances(actor, kind) });
 			if (!added) return;
 
 			await updateCircumstances(actor, kind, current => [...current, added]);

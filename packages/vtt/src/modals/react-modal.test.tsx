@@ -70,6 +70,29 @@ const openCounter = async (id = 'counter') => {
 	return { modal, element, find, click: (name: string) => act(async () => find(name).click()) };
 };
 
+/** Opens a modal with a button that answers "yes", without waiting for the answer. */
+const askQuestion = async () => {
+	const id = 'question';
+	const parent = new Foundry.foundry.applications.api.ApplicationV2({ id: 'parent' });
+	const onAnswer = vi.fn();
+	await act(async () => {
+		const question = ReactModal.ask<string>({
+			id,
+			parent,
+			title: 'Question',
+			width: 100,
+			render: answer => (
+				<button type='button' data-autofocus onClick={() => answer('yes')}>
+					Yes
+				</button>
+			),
+		});
+		void question.then(onAnswer);
+	});
+	const modal = instances.get(id)!;
+	return { modal, button: modal.element!.querySelector('button')!, onAnswer };
+};
+
 describe('ReactModal', () => {
 	afterEach(async () => {
 		await act(async () => {
@@ -102,6 +125,22 @@ describe('ReactModal', () => {
 		await click('close');
 		expect(onUnmount).toHaveBeenCalledOnce();
 		expect(instances.size).toBe(0);
+	});
+
+	it('waits for the answer to a question, and closes', async () => {
+		const { button, onAnswer } = await askQuestion();
+		expect(document.activeElement).toBe(button);
+		expect(onAnswer).not.toHaveBeenCalled();
+
+		await act(async () => button.click());
+		expect(onAnswer).toHaveBeenCalledExactlyOnceWith('yes');
+		expect(instances.size).toBe(0);
+	});
+
+	it('has no answer if the question is closed', async () => {
+		const { modal, onAnswer } = await askQuestion();
+		await act(() => modal.close());
+		expect(onAnswer).toHaveBeenCalledExactlyOnceWith(undefined);
 	});
 
 	it('replaces the open modal with the same id', async () => {

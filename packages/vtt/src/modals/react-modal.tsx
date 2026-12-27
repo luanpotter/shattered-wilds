@@ -14,6 +14,12 @@ interface ReactModalOptions {
 	title: string;
 	width: number;
 	render: (close: () => void) => ReactNode;
+	/** Runs whenever it is closed, no matter how. */
+	onClose?: () => void;
+}
+
+interface QuestionOptions<T> extends Omit<ReactModalOptions, 'render' | 'onClose'> {
+	render: (answer: (value: T | undefined) => void) => ReactNode;
 }
 
 /**
@@ -23,21 +29,41 @@ interface ReactModalOptions {
  * `window`, nor render outside of it with a portal. The linter checks for that.
  */
 export class ReactModal extends api.ApplicationV2 {
-	readonly #render: ReactModalOptions['render'];
+	readonly #options: ReactModalOptions;
 	#root: Root | undefined;
 
-	private constructor({ id, title, width, render }: ReactModalOptions) {
+	private constructor(options: ReactModalOptions) {
+		const { id, title, width } = options;
 		super({ id, window: { title }, position: { width } });
-		this.#render = render;
+		this.#options = options;
 	}
 
+	/** Once open, it focuses the element with `data-autofocus`, if any. */
 	static async open(options: ReactModalOptions): Promise<void> {
 		await instances.get(options.id)?.close({ animate: false });
-		await options.parent.renderChild(new ReactModal(options), { force: true });
+		const modal = new ReactModal(options);
+		await options.parent.renderChild(modal, { force: true });
+		modal.element?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+	}
+
+	/** Opens a modal that closes once answered, and waits for that. The answer is `undefined` if it is just closed. */
+	static async ask<T>({ render, ...options }: QuestionOptions<T>): Promise<T | undefined> {
+		const { promise, resolve } = Promise.withResolvers<T | undefined>();
+		await ReactModal.open({
+			...options,
+			render: close => {
+				return render(value => {
+					resolve(value);
+					close();
+				});
+			},
+			onClose: () => resolve(undefined), // does nothing if already answered
+		});
+		return promise;
 	}
 
 	override async _renderHTML(): Promise<ReactNode> {
-		return this.#render(() => void this.close());
+		return this.#options.render(() => void this.close());
 	}
 
 	override _replaceHTML(node: ReactNode, content: HTMLElement): void {
@@ -49,5 +75,6 @@ export class ReactModal extends api.ApplicationV2 {
 		super._onClose(options);
 		this.#root?.unmount();
 		this.#root = undefined;
+		this.#options.onClose?.();
 	}
 }

@@ -165,46 +165,9 @@ export interface FoundryConstants {
 	};
 }
 
-export interface DialogButton {
-	label: string;
-	action: string;
-	default?: boolean;
-	callback?: (...args: unknown[]) => void;
-}
-
-export interface DialogOptions {
-	window: { title: string };
-	content: string;
-	buttons: Array<DialogButton>;
-	close?: () => void;
-}
-
-export interface DialogV2Factory {
-	new (options: DialogOptions): Renderable;
-}
-
 export interface CombatFactory {
 	new (...args: unknown[]): CombatLike;
 	prototype: CombatLike;
-}
-
-export interface DialogFactory {
-	new (
-		options: {
-			title: string;
-			content: string;
-			buttons: Record<
-				string,
-				{
-					label: string;
-					callback?: (...args: unknown[]) => void;
-				}
-			>;
-			default?: string;
-			close?: () => void;
-		},
-		config?: { jQuery: boolean },
-	): Renderable;
 }
 
 export interface FoundryRoll {
@@ -277,7 +240,6 @@ interface FoundryGlobals {
 	Scene: SceneFactory;
 	CONST: FoundryConstants;
 	Combat: CombatFactory;
-	Dialog: DialogFactory;
 	Roll: FoundryRollFactory;
 	ChatMessage: FoundryChatMessage;
 	foundry: {
@@ -299,7 +261,6 @@ interface FoundryGlobals {
 			api: {
 				ApplicationV2: ApplicationV2Factory;
 				HandlebarsApplicationMixin: (base: unknown) => unknown;
-				DialogV2: DialogV2Factory;
 			};
 			apps: {
 				DocumentSheetConfig: DocumentSheetConfigLike;
@@ -330,10 +291,6 @@ export function getActorById(id: string): ActorLike | undefined {
 
 export function getDocumentSheetConfig(): DocumentSheetConfigLike {
 	return Foundry.foundry.applications.apps.DocumentSheetConfig;
-}
-
-export function getDialogV2Factory(): DialogV2Factory {
-	return Foundry.foundry.applications.api.DialogV2;
 }
 
 export function getHandlebarsApplicationMixin(): HandlebarsApplicationMixinFn {
