@@ -575,6 +575,15 @@ export class Equipment {
 		return this.shieldModes()[0] ?? 'None';
 	}
 
+	/** The equipped items that occupy the hands, such as weapons and shields. */
+	heldItems(): Item[] {
+		return this.equippedItems().filter(({ slot }) => Slots.slotToHands(slot) > 0);
+	}
+
+	unequip(item: Item): Equipment {
+		return new Equipment(this.items.map(other => (other === item ? item.copyWith({ isEquipped: false }) : other)));
+	}
+
 	private itemsWithModes<T extends ItemMode, R extends ItemModeOption<T>>(
 		ctor: new (...args: never[]) => T,
 		modeCtor: new (args: { item: Item; mode: T }) => R,

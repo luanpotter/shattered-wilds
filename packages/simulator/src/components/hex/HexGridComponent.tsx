@@ -397,6 +397,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 					setActionState(null);
 					setOverlayState({ type: OverlayType.Attack, from: attackerPos, to: targetPos });
 					openAttackActionModal({
+						encounterId,
 						attackerId: actionState.character.id,
 						defenderId: character.id,
 						start: {

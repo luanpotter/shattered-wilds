@@ -8,6 +8,7 @@ import {
 	FeatSlot,
 	Condition,
 	Consequence,
+	ContestedRoll,
 	ResourceCost,
 	WikiDatum,
 } from '@shattered-wilds/d12';
@@ -248,7 +249,7 @@ export const useModals = () => {
 	}: {
 		characterId: string;
 		check: Check;
-		onDiceRollComplete?: (result: { total: number; shifts: number }) => void;
+		onDiceRollComplete?: (result: ContestedRoll) => void;
 		initialTargetDC?: number;
 		isAttack?: boolean;
 	}) => {
@@ -280,11 +281,13 @@ export const useModals = () => {
 	};
 
 	const openAttackActionModal = ({
+		encounterId,
 		attackerId,
 		defenderId,
 		start,
 		onClose,
 	}: {
+		encounterId: string;
 		attackerId: string;
 		defenderId: string;
 		start: AttackStart;
@@ -302,6 +305,7 @@ export const useModals = () => {
 			positionType: ModalPositionType.ScreenCenter,
 			title: `${attacker.props.name} attacks ${defender.props.name}`,
 			type: 'attack-action',
+			encounterId,
 			attackerId,
 			defenderId,
 			initialChoices: AttackPlan.start(CharacterSheet.from(attacker.props), start),

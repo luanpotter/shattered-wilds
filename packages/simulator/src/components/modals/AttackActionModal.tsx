@@ -2,12 +2,15 @@ import {
 	Action,
 	ACTIONS,
 	AttackChoices,
+	AttackOutcomes,
 	AttackPlan,
 	Bonus,
-	calculateShifts,
 	CharacterSheet,
 	Check,
 	CircumstanceModifier,
+	ContestedRoll,
+	Defense,
+	Defenses,
 	ModifierSource,
 	ResourceCost,
 	RESOURCES,
@@ -19,7 +22,7 @@ import { FaShield } from 'react-icons/fa6';
 import { useModals } from '../../hooks/useModals';
 import { PropUpdater } from '../../hooks/usePropUpdates';
 import { useStore } from '../../store';
-import { getDefensesAgainst } from '../../types/grid-actions';
+import { findPushDestination } from '../../types/grid-actions';
 import { Character } from '../../types/ui';
 import { rollCheck } from '../../utils/dice-roller';
 import { Bar } from '../shared/Bar';
@@ -29,22 +32,19 @@ import ModifierRow from '../shared/ModifierRow';
 import NumberStepper from '../shared/NumberStepper';
 
 import { AttackFields, Warning } from './AttackFields';
+import { AttackOutcomeFields } from './AttackOutcomeFields';
 
 interface AttackActionModalProps {
+	encounterId: string;
 	attackerId: string;
 	defenderId: string;
 	initialChoices: AttackChoices;
 	onClose: () => void;
 }
 
-interface RollResult {
-	total: number;
-	shifts: number;
-	success?: boolean;
-}
-
 /** An attack against someone on the map, along with their defense. */
 export const AttackActionModal: React.FC<AttackActionModalProps> = ({
+	encounterId,
 	attackerId,
 	defenderId,
 	initialChoices,
@@ -52,47 +52,44 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 }) => {
 	const characters = useStore(state => state.characters);
 	const updateCharacterProp = useStore(state => state.updateCharacterProp);
+	const encounter = useStore(state => state.encounters.find(e => e.id === encounterId));
+	const updatePosition = useStore(state => state.updateCharacterPositionInEncounter);
 	const { openDiceRollModal } = useModals();
 
 	const attacker = characters.find(c => c.id === attackerId);
 	const defender = characters.find(c => c.id === defenderId);
 
 	// Actual rolls, which take precedence over the results of automatic mode
-	const [rolledDefense, setRolledDefense] = useState<RollResult | null>(null);
-	const [rolledAttack, setRolledAttack] = useState<RollResult | null>(null);
+	const [rolledDefense, setRolledDefense] = useState<ContestedRoll | null>(null);
+	const [rolledAttack, setRolledAttack] = useState<ContestedRoll | null>(null);
 	const [selectedDefenseName, setSelectedDefenseName] = useState<string>(ACTIONS[Action.BasicDefense].name);
 
 	const [choices, setChoices] = useState(initialChoices);
 	const [isPaying, setIsPaying] = useState(true);
+	const [isUsingShift, setIsUsingShift] = useState(false);
+	const [disarmedItemIndex, setDisarmedItemIndex] = useState(0);
 
 	// Manual circumstance modifiers
 	const [manualAttackCM, setManualAttackCM] = useState<number>(0);
 	const [manualDefenseCM, setManualDefenseCM] = useState<number>(0);
 
 	// Auto-calculate values for automatic mode characters
-	const getAutomaticResult = (check: Check): RollResult => {
-		const totalModifier = check.modifierValue.value;
-
+	const getAutomaticResult = (check: Check): ContestedRoll => {
 		// TODO: use centralized dice rolling
-		const total = 13.5 + totalModifier;
-		return {
-			total,
-			shifts: 0, // Base automatic roll has no crit shifts
-			success: true,
-		};
+		return { total: 13.5 + check.modifierValue.value, critModifiers: 0, autoFail: false };
 	};
 
-	if (!attacker || !defender) {
-		return <div>Error: Characters not found</div>;
+	if (!attacker || !defender || !encounter) {
+		return <div>Error: Characters or encounter not found</div>;
 	}
 
 	const attackerSheet = CharacterSheet.from(attacker.props);
 	const defenderSheet = CharacterSheet.from(defender.props);
 	const plan = new AttackPlan(attackerSheet, choices);
-	const attackEffect = plan.effect;
 
-	const defenses = getDefensesAgainst(defenderSheet, plan.action);
-	const selectedDefense = defenses.find(d => d.name === selectedDefenseName) ?? defenses[0];
+	const defenses = Defenses.getOptions(defenderSheet, plan);
+	const findSelected = (options: Defense[]) => options.find(d => d.name === selectedDefenseName) ?? options[0];
+	const selectedDefense = findSelected(defenses);
 	if (!selectedDefense) {
 		return <div>Error: No defenses against {plan.action}</div>;
 	}
@@ -111,16 +108,14 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 	}: {
 		character: Character;
 		check: Check;
-		otherResult: RollResult | null;
-		setResult: React.Dispatch<React.SetStateAction<RollResult | null>>;
+		otherResult: ContestedRoll | null;
+		setResult: (result: ContestedRoll) => void;
 	}) => {
 		openDiceRollModal({
 			characterId: character.id,
 			check,
 			...(otherResult && { initialTargetDC: otherResult.total }),
-			onDiceRollComplete: (result: { total: number; shifts: number }) => {
-				setResult(result);
-			},
+			onDiceRollComplete: setResult,
 		});
 	};
 
@@ -143,33 +138,18 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 	};
 
 	const handleRollBoth = async () => {
-		const defResult = await rollCheck(defenseCheck, { characterName: defender.props.name });
-		setRolledDefense(defResult);
-
-		const atkResult = await rollCheck(attackCheck, { characterName: attacker.props.name });
-		setRolledAttack(atkResult);
+		setRolledDefense(await rollCheck(defenseCheck, defender.props.name));
+		setRolledAttack(await rollCheck(attackCheck, attacker.props.name));
 	};
 
-	const calculateOutcome = () => {
-		if (plan.error || !defenseResult || !attackResult) return null;
+	const canResolve = !plan.error && defenseResult && attackResult;
+	const outcome = canResolve ? AttackOutcomes.resolve(plan.effect, attackResult, defenseResult) : null;
 
-		const beatsDefense =
-			attackResult.total > defenseResult.total ||
-			(attackResult.total === defenseResult.total && attackResult.shifts > 0);
-
-		// Calculate shifts based on how much attack exceeded defense
-		const excess = beatsDefense ? attackResult.total - defenseResult.total : 0;
-		const shifts = beatsDefense ? calculateShifts(excess) : 0;
-
-		const { damage: damageEffect, requiredShifts = 0 } = attackEffect;
-		const hit = beatsDefense && shifts >= requiredShifts;
-		const damage = hit && damageEffect ? damageEffect.base + shifts : 0;
-
-		return { hit, damage, shifts, isMissingShifts: beatsDefense && !hit };
-	};
+	const heldItems = defenderSheet.equipment.heldItems();
+	const disarmedItem = heldItems[disarmedItemIndex] ?? heldItems[0];
+	const pushDestination = findPushDestination(encounter, { attackerId, defenderId, hexes: outcome?.push ?? 0 });
 
 	const handleExecute = () => {
-		const outcome = calculateOutcome();
 		if (!outcome) return;
 
 		if (isPaying) {
@@ -179,11 +159,20 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 
 		const defenderUpdater = new PropUpdater({ character: defender, sheet: defenderSheet, updateCharacterProp });
 		defenderUpdater.payCosts(selectedDefense.costs);
-		if (outcome.damage > 0 && attackEffect.damage) {
-			defenderUpdater.updateResourceByDelta(attackEffect.damage.resource, -outcome.damage);
+		if (outcome.damage) {
+			defenderUpdater.updateResourceByDelta(outcome.damage.resource, -outcome.damage.amount);
 		}
-		if (outcome.hit && attackEffect.condition) {
-			defenderUpdater.addCondition({ name: attackEffect.condition, rank: 0 });
+		const conditions = [outcome.condition, isUsingShift ? outcome.shiftCondition : undefined]
+			.filter(condition => condition !== undefined)
+			.map(name => ({ name, rank: 0 }));
+		if (conditions.length > 0) {
+			defenderUpdater.addConditions(conditions);
+		}
+		if (outcome.disarms && disarmedItem) {
+			updateCharacterProp(defender, 'equipment', defenderSheet.equipment.unequip(disarmedItem).toProp());
+		}
+		if (pushDestination) {
+			updatePosition(encounterId, defenderId, pushDestination);
 		}
 
 		onClose();
@@ -193,12 +182,16 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 	const handleChangeChoices = (newChoices: AttackChoices) => {
 		setChoices(newChoices);
 		setRolledAttack(null);
-		if (new AttackPlan(attackerSheet, newChoices).action !== plan.action) {
+		const newDefenses = Defenses.getOptions(defenderSheet, new AttackPlan(attackerSheet, newChoices));
+		if (findSelected(newDefenses)?.name !== selectedDefense.name) {
 			setRolledDefense(null);
 		}
 	};
 
-	const outcome = calculateOutcome();
+	const handleChangeDefense = (defense: Defense) => {
+		setSelectedDefenseName(defense.name);
+		setRolledDefense(null);
+	};
 
 	const modalStyle: React.CSSProperties = {
 		padding: '20px',
@@ -243,7 +236,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 							value={selectedDefense}
 							options={defenses}
 							describe={defense => withCosts(defense.name, defense.costs)}
-							onChange={defense => setSelectedDefenseName(defense.name)}
+							onChange={handleChangeDefense}
 						/>
 						<MissingCostsWarning sheet={defenderSheet} costs={selectedDefense.costs} />
 						<NumberStepper label='CM' value={manualDefenseCM} onChange={setManualDefenseCM} />
@@ -266,7 +259,6 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 								<strong>
 									{selectedDefense?.name} Result: {rolledDefense ? defenseResult.total : `Auto: ${defenseResult.total}`}
 								</strong>
-								{defenseResult.shifts > 0 && <div>Shifts: {defenseResult.shifts}</div>}
 							</div>
 						)}
 					</div>
@@ -305,7 +297,7 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 								}}
 							>
 								<strong>Attack Result: {rolledAttack ? attackResult.total : `Auto: ${attackResult.total}`}</strong>
-								{attackResult.shifts > 0 && <div>Shifts: {attackResult.shifts}</div>}
+								{attackResult.autoFail && <div>Auto Fail: rolled a pair of 1s</div>}
 							</div>
 						)}
 					</div>
@@ -314,29 +306,15 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 
 			{/* Outcome Display */}
 			{outcome && (
-				<div
-					style={{
-						marginTop: '20px',
-						padding: '16px',
-						backgroundColor: outcome.hit ? 'rgba(0, 255, 0, 0.1)' : 'rgba(255, 0, 0, 0.1)',
-						border: `1px solid ${outcome.hit ? 'green' : 'red'}`,
-						borderRadius: '4px',
-						textAlign: 'center',
-					}}
-				>
-					<h4 style={{ margin: '0 0 8px 0' }}>{outcome.hit ? '🎯 HIT!' : '🛡️ MISS!'}</h4>
-					{outcome.hit && attackEffect.condition && <p style={{ margin: '0' }}>Causes {attackEffect.condition}</p>}
-					{outcome.hit && attackEffect.damage && (
-						<p style={{ margin: '0' }}>
-							Damage: {outcome.damage} {RESOURCES[attackEffect.damage.resource].shortCode} ({attackEffect.damage.base}{' '}
-							base + {outcome.shifts} shifts)
-						</p>
-					)}
-					{outcome.hit && attackEffect.note && <p style={{ margin: '0' }}>{attackEffect.note}</p>}
-					{outcome.isMissingShifts && (
-						<p style={{ margin: '0' }}>Beats the defense, but needs at least {attackEffect.requiredShifts} Shift</p>
-					)}
-				</div>
+				<AttackOutcomeFields
+					outcome={outcome}
+					isUsingShift={isUsingShift}
+					onChangeIsUsingShift={setIsUsingShift}
+					heldItems={heldItems}
+					disarmedItem={disarmedItem}
+					onChangeDisarmedItem={item => setDisarmedItemIndex(heldItems.indexOf(item))}
+					canPush={pushDestination !== undefined}
+				/>
 			)}
 
 			{/* Action Buttons */}

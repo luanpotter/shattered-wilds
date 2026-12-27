@@ -68,9 +68,12 @@ export class PropUpdater {
 		return this.sheet.circumstances.conditions.filter(c => c.name !== condition);
 	};
 
-	addCondition = (condition: AppliedCircumstance<Condition>) => {
-		const newConditions = [...this.filterConditionOut(condition.name), condition];
-		this.serializeConditions(newConditions);
+	addCondition = (condition: AppliedCircumstance<Condition>) => this.addConditions([condition]);
+
+	/** All at once, because each update starts from the original sheet, so it would undo the previous one. */
+	addConditions = (conditions: AppliedCircumstance<Condition>[]) => {
+		const others = this.sheet.circumstances.conditions.filter(({ name }) => !conditions.some(c => c.name === name));
+		this.serializeConditions([...others, ...conditions]);
 	};
 
 	removeCondition = (condition: Condition) => {

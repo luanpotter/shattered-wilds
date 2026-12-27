@@ -168,6 +168,7 @@ export const ModalRenderer: React.FC<ModalRendererProps> = ({ modal, onStartDrag
 			case 'attack-action':
 				return (
 					<AttackActionModal
+						encounterId={modal.encounterId}
 						attackerId={modal.attackerId}
 						defenderId={modal.defenderId}
 						initialChoices={modal.initialChoices}

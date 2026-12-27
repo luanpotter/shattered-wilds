@@ -5,6 +5,7 @@ import {
 	FeatDefinition,
 	Condition,
 	Consequence,
+	ContestedRoll,
 	ResourceCost,
 	AttackChoices,
 	GameMap,
@@ -97,7 +98,7 @@ export type Modal = BaseModal &
 				{
 					characterId: string;
 					check: Check;
-					onDiceRollComplete?: (result: { total: number; shifts: number }) => void;
+					onDiceRollComplete?: (result: ContestedRoll) => void;
 					initialTargetDC?: number;
 					isAttack?: boolean;
 				}
@@ -106,6 +107,7 @@ export type Modal = BaseModal &
 		| TransientModal<
 				'attack-action',
 				{
+					encounterId: string;
 					attackerId: string;
 					defenderId: string;
 					initialChoices: AttackChoices;

@@ -507,6 +507,16 @@ export class HexGrid {
 		return path;
 	}
 
+	/** The hexes that come after `to`, when moving in a straight line from `from` and not stopping there. */
+	getHexesBeyond(from: HexCoord, to: HexCoord, count: number): HexCoord[] {
+		const distance = this.hexDistance(from, to);
+		if (distance === 0) return []; // there is no direction to follow
+
+		const stepQ = (to.q - from.q) / distance;
+		const stepR = (to.r - from.r) / distance;
+		return Array.from({ length: count }, (_, i) => this.roundAxial(to.q + stepQ * (i + 1), to.r + stepR * (i + 1)));
+	}
+
 	/**
 	 * Get the 6 vertices (corners) of a hex at the given axial coordinates.
 	 *

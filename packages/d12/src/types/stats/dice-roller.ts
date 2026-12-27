@@ -44,6 +44,14 @@ export interface RollResults<T = void> {
 	context: T; // The context from the entropy provider (e.g., FoundryRoll)
 }
 
+/** What matters about a roll once it is compared to another one. */
+export type ContestedRoll = Pick<RollResults, 'total' | 'critModifiers' | 'autoFail'>;
+
+/** Whether an active check succeeds: it must be higher, or tie with a crit. */
+export const beatsTarget = ({ total, critModifiers, autoFail }: ContestedRoll, target: number): boolean => {
+	return !autoFail && (total > target || (total === target && critModifiers > 0));
+};
+
 /**
  * Calculate shifts based on excess over DC
  * Shifting window: +6, then +12, then +18, ...
@@ -132,8 +140,7 @@ export const calculateResults = (dice: DieResult[], roll: DiceRoll): Omit<RollRe
 
 	if (!autoFail && targetDC !== undefined) {
 		if (isActiveCheck(checkType)) {
-			// Active checks: must beat DC, or tie with crit
-			success = total > targetDC || (total === targetDC && critModifiers > 0);
+			success = beatsTarget({ total, critModifiers, autoFail }, targetDC);
 		} else {
 			// Resisted checks: must meet or beat DC
 			success = total >= targetDC;

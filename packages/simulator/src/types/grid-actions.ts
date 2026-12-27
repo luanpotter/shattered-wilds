@@ -1,20 +1,7 @@
-import {
-	Action,
-	ActionCheckParameter,
-	ACTIONS,
-	ActionTabInputValues,
-	ActionTabParameterCalculator,
-	ActionType,
-	CharacterSheet,
-	Check,
-	CheckFactory,
-	CheckNature,
-	DEFENSE_TRAITS,
-	DefenseTrait,
-	ResourceCost,
-	Trait,
-	WeaponModeOption,
-} from '@shattered-wilds/d12';
+import { HexCoord } from '@shattered-wilds/commons';
+import { CharacterSheet, Check, CheckFactory, MapGrid, WeaponModeOption } from '@shattered-wilds/d12';
+
+import { Encounter } from './ui';
 
 /** Describes a distance measured on the grid, which can be 0, unlike a `Distance`. */
 export const describeHexes = (hexes: number): string => {
@@ -26,12 +13,6 @@ export interface BasicAttack {
 	check: Check;
 }
 
-export interface Defense {
-	name: string;
-	costs: ResourceCost[];
-	check: Check;
-}
-
 export const getBasicAttacksFor = (character: CharacterSheet): BasicAttack[] => {
 	const checkFactory = new CheckFactory({ characterSheet: character });
 	return character.equipment.weaponOptions().map(weaponMode => ({
@@ -40,51 +21,28 @@ export const getBasicAttacksFor = (character: CharacterSheet): BasicAttack[] => 
 	}));
 };
 
-/** Special Attacks are resisted with specific Skills, and all others with any Body Defense. */
-export const getDefensesAgainst = (character: CharacterSheet, attack: Action): Defense[] => {
-	const definition = ACTIONS[attack];
-	if (!definition.traits.includes(Trait.SpecialAttack)) {
-		return getDefensesForRealm(character, Trait.BodyDefense);
-	}
-	return definition.parameters
-		.filter(param => param instanceof ActionCheckParameter)
-		.filter(param => param.nature === CheckNature.Resisted)
-		.map(parameter => {
-			const check = ActionTabParameterCalculator.computeCheck({
-				checkFactory: new CheckFactory({ characterSheet: character }),
-				action: definition,
-				parameter,
-				inputValues: defaultInputValues(character),
-			});
-			return { name: parameter.toString(), costs: [], check };
-		});
-};
+interface Push {
+	attackerId: string;
+	defenderId: string;
+	hexes: number;
+}
 
-const getDefensesForRealm = (character: CharacterSheet, realm: DefenseTrait): Defense[] => {
-	const checkFactory = new CheckFactory({ characterSheet: character });
-	const inputValues = defaultInputValues(character).copyWith({ selectedDefenseRealm: DEFENSE_TRAITS[realm] });
-	return Object.values(ACTIONS)
-		.filter(action => action.type === ActionType.Defense)
-		.filter(action => action.traits.some(trait => trait === realm))
-		.map(action => {
-			const defenseCheckParameter = action.parameters.findLast(param => param instanceof ActionCheckParameter);
-			if (!defenseCheckParameter) {
-				throw `Defense action ${action.name} is missing a check parameter`;
-			}
-			const check = ActionTabParameterCalculator.computeCheck({
-				checkFactory,
-				action,
-				parameter: defenseCheckParameter,
-				inputValues,
-			});
-			return { name: action.name, costs: action.costs, check };
-		});
-};
+/** Where the defender ends up if pushed away from the attacker, or undefined if there is no free hex to move into. */
+export const findPushDestination = (
+	{ map, characterPositions }: Encounter,
+	{ attackerId, defenderId, hexes }: Push,
+): HexCoord | undefined => {
+	const from = characterPositions[attackerId];
+	const to = characterPositions[defenderId];
+	if (!from || !to) return undefined;
 
-const defaultInputValues = ({ equipment }: CharacterSheet): ActionTabInputValues => {
-	return new ActionTabInputValues({
-		selectedWeaponMode: equipment.defaultWeaponMode(),
-		selectedArmor: equipment.defaultArmor(),
-		selectedShield: equipment.defaultShield(),
-	});
+	const grid = new MapGrid(map, 1); // the size of the hexes doesn't matter, as nothing is drawn
+	const occupied = Object.values(characterPositions);
+	const isFree = (hex: HexCoord) => {
+		return grid.containsHex(hex) && !occupied.some(({ q, r }) => q === hex.q && r === hex.r);
+	};
+
+	const path = grid.getHexesBeyond(from, to, hexes);
+	const blockedIndex = path.findIndex(hex => !isFree(hex));
+	return blockedIndex === -1 ? path.at(-1) : path[blockedIndex - 1];
 };

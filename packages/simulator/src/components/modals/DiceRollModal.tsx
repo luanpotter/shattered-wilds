@@ -5,6 +5,7 @@ import {
 	Check,
 	CHECK_TYPES,
 	CheckType,
+	ContestedRoll,
 	DiceRoll,
 	DiceRollEncoder,
 	RollResults,
@@ -27,7 +28,7 @@ interface DiceRollModalProps {
 	characterId: string;
 	check: Check;
 	onClose: () => void;
-	onDiceRollComplete?: ((result: { total: number; shifts: number }) => void) | undefined;
+	onDiceRollComplete?: ((result: ContestedRoll) => void) | undefined;
 	initialTargetDC?: number;
 	/** Attacks are always the same type of check, and are contested by a defense instead of having a DC. */
 	isAttack: boolean;
@@ -139,7 +140,7 @@ const DiceRollModalContent: React.FC<{
 	sheet: CharacterSheet;
 	check: Check;
 	onClose: () => void;
-	onDiceRollComplete: ((result: { total: number; shifts: number }) => void) | undefined;
+	onDiceRollComplete: ((result: ContestedRoll) => void) | undefined;
 	initialTargetDC?: number;
 	isAttack: boolean;
 }> = ({ sheet, check, onClose, onDiceRollComplete, initialTargetDC, isAttack }) => {
@@ -207,10 +208,7 @@ const DiceRollModalContent: React.FC<{
 
 	const handleCloseWithCallback = () => {
 		if (onDiceRollComplete && results) {
-			onDiceRollComplete({
-				total: results.total,
-				shifts: results.critShifts,
-			});
+			onDiceRollComplete(results);
 		}
 		onClose();
 	};

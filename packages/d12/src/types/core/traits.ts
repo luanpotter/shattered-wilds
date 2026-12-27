@@ -87,7 +87,7 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		key: Trait.Ranged,
 		name: 'Ranged',
 		description: prose`
-			Attack Actions that can only be used through a Ranged attack.
+			Attack Actions that can only be used through a Ranged attack, or Defense Actions that can only be used against one.
 		`,
 	}),
 	[Trait.Concentrate]: new TraitDefinition({

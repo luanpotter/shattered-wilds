@@ -131,6 +131,28 @@ describe('findHexPath', () => {
 	});
 });
 
+describe('getHexesBeyond', () => {
+	it('should continue in the same direction', () => {
+		expect(pointyGrid.getHexesBeyond({ q: 1, r: 1 }, { q: 2, r: 1 }, 2)).toEqual([
+			{ q: 3, r: 1 },
+			{ q: 4, r: 1 },
+		]);
+		expect(pointyGrid.getHexesBeyond({ q: 5, r: 1 }, { q: 3, r: 3 }, 1)).toEqual([{ q: 2, r: 4 }]);
+	});
+
+	it('should be adjacent and further away, even if not in a straight line of hexes', () => {
+		const from = { q: 1, r: 1 };
+		const to = { q: 2, r: 2 };
+		const [next] = pointyGrid.getHexesBeyond(from, to, 1);
+		expect(pointyGrid.hexDistance(to, next!)).toBe(1);
+		expect(pointyGrid.hexDistance(from, next!)).toBe(3);
+	});
+
+	it('should be empty without a direction', () => {
+		expect(pointyGrid.getHexesBeyond({ q: 1, r: 1 }, { q: 1, r: 1 }, 1)).toEqual([]);
+	});
+});
+
 describe('getHexVertices', () => {
 	describe('pointy-top', () => {
 		it('should return 6 vertices', () => {

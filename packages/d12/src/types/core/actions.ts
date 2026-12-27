@@ -160,8 +160,12 @@ export interface AttackEffect {
 	condition?: Condition;
 	/** How many Shifts it needs to hit, if any. */
 	requiredShifts?: number;
-	/** Anything else, which is up to the players to apply. */
-	note?: string;
+	/** The attacker can use a Shift to also cause it. */
+	shiftCondition?: Condition;
+	/** How many hexes the target is moved, away from the attacker. */
+	push?: number;
+	/** Whether the target drops something that they are holding. */
+	disarms?: boolean;
 }
 
 /** How a setup changes the Body Attack that follows it. */
@@ -552,14 +556,14 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
 		traits: [Trait.BodyAttack, Trait.SpecialAttack, Trait.Melee],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.defense({ statType: StatType.Stance })],
-		attackEffect: { note: 'Move the target 1 hex away. A Shift can be used to make them Prone.' },
+		attackEffect: { push: 1, shiftCondition: Condition.Prone },
 	}),
 	[Action.Disarm]: new ActionDefinition({
 		key: Action.Disarm,
 		type: ActionType.Attack,
 		name: 'Disarm',
 		description: prose`
-			**Body Attack** against [[Muscles]] or [[Finesse]]. Requires at least one **Shift** to succeed.
+			**Body Attack** against [[Muscles]] or [[Finesse]]. Causes the target to drop an item they are holding. Requires at least one **Shift** to succeed.
 		`,
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 2 })],
 		traits: [Trait.BodyAttack, Trait.SpecialAttack, Trait.Melee, Trait.Concentrate],
@@ -568,7 +572,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			ActionCheckParameter.defense({ statType: StatType.Muscles }),
 			ActionCheckParameter.defense({ statType: StatType.Finesse }),
 		],
-		attackEffect: { requiredShifts: 1, note: 'The target drops what they are holding.' },
+		attackEffect: { requiredShifts: 1, disarms: true },
 	}),
 	[Action.Demoralize]: new ActionDefinition({
 		key: Action.Demoralize,
@@ -650,7 +654,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		description: prose`
 			Perform a **Body Defense** against a **Ranged Attack** with an [[Agility]] Check and a \`+6\` [[Circumstance Modifier | CM]] instead (when already benefiting from **Passive Cover**).
 		`,
-		traits: [Trait.Reaction, Trait.BodyDefense],
+		traits: [Trait.Reaction, Trait.BodyDefense, Trait.Ranged],
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
 		parameters: [
 			ActionCheckParameter.bodyDefense({
