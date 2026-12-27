@@ -70,26 +70,38 @@ export const OptionalNumberField = ({
 	);
 };
 
-type StepperFieldProps = { label: string } & Omit<ComponentProps<typeof NumberInput>, 'min' | 'max'>;
+type StepperFieldProps = { label: string } & Omit<ComponentProps<typeof NumberInput>, 'max'>;
 
 /** A number with buttons to change it by 1. */
-export const StepperField = ({ label, value, onChange, ...inputProps }: StepperFieldProps) => {
+export const StepperField = ({ label, value, min = -Infinity, onChange, ...inputProps }: StepperFieldProps) => {
 	const id = useId();
 	return (
 		<Field label={label} id={id}>
 			<ModalColumns>
-				<Button icon='fa-minus' aria-label={`Decrease ${label}`} onClick={() => onChange(value - 1)} />
-				<NumberInput {...inputProps} id={id} value={value} onChange={onChange} />
+				<Button
+					icon='fa-minus'
+					aria-label={`Decrease ${label}`}
+					disabled={value <= min}
+					onClick={() => onChange(value - 1)}
+				/>
+				<NumberInput {...inputProps} id={id} min={min} value={value} onChange={onChange} />
 				<Button icon='fa-plus' aria-label={`Increase ${label}`} onClick={() => onChange(value + 1)} />
 			</ModalColumns>
 		</Field>
 	);
 };
 
-export const Checkbox = ({ label, value, onChange, title }: FieldProps<boolean> & { title?: string }) => (
+interface CheckboxProps extends FieldProps<boolean> {
+	title?: string;
+	/** Shown after the label. */
+	error?: string | undefined;
+}
+
+export const Checkbox = ({ label, value, onChange, title, error }: CheckboxProps) => (
 	<label className='sw-checkbox' title={title}>
 		<input type='checkbox' checked={value} onChange={event => onChange(event.target.checked)} />
 		<span>{label}</span>
+		{error && <span className='sw-checkbox__error'>{error}</span>}
 	</label>
 );
 

@@ -96,6 +96,8 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		name: 'Concentrate',
 		description: prose`
 			Cannot be performed while [[Distracted]]. Performing this action while in the threat area of an enemy grants them the chance to respond with an [[Opportunity Attack]] (which could be the [[Feint]] action). You cannot perform any other [[Concentrate]] actions while concentrating.
+
+			Some weapons also have this trait, such as a [[Bow & Arrows | Bow]]: any **Body Attack** made with them gains it, even if the action itself does not have it.
 		`,
 	}),
 	[Trait.Channel]: new TraitDefinition({
@@ -221,6 +223,9 @@ export const TRAITS: Record<Trait, TraitDefinition> = {
 		`,
 	}),
 };
+
+/** Action traits that a weapon can give to the attacks made with it. */
+export const WEAPON_MODE_TRAITS: Trait[] = [Trait.Concentrate];
 
 export const EQUIPMENT_TRAITS: Trait[] = Object.values(TRAITS)
 	.filter(({ target }) => target === TraitTarget.Equipment)

@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import {
+	Action,
 	ActionType,
+	AttackChoices,
 	Bonus,
 	CharacterSheet,
 	Equipment,
@@ -23,7 +25,9 @@ vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 vi.stubGlobal('ui', { notifications: {} });
 
 const rollDice = vi.fn().mockResolvedValue(undefined);
+const openAttackModal = vi.fn().mockResolvedValue(undefined);
 vi.doMock('../helpers/dice.js', () => ({ rollDice }));
+vi.doMock('../modals/attack-modal.js', () => ({ openAttackModal }));
 vi.doMock('../modals/react-modal.js', () => ({ ReactModal: {} }));
 const { CharacterView } = await import('./character-view.js');
 
@@ -137,6 +141,22 @@ describe('CharacterView', () => {
 
 		initiative.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
 		expect(rollDice).toHaveBeenLastCalledWith(expect.objectContaining({ parent, useModal: false }));
+	});
+
+	it('attacks with a shield from the equipment, or right away if Shift is held', async () => {
+		const { element } = await renderSheet(withItems([createShield('Shield')]), {
+			tab: 'equipment',
+			expandedItems: new Set([0]),
+		});
+		const bash = [...element.querySelectorAll('button')].find(({ textContent }) => textContent?.includes('Bash'))!;
+
+		await FormTesting.click(bash);
+		const { initialChoices } = openAttackModal.mock.lastCall![0] as { initialChoices: AttackChoices };
+		expect(initialChoices).toMatchObject({ weaponIndex: 1, action: Action.Strike, setup: 'None' });
+
+		bash.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
+		expect(openAttackModal).toHaveBeenCalledOnce();
+		expect(rollDice).toHaveBeenLastCalledWith(expect.objectContaining({ isAttack: true, useModal: false }));
 	});
 
 	it('keeps the selected shield, even if two are the same', async () => {

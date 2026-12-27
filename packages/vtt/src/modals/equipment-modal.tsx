@@ -14,6 +14,7 @@ import {
 	PrimaryWeaponType,
 	ShieldType,
 	SlotType,
+	WEAPON_MODE_TRAITS,
 } from '@shattered-wilds/d12';
 import { useState } from 'react';
 
@@ -273,12 +274,19 @@ const SpecificModeFields = ({ mode, onChange }: ModeProps) => {
 	switch (mode.modeType) {
 		case ModeType.Weapon:
 			return (
-				<NumberField
-					label='Range (Hexes)'
-					min={1}
-					value={mode.range.value}
-					onChange={range => onChange(mode.copyWith({ range: Distance.of(range) }))}
-				/>
+				<>
+					<NumberField
+						label='Range (Hexes)'
+						min={1}
+						value={mode.range.value}
+						onChange={range => onChange(mode.copyWith({ range: Distance.of(range) }))}
+					/>
+					<CheckboxList
+						options={WEAPON_MODE_TRAITS}
+						selected={mode.traits}
+						onChange={traits => onChange(mode.copyWith({ traits }))}
+					/>
+				</>
 			);
 		case ModeType.Armor:
 			return (

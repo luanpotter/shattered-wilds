@@ -127,6 +127,7 @@ interface WeaponModeProps {
 	bonus: Bonus;
 	range?: Distance | undefined;
 	costs?: ResourceCost[];
+	traits?: Trait[];
 }
 
 export class WeaponMode implements BaseItemMode {
@@ -135,12 +136,15 @@ export class WeaponMode implements BaseItemMode {
 	bonus: Bonus;
 	range: Distance;
 	costs: ResourceCost[];
+	/** Given to the attacks made with it. Not on the item, as throwing a weapon can differ from wielding it. */
+	traits: Trait[];
 
-	constructor({ type, bonus, range, costs = [] }: WeaponModeProps) {
+	constructor({ type, bonus, range, costs = [], traits = [] }: WeaponModeProps) {
 		this.type = type;
 		this.bonus = bonus;
 		this.range = range ?? Distance.melee();
 		this.costs = costs;
+		this.traits = traits;
 	}
 
 	copyWith(changes: Partial<WeaponModeProps>): WeaponMode {
@@ -156,7 +160,8 @@ export class WeaponMode implements BaseItemMode {
 	}
 
 	get description(): string {
-		return `${this.type} (${this.bonus.description}, ${this.range.description})`;
+		const details = [this.bonus.description, this.range.description, ...this.traits];
+		return `${this.type} (${details.join(', ')})`;
 	}
 
 	static simple({
@@ -165,14 +170,16 @@ export class WeaponMode implements BaseItemMode {
 		bonus,
 		range,
 		traits = [],
+		modeTraits = [],
 	}: {
 		name: string;
 		type: PrimaryWeaponType;
 		bonus: Bonus;
 		range?: Distance;
 		traits?: Trait[];
+		modeTraits?: Trait[];
 	}): Item {
-		const mode = new WeaponMode({ type, bonus, range, costs: [] });
+		const mode = new WeaponMode({ type, bonus, range, costs: [], traits: modeTraits });
 		const slot = Slots.heldItemSlotByTraits(traits);
 		return new Item({ name, slot, modes: [mode], traits });
 	}
@@ -707,6 +714,7 @@ export const BASIC_EQUIPMENT: Record<BasicEquipmentType, BasicEquipmentDefinitio
 				bonus: Bonus.of(4),
 				range: Distance.of(8),
 				traits: [Trait.TwoHanded],
+				modeTraits: [Trait.Concentrate],
 			}),
 		alternativeNames: ['Shortbow', 'Longbow', 'Composite Bow'],
 	}),
@@ -718,6 +726,7 @@ export const BASIC_EQUIPMENT: Record<BasicEquipmentType, BasicEquipmentDefinitio
 				bonus: Bonus.of(5),
 				range: Distance.of(8),
 				traits: [Trait.Reloadable],
+				modeTraits: [Trait.Concentrate],
 			}),
 		alternativeNames: ['Light Crossbow', 'Heavy Crossbow', 'Hand Crossbow'],
 	}),

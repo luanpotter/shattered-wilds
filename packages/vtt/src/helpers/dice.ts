@@ -9,7 +9,11 @@ interface RollDiceRequest {
 	characterSheet: CharacterSheet;
 	check: Check;
 	targetDC: number | undefined;
+	/** Attacks are always the same type of check, and are contested by a defense instead of having a DC. */
+	isAttack?: boolean;
 	useModal: boolean;
+	/** In case that something else must happen along with the roll. */
+	onRoll?: (roll: DiceRoll) => Promise<unknown>;
 }
 
 /**
@@ -32,13 +36,17 @@ const foundryEntropyProvider: EntropyProvider<FoundryRoll> = async (count: numbe
 	return { values, context: foundryRoll };
 };
 
-export const rollDice = async ({ useModal, ...request }: RollDiceRequest): Promise<void> => {
+export const rollDice = async ({
+	useModal,
+	onRoll = executeEnhancedRoll,
+	...request
+}: RollDiceRequest): Promise<void> => {
 	if (useModal) {
-		return openDiceModal({ ...request, onRoll: executeEnhancedRoll });
+		return openDiceModal({ ...request, onRoll });
 	}
 
 	const { characterSheet, check, targetDC } = request;
-	await executeEnhancedRoll({
+	await onRoll({
 		characterName: characterSheet.name,
 		check,
 		extra: undefined,

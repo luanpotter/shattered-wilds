@@ -11,7 +11,7 @@ import {
 import type { ReactNode } from 'react';
 
 import { RichText } from '../helpers/rich-text-view.js';
-import { ActionInputs } from './action-inputs.js';
+import { ActionInputs, findOptionIndex } from './action-inputs.js';
 import { type ClickModifiers, SheetActions } from './sheet-actions.js';
 import { Clickable, ROLL_HINT } from './sheet-fields.js';
 import { INITIAL_EQUIPMENT_SELECTION, useSheet } from './sheet-state.js';
@@ -131,10 +131,10 @@ const ItemDetails = ({ item, index }: { item: Item; index: number }) => {
 const ModeRow = ({ item, mode }: { item: Item; mode: ItemMode }) => {
 	const sheet = useSheet();
 	const { characterSheet, state } = sheet;
-	const checkFactory = new CheckFactory({ characterSheet });
 
-	const rollWeapon = (weaponMode: WeaponModeOption, modifiers: ClickModifiers) => {
-		return SheetActions.roll(sheet, checkFactory.weapon({ weaponMode }), modifiers);
+	const attackWith = (weapon: WeaponModeOption, modifiers: ClickModifiers) => {
+		const weaponIndex = findOptionIndex(characterSheet.equipment.weaponOptions(), weapon);
+		return SheetActions.attack(sheet, { weaponIndex }, modifiers);
 	};
 
 	switch (mode.modeType) {
@@ -144,9 +144,9 @@ const ModeRow = ({ item, mode }: { item: Item; mode: ItemMode }) => {
 				<ModeInfo type={mode.type} mode={mode} details={[`Primary: ${stat}`, `Range: ${mode.range.description}`]}>
 					<ModeButton
 						item={item}
-						icon='fa-dice-d12'
-						label={`${stat} Check`}
-						onClick={modifiers => rollWeapon(new WeaponModeOption({ item, mode }), modifiers)}
+						icon='fa-fist-raised'
+						label='Attack'
+						onClick={modifiers => attackWith(new WeaponModeOption({ item, mode }), modifiers)}
 					/>
 				</ModeInfo>
 			);
@@ -160,7 +160,8 @@ const ModeRow = ({ item, mode }: { item: Item; mode: ItemMode }) => {
 			const block = (modifiers: ClickModifiers) => {
 				const armor = ActionInputs.toValues(state.actions, characterSheet.equipment).selectedArmor;
 				const shield = new ShieldModeOption({ item, mode });
-				return SheetActions.roll(sheet, checkFactory.shield({ armor, shield }), modifiers);
+				const check = new CheckFactory({ characterSheet }).shield({ armor, shield });
+				return SheetActions.roll(sheet, check, modifiers);
 			};
 			return (
 				<ModeInfo type={mode.type} mode={mode} details={[]}>
@@ -169,7 +170,7 @@ const ModeRow = ({ item, mode }: { item: Item; mode: ItemMode }) => {
 						item={item}
 						icon='fa-fist-raised'
 						label='Bash'
-						onClick={modifiers => rollWeapon(WeaponModeOption.shieldBash, modifiers)}
+						onClick={modifiers => attackWith(WeaponModeOption.shieldBash, modifiers)}
 					/>
 				</ModeInfo>
 			);

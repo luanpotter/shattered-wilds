@@ -7,9 +7,19 @@ interface NumberStepperProps {
 	min?: number;
 	max?: number;
 	step?: number;
+	/** Shows a sign by default. */
+	describe?: (value: number) => string;
 }
 
-const NumberStepper: React.FC<NumberStepperProps> = ({ label, value, onChange, min = -99, max = 99, step = 1 }) => {
+const NumberStepper: React.FC<NumberStepperProps> = ({
+	label,
+	value,
+	onChange,
+	min = -99,
+	max = 99,
+	step = 1,
+	describe = withSign,
+}) => {
 	const handleDecrement = () => {
 		onChange(Math.max(min, value - step));
 	};
@@ -41,20 +51,20 @@ const NumberStepper: React.FC<NumberStepperProps> = ({ label, value, onChange, m
 		fontSize: '0.9em',
 	};
 
-	const formatted = value >= 0 ? `+${value}` : `${value}`;
-
 	return (
 		<div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
 			{label && <span style={{ fontSize: '0.85em', marginRight: '4px' }}>{label}</span>}
 			<button type='button' style={buttonStyle} onClick={handleDecrement} disabled={value <= min}>
 				−
 			</button>
-			<span style={valueStyle}>{formatted}</span>
+			<span style={valueStyle}>{describe(value)}</span>
 			<button type='button' style={buttonStyle} onClick={handleIncrement} disabled={value >= max}>
 				+
 			</button>
 		</div>
 	);
 };
+
+const withSign = (value: number): string => (value >= 0 ? `+${value}` : `${value}`);
 
 export default NumberStepper;

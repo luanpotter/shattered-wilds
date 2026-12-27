@@ -48,6 +48,12 @@ export const Ranged = {
 		return COVER_TYPES[cover].modifier;
 	},
 
+	/** For example, "Lesser (-3)". */
+	describeCover: (cover: PassiveCoverType): string => {
+		const { bonus } = COVER_TYPES[cover];
+		return bonus.isNotZero ? `${cover} (${bonus.description})` : cover;
+	},
+
 	computeHeightIncrementsModifier: (heightIncrements: number): CircumstanceModifier | null => {
 		if (heightIncrements === 0) {
 			return null;

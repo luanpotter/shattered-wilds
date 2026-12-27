@@ -1,6 +1,7 @@
 import { mapEnumToRecord, slugify } from '@shattered-wilds/commons';
 import { CharacterSheet } from '../../character/character-sheet.js';
 import {
+	Action,
 	ActionCheckParameter,
 	ActionDefinition,
 	ACTIONS,
@@ -10,10 +11,11 @@ import {
 	IncludeEquipmentModifier,
 	StandardCheck,
 } from '../../core/actions.js';
-import { ATTACK_SETUPS, AttackSetups } from '../../core/attack-setups.js';
+import { AttackSetups, SelectedSetup } from '../../core/attack-setups.js';
+import { Attacks } from '../../core/attacks.js';
 import { DEFENSE_TRAITS, DefenseTrait, Trait } from '../../core/traits.js';
 import { CheckFactory } from '../../engine/check-factory.js';
-import { Check } from '../../stats/check.js';
+import { Check, CheckNature } from '../../stats/check.js';
 import { CircumstanceModifier } from '../../stats/stat-tree.js';
 import { StatType } from '../../stats/stat-type.js';
 import { Bonus, Distance, Value } from '../../stats/value.js';
@@ -70,30 +72,35 @@ export class ActionsSection {
 								cost: new ActionRowCost({
 									characterId,
 									characterSheet,
-									name: AttackSetups.getName(inputValues.selectedSetup, action),
-									actionCosts: AttackSetups.getCosts(inputValues.selectedSetup, action),
+									name: action.name,
+									actionCosts: action.costs,
 								}),
 								title: action.name,
 								traits: action.traits,
 								description: action.description,
-								boxes: action.parameters.map((parameter, index) => {
-									const key = `${action.name}-${parameter}-${index}`;
-									return parameter instanceof ActionCheckParameter
-										? ActionTabParameterCalculator.createBoxForCheck({
-												key,
-												checkFactory,
-												action,
-												parameter,
-												inputValues,
-											})
-										: ActionTabParameterCalculator.createBoxForValue({
-												key,
-												characterSheet,
-												action,
-												parameter,
-												inputValues,
-											});
-								}),
+								boxes: [
+									...action.parameters.map((parameter, index) => {
+										const key = `${action.name}-${parameter}-${index}`;
+										return parameter instanceof ActionCheckParameter
+											? ActionTabParameterCalculator.createBoxForCheck({
+													key,
+													checkFactory,
+													action,
+													parameter,
+													inputValues,
+												})
+											: ActionTabParameterCalculator.createBoxForValue({
+													key,
+													characterSheet,
+													action,
+													parameter,
+													inputValues,
+												});
+									}),
+									...(AttackSetups.isSetup(action)
+										? [ActionTabParameterCalculator.createBoxForSetup(action.key, checkFactory, inputValues)]
+										: []),
+								],
 							}),
 					)
 					.filter(actionItem => showAll || !actionItem.hasErrors());
@@ -162,8 +169,7 @@ export const ActionTabParameterCalculator = {
 		const { selectedWeaponMode: weaponMode, selectedSetup } = inputValues;
 		switch (statType) {
 			case StandardCheck.BodyAttack: {
-				const setupStatType = selectedSetup === 'None' ? undefined : ATTACK_SETUPS[selectedSetup].statType;
-				return setupStatType ?? weaponMode?.mode.statType ?? StatType.STR;
+				return AttackSetups.getEffect(selectedSetup).statType ?? weaponMode?.mode.statType ?? StatType.STR;
 			}
 			case StandardCheck.Defense: {
 				return inputValues.selectedDefenseRealm;
@@ -217,26 +223,41 @@ export const ActionTabParameterCalculator = {
 		}
 	},
 
+	/** Setups have no roll of their own, so they show the Strike that would follow. */
+	createBoxForSetup: (setup: Action, checkFactory: CheckFactory, inputValues: ActionTabInputValues): ActionRowBox => {
+		return ActionTabParameterCalculator.createBoxForCheck({
+			key: `${setup}-attack`,
+			checkFactory,
+			action: ACTIONS[Action.Strike],
+			parameter: ActionCheckParameter.bodyAttack(),
+			inputValues: inputValues.copyWith({ selectedSetup: setup }),
+			setup,
+		});
+	},
+
 	createBoxForCheck: ({
 		key,
 		checkFactory,
 		action,
 		parameter,
 		inputValues,
+		setup = 'None',
 	}: {
 		key: string;
 		checkFactory: CheckFactory;
 		action: ActionDefinition;
 		parameter: ActionCheckParameter;
 		inputValues: ActionTabInputValues;
+		setup?: SelectedSetup;
 	}): ActionRowBox => {
-		const requireRangeTrait = action.traits.filter(trait => trait === Trait.Melee || trait === Trait.Ranged)[0];
+		const weaponUser = setup === 'None' ? action : ACTIONS[setup];
+		const requireRangeTrait = weaponUser.traits.find(trait => trait === Trait.Melee || trait === Trait.Ranged);
 		const defenseTraits = action.traits.filter((trait): trait is DefenseTrait => trait in DEFENSE_TRAITS);
 		const errors: ActionRowCheckBoxError[] = [];
 
 		if (requireRangeTrait && parameter.includeEquipmentModifiers.includes(IncludeEquipmentModifier.Weapon)) {
-			const currentWeaponRangeTrait = inputValues.selectedWeaponMode?.mode.rangeType ?? Trait.Melee;
-			if (currentWeaponRangeTrait !== requireRangeTrait) {
+			const { feats } = checkFactory.characterSheet;
+			if (!Attacks.canUseWeapon(feats, weaponUser, inputValues.selectedWeaponMode)) {
 				errors.push({
 					title: `Invalid Weapon`,
 					tooltip: `This action requires a weapon with the ${requireRangeTrait} trait.`,
@@ -277,7 +298,9 @@ export const ActionTabParameterCalculator = {
 			inputValues,
 		});
 
-		return ActionRowBox.fromCheck({ key, check, targetDC: parameter.targetDC, errors });
+		const isAttackRoll = Attacks.isAttack(action) && parameter.nature === CheckNature.Active;
+		const attack = isAttackRoll ? { action: action.key, setup } : undefined;
+		return ActionRowBox.fromCheck({ key, check, targetDC: parameter.targetDC, errors, attack });
 	},
 
 	createBoxForValue: ({
@@ -302,7 +325,8 @@ export const ActionTabParameterCalculator = {
 		const statTree = characterSheet.getStatTree();
 		const result = parameter.compute(statTree);
 		const value = computeValueForUnit(result.value, parameter.unit);
-		const tooltip = [parameter.name, result.tooltip].filter(Boolean).join('\n');
+		const minimum = parameter.min && `Minimum: ${computeValueForUnit(parameter.min, parameter.unit).description}`;
+		const tooltip = [parameter.name, result.tooltip, minimum].filter(Boolean).join('\n');
 		return new ActionRowBox({
 			key,
 			labels: [parameter.name],

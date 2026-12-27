@@ -11,7 +11,7 @@ import { Fragment, useState } from 'react';
 
 import { NumberInput } from '../helpers/number-input.js';
 import { RichText } from '../helpers/rich-text-view.js';
-import { SheetActions } from './sheet-actions.js';
+import { type ClickModifiers, SheetActions } from './sheet-actions.js';
 import { Clickable, ROLL_HINT } from './sheet-fields.js';
 import { useSheet } from './sheet-state.js';
 
@@ -118,16 +118,22 @@ const ParameterBox = ({ box, onChange }: { box: ActionRowBox; onChange: (value: 
 
 const CheckBox = ({ box, data }: { box: ActionRowBox; data: ActionRowCheckBox }) => {
 	const sheet = useSheet();
-	const { check, targetDC, errors } = data;
-	const [error] = errors; // it can still be rolled
+	const { check, targetDC, errors, attack } = data;
+	const { weaponIndex } = sheet.state.actions;
+	const [error] = errors; // it can still be rolled, and the attack popup switches to a weapon that works
 	const errorClass = error ? 'action-box-error' : '';
 	const value = check.statModifier.value.description + (targetDC === undefined ? '' : ` | DC ${targetDC}`);
+
+	const roll = (modifiers: ClickModifiers) => {
+		if (attack) return SheetActions.attack(sheet, { weaponIndex, ...attack }, modifiers);
+		return SheetActions.roll(sheet, check, modifiers, targetDC);
+	};
 
 	return (
 		<Clickable
 			className='parameter-box check-parameter'
 			title={`${error?.tooltip ?? box.tooltip}\n${ROLL_HINT}`}
-			onClick={modifiers => SheetActions.roll(sheet, check, modifiers, targetDC)}
+			onClick={roll}
 		>
 			<ParameterTitle labels={error ? [error.title] : box.labels} className={errorClass} />
 			<div className={`parameter-value ${errorClass}`}>

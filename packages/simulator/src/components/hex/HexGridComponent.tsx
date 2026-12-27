@@ -5,12 +5,12 @@ import {
 	ActionDefinition,
 	ActionValueParameter,
 	ActionValueUnit,
+	AttackPlan,
 	CharacterSheet,
 	DerivedStatType,
 	Distance,
 	Formula,
 	GameMap,
-	isSetupAction,
 	MapDrawing,
 	MapGrid,
 } from '@shattered-wilds/d12';
@@ -27,7 +27,7 @@ import {
 	drawingContainsPoint,
 	drawingIntersectsBox,
 } from '../../types/drawings';
-import { describeHexes, getBasicAttacksFor } from '../../types/grid-actions';
+import { describeHexes } from '../../types/grid-actions';
 import {
 	AreaToolState,
 	Character,
@@ -44,7 +44,13 @@ import { TokenContextMenu } from '../TokenContextMenu';
 
 import { BoxedText } from './BoxedText';
 import { DrawingComponent } from './DrawingComponent';
-import { GridActionSelectionData, GridActionTool, gridActionRegistry, isTargetedAction } from './GridActions';
+import {
+	findActionDefinition,
+	getAttackStart,
+	GridActionSelectionData,
+	GridActionTool,
+	gridActionRegistry,
+} from './GridActions';
 import { HexAreaComponent } from './HexAreaComponent';
 import { StaticHexGrid } from './StaticHexGrid';
 
@@ -370,17 +376,6 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 		return movement.value;
 	};
 
-	const getAttackRange = (attacker: Character, attackIndex: number): Distance => {
-		const sheet = CharacterSheet.from(attacker.props);
-		const attacks = getBasicAttacksFor(sheet);
-		const attack = attacks[attackIndex];
-
-		if (!attack) {
-			throw new Error(`Attack not found: ${attackIndex}`);
-		}
-		return attack.range;
-	};
-
 	const handleCharacterMouseDown = (e: React.MouseEvent, character: Character) => {
 		if (e.button === LEFT_CLICK_BUTTON) {
 			e.preventDefault();
@@ -390,31 +385,23 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 				return;
 			}
 
-			const action = actionState?.data?.action;
-			if (action && isTargetedAction(action)) {
+			const attackStart = actionState && getAttackStart(actionState.data);
+			if (attackStart) {
+				if (character.id === actionState.character.id) {
+					return; // no one can attack themselves, so it keeps waiting for a target
+				}
 				const attackerPos = getCharacterPosition(actionState.character.id);
 				const targetPos = getCharacterPosition(character.id);
 
 				if (attackerPos && targetPos) {
-					// Check if the target is within range
-					const selectedWeaponModeIndex = actionState.data.selectedWeaponModeIndex;
-					if (selectedWeaponModeIndex === undefined) {
-						fail('No weapon mode selected for attack action');
-						return;
-					}
-
 					setActionState(null);
 					setOverlayState({ type: OverlayType.Attack, from: attackerPos, to: targetPos });
 					openAttackActionModal({
 						attackerId: actionState.character.id,
 						defenderId: character.id,
-						initialConfig: {
-							// The attack to follow a setup is picked in the popup
-							...(isSetupAction(action)
-								? { attackAction: Action.Strike, setup: action }
-								: { attackAction: action, setup: 'None' }),
-							weaponModeIndex: selectedWeaponModeIndex,
-							range: Distance.of(hexGrid.hexDistance(attackerPos, targetPos)),
+						start: {
+							...attackStart,
+							range: hexGrid.hexDistance(attackerPos, targetPos),
 						},
 						onClose: () => setOverlayState(null),
 					});
@@ -624,19 +611,16 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 		character: Character,
 		data: GridActionSelectionData,
 	): AreaOverlay | undefined => {
-		const actionDef = data.action in ACTIONS ? ACTIONS[data.action as Action] : undefined;
+		const attackStart = getAttackStart(data);
+		if (attackStart) {
+			const sheet = CharacterSheet.from(character.props);
+			const { reach } = new AttackPlan(sheet, AttackPlan.start(sheet, attackStart));
+			return { type: OverlayType.Attack, ...(reach !== undefined && { range: Distance.of(reach) }) };
+		}
+		const actionDef = findActionDefinition(data);
 		const distanceParameter = actionDef ? getValueForDistance(actionDef, character) : undefined;
 		if (distanceParameter) {
 			return { type: OverlayType.Movement, range: distanceParameter };
-		}
-		if (isTargetedAction(data.action)) {
-			const selectedWeaponModeIndex = data.selectedWeaponModeIndex;
-			if (selectedWeaponModeIndex === undefined) {
-				fail(`No weapon mode selected for attack action.`);
-				return undefined;
-			}
-			const attackRange = getAttackRange(character, selectedWeaponModeIndex);
-			return { type: OverlayType.Attack, range: attackRange };
 		}
 
 		switch (data.action) {

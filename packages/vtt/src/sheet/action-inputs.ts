@@ -16,11 +16,7 @@ export const ActionInputs = {
 		const weapons = equipment.weaponOptions();
 		return new ActionTabInputValues({
 			selectedWeaponMode: weapons[state.weaponIndex] ?? weapons[0],
-			selectedSetup: state.setup,
-			selectedRangeValue: state.range,
 			selectedDefenseRealm: state.defenseRealm,
-			selectedPassiveCover: state.passiveCover,
-			heightIncrements: state.heightIncrements,
 			selectedArmor: equipment.armorOptions()[state.armorIndex] ?? 'None',
 			selectedShield: equipment.shieldOptions()[state.shieldIndex] ?? 'None',
 		});
@@ -29,17 +25,13 @@ export const ActionInputs = {
 	fromValues: (values: ActionTabInputValues, equipment: Equipment): Omit<ActionsState, 'tab' | 'showAll'> => {
 		return {
 			weaponIndex: findOptionIndex(equipment.weaponOptions(), values.selectedWeaponMode),
-			setup: values.selectedSetup,
-			range: values.selectedRangeValue,
 			defenseRealm: values.selectedDefenseRealm,
-			passiveCover: values.selectedPassiveCover,
-			heightIncrements: values.heightIncrements,
 			armorIndex: findOptionIndex(equipment.armorOptions(), values.selectedArmor),
 			shieldIndex: findOptionIndex(equipment.shieldOptions(), values.selectedShield),
 		};
 	},
 };
 
-const findOptionIndex = <T>(options: T[], selected: T): number => {
+export const findOptionIndex = <T>(options: T[], selected: T): number => {
 	return options.findIndex(option => isSameOption(option, selected));
 };

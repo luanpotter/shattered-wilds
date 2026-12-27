@@ -46,6 +46,7 @@ const serializeItemMode = (mode: ItemMode): unknown => {
 			bonus: serializeBonus(mode.bonus),
 			range: serializeDistance(mode.range),
 			costs: mode.costs.map(serializeResourceCost),
+			traits: mode.traits,
 		};
 	}
 
@@ -106,6 +107,7 @@ const deserializeItemMode = (data: { __type: string; [key: string]: unknown }): 
 				bonus: deserializeBonus(props.bonus),
 				range: deserializeDistance(props.range),
 				costs: deserializeResourceCosts(props.costs),
+				traits: (props.traits ?? []) as WeaponMode['traits'],
 			});
 		case 'ArmorMode':
 			return new ArmorMode({

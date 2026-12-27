@@ -6,10 +6,8 @@ import {
 	Condition,
 	Consequence,
 	ResourceCost,
-	Action,
-	Distance,
+	AttackChoices,
 	GameMap,
-	SelectedSetup,
 } from '@shattered-wilds/d12';
 
 import { OmniBoxContext } from '../components/omni/OmniBoxContext';
@@ -60,13 +58,6 @@ export enum ModalPositionType {
 	ScreenCenter,
 }
 
-export interface AttackActionInitialConfig {
-	attackAction: Action;
-	setup: SelectedSetup;
-	weaponModeIndex: number;
-	range: Distance;
-}
-
 interface BaseModal {
 	id: string;
 	title: string;
@@ -108,14 +99,16 @@ export type Modal = BaseModal &
 					check: Check;
 					onDiceRollComplete?: (result: { total: number; shifts: number }) => void;
 					initialTargetDC?: number;
+					isAttack?: boolean;
 				}
 		  >
+		| TransientModal<'attack', { characterId: string; initialChoices: AttackChoices }>
 		| TransientModal<
 				'attack-action',
 				{
 					attackerId: string;
 					defenderId: string;
-					initialConfig: AttackActionInitialConfig;
+					initialChoices: AttackChoices;
 					onClose: () => void;
 				}
 		  >

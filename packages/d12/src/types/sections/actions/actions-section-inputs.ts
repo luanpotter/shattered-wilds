@@ -1,8 +1,7 @@
-import { getEnumKeys } from '@shattered-wilds/commons';
 import { CharacterSheet } from '../../character/character-sheet.js';
 import { ArmorModeOption, ShieldModeOption, WeaponModeOption } from '../../character/equipment.js';
 import { Action, ActionType } from '../../core/actions.js';
-import { ATTACK_SETUPS, AttackSetups, SelectedSetup } from '../../core/attack-setups.js';
+import { AttackSetups, SelectedSetup } from '../../core/attack-setups.js';
 import { PassiveCoverType } from '../../core/cover.js';
 import { Feat } from '../../core/feats.js';
 import { Trait } from '../../core/traits.js';
@@ -11,17 +10,8 @@ import { Resource } from '../../stats/resources.js';
 import { CircumstanceModifier } from '../../stats/stat-tree.js';
 import { StatType } from '../../stats/stat-type.js';
 import { Distance } from '../../stats/value.js';
-import {
-	DistanceInput,
-	DropdownInput,
-	FixedBonusInput,
-	FixedDistanceInput,
-	NumberInput,
-	ResourceInput,
-	SectionInput,
-} from '../common/section-inputs.js';
-import { COVER_TYPES } from '../../../generated/covers-data.js';
-import { HEIGHT_INCREMENTS_TOOLTIP, Ranged, RangeAdjustments } from '../../core/ranged.js';
+import { DropdownInput, FixedDistanceInput, ResourceInput, SectionInput } from '../common/section-inputs.js';
+import { Ranged, RangeAdjustments } from '../../core/ranged.js';
 
 export class ActionTabInputValues {
 	selectedWeaponMode: WeaponModeOption;
@@ -33,24 +23,25 @@ export class ActionTabInputValues {
 	selectedArmor: ArmorModeOption | 'None';
 	selectedShield: ShieldModeOption | 'None';
 
+	/** The setup, range, cover and height are only known once an attack is being made; see `AttackPlan`. */
 	constructor({
 		selectedWeaponMode,
-		selectedSetup,
-		selectedRangeValue,
-		selectedDefenseRealm,
-		selectedPassiveCover,
-		heightIncrements,
-		selectedArmor,
-		selectedShield,
+		selectedSetup = 'None',
+		selectedRangeValue = 0,
+		selectedDefenseRealm = StatType.Body,
+		selectedPassiveCover = PassiveCoverType.None,
+		heightIncrements = 0,
+		selectedArmor = 'None',
+		selectedShield = 'None',
 	}: {
 		selectedWeaponMode: WeaponModeOption;
-		selectedSetup: SelectedSetup;
-		selectedRangeValue: number;
-		selectedDefenseRealm: StatType;
-		selectedPassiveCover: PassiveCoverType;
-		heightIncrements: number;
-		selectedArmor: ArmorModeOption | 'None';
-		selectedShield: ShieldModeOption | 'None';
+		selectedSetup?: SelectedSetup;
+		selectedRangeValue?: number;
+		selectedDefenseRealm?: StatType;
+		selectedPassiveCover?: PassiveCoverType;
+		heightIncrements?: number;
+		selectedArmor?: ArmorModeOption | 'None';
+		selectedShield?: ShieldModeOption | 'None';
 	}) {
 		this.selectedWeaponMode = selectedWeaponMode;
 		this.selectedSetup = AttackSetups.forWeapon(selectedSetup, selectedWeaponMode);
@@ -93,21 +84,16 @@ export class ActionTabInputValues {
 		});
 	}
 
-	selectedRange = (): Distance => {
-		return Distance.of(this.selectedRangeValue);
-	};
-
 	weaponModifier = (): CircumstanceModifier | null => {
 		return this.selectedWeaponMode?.getEquipmentModifier();
 	};
 
 	rangeAdjustments = (sheet: CharacterSheet): RangeAdjustments => {
-		const setup = this.selectedSetup === 'None' ? undefined : ATTACK_SETUPS[this.selectedSetup];
 		const hasRefinedAiming = this.selectedSetup === Action.Aim && sheet.feats.hasFeat(Feat.RefinedAiming);
 		const finesse = sheet.getStatTree().getModifier(StatType.Finesse).value.value;
 		return {
 			baseRangeBonus: hasRefinedAiming ? Math.max(0, finesse) : 0,
-			ignoredIncrements: setup?.ignoredRangeIncrements ?? 0,
+			ignoredIncrements: AttackSetups.getEffect(this.selectedSetup).ignoredRangeIncrements ?? 0,
 		};
 	};
 
@@ -172,27 +158,13 @@ export class ActionsSectionInputFactory {
 	}
 
 	private getInputsForActionTypeOrUndefined(type: ActionType): (SectionInput | undefined)[] {
-		const hasRangedWeapon = this.inputValues.selectedWeaponMode?.mode.rangeType === Trait.Ranged;
 		const isBodyDefense = this.inputValues.selectedDefenseRealm?.name === 'Body';
 
 		switch (type) {
 			case ActionType.Movement:
 				return [this.movement(), this.resource(Resource.ActionPoint)];
 			case ActionType.Attack:
-				return [
-					this.weaponMode(),
-					this.setup(),
-					...(hasRangedWeapon
-						? [
-								this.rangeIncrement(),
-								this.target(),
-								this.inputValues.selectedRangeValue ? this.rangeCM() : undefined,
-								this.passiveCover(),
-								this.heightIncrements(),
-								this.inputValues.heightIncrementsModifier() ? this.heightIncrementsModifier() : undefined,
-							]
-						: []),
-				];
+				return [this.weaponMode()];
 			case ActionType.Defense:
 				return [
 					this.defenseRealm(),
@@ -240,104 +212,6 @@ export class ActionsSectionInputFactory {
 			setter: weaponMode => {
 				this.update(this.inputValues.copyWith({ selectedWeapon: weaponMode }));
 			},
-		});
-	}
-
-	private setup(): SectionInput {
-		return new DropdownInput<SelectedSetup>({
-			key: `action-inputs-setup`,
-			label: 'Setup',
-			tooltip: 'Used before any Body Attack. Its cost is added to the cost of the attack.',
-			options: AttackSetups.getOptions(this.inputValues.selectedWeaponMode),
-			describe: AttackSetups.describe,
-			getter: () => this.inputValues.selectedSetup,
-			setter: setup => {
-				this.update(this.inputValues.copyWith({ selectedSetup: setup }));
-			},
-		});
-	}
-
-	private rangeIncrement(): SectionInput | undefined {
-		const range = this.inputValues.selectedWeaponMode?.mode.range;
-		if (range === undefined) {
-			return undefined;
-		}
-
-		return new FixedDistanceInput({
-			key: `action-inputs-range-increment`,
-			label: 'Range Increment',
-			tooltip: 'The range increment of the selected weapon',
-			value: range,
-		});
-	}
-
-	private rangeCM(): SectionInput | undefined {
-		const rangeIncrementModifier = this.inputValues.rangeIncrementModifier(this.sheet);
-		if (rangeIncrementModifier === null) {
-			return undefined;
-		}
-
-		return new FixedBonusInput({
-			key: `action-inputs-range-cm`,
-			label: 'Range CM',
-			tooltip: rangeIncrementModifier.description,
-			value: rangeIncrementModifier.value,
-		});
-	}
-
-	private target(): SectionInput {
-		return new DistanceInput({
-			key: `action-inputs-target`,
-			label: 'Target (Hexes)',
-			tooltip: 'Enter the distance to the target in hexes',
-			getter: () => this.inputValues.selectedRange(),
-			setter: value => {
-				this.update(this.inputValues.copyWith({ selectedRangeValue: value.value }));
-			},
-		});
-	}
-
-	private passiveCover(): SectionInput {
-		return new DropdownInput<PassiveCoverType>({
-			key: `action-inputs-passive-cover`,
-			label: 'Passive Cover',
-			tooltip: 'Select the passive cover of the target',
-			options: getEnumKeys(PassiveCoverType),
-			describe: cover => {
-				const definition = COVER_TYPES[cover];
-				const bonus = definition.modifier.value.value;
-				return bonus === 0 ? cover : `${cover} (${bonus})`;
-			},
-			getter: () => this.inputValues.selectedPassiveCover,
-			setter: cover => {
-				this.update(this.inputValues.copyWith({ selectedPassiveCover: cover }));
-			},
-		});
-	}
-
-	private heightIncrements(): SectionInput {
-		return new NumberInput({
-			key: `action-inputs-height-increments`,
-			label: 'Height Increments',
-			tooltip: HEIGHT_INCREMENTS_TOOLTIP,
-			getter: () => this.inputValues.heightIncrements,
-			setter: value => {
-				this.update(this.inputValues.copyWith({ heightIncrements: value }));
-			},
-		});
-	}
-
-	private heightIncrementsModifier(): SectionInput | undefined {
-		const heightIncrementsModifier = this.inputValues.heightIncrementsModifier();
-		if (heightIncrementsModifier === null) {
-			return undefined;
-		}
-
-		return new FixedBonusInput({
-			key: `action-inputs-height-increments-cm`,
-			label: 'Height CM',
-			tooltip: heightIncrementsModifier.description,
-			value: heightIncrementsModifier.value,
 		});
 	}
 

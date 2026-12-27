@@ -1,25 +1,26 @@
 import { HexCoord } from '@shattered-wilds/commons';
-import { Check, FeatDefinition, FeatSlot, Condition, Consequence, ResourceCost, WikiDatum } from '@shattered-wilds/d12';
+import {
+	AttackPlan,
+	AttackStart,
+	CharacterSheet,
+	Check,
+	FeatDefinition,
+	FeatSlot,
+	Condition,
+	Consequence,
+	ResourceCost,
+	WikiDatum,
+} from '@shattered-wilds/d12';
 import { ReactNode } from 'react';
 
 import { ConfirmationModal } from '../components/modals/ConfirmationModal';
 import { OmniBoxContext } from '../components/omni/OmniBoxContext';
 import { useStore } from '../store';
-import { AttackActionInitialConfig, Modal, ModalPositionType } from '../types/ui';
+import { Modal, ModalPositionType } from '../types/ui';
 import { Mouse } from '../utils/mouse';
 import { DistributiveOmit } from '../utils/types';
 
 import { calculateModalPosition, useTempModals } from './useTempModals';
-
-// Types for displayModal
-export interface DisplayModalOptions {
-	ownerModalId?: string | null;
-	title: string;
-	content: ReactNode;
-	widthPixels?: number;
-	heightPixels?: number;
-	positionType?: ModalPositionType;
-}
 
 export interface DisplayConfirmationOptions {
 	ownerModalId?: string | null;
@@ -78,34 +79,8 @@ export const useModals = () => {
 	};
 
 	// ============================================
-	// Temporary Modal System (displayX methods)
+	// Temporary Modal System
 	// ============================================
-
-	/**
-	 * Display a temporary modal with arbitrary React content.
-	 * Returns a promise that resolves when the modal is dismissed.
-	 * The modal is NOT persisted to Zustand and will disappear on refresh.
-	 *
-	 * @param options - Modal configuration including content and optional owner modal ID
-	 * @returns Promise that resolves with the value passed to the resolve callback, or undefined if closed
-	 */
-	const displayModal = <T = void,>(options: DisplayModalOptions): Promise<T | undefined> => {
-		const { ownerModalId = null, title, content, widthPixels, heightPixels, positionType } = options;
-
-		const position = calculateModalPosition(positionType, widthPixels, heightPixels);
-
-		return new Promise<T | undefined>(resolve => {
-			addTempModal<T | undefined>({
-				ownerModalId,
-				title,
-				position,
-				widthPixels,
-				heightPixels,
-				content,
-				resolve,
-			});
-		});
-	};
 
 	/**
 	 * Display a confirmation modal as a temporary modal.
@@ -269,31 +244,50 @@ export const useModals = () => {
 		check,
 		onDiceRollComplete,
 		initialTargetDC,
+		isAttack = false,
 	}: {
 		characterId: string;
 		check: Check;
 		onDiceRollComplete?: (result: { total: number; shifts: number }) => void;
 		initialTargetDC?: number;
+		isAttack?: boolean;
 	}) => {
 		addModal({
 			title: check.descriptor,
 			type: 'dice-roll',
 			characterId,
 			check,
+			isAttack,
 			...(onDiceRollComplete && { onDiceRollComplete }),
 			...(initialTargetDC !== undefined && { initialTargetDC }),
+		});
+	};
+
+	const openAttackModal = ({ characterId, start }: { characterId: string; start: AttackStart }) => {
+		const character = characters.find(c => c.id === characterId);
+		if (!character) {
+			console.error('Character not found:', characterId);
+			return;
+		}
+
+		addModal({
+			title: `${character.props.name} attacks`,
+			type: 'attack',
+			characterId,
+			initialChoices: AttackPlan.start(CharacterSheet.from(character.props), start),
+			widthPixels: 450,
 		});
 	};
 
 	const openAttackActionModal = ({
 		attackerId,
 		defenderId,
-		initialConfig,
+		start,
 		onClose,
 	}: {
 		attackerId: string;
 		defenderId: string;
-		initialConfig: AttackActionInitialConfig;
+		start: AttackStart;
 		onClose: () => void;
 	}) => {
 		const attacker = characters.find(c => c.id === attackerId);
@@ -310,9 +304,9 @@ export const useModals = () => {
 			type: 'attack-action',
 			attackerId,
 			defenderId,
-			initialConfig,
+			initialChoices: AttackPlan.start(CharacterSheet.from(attacker.props), start),
 			onClose,
-			widthPixels: 700,
+			widthPixels: 800,
 		});
 	};
 
@@ -584,6 +578,7 @@ export const useModals = () => {
 		openClassSetupModal,
 		openFeatsSetupModal,
 		openDiceRollModal,
+		openAttackModal,
 		openAttackActionModal,
 		openMeasureModal,
 		openConsumeResourceModal,
@@ -604,7 +599,6 @@ export const useModals = () => {
 		closeAllModals,
 		updateModal,
 		// Temporary modal methods
-		displayModal,
 		displayConfirmationModal,
 		closeTempModal,
 		updateTempModal,

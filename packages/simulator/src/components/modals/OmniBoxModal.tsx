@@ -1,16 +1,5 @@
-import { getEnumKeys, getRecordKeys } from '@shattered-wilds/commons';
-import {
-	Action,
-	ActionDefinition,
-	ACTIONS,
-	ActionType,
-	CharacterSheet,
-	isSetupAction,
-	Trait,
-	WeaponModeOption,
-	WIKI,
-	WikiDatum,
-} from '@shattered-wilds/d12';
+import { getEnumKeys } from '@shattered-wilds/commons';
+import { Action, ACTIONS, WIKI, WikiDatum } from '@shattered-wilds/d12';
 import React, { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useEncounters } from '../../hooks/useEncounters';
@@ -404,50 +393,16 @@ const buildActOptions = ({
 		return [];
 	}
 	return [
+		buildActionOption(character, 'Attack', Action.Strike), // any other attack can be picked in the popup
 		buildGridActOption(character, GridActionTool.EndTurn),
-		...getRecordKeys(ACTIONS).map(action => buildActionActOptions(character, action)),
-	].flat();
+		...Object.values(ACTIONS).map(({ name, key }) => buildActionOption(character, name, key)),
+	];
 };
 
-const buildActionActOptions = (character: Character, action: Action): OmniBoxOption[] => {
-	const def = ACTIONS[action];
-	const needsWeapon = def.type === ActionType.Attack || isSetupAction(action);
-	if (needsWeapon) {
-		return buildAttackActOptions(character, def);
-	} else {
-		return [buildSimpleActOption(character, def)];
-	}
-};
-
-const buildAttackActOptions = (character: Character, action: ActionDefinition): OmniBoxOption[] => {
-	const sheet = CharacterSheet.from(character.props);
-	const modes = sheet.equipment.weaponOptions();
-	return modes
-		.map((mode, index) => ({
-			mode,
-			type: OmniBoxOptionType.Act,
-			label: `Act: ${action.name} (${mode.description})`,
-			action: () => gridActionRegistry.triggerAction(character, { action: action.key, selectedWeaponModeIndex: index }),
-		}))
-		.filter(({ mode }) => isValidCombination(action, mode));
-};
-
-const isValidCombination = (action: ActionDefinition, mode: WeaponModeOption): boolean => {
-	const actionRangeTrait = action.traits.filter(trait => trait === Trait.Melee || trait === Trait.Ranged)[0];
-	if (!actionRangeTrait) {
-		return true;
-	}
-
-	const weaponMode = mode.mode;
-	const weaponRangeTrait = weaponMode.rangeType ?? Trait.Melee;
-
-	return weaponRangeTrait === actionRangeTrait;
-};
-
-const buildSimpleActOption = (character: Character, action: ActionDefinition): OmniBoxOption => ({
+const buildActionOption = (character: Character, name: string, action: Action): OmniBoxOption => ({
 	type: OmniBoxOptionType.Act,
-	label: `Act: ${action.name}`,
-	action: () => gridActionRegistry.triggerAction(character, { action: action.key }),
+	label: `Act: ${name}`,
+	action: () => gridActionRegistry.triggerAction(character, { action }),
 });
 
 const buildGridActOption = (character: Character, action: GridActionTool) => ({

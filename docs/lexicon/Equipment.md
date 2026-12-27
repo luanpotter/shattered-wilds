@@ -19,6 +19,8 @@ The list below contains an assortment of common weapons that could be found in b
 
 {% list "Trait", "title", "target", "Equipment" %}
 
+Some weapons also require you to [[Concentrate]], such as a **Bow** or a **Crossbow** (usually any ranged **DEX** weapon): any **Body Attack** made with them has the [[Concentrate]] trait. **Thrown** weapons (**STR**) do not, making them a safer choice next to an enemy.
+
 # Armor
 
 Similarly to Weapons, a piece of Armor is described by its Armor Bonus, and any special traits (typically a [[DEX]] penalty).

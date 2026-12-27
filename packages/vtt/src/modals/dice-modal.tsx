@@ -12,8 +12,9 @@ import {
 import { useState } from 'react';
 
 import { ApplicationV2Instance } from '../foundry-shim.js';
+import { CheckBreakdown } from './check-breakdown.js';
 import { Checkbox, OptionalNumberField, Select, SelectField, StepperField } from './form-fields.js';
-import { ModalColumns, ModalForm, ModalRow, ModalSection } from './modal-form.js';
+import { ModalColumns, ModalForm, ModalSection } from './modal-form.js';
 import { ReactModal } from './react-modal.js';
 
 interface DiceModalOptions {
@@ -21,6 +22,7 @@ interface DiceModalOptions {
 	characterSheet: CharacterSheet;
 	check: Check;
 	targetDC: number | undefined;
+	isAttack?: boolean;
 	onRoll: (roll: DiceRoll) => Promise<unknown>;
 }
 
@@ -29,6 +31,7 @@ export const openDiceModal = async ({
 	characterSheet,
 	check,
 	targetDC,
+	isAttack = false,
 	onRoll,
 }: DiceModalOptions): Promise<void> => {
 	await ReactModal.open({
@@ -46,6 +49,7 @@ export const openDiceModal = async ({
 					characterSheet={characterSheet}
 					check={check}
 					initialTargetDC={targetDC}
+					isAttack={isAttack}
 					onCancel={close}
 					onRoll={rollAndClose}
 				/>
@@ -58,11 +62,12 @@ interface DiceFormProps {
 	characterSheet: CharacterSheet;
 	check: Check;
 	initialTargetDC: number | undefined;
+	isAttack: boolean;
 	onCancel: () => void;
 	onRoll: (roll: DiceRoll) => Promise<void>;
 }
 
-const DiceForm = ({ characterSheet, check, initialTargetDC, onCancel, onRoll }: DiceFormProps) => {
+const DiceForm = ({ characterSheet, check, initialTargetDC, isAttack, onCancel, onRoll }: DiceFormProps) => {
 	const statTree = characterSheet.getStatTree();
 	const fortune = statTree.valueOf(StatType.Fortune).value;
 	const extraAttributes = BonusDice.getExtraAttributes(check);
@@ -92,30 +97,23 @@ const DiceForm = ({ characterSheet, check, initialTargetDC, onCancel, onRoll }: 
 
 	return (
 		<ModalForm submitLabel='Roll' onSubmit={() => void onRoll(buildRoll())} onCancel={onCancel}>
-			<div>
-				{check.statModifier.breakdown().map(({ name, value }) => (
-					<ModalRow key={name} label={name}>
-						{value}
-					</ModalRow>
-				))}
-				<ModalRow label='Total' variant='total'>
-					{check.modifierValue.description}
-				</ModalRow>
-			</div>
+			<CheckBreakdown check={check} />
 
-			<ModalColumns>
-				<SelectField label='Check Type' value={checkType} options={CHECK_TYPES} onChange={setCheckType} />
-				{typedCheck.hasTargetDC && (
-					<OptionalNumberField
-						label='Target DC'
-						title='Difficulty Class to beat, if known'
-						placeholder='None'
-						min={1}
-						value={targetDC}
-						onChange={setTargetDC}
-					/>
-				)}
-			</ModalColumns>
+			{!isAttack && (
+				<ModalColumns>
+					<SelectField label='Check Type' value={checkType} options={CHECK_TYPES} onChange={setCheckType} />
+					{typedCheck.hasTargetDC && (
+						<OptionalNumberField
+							label='Target DC'
+							title='Difficulty Class to beat, if known'
+							placeholder='None'
+							min={1}
+							value={targetDC}
+							onChange={setTargetDC}
+						/>
+					)}
+				</ModalColumns>
+			)}
 			<StepperField
 				label='Circumstance Modifier'
 				title='Additional bonus or penalty to the roll'

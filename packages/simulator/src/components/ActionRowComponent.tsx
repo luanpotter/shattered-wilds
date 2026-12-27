@@ -21,12 +21,15 @@ import { RichText } from './shared/RichText';
 type ActionRowComponentProps = {
 	characterId: string;
 	actionRow: ActionRow;
+	/** The weapon that attacks start with. */
+	weaponIndex?: number;
 	setBoxParameterValue?: (actionSlug: string, boxKey: string, value: number) => void;
 };
 
 export const ActionRowComponent: React.FC<ActionRowComponentProps> = ({
 	characterId,
 	actionRow,
+	weaponIndex = 0,
 	setBoxParameterValue,
 }) => {
 	return (
@@ -83,7 +86,7 @@ export const ActionRowComponent: React.FC<ActionRowComponentProps> = ({
 						/>
 					);
 				} else if (data instanceof ActionRowCheckBox) {
-					return <CheckParameter key={key} characterId={characterId} box={box} data={data} />;
+					return <CheckParameter key={key} characterId={characterId} box={box} data={data} weaponIndex={weaponIndex} />;
 				}
 				return null;
 			})}
@@ -138,37 +141,37 @@ interface CheckParameterProps {
 	characterId: string;
 	box: ActionRowBox;
 	data: ActionRowCheckBox;
+	weaponIndex: number;
 }
 
-const CheckParameter: React.FC<CheckParameterProps> = ({ characterId, box, data }) => {
-	const { openDiceRollModal } = useModals();
+const CheckParameter: React.FC<CheckParameterProps> = ({ characterId, box, data, weaponIndex }) => {
+	const { openAttackModal, openDiceRollModal } = useModals();
 
 	const { labels, tooltip } = box;
-	const { check, targetDC, errors } = data;
+	const { check, targetDC, errors, attack } = data;
+	const openAttack = attack && (() => openAttackModal({ characterId, start: { weaponIndex, ...attack } }));
 
 	const error = errors[0];
 	if (error) {
+		// Attacks can still be opened, as the popup switches to a weapon that works
 		return (
-			<ParameterBoxComponent title={error.title} tooltip={error.tooltip}>
+			<ParameterBoxComponent title={error.title} tooltip={error.tooltip} {...(openAttack && { onClick: openAttack })}>
 				<div style={{ color: 'var(--error-color)' }}>{error.text}</div>
 			</ParameterBoxComponent>
 		);
 	}
 
 	const title = labels.join('\n');
+	const openRoll = () => {
+		openDiceRollModal({
+			characterId,
+			check: check,
+			...(targetDC !== undefined && { initialTargetDC: targetDC }),
+		});
+	};
 
 	return (
-		<ParameterBoxComponent
-			title={title}
-			tooltip={tooltip}
-			onClick={() => {
-				openDiceRollModal({
-					characterId,
-					check: check,
-					...(targetDC !== undefined && { initialTargetDC: targetDC }),
-				});
-			}}
-		>
+		<ParameterBoxComponent title={title} tooltip={tooltip} onClick={openAttack ?? openRoll}>
 			{check.statModifier.value.description}
 			<FaDice size={12} />
 			{targetDC !== undefined && <span> | DC: {targetDC}</span>}

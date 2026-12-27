@@ -6,6 +6,7 @@ import { Resource, ResourceCost } from '../stats/resources.js';
 import { CircumstanceModifier, ModifierSource, StatTree } from '../stats/stat-tree.js';
 import { StatType } from '../stats/stat-type.js';
 import { Bonus } from '../stats/value.js';
+import { Condition } from './conditions.js';
 import { Trait } from './traits.js';
 
 export enum ActionType {
@@ -28,11 +29,14 @@ export class ActionValueParameter {
 	name: string;
 	unit: ActionValueUnit;
 	formula: Formula;
+	/** If set, the player picks any value from it up to the result of the formula. */
+	min: number | undefined;
 
-	constructor({ name, unit, formula }: { name: string; unit: ActionValueUnit; formula: Formula }) {
+	constructor({ name, unit, formula, min }: { name: string; unit: ActionValueUnit; formula: Formula; min?: number }) {
 		this.name = name;
 		this.unit = unit;
 		this.formula = formula;
+		this.min = min;
 	}
 
 	compute(statTree: StatTree): FormulaResult {
@@ -149,6 +153,28 @@ export class ActionCheckParameter {
 	}
 }
 
+/** What an attack does to its target when it hits. */
+export interface AttackEffect {
+	/** Each Shift deals 1 more than the base. */
+	damage?: { resource: Resource; base: number };
+	condition?: Condition;
+	/** How many Shifts it needs to hit, if any. */
+	requiredShifts?: number;
+	/** Anything else, which is up to the players to apply. */
+	note?: string;
+}
+
+/** How a setup changes the Body Attack that follows it. */
+export interface SetupEffect {
+	/** Rolled instead of the attribute of the weapon. */
+	statType?: StatType;
+	bonus?: Bonus;
+	/** The only attack that gets the bonus, if not all of them. */
+	bonusOnlyFor?: Action;
+	/** How many range increments past the base range have no penalty. */
+	ignoredRangeIncrements?: number;
+}
+
 export class ActionDefinition {
 	key: Action;
 	type: ActionType;
@@ -157,6 +183,10 @@ export class ActionDefinition {
 	costs: ResourceCost[];
 	traits: Trait[];
 	parameters: ActionParameter[];
+	/** Only for the actions that attack someone. */
+	attackEffect: AttackEffect | undefined;
+	/** Only for actions with the Setup trait, if they change the attack at all. */
+	setupEffect: SetupEffect | undefined;
 
 	constructor({
 		key,
@@ -166,6 +196,8 @@ export class ActionDefinition {
 		costs,
 		traits = [],
 		parameters = [],
+		attackEffect,
+		setupEffect,
 	}: {
 		key: Action;
 		type: ActionType;
@@ -174,6 +206,8 @@ export class ActionDefinition {
 		costs: ResourceCost[];
 		traits?: Trait[];
 		parameters?: ActionParameter[];
+		attackEffect?: AttackEffect;
+		setupEffect?: SetupEffect;
 	}) {
 		this.key = key;
 		this.type = type;
@@ -182,6 +216,8 @@ export class ActionDefinition {
 		this.costs = costs;
 		this.traits = traits;
 		this.parameters = parameters;
+		this.attackEffect = attackEffect;
+		this.setupEffect = setupEffect;
 	}
 }
 
@@ -402,7 +438,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		type: ActionType.Movement,
 		name: 'Charge',
 		description: prose`
-			Move \`Movement + 1\` hexes in a straight line to set up a melee **Body Attack**, rolling with [[Muscles]] instead. If you [[Shove]] (a "tackle"), you also get a \`+3\` [[Circumstance Modifier | CM]].
+			Move at least \`1\` and up to \`Movement + 1\` hexes in a straight line towards a target to set up a melee **Body Attack** against them, rolling with [[Muscles]] instead. You cannot **Charge** a target that is already adjacent to you. If you [[Shove]] (a "tackle"), you also get a \`+3\` [[Circumstance Modifier | CM]].
 		`,
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 2 })],
 		traits: [Trait.Setup, Trait.Melee],
@@ -410,9 +446,11 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			new ActionValueParameter({
 				name: 'Distance',
 				unit: ActionValueUnit.Hex,
+				min: 1,
 				formula: F.variable(1, DerivedStatType.Movement).add(F.constant(1)),
 			}),
 		],
+		setupEffect: { statType: StatType.Muscles, bonus: Bonus.of(3), bonusOnlyFor: Action.Shove },
 	}),
 
 	// Attack
@@ -426,6 +464,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		traits: [Trait.BodyAttack, Trait.BasicAttack],
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 2 })],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.bodyDefense()],
+		attackEffect: { damage: { resource: Resource.VitalityPoint, base: 1 } },
 	}),
 	[Action.Stun]: new ActionDefinition({
 		key: Action.Stun,
@@ -437,6 +476,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
 		traits: [Trait.BodyAttack, Trait.BasicAttack, Trait.Melee],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.bodyDefense()],
+		attackEffect: { damage: { resource: Resource.VitalityPoint, base: 0 }, condition: Condition.OffGuard },
 	}),
 	[Action.Feint]: new ActionDefinition({
 		key: Action.Feint,
@@ -448,6 +488,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		traits: [Trait.BodyAttack, Trait.SpecialAttack],
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.defense({ statType: StatType.Tenacity })],
+		attackEffect: { damage: { resource: Resource.FocusPoint, base: 0 }, condition: Condition.Distracted },
 	}),
 	[Action.Steady]: new ActionDefinition({
 		key: Action.Steady,
@@ -461,6 +502,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			new ResourceCost({ resource: Resource.FocusPoint, amount: 1 }),
 		],
 		traits: [Trait.Setup, Trait.Concentrate, Trait.Melee],
+		setupEffect: { bonus: Bonus.of(3) },
 	}),
 	[Action.Aim]: new ActionDefinition({
 		key: Action.Aim,
@@ -474,6 +516,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			new ResourceCost({ resource: Resource.FocusPoint, amount: 1 }),
 		],
 		traits: [Trait.Setup, Trait.Concentrate, Trait.Ranged],
+		setupEffect: { statType: StatType.Finesse, ignoredRangeIncrements: 1 },
 	}),
 	[Action.Trip]: new ActionDefinition({
 		key: Action.Trip,
@@ -485,6 +528,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
 		traits: [Trait.BodyAttack, Trait.SpecialAttack, Trait.Melee],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.defense({ statType: StatType.Stance })],
+		attackEffect: { damage: { resource: Resource.VitalityPoint, base: 0 }, condition: Condition.Prone },
 	}),
 	[Action.Grapple]: new ActionDefinition({
 		key: Action.Grapple,
@@ -496,6 +540,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
 		traits: [Trait.BodyAttack, Trait.SpecialAttack, Trait.Melee],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.defense({ statType: StatType.Evasiveness })],
+		attackEffect: { condition: Condition.Immobilized },
 	}),
 	[Action.Shove]: new ActionDefinition({
 		key: Action.Shove,
@@ -507,6 +552,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 		costs: [new ResourceCost({ resource: Resource.ActionPoint, amount: 1 })],
 		traits: [Trait.BodyAttack, Trait.SpecialAttack, Trait.Melee],
 		parameters: [ActionCheckParameter.bodyAttack(), ActionCheckParameter.defense({ statType: StatType.Stance })],
+		attackEffect: { note: 'Move the target 1 hex away. A Shift can be used to make them Prone.' },
 	}),
 	[Action.Disarm]: new ActionDefinition({
 		key: Action.Disarm,
@@ -522,6 +568,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			ActionCheckParameter.defense({ statType: StatType.Muscles }),
 			ActionCheckParameter.defense({ statType: StatType.Finesse }),
 		],
+		attackEffect: { requiredShifts: 1, note: 'The target drops what they are holding.' },
 	}),
 	[Action.Demoralize]: new ActionDefinition({
 		key: Action.Demoralize,
@@ -536,6 +583,7 @@ export const ACTIONS: Record<Action, ActionDefinition> = {
 			ActionCheckParameter.attack({ statType: StatType.Speechcraft }),
 			ActionCheckParameter.defense({ statType: StatType.Resolve }),
 		],
+		attackEffect: { damage: { resource: Resource.SpiritPoint, base: 0 }, condition: Condition.Distraught },
 	}),
 	[Action.OpportunityAttack]: new ActionDefinition({
 		key: Action.OpportunityAttack,

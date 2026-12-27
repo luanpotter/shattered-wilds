@@ -1,6 +1,8 @@
 import { Prose } from '@shattered-wilds/commons';
 import { CharacterSheet } from '../../character/character-sheet.js';
+import { Action } from '../../core/actions.js';
 import { ArcaneSpellSchool } from '../../core/arcane.js';
+import { SelectedSetup } from '../../core/attack-setups.js';
 import { Trait } from '../../core/traits.js';
 import { Check } from '../../stats/check.js';
 import { ResourceCost } from '../../stats/resources.js';
@@ -70,23 +72,34 @@ export class ActionRowCheckBoxError {
 	}
 }
 
+/** An attack, along with the setup for it. */
+export interface AttackPick {
+	action: Action;
+	setup: SelectedSetup;
+}
+
 export class ActionRowCheckBox {
 	check: Check;
 	targetDC: number | undefined;
 	errors: ActionRowCheckBoxError[];
+	/** Only for attack rolls, which have their own popup instead of being rolled as is. */
+	attack: AttackPick | undefined;
 
 	constructor({
 		check,
 		targetDC,
 		errors,
+		attack,
 	}: {
 		check: Check;
 		targetDC: number | undefined;
 		errors: ActionRowCheckBoxError[];
+		attack: AttackPick | undefined;
 	}) {
 		this.check = check;
 		this.targetDC = targetDC;
 		this.errors = errors;
+		this.attack = attack;
 	}
 
 	hasErrors(): boolean {
@@ -126,11 +139,13 @@ export class ActionRowBox {
 		check,
 		targetDC,
 		errors,
+		attack,
 	}: {
 		key: string;
 		check: Check;
 		targetDC: number | undefined;
 		errors: ActionRowCheckBoxError[];
+		attack?: AttackPick | undefined;
 	}): ActionRowBox {
 		const tooltip = [
 			`Stat: ${check.statModifier.statType}`,
@@ -141,7 +156,7 @@ export class ActionRowBox {
 			.filter(Boolean)
 			.join('\n');
 
-		const data = new ActionRowCheckBox({ check, targetDC, errors });
+		const data = new ActionRowCheckBox({ check, targetDC, errors, attack });
 
 		const inherentModifier = check.statModifier.inherentModifier;
 		const name = check.statModifier.statType;

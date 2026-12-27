@@ -8,6 +8,7 @@ import {
 	FaChild,
 	FaEdit,
 	FaExclamationTriangle,
+	FaFistRaised,
 	FaPlus,
 	FaQuestionCircle,
 	FaRing,
@@ -27,7 +28,7 @@ interface EquipmentSectionProps {
 }
 
 export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ characterId }) => {
-	const { openAddItemModal, openViewItemModal } = useModals();
+	const { openAddItemModal, openAttackModal, openViewItemModal } = useModals();
 	const editMode = useStore(state => state.editMode);
 
 	const character = useStore(state => state.characters.find(c => c.id === characterId))!;
@@ -55,6 +56,13 @@ export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ characterId 
 	const toggleIsEquipped = (item: Item) => {
 		item.isEquipped = !item.isEquipped;
 		onUpdateEquipment(equipment);
+	};
+
+	// Only those equipped, as others cannot be used
+	const weapons = equipment.weaponOptions();
+	const hasWeapon = (item: Item) => weapons.some(weapon => weapon.item === item);
+	const attackWith = (item: Item) => {
+		openAttackModal({ characterId, start: { weaponIndex: weapons.findIndex(weapon => weapon.item === item) } });
 	};
 
 	const slotTypeToIcon = (slotType: SlotType): IconType => {
@@ -146,6 +154,9 @@ export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ characterId 
 						onClick={!editMode ? () => openViewItemModal({ characterId, itemIndex: idx }) : undefined}
 						disabled={!editMode}
 					/>
+					{!editMode && hasWeapon(item) && (
+						<Button onClick={() => attackWith(item)} icon={FaFistRaised} tooltip='Attack' variant='inline' />
+					)}
 					{editMode && (
 						<>
 							<Button

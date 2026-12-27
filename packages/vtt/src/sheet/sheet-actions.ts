@@ -1,5 +1,7 @@
 import { getEnumKeys, prose } from '@shattered-wilds/commons';
 import {
+	AttackPlan,
+	AttackStart,
 	CharacterSheet,
 	Check,
 	CheckFactory,
@@ -7,9 +9,9 @@ import {
 	CheckNature,
 	Circumstances,
 	DerivedStatType,
+	DiceRoll,
 	Equipment,
 	Resource,
-	ResourceCost,
 	StatType,
 } from '@shattered-wilds/d12';
 
@@ -27,8 +29,10 @@ import {
 	updateCircumstances,
 	updateOtherCircumstances,
 } from '../helpers/circumstances.js';
-import { rollDice } from '../helpers/dice.js';
+import { executeEnhancedRoll, rollDice } from '../helpers/dice.js';
+import { payCosts, type Payment } from '../helpers/payment.js';
 import { changeActorResource, performLongRest, updateActorProps } from '../helpers/resources.js';
+import { openAttackModal } from '../modals/attack-modal.js';
 import { askForCircumstance } from '../modals/circumstance-modal.js';
 import { openConsumeResourceModal } from '../modals/consume-resource-modal.js';
 import { openEquipmentModal } from '../modals/equipment-modal.js';
@@ -38,11 +42,6 @@ import type { Sheet, SheetTarget } from './sheet-state.js';
 /** The part of mouse and keyboard events that rolls care about. */
 export interface ClickModifiers {
 	shiftKey: boolean;
-}
-
-interface ConsumeRequest {
-	costs: ResourceCost[];
-	actionName: string;
 }
 
 /**
@@ -68,7 +67,7 @@ export const SheetActions = {
 		return attempt('update resource', () => changeActorResource(actor, resource, delta));
 	},
 
-	consumeResources: ({ parent, actor, characterSheet }: Sheet, { costs, actionName }: ConsumeRequest) => {
+	consumeResources: ({ parent, actor, characterSheet }: Sheet, { costs, actionName }: Payment) => {
 		return attempt('open resource consumption modal', () => {
 			return openConsumeResourceModal({ parent, actor, characterSheet, costs, actionName });
 		});
@@ -210,6 +209,33 @@ export const SheetActions = {
 	/** Opens the dice popup, or rolls right away if Shift is held. */
 	roll: ({ parent, characterSheet }: Sheet, check: Check, { shiftKey }: ClickModifiers, targetDC?: number) => {
 		return attempt('roll', () => rollDice({ parent, characterSheet, check, targetDC, useModal: !shiftKey }));
+	},
+
+	/** Opens the attack popup, or pays and rolls right away if Shift is held, unless there is something to review first. */
+	attack: ({ parent, actor, characterSheet }: Sheet, start: AttackStart, { shiftKey }: ClickModifiers) => {
+		const execute = ({ check, costs, name }: AttackPlan, isPaying: boolean, useModal: boolean): Promise<void> => {
+			const onRoll = async (roll: DiceRoll) => {
+				const isPaid = !isPaying || (await payCosts(actor, { costs, actionName: name }));
+				if (isPaid) await executeEnhancedRoll(roll);
+			};
+			return rollDice({ parent, characterSheet, check, targetDC: undefined, isAttack: true, useModal, onRoll });
+		};
+
+		return attempt('attack', async () => {
+			const initialChoices = AttackPlan.start(characterSheet, start);
+			const plan = new AttackPlan(characterSheet, initialChoices);
+			const hasChangedWeapon = initialChoices.weaponIndex !== start.weaponIndex;
+			if (shiftKey && plan.canAfford && !hasChangedWeapon) {
+				return execute(plan, true, false);
+			}
+
+			await openAttackModal({
+				parent,
+				characterSheet,
+				initialChoices,
+				onContinue: (plan, isPaying) => attempt('attack', () => execute(plan, isPaying, true)),
+			});
+		});
 	},
 
 	rollStat: (sheet: Sheet, statType: StatType | DerivedStatType, modifiers: ClickModifiers): Promise<void> => {

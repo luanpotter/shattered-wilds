@@ -1,12 +1,22 @@
-import { Action, isSetupAction } from '@shattered-wilds/d12';
+import { Action, ActionDefinition, ACTIONS, Attacks, AttackSetups, AttackStart } from '@shattered-wilds/d12';
 
 import { Character } from '../../types/ui';
 
-export const ATTACK_ACTIONS = [Action.Strike, Action.Stun, Action.Feint];
+/** What the attack popup opens with, for the actions that need a target: attacks, and the setups for them. */
+export const getAttackStart = (data: GridActionSelectionData): AttackStart | undefined => {
+	const definition = findActionDefinition(data);
+	if (!definition) return undefined;
 
-/** Attacks, and the setups for them, need a weapon and a target. */
-export const isTargetedAction = (action: Action | GridActionTool): action is Action => {
-	return isSetupAction(action) || ATTACK_ACTIONS.some(attack => attack === action);
+	const { key } = definition;
+	const weaponIndex = data.selectedWeaponModeIndex;
+	// The attack to follow a setup is picked in the popup
+	if (AttackSetups.isSetup(definition)) return { weaponIndex, setup: key };
+	return Attacks.isAttack(definition) ? { weaponIndex, action: key } : undefined;
+};
+
+/** Tools are not actions, so they have no definition. */
+export const findActionDefinition = ({ action }: GridActionSelectionData): ActionDefinition | undefined => {
+	return Object.values(ACTIONS).find(({ key }) => key === action);
 };
 
 export enum GridActionTool {
@@ -17,7 +27,7 @@ export enum GridActionTool {
 
 export interface GridActionSelectionData {
 	action: Action | GridActionTool;
-	// for Attack-type actions, the selected weapon mode index
+	// for actions that use a weapon, the selected weapon mode index; the first equipped weapon by default
 	selectedWeaponModeIndex?: number;
 }
 

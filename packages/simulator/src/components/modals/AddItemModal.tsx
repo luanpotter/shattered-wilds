@@ -18,6 +18,7 @@ import {
 	ShieldType,
 	SlotType,
 	Trait,
+	WEAPON_MODE_TRAITS,
 } from '@shattered-wilds/d12';
 import React, { useState } from 'react';
 
@@ -68,11 +69,6 @@ const ItemForm: React.FC<AddItemModalProps> = ({ characterId, itemIndex, onClose
 		updateItem({ name, slot, traits, modes });
 	};
 
-	const toggleTrait = (trait: Trait) => {
-		const { traits } = item;
-		updateItem({ traits: traits.includes(trait) ? traits.filter(e => e !== trait) : [...traits, trait] });
-	};
-
 	const handleConfirm = () => {
 		if (character) {
 			// replaces the existing item, or adds a new one at the end
@@ -118,15 +114,12 @@ const ItemForm: React.FC<AddItemModalProps> = ({ characterId, itemIndex, onClose
 
 			<div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap' }}>
 				<span style={{ fontWeight: 'bold', marginRight: '4px' }}>Traits:</span>
-				{EQUIPMENT_TRAITS.map(trait => (
-					<LabeledCheckbox
-						key={trait}
-						label={trait}
-						checked={item.traits.includes(trait)}
-						disabled={!editMode}
-						onChange={() => toggleTrait(trait)}
-					/>
-				))}
+				<TraitCheckboxes
+					options={EQUIPMENT_TRAITS}
+					selected={item.traits}
+					disabled={!editMode}
+					onChange={traits => updateItem({ traits })}
+				/>
 			</div>
 
 			<div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
@@ -255,13 +248,21 @@ const SpecificModeInputs: React.FC<ModeInputsProps> = ({ mode, disabled, onChang
 	switch (mode.modeType) {
 		case ModeType.Weapon:
 			return (
-				<NumberInput
-					label='Range'
-					value={mode.range.value}
-					min={1}
-					disabled={disabled}
-					onChange={range => onChange(mode.copyWith({ range: Distance.of(range) }))}
-				/>
+				<>
+					<NumberInput
+						label='Range'
+						value={mode.range.value}
+						min={1}
+						disabled={disabled}
+						onChange={range => onChange(mode.copyWith({ range: Distance.of(range) }))}
+					/>
+					<TraitCheckboxes
+						options={WEAPON_MODE_TRAITS}
+						selected={mode.traits}
+						disabled={disabled}
+						onChange={traits => onChange(mode.copyWith({ traits }))}
+					/>
+				</>
 			);
 		case ModeType.Armor:
 			return (
@@ -294,6 +295,26 @@ const SpecificModeInputs: React.FC<ModeInputsProps> = ({ mode, disabled, onChang
 				</>
 			);
 	}
+};
+
+const TraitCheckboxes: React.FC<{
+	options: Trait[];
+	selected: Trait[];
+	disabled: boolean;
+	onChange: (selected: Trait[]) => void;
+}> = ({ options, selected, disabled, onChange }) => {
+	const toggle = (trait: Trait) => {
+		onChange(selected.includes(trait) ? selected.filter(e => e !== trait) : [...selected, trait]);
+	};
+	return options.map(trait => (
+		<LabeledCheckbox
+			key={trait}
+			label={trait}
+			checked={selected.includes(trait)}
+			disabled={disabled}
+			onChange={() => toggle(trait)}
+		/>
+	));
 };
 
 /** Goes back to the previous value if what is typed is not valid. */

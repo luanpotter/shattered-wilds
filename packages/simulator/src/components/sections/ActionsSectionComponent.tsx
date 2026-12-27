@@ -6,14 +6,11 @@ import {
 	CharacterSheet,
 	DropdownInput,
 	FixedInput,
-	PassiveCoverType,
 	ResourceInput,
-	SelectedSetup,
 	StatType,
 	TextInput,
-	WeaponModeOption,
 } from '@shattered-wilds/d12';
-import React, { useCallback } from 'react';
+import React from 'react';
 import { FaDice, FaFistRaised, FaHandHolding, FaRunning, FaStar } from 'react-icons/fa';
 import { FaShield } from 'react-icons/fa6';
 
@@ -44,14 +41,11 @@ const ActionsSectionInner: React.FC<ActionsSectionInnerProps> = ({ characterId, 
 
 	const character = useStore(state => state.characters.find(c => c.id === characterId))!;
 
-	const [selectedRangeValue, setSelectedRangeValue] = useState<number>('selectedRange', 0);
 	const [selectedDefenseRealm, setSelectedDefenseRealm] = useStateArrayItem(
 		'selectedDefenseRealm',
 		StatType.realms,
 		StatType.Body,
 	);
-	const [selectedPassiveCover, setSelectedPassiveCover] = useState('selectedPassiveCover', PassiveCoverType.None);
-	const [heightIncrements, setHeightIncrements] = useState('heightIncrements', 0);
 
 	const weaponModes = sheet.equipment.weaponOptions();
 	const [selectedWeaponMode, setSelectedWeaponMode] = useStateArrayItem(
@@ -66,28 +60,12 @@ const ActionsSectionInner: React.FC<ActionsSectionInnerProps> = ({ characterId, 
 	const shields = sheet.equipment.shieldOptions();
 	const [selectedShield, setSelectedShield] = useStateArrayItem('selectedShield', shields, 'None');
 
-	const [selectedSetup, setSelectedSetup] = useState<SelectedSetup>('selectedSetup', 'None');
-
 	const inputValues = new ActionTabInputValues({
 		selectedWeaponMode,
-		selectedSetup,
-		selectedRangeValue,
 		selectedDefenseRealm,
-		selectedPassiveCover,
-		heightIncrements,
 		selectedArmor,
 		selectedShield,
 	});
-
-	const updateSelectedWeapon = useCallback(
-		(weapon: WeaponModeOption) => {
-			setSelectedWeaponMode(weapon);
-			setSelectedRangeValue(0);
-			setSelectedPassiveCover(PassiveCoverType.None);
-			setHeightIncrements(0);
-		},
-		[setSelectedWeaponMode, setSelectedRangeValue, setSelectedPassiveCover, setHeightIncrements],
-	);
 
 	const actionsSection = ActionsSection.create({
 		characterId,
@@ -95,12 +73,8 @@ const ActionsSectionInner: React.FC<ActionsSectionInnerProps> = ({ characterId, 
 		showAll,
 		inputValues,
 		update: updatedValues => {
-			updateSelectedWeapon(updatedValues.selectedWeaponMode);
-			setSelectedSetup(updatedValues.selectedSetup);
-			setSelectedRangeValue(updatedValues.selectedRangeValue);
+			setSelectedWeaponMode(updatedValues.selectedWeaponMode);
 			setSelectedDefenseRealm(updatedValues.selectedDefenseRealm);
-			setSelectedPassiveCover(updatedValues.selectedPassiveCover);
-			setHeightIncrements(updatedValues.heightIncrements);
 			setSelectedArmor(updatedValues.selectedArmor);
 			setSelectedShield(updatedValues.selectedShield);
 		},
@@ -208,7 +182,14 @@ const ActionsSectionInner: React.FC<ActionsSectionInnerProps> = ({ characterId, 
 						</div>
 					)}
 					{actions.map(action => {
-						return <ActionRowComponent characterId={characterId} actionRow={action} key={action.slug} />;
+						return (
+							<ActionRowComponent
+								key={action.slug}
+								characterId={characterId}
+								actionRow={action}
+								weaponIndex={weaponModes.indexOf(selectedWeaponMode)}
+							/>
+						);
 					})}
 				</div>
 			</div>

@@ -5,6 +5,7 @@ export { ModalWrapper } from './ModalWrapper';
 export { AddConditionModal } from './AddConditionModal';
 export { AddConsequenceModal } from './AddConsequenceModal';
 export { AttackActionModal } from './AttackActionModal';
+export { AttackModal } from './AttackModal';
 export { CharacterCreationModal } from './CharacterCreationModal';
 export { ClassSetupModal } from './ClassSetupModal';
 export { ColorPickerModal } from './ColorPickerModal';

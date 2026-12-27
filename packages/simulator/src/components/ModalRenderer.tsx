@@ -13,6 +13,7 @@ import {
 	AddConsequenceModal,
 	AddItemModal,
 	AttackActionModal,
+	AttackModal,
 	CharacterCreationModal,
 	ClassSetupModal,
 	ColorPickerModal,
@@ -152,17 +153,24 @@ export const ModalRenderer: React.FC<ModalRendererProps> = ({ modal, onStartDrag
 						check={modal.check}
 						onClose={onClose}
 						onDiceRollComplete={modal.onDiceRollComplete}
+						isAttack={modal.isAttack ?? false}
 						{...(modal.initialTargetDC !== undefined && { initialTargetDC: modal.initialTargetDC })}
 					/>
 				);
 			}
+			case 'attack': {
+				const character = characters.find(c => c.id === modal.characterId);
+				if (!character) {
+					return renderCharacterNotFound(modal.characterId);
+				}
+				return <AttackModal character={character} initialChoices={modal.initialChoices} onClose={onClose} />;
+			}
 			case 'attack-action':
 				return (
 					<AttackActionModal
-						modalId={modal.id}
 						attackerId={modal.attackerId}
 						defenderId={modal.defenderId}
-						initialConfig={modal.initialConfig}
+						initialChoices={modal.initialChoices}
 						onClose={() => {
 							onClose();
 							modal.onClose();

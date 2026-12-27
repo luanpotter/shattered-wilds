@@ -1,21 +1,16 @@
-import { Prose, prose } from '@shattered-wilds/commons';
 import { CharacterSheet, ResourceCost, RESOURCES } from '@shattered-wilds/d12';
 import { useState } from 'react';
 
-import { ActorLike, ApplicationV2Instance, showNotification } from '../foundry-shim.js';
-import { parseCharacterProps } from '../helpers/character.js';
-import { postToChat } from '../helpers/chat.js';
-import { consumeActionResources } from '../helpers/resources.js';
+import { ActorLike, ApplicationV2Instance } from '../foundry-shim.js';
+import { payCosts, type Payment } from '../helpers/payment.js';
 import { Button } from './button.js';
 import { ModalForm, ModalRow } from './modal-form.js';
 import { ReactModal } from './react-modal.js';
 
-interface ConsumeResourceModalOptions {
+interface ConsumeResourceModalOptions extends Payment {
 	parent: ApplicationV2Instance;
 	actor: ActorLike;
 	characterSheet: CharacterSheet;
-	costs: ResourceCost[];
-	actionName: string;
 }
 
 export const openConsumeResourceModal = async ({
@@ -25,18 +20,6 @@ export const openConsumeResourceModal = async ({
 	costs,
 	actionName,
 }: ConsumeResourceModalOptions): Promise<void> => {
-	const consume = async (adjustedCosts: ResourceCost[]): Promise<boolean> => {
-		try {
-			await consumeActionResources(actor, adjustedCosts);
-			await postToChat(actor, describeConsumption(actor, { costs: adjustedCosts, actionName }));
-			return true;
-		} catch (error) {
-			console.error('Failed to consume resources:', error);
-			showNotification('error', 'Failed to consume resources');
-			return false;
-		}
-	};
-
 	await ReactModal.open({
 		id: 'sw-consume-resource-modal',
 		parent,
@@ -44,23 +27,11 @@ export const openConsumeResourceModal = async ({
 		width: 400,
 		render: close => {
 			const onConsume = async (adjustedCosts: ResourceCost[]) => {
-				if (await consume(adjustedCosts)) close();
+				if (await payCosts(actor, { costs: adjustedCosts, actionName })) close();
 			};
 			return <ConsumeResources characterSheet={characterSheet} costs={costs} onCancel={close} onConsume={onConsume} />;
 		},
 	});
-};
-
-const describeConsumption = (
-	actor: ActorLike,
-	{ costs, actionName }: Pick<ConsumeResourceModalOptions, 'costs' | 'actionName'>,
-): Prose => {
-	const characterSheet = CharacterSheet.from(parseCharacterProps(actor));
-	const lines = costs.map(({ resource, amount }) => {
-		const { current, max } = characterSheet.getResource(resource);
-		return prose`• ${RESOURCES[resource].fullName}: -${amount} (${current}/${max} left)`;
-	});
-	return prose`${[prose`**${actionName}**`, ...lines]}`;
 };
 
 interface ConsumeResourcesProps {

@@ -29,6 +29,8 @@ interface DiceRollModalProps {
 	onClose: () => void;
 	onDiceRollComplete?: ((result: { total: number; shifts: number }) => void) | undefined;
 	initialTargetDC?: number;
+	/** Attacks are always the same type of check, and are contested by a defense instead of having a DC. */
+	isAttack: boolean;
 }
 
 export const DiceRollModal: React.FC<DiceRollModalProps> = ({
@@ -37,6 +39,7 @@ export const DiceRollModal: React.FC<DiceRollModalProps> = ({
 	onClose,
 	onDiceRollComplete,
 	initialTargetDC,
+	isAttack,
 }) => {
 	const character = useStore(state => state.characters.find(c => c.id === characterId));
 
@@ -58,6 +61,7 @@ export const DiceRollModal: React.FC<DiceRollModalProps> = ({
 			check={check}
 			onClose={onClose}
 			onDiceRollComplete={onDiceRollComplete}
+			isAttack={isAttack}
 			{...(initialTargetDC !== undefined && { initialTargetDC })}
 		/>
 	);
@@ -137,7 +141,8 @@ const DiceRollModalContent: React.FC<{
 	onClose: () => void;
 	onDiceRollComplete: ((result: { total: number; shifts: number }) => void) | undefined;
 	initialTargetDC?: number;
-}> = ({ sheet, check, onClose, onDiceRollComplete, initialTargetDC }) => {
+	isAttack: boolean;
+}> = ({ sheet, check, onClose, onDiceRollComplete, initialTargetDC, isAttack }) => {
 	const tree = sheet.getStatTree();
 
 	const [checkType, setCheckType] = useState<CheckType>(check.type);
@@ -210,29 +215,32 @@ const DiceRollModalContent: React.FC<{
 		onClose();
 	};
 
+	const settings = !isAttack && (
+		<div style={{ marginBottom: '16px', display: 'flex', gap: '8px' }}>
+			<div style={{ flex: 1 }}>
+				<LabeledDropdown
+					label='Check Type'
+					value={checkType}
+					options={CHECK_TYPES}
+					describe={type => type}
+					onChange={handleCheckTypeChange}
+				/>
+			</div>
+			{currentCheck.hasTargetDC && (
+				<div style={{ flex: 1 }}>
+					<LabeledInput label='DC' value={dc?.toString() || ''} onChange={handleDcInputChange} />
+				</div>
+			)}
+		</div>
+	);
+
 	// Render results view
 	if (results) {
 		const { selectedDice, autoFail, total, critModifiers, success, critShifts, hasPairOfOnes } = results;
 
 		return (
 			<div style={{ padding: '16px' }}>
-				{/* Settings */}
-				<div style={{ marginBottom: '16px', display: 'flex', gap: '8px' }}>
-					<div style={{ flex: 1 }}>
-						<LabeledDropdown
-							label='Check Type'
-							value={checkType}
-							options={CHECK_TYPES}
-							describe={type => type}
-							onChange={handleCheckTypeChange}
-						/>
-					</div>
-					{currentCheck.hasTargetDC && (
-						<div style={{ flex: 1 }}>
-							<LabeledInput label='DC' value={dc?.toString() || ''} onChange={handleDcInputChange} />
-						</div>
-					)}
-				</div>
+				{settings}
 
 				{/* Dice Display */}
 				<div style={{ display: 'flex', gap: '8px', marginBottom: '16px', justifyContent: 'center' }}>
@@ -330,23 +338,7 @@ const DiceRollModalContent: React.FC<{
 	// Render setup form
 	return (
 		<div style={{ padding: '16px' }}>
-			{/* Settings */}
-			<div style={{ marginBottom: '16px', display: 'flex', gap: '8px' }}>
-				<div style={{ flex: 1 }}>
-					<LabeledDropdown
-						label='Check Type'
-						value={checkType}
-						options={CHECK_TYPES}
-						describe={type => type}
-						onChange={handleCheckTypeChange}
-					/>
-				</div>
-				{currentCheck.hasTargetDC && (
-					<div style={{ flex: 1 }}>
-						<LabeledInput label='DC' value={dc?.toString() || ''} onChange={handleDcInputChange} />
-					</div>
-				)}
-			</div>
+			{settings}
 
 			{/* Base Modifier Info */}
 			<Block>

@@ -909,7 +909,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassRole.Ranged],
 		level: 3,
 		description: prose`
-			Spend 2 [[Spirit Points | SP]] (and the [[Action Points | AP]] that it would cost) to perform a ranged [[Strike]] as a reaction; it loses the [[Concentrate]] trait.
+			Spend 2 [[Spirit Points | SP]] (and the [[Action Points | AP]] that it would cost) to perform a ranged [[Strike]] as a reaction, ignoring the [[Concentrate]] trait of the weapon.
 		`,
 	}),
 	[Feat.PinningShot]: new FeatDefinition<void>({
@@ -949,7 +949,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		sources: [ClassRole.Ranged],
 		level: 4,
 		description: prose`
-			While performing a **Ranged Attack** with a weapon you are familiar with, you can spend 1 [[Spirit Points | SP]] to ignore the [[Concentrate]] trait.
+			While performing a **Ranged Attack** with a weapon you are familiar with, you can spend 1 [[Spirit Points | SP]] to ignore the [[Concentrate]] trait of the weapon. Actions that have the trait themselves, such as [[Aim]], still require concentration.
 
 			You are "familiar" with a weapon that you have used at least twice each in at least two encounters in at least two distinct days; or you can spend 1 hour during your daily downtime for at least a few days getting accustomed to it - at the DM's discretion.
 		`,

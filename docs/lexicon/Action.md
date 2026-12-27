@@ -42,7 +42,7 @@ Attack Actions can be either **Basic** or **Special**. Basic Attack actions are 
 
 A **Body Attack** can have one [[Setup]] before it, and you pay for both together:
 
-* [[Charge]]: move first, and attack in melee with [[Muscles]]
+* [[Charge]]: move at least `1` hex towards the target, and attack in melee with [[Muscles]]
 * [[Aim]]: attack at range with [[Finesse]], with less of a range penalty
 * [[Steady]]: attack in melee with a `+3` [[Circumstance Modifier | CM]]
 * [[Opportunity Attack]]: attack in melee as a reaction
@@ -59,6 +59,8 @@ A ranged (or thrown) weapon will be listed with its base range in hexes (for exa
 So for example, attempting to throw a **Javelin** (base range: `6` hexes) against a target 10 hexes away will incur a `-3` penalty, while a target 13 hexes away will incur a `-6` penalty.
 
 The [[Aim]] action can be used before a ranged attack to reduce the number of range increments by `1` (min `0`).
+
+Melee attacks have no range increments: they can never reach past the range of the weapon. A melee weapon that is not made to be thrown can only be thrown as an improvised weapon.
 
 #### Passive Cover
 

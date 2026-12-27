@@ -1,48 +1,21 @@
-import { getRecordKeys } from '@shattered-wilds/commons';
 import { WeaponModeOption } from '../character/equipment.js';
 import { ResourceCost } from '../stats/resources.js';
 import { CircumstanceModifier, ModifierSource } from '../stats/stat-tree.js';
-import { StatType } from '../stats/stat-type.js';
-import { Bonus } from '../stats/value.js';
-import { Action, ActionDefinition, ACTIONS } from './actions.js';
+import { Action, ActionDefinition, ACTIONS, SetupEffect } from './actions.js';
+import { Attacks } from './attacks.js';
 import { Trait } from './traits.js';
 
-/** The actions with the Setup trait. */
-export type SetupAction = Action.Charge | Action.Aim | Action.Steady | Action.OpportunityAttack;
-
-export type SelectedSetup = SetupAction | 'None';
-
-/** How a setup changes the Body Attack that follows it. */
-export interface AttackSetup {
-	/** The kind of weapon that it can be used with. */
-	rangeType: Trait.Melee | Trait.Ranged;
-	/** Rolled instead of the attribute of the weapon. */
-	statType?: StatType;
-	bonus?: Bonus;
-	/** The only attack that gets the bonus, if not all of them. */
-	bonusOnlyFor?: Action;
-	/** How many range increments past the base range have no penalty. */
-	ignoredRangeIncrements?: number;
-}
-
-export const ATTACK_SETUPS: Record<SetupAction, AttackSetup> = {
-	[Action.Charge]: {
-		rangeType: Trait.Melee,
-		statType: StatType.Muscles,
-		bonus: Bonus.of(3),
-		bonusOnlyFor: Action.Shove,
-	},
-	[Action.Aim]: { rangeType: Trait.Ranged, statType: StatType.Finesse, ignoredRangeIncrements: 1 },
-	[Action.Steady]: { rangeType: Trait.Melee, bonus: Bonus.of(3) },
-	[Action.OpportunityAttack]: { rangeType: Trait.Melee },
-};
-
-export const isSetupAction = (action: string): action is SetupAction => Object.hasOwn(ATTACK_SETUPS, action);
+/** An action with the Setup trait, if any. */
+export type SelectedSetup = Action | 'None';
 
 export const AttackSetups = {
+	isSetup: ({ traits }: ActionDefinition): boolean => traits.includes(Trait.Setup),
+
 	/** The setups that can be used with a weapon. */
-	getOptions: ({ mode }: WeaponModeOption): SelectedSetup[] => {
-		return ['None', ...getRecordKeys(ATTACK_SETUPS).filter(setup => ATTACK_SETUPS[setup].rangeType === mode.rangeType)];
+	getOptions: (weapon: WeaponModeOption): SelectedSetup[] => {
+		const setups = Object.values(ACTIONS).filter(AttackSetups.isSetup);
+		const usable = setups.filter(setup => Attacks.allowsRangeType(setup, weapon));
+		return ['None', ...usable.map(({ key }) => key)];
 	},
 
 	/** Clears the setup if it cannot be used with the weapon. */
@@ -50,10 +23,15 @@ export const AttackSetups = {
 		return AttackSetups.getOptions(weapon).includes(setup) ? setup : 'None';
 	},
 
+	getEffect: (setup: SelectedSetup): SetupEffect => {
+		if (setup === 'None') return {};
+		return ACTIONS[setup].setupEffect ?? {};
+	},
+
 	getModifier: (setup: SelectedSetup, attack: Action): CircumstanceModifier | undefined => {
 		if (setup === 'None') return undefined;
 
-		const { bonus, bonusOnlyFor = attack } = ATTACK_SETUPS[setup];
+		const { bonus, bonusOnlyFor = attack } = AttackSetups.getEffect(setup);
 		if (!bonus || bonusOnlyFor !== attack) return undefined;
 		return new CircumstanceModifier({
 			source: ModifierSource.Circumstance,
@@ -64,13 +42,13 @@ export const AttackSetups = {
 
 	/** The costs of both, as they are paid together. Only Body Attacks can be set up. */
 	getCosts: (setup: SelectedSetup, action: ActionDefinition): ResourceCost[] => {
-		if (setup === 'None' || !isBodyAttack(action)) return action.costs;
+		if (setup === 'None' || !Attacks.isBodyAttack(action)) return action.costs;
 		return ResourceCost.combine([...ACTIONS[setup].costs, ...action.costs]);
 	},
 
 	/** For example, "Charge + Shove". Only Body Attacks can be set up. */
 	getName: (setup: SelectedSetup, action: ActionDefinition): string => {
-		if (setup === 'None' || !isBodyAttack(action)) return action.name;
+		if (setup === 'None' || !Attacks.isBodyAttack(action)) return action.name;
 		return `${ACTIONS[setup].name} + ${action.name}`;
 	},
 
@@ -80,5 +58,3 @@ export const AttackSetups = {
 		return `${name} [${costs.map(cost => cost.shortDescription).join(', ')}]`;
 	},
 };
-
-const isBodyAttack = (action: ActionDefinition): boolean => action.traits.includes(Trait.BodyAttack);
