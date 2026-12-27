@@ -4,7 +4,7 @@ A **WIP** Foundry VTT system implementation for the Shattered Wilds and D12 RPG 
 
 ## Requirements
 
-- **Foundry VTT**: Version 13 or later
+- **Foundry VTT**: Version 14 or later
 - **Optional Modules**:
   - **Dice So Nice!** - For 3D dice animations
   - **Bar Brawl** - Necessary for the 3 token bars

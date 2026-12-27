@@ -16,9 +16,6 @@ export async function importActorPropsFromShareString(actor: ActorLike) {
 		const sanitizedProps = sanitizeProps(props);
 		await actor.setFlag('shattered-wilds', 'props', sanitizedProps);
 
-		// Ensure data persistence for token creation
-		await ensureActorDataPersistence(actor);
-
 		// Configure default token bars after successful import
 		await configureDefaultTokenBars(actor);
 
@@ -26,21 +23,6 @@ export async function importActorPropsFromShareString(actor: ActorLike) {
 	} catch (err) {
 		console.error('Failed to import character', err);
 		showNotification('error', 'Failed to import character');
-	}
-}
-
-export async function ensureActorDataPersistence(actor: ActorLike): Promise<void> {
-	try {
-		const props = getCharacterProps(actor);
-		if (Object.keys(props).length > 0) {
-			if (actor.update) {
-				await actor.update({
-					'prototypeToken.actorData.flags.shattered-wilds.props': props,
-				});
-			}
-		}
-	} catch (err) {
-		console.warn('Failed to ensure actor data persistence:', err);
 	}
 }
 

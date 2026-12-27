@@ -1,11 +1,12 @@
 import { CharacterSheet, ResourceCost, RESOURCES } from '@shattered-wilds/d12';
 import { useState } from 'react';
 
-import { ActorLike, showNotification } from '../foundry-shim.js';
+import { ActorLike, ApplicationV2Instance, showNotification } from '../foundry-shim.js';
 import { consumeActionResources } from '../helpers/resources.js';
 import { ReactModal } from './react-modal.js';
 
 interface ConsumeResourceModalOptions {
+	parent: ApplicationV2Instance;
 	actor: ActorLike;
 	characterSheet: CharacterSheet;
 	costs: ResourceCost[];
@@ -13,6 +14,7 @@ interface ConsumeResourceModalOptions {
 }
 
 export const openConsumeResourceModal = async ({
+	parent,
 	actor,
 	characterSheet,
 	costs,
@@ -32,6 +34,7 @@ export const openConsumeResourceModal = async ({
 
 	await ReactModal.open({
 		id: 'sw-consume-resource-modal',
+		parent,
 		title: `Consume Resources - ${actionName}`,
 		width: 450,
 		render: close => {

@@ -19,9 +19,7 @@ export async function syncConditionsToTokens(actor: ActorLike, characterSheet: C
 		const currentSWStatuses = new Set(Array.from(currentStatuses).filter(statusId => statusId.startsWith('sw-')));
 
 		// Get desired SW status effects from current conditions
-		const desiredSWStatuses = new Set(
-			Array.from(desiredConditions).map(condition => `sw-${condition.toLowerCase().replace(/\s+/g, '-')}`),
-		);
+		const desiredSWStatuses = new Set(Array.from(desiredConditions).map(getStatusId));
 
 		// Find differences
 		const statusesToRemove = Array.from(currentSWStatuses).filter(statusId => !desiredSWStatuses.has(statusId));
@@ -56,28 +54,15 @@ export function registerConditionStatusEffects(): void {
 		return iconMap[condition] || 'icons/svg/aura.svg';
 	};
 
-	const CONFIG = Foundry.CONFIG;
-
-	// Remove any existing SW status effects to avoid duplicates
-	const existingSWIds = new Set(
-		(CONFIG.statusEffects || [])
-			.filter((effect: { id?: string }) => effect.id?.startsWith('sw-'))
-			.map((effect: { id?: string }) => effect.id),
-	);
-
-	if (existingSWIds.size > 0) {
-		CONFIG.statusEffects = (CONFIG.statusEffects || []).filter(
-			(effect: { id?: string }) => !effect.id?.startsWith('sw-'),
-		);
+	for (const condition of Object.values(Condition)) {
+		const id = getStatusId(condition);
+		Foundry.CONFIG.statusEffects[id] = {
+			id,
+			name: condition,
+			img: getConditionIcon(condition),
+			description: `${CONDITIONS[condition].description}`,
+		};
 	}
-
-	// Add SW status effects
-	const swStatusEffects = Object.values(Condition).map(condition => ({
-		id: `sw-${condition.toLowerCase().replace(/\s+/g, '-')}`,
-		name: condition,
-		img: getConditionIcon(condition),
-		description: `${CONDITIONS[condition].description}`,
-	}));
-
-	CONFIG.statusEffects = [...(CONFIG.statusEffects || []), ...swStatusEffects];
 }
+
+const getStatusId = (condition: Condition): string => `sw-${condition.toLowerCase().replace(/\s+/g, '-')}`;

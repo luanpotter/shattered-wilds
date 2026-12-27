@@ -35,7 +35,6 @@ function main() {
 
 	// Copy manifest
 	cpSync(join(root, 'system.json'), join(systemOut, 'system.json'));
-	cpSync(join(root, 'template.json'), join(systemOut, 'template.json'));
 
 	bundle('index.js', join(systemOut, 'system.js'));
 	// Only for run-foundry.sh, so it is kept out of the system

@@ -41,7 +41,6 @@ import {
 import { prepareActionRow } from '../action-row-renderer.js';
 import { ActorLike, createHandlebarsActorSheetBase, getActorById, showNotification } from '../foundry-shim.js';
 import {
-	ensureActorDataPersistence,
 	exportActorPropsToShareString,
 	getCharacterProps,
 	importActorPropsFromShareString,
@@ -344,11 +343,6 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		// Get character props using robust method with multiple fallbacks
 		const props = actor ? parseCharacterProps(actor) : {};
 		const characterSheet = actor ? parseCharacterSheet(actor) : undefined;
-
-		// Ensure actor data persistence for future token creation
-		if (actor && !characterSheet) {
-			await ensureActorDataPersistence(actor);
-		}
 
 		// Use centralized character parsing logic
 		const resources: Record<string, { current: number; max: number }> = {};
@@ -1205,7 +1199,7 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 				return;
 			}
 			const costs = row.cost?.actionCosts ?? [];
-			await openConsumeResourceModal({ actor, characterSheet, costs, actionName: row.title });
+			await openConsumeResourceModal({ parent: this, actor, characterSheet, costs, actionName: row.title });
 		});
 	}
 
@@ -1216,7 +1210,13 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 			if (!characterSheet || !arcaneData) return;
 
 			const costs = arcaneData.arcaneSection.fundamentalSpellCost.actionCosts;
-			await openConsumeResourceModal({ actor, characterSheet, costs, actionName: 'Fundamental Arcane Spell' });
+			await openConsumeResourceModal({
+				parent: this,
+				actor,
+				characterSheet,
+				costs,
+				actionName: 'Fundamental Arcane Spell',
+			});
 		});
 	}
 

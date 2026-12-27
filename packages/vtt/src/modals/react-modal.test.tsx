@@ -2,6 +2,8 @@
 import { act, useEffect, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { Foundry } from '../foundry-shim.js';
+
 const instances = new Map<string, FakeApplicationV2>();
 
 /** Does the same as Foundry's own window, in the same order, but only for what we use. */
@@ -17,6 +19,10 @@ class FakeApplicationV2 {
 		this.element ??= document.body.appendChild(document.createElement('section'));
 		instances.set(this.#id, this);
 		this._replaceHTML(await this._renderHTML(), this.element);
+	}
+
+	async renderChild(child: FakeApplicationV2): Promise<void> {
+		await child.render();
 	}
 
 	async close(): Promise<void> {
@@ -55,7 +61,9 @@ const Counter = ({ close }: { close: () => void }) => {
 };
 
 const openCounter = async (id = 'counter') => {
-	await act(() => ReactModal.open({ id, title: 'Counter', width: 100, render: close => <Counter close={close} /> }));
+	const parent = new Foundry.foundry.applications.api.ApplicationV2({ id: 'parent' });
+	const render = (close: () => void) => <Counter close={close} />;
+	await act(() => ReactModal.open({ id, parent, title: 'Counter', width: 100, render }));
 	const modal = instances.get(id)!;
 	const element = modal.element!;
 	const find = (name: string) => element.querySelector<HTMLButtonElement>(`.${name}`)!;

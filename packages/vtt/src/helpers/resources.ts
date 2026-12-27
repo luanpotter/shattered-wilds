@@ -1,6 +1,15 @@
-import { ActorLike, Foundry } from '../foundry-shim.js';
+import { ActorLike } from '../foundry-shim.js';
 import { CharacterSheet, Resource } from '@shattered-wilds/d12';
 import { parseCharacterProps, sanitizeProps } from './character.js';
+
+/** The resources by their name in the actor's `system` data, which is where token bars read them from. */
+export const SYSTEM_RESOURCES = {
+	hp: Resource.HeroismPoint,
+	vp: Resource.VitalityPoint,
+	fp: Resource.FocusPoint,
+	sp: Resource.SpiritPoint,
+	ap: Resource.ActionPoint,
+} as const;
 
 /** The data to create an actor for a character. */
 export const createActorData = (character: CharacterSheet) => ({
@@ -10,37 +19,15 @@ export const createActorData = (character: CharacterSheet) => ({
 	flags: { 'shattered-wilds': { props: sanitizeProps(character.toProps()) } },
 });
 
-/**
- * Centralized resource management for all resource updates.
- * This is the single source of truth for resource changes.
- * Handles actor flags, system data, token synchronization, and cache invalidation.
- */
+/** Saves the character in its actor. Foundry then refreshes its open sheets and linked tokens. */
 export async function updateActorProps(actor: ActorLike, updatedProps: Record<string, string>): Promise<void> {
 	if (!actor) return;
 
 	try {
-		// Sanitize props for Foundry storage
-		const sanitizedProps = sanitizeProps(updatedProps);
-		const characterSheet = CharacterSheet.from(updatedProps);
-		const systemResourceData = getSystemResourceData(characterSheet);
-
-		// Batch all updates in a single actor.update call for consistency
-		const updateData: Record<string, unknown> = {
-			'flags.shattered-wilds.props': sanitizedProps,
-			'system.resources': systemResourceData,
-			'prototypeToken.actorData.flags.shattered-wilds.props': sanitizedProps,
-		};
-
-		// Perform the atomic update
-		if (actor.update) {
-			await actor.update(updateData);
-		}
-
-		// Force refresh any open actor sheets for this actor
-		await refreshActorSheets(actor);
-
-		// Update any existing tokens for this actor
-		await syncTokenResources(actor, systemResourceData);
+		await actor.update?.({
+			'flags.shattered-wilds.props': sanitizeProps(updatedProps),
+			'system.resources': getSystemResourceData(CharacterSheet.from(updatedProps)),
+		});
 	} catch (error) {
 		console.error('Failed to update actor resources:', error);
 		throw error;
@@ -49,25 +36,7 @@ export async function updateActorProps(actor: ActorLike, updatedProps: Record<st
 
 export async function syncResourcesToSystemData(actor: ActorLike, characterSheet: CharacterSheet): Promise<void> {
 	try {
-		const resourceData: Record<string, { value: number; max: number }> = {};
-
-		// Map our resources to the system data structure
-		const resourceMapping = {
-			hp: Resource.HeroismPoint,
-			vp: Resource.VitalityPoint,
-			fp: Resource.FocusPoint,
-			sp: Resource.SpiritPoint,
-			ap: Resource.ActionPoint,
-		};
-
-		// Get current resource values from character sheet
-		for (const [systemKey, resourceEnum] of Object.entries(resourceMapping)) {
-			const resourceInfo = characterSheet.getResource(resourceEnum);
-			resourceData[systemKey] = {
-				value: resourceInfo.current,
-				max: resourceInfo.max,
-			};
-		}
+		const resourceData = getSystemResourceData(characterSheet);
 
 		const currentSystemData = actor.system?.resources || {};
 		let needsUpdate = false;
@@ -160,82 +129,9 @@ export async function consumeActionResources(
 	await updateActorProps(actor, updatedProps);
 }
 
-/**
- * Force refresh any open actor sheets to reflect the updated data
- */
-async function refreshActorSheets(actor: ActorLike): Promise<void> {
-	// Get all rendered applications and find ones for this actor
-	const windows = Foundry.ui.windows;
-
-	for (const window of Object.values(windows)) {
-		if (window.actor?.id === actor.id) {
-			await window.render(false);
-		}
-	}
-}
-
-/**
- * Synchronize resources to any existing tokens for this actor
- */
-async function syncTokenResources(
-	actor: ActorLike,
-	systemResourceData: Record<string, { value: number; max: number }>,
-): Promise<void> {
-	try {
-		// Get all tokens for this actor
-		const actorWithTokens = actor as {
-			getActiveTokens?: () => Array<{
-				document?: {
-					update?: (data: Record<string, unknown>) => Promise<unknown>;
-					actorData?: Record<string, unknown>;
-				};
-			}>;
-		};
-		const tokens = actorWithTokens.getActiveTokens?.() || [];
-
-		// Update each token's actor data
-		for (const token of tokens) {
-			try {
-				if (token.document?.update) {
-					// Update both the token's actor data and delta source
-					await token.document.update({
-						'actorData.system.resources': systemResourceData,
-						// Also update the delta source to ensure changes propagate
-						'delta.system.resources': systemResourceData,
-					});
-				}
-			} catch (error) {
-				console.warn('Failed to sync token resources:', error);
-			}
-		}
-
-		// Additionally, force refresh any token sheets that might be open
-		await refreshTokenSheets(actor);
-	} catch (error) {
-		console.warn('Failed to sync token resources:', error);
-	}
-}
-
-/**
- * Force refresh any open token sheets to reflect the updated data
- */
-async function refreshTokenSheets(actor: ActorLike): Promise<void> {
-	const windows = Foundry.ui.windows;
-	for (const window of Object.values(windows)) {
-		if (window.token?.actor?.id === actor.id) {
-			await window.render(false);
-		}
-	}
-}
-
 function getSystemResourceData(sheet: CharacterSheet): Record<string, { value: number; max: number }> {
-	return {
-		hp: extractResource(sheet, Resource.HeroismPoint),
-		vp: extractResource(sheet, Resource.VitalityPoint),
-		fp: extractResource(sheet, Resource.FocusPoint),
-		sp: extractResource(sheet, Resource.SpiritPoint),
-		ap: extractResource(sheet, Resource.ActionPoint),
-	};
+	const resources = Object.entries(SYSTEM_RESOURCES).map(([key, resource]) => [key, extractResource(sheet, resource)]);
+	return Object.fromEntries(resources);
 }
 
 function extractResource(sheet: CharacterSheet, resource: Resource): { value: number; max: number } {

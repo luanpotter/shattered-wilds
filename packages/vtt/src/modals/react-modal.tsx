@@ -2,13 +2,15 @@ import type { ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot, type Root } from 'react-dom/client';
 
-import { Foundry } from '../foundry-shim.js';
+import { type ApplicationV2Instance, Foundry } from '../foundry-shim.js';
 
 const { api, instances } = Foundry.foundry.applications;
 
 interface ReactModalOptions {
 	/** Only one modal with each id is open at a time. */
 	id: string;
+	/** The window that opens it. The modal shows up in the same browser window, and moves along with it. */
+	parent: ApplicationV2Instance;
 	title: string;
 	width: number;
 	render: (close: () => void) => ReactNode;
@@ -31,7 +33,7 @@ export class ReactModal extends api.ApplicationV2 {
 
 	static async open(options: ReactModalOptions): Promise<void> {
 		await instances.get(options.id)?.close({ animate: false });
-		await new ReactModal(options).render(true);
+		await options.parent.renderChild(new ReactModal(options), { force: true });
 	}
 
 	override async _renderHTML(): Promise<ReactNode> {

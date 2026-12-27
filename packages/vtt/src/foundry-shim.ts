@@ -73,18 +73,12 @@ export interface HooksLike {
 	call: (event: string, ...args: unknown[]) => unknown;
 }
 
-export interface WindowLike extends Renderable {
-	actor?: { id?: string };
-	token?: { actor?: { id?: string } };
-}
-
 export interface UILike {
 	notifications: {
 		info?: (message: string) => void;
 		warn?: (message: string) => void;
 		error?: (message: string) => void;
 	};
-	windows: Record<string, WindowLike>;
 }
 
 export interface ActorSheetBaseFactory {
@@ -100,6 +94,8 @@ export interface ApplicationV2Instance {
 	close(options?: { animate?: boolean }): Promise<unknown>;
 	element?: HTMLElement;
 	render(force?: boolean): Promise<void>;
+	/** Opens the child in the same browser window as this one. It then moves along with it. */
+	renderChild(child: ApplicationV2Instance, options: { force: boolean }): Promise<unknown>;
 
 	/** The result is passed to `_replaceHTML`, which puts it in the window. */
 	_renderHTML(): Promise<unknown>;
@@ -242,8 +238,25 @@ export interface SceneFactory {
 	create(data: Record<string, unknown>, options?: Record<string, unknown>): Promise<SceneLike>;
 }
 
+/** Describes the `system` data of a document. */
+export interface TypeDataModelFactory {
+	new (...args: unknown[]): object;
+}
+
+export interface DataFieldFactory<T> {
+	new (options: T): object;
+}
+
+export interface NumberFieldOptions {
+	required: boolean;
+	nullable: boolean;
+	integer: boolean;
+	initial: number;
+}
+
 export interface FoundryConfig {
-	statusEffects?: Array<StatusEffectLike>;
+	Actor: { dataModels: Record<string, TypeDataModelFactory> };
+	statusEffects: Record<string, StatusEffectLike>;
 }
 
 export interface Handlebars {
@@ -268,6 +281,15 @@ interface FoundryGlobals {
 	Roll: FoundryRollFactory;
 	ChatMessage: FoundryChatMessage;
 	foundry: {
+		abstract: {
+			TypeDataModel: TypeDataModelFactory;
+		};
+		data: {
+			fields: {
+				NumberField: DataFieldFactory<NumberFieldOptions>;
+				SchemaField: DataFieldFactory<Record<string, object>>;
+			};
+		};
 		documents: {
 			collections: {
 				Actors: { contents: ActorLike[] };

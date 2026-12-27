@@ -1,3 +1,4 @@
+import { registerActorDataModels } from './actor-data-model.js';
 import { SWActorSheetV2 } from './modals/actor-sheet-modal.js';
 import { registerChatCommands } from './chat-commands.js';
 import {
@@ -14,6 +15,8 @@ import { registerConditionStatusEffects } from './helpers/conditions.js';
 import { registerHelpers, registerPartials } from './helpers/handlebars.js';
 
 Foundry.Hooks.once('init', async () => {
+	registerActorDataModels();
+
 	getDocumentSheetConfig().registerSheet(Foundry.Actor, 'shattered-wilds', SWActorSheetV2, {
 		label: 'Shattered Wilds Actor Sheet',
 		types: ['character'],
@@ -67,33 +70,7 @@ Foundry.Hooks.on('createToken', async (tokenDoc: unknown) => {
 	}
 });
 
-// Hook for when actors are updated to sync token resources
-Foundry.Hooks.on('updateActor', async (actor: unknown, changes: unknown) => {
-	try {
-		const actorData = actor as ActorLike;
-		const updateData = changes as { system?: { resources?: unknown } };
-
-		if (actorData.type === 'character' && updateData.system?.resources) {
-			// Sync resources to all active tokens for this actor
-			const tokens = actorData.getActiveTokens?.() || [];
-			for (const token of tokens) {
-				try {
-					if (token.document?.update) {
-						await token.document.update({
-							'actorData.system.resources': updateData.system.resources,
-						});
-					}
-				} catch (err) {
-					console.debug('Failed to sync token resources:', err);
-				}
-			}
-		}
-	} catch (err) {
-		console.debug('Failed to sync actor update to tokens:', err);
-	}
-});
-
-// Hook to prevent character tokens from becoming unlinked
+// Hook to prevent character tokens from becoming unlinked, as they would stop following their actor's resources
 Foundry.Hooks.on('updateToken', async (tokenDoc: unknown, changes: unknown) => {
 	try {
 		const tokenData = tokenDoc as TokenDocumentLike;
