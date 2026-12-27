@@ -35,7 +35,8 @@ jobs:
           rm -rf _release/
           mkdir -p _release/
 
-          cp packages/vtt/system.json _release/shattered-wilds.json
+          # the built one, as it has the final names of the stylesheets
+          cp packages/vtt/dist/shattered-wilds/system.json _release/shattered-wilds.json
           zip -r _release/shattered-wilds.zip packages/vtt/dist/shattered-wilds/
 
           cp packages/hexagons/module.json _release/hexagons.json

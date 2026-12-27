@@ -1,7 +1,10 @@
 import { execSync } from 'child_process';
-import { mkdirSync, rmSync, cpSync, existsSync, writeFileSync } from 'fs';
-import { join, dirname } from 'path';
+import { createHash } from 'crypto';
+import { mkdirSync, rmSync, cpSync, existsSync, readFileSync, writeFileSync } from 'fs';
+import { join, dirname, parse } from 'path';
 import { fileURLToPath } from 'url';
+
+import systemManifest from '../system.json';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -24,6 +27,21 @@ function bundle(entry: string, output: string) {
 	);
 }
 
+/**
+ * Copies a stylesheet with a hash of its content in the name, returning its new path.
+ * Foundry imports the stylesheets from inline styles, for which browsers can keep using an old copy even after a refresh.
+ */
+function copyStylesheet(path: string): string {
+	const content = readFileSync(join(root, path));
+	const hash = createHash('sha256').update(content).digest('hex').slice(0, 8);
+	const { dir, name, ext } = parse(path);
+	const hashedPath = `${dir}/${name}.${hash}${ext}`;
+
+	safeMkdir(join(systemOut, dir));
+	writeFileSync(join(systemOut, hashedPath), content);
+	return hashedPath;
+}
+
 function main() {
 	// Ensure working directory is the package root regardless of invocation origin
 	process.chdir(root);
@@ -33,16 +51,13 @@ function main() {
 	safeMkdir(outDir);
 	safeMkdir(systemOut);
 
-	// Copy manifest
-	cpSync(join(root, 'system.json'), join(systemOut, 'system.json'));
+	// Copy styles and manifest
+	const manifest = { ...systemManifest, styles: systemManifest.styles.map(copyStylesheet) };
+	writeFileSync(join(systemOut, 'system.json'), JSON.stringify(manifest, null, 2));
 
 	bundle('index.js', join(systemOut, 'system.js'));
 	// Only for run-foundry.sh, so it is kept out of the system
 	bundle('dev-world.js', join(outDir, 'dev-world.js'));
-
-	// Copy styles
-	safeMkdir(join(systemOut, 'styles'));
-	cpSync(join(root, 'styles'), join(systemOut, 'styles'), { recursive: true });
 
 	// Copy basic assets (reuse root assets)
 	safeMkdir(join(systemOut, 'assets'));
