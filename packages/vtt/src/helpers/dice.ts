@@ -1,11 +1,12 @@
-import { Check, DiceRoll, DiceRoller, EntropyProvider } from '@shattered-wilds/d12';
-import { Foundry, FoundryRoll } from '../foundry-shim';
-import { DiceRollModal } from '../modals/dice-modal';
+import { CharacterSheet, Check, DiceRoll, DiceRoller, EntropyProvider } from '@shattered-wilds/d12';
+import { ApplicationV2Instance, Foundry, FoundryRoll } from '../foundry-shim';
+import { openDiceModal } from '../modals/dice-modal';
 import { renderDiceMessage } from './dice-message';
 
 export interface RollDiceRequest {
-	actorId: string;
-	characterName: string;
+	/** The window that asks for the roll. If it is popped out, the dice popup must open in that same browser window. */
+	parent: ApplicationV2Instance;
+	characterSheet: CharacterSheet;
 	check: Check;
 	targetDC: number | undefined;
 	useModal: boolean;
@@ -31,24 +32,19 @@ const foundryEntropyProvider: EntropyProvider<FoundryRoll> = async (count: numbe
 	return { values, context: foundryRoll };
 };
 
-export const rollDice = async (request: RollDiceRequest): Promise<void> => {
-	if (request.useModal) {
-		await DiceRollModal.open({
-			actorId: request.actorId,
-			targetDC: request.targetDC,
-			check: request.check,
-		});
-	} else {
-		const rollRequest: DiceRoll = {
-			characterName: request.characterName,
-			check: request.check,
-			extra: undefined,
-			luck: undefined,
-			targetDC: request.targetDC,
-		};
-
-		await executeEnhancedRoll(rollRequest);
+export const rollDice = async ({ useModal, ...request }: RollDiceRequest): Promise<void> => {
+	if (useModal) {
+		return openDiceModal({ ...request, onRoll: executeEnhancedRoll });
 	}
+
+	const { characterSheet, check, targetDC } = request;
+	await executeEnhancedRoll({
+		characterName: characterSheet.name,
+		check,
+		extra: undefined,
+		luck: undefined,
+		targetDC,
+	});
 };
 
 export const executeEnhancedRoll = async (roll: DiceRoll): Promise<number> => {

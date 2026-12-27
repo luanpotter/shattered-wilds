@@ -1579,12 +1579,10 @@ export class SWActorSheetV2 extends HandlebarsActorSheetBase {
 		targetDC: number | undefined;
 		useModal: boolean;
 	}): Promise<void> {
-		await rollDice({
-			actorId: this.getCurrentActorId()!,
-			characterName: this.getCharacterSheet()?.name ?? 'Unknown',
-			check,
-			targetDC,
-			useModal,
-		});
+		const characterSheet = this.getCharacterSheet();
+		if (!characterSheet) {
+			return showNotification('warn', 'Character sheet data not found');
+		}
+		await rollDice({ parent: this, characterSheet, check, targetDC, useModal });
 	}
 }
