@@ -68,7 +68,7 @@ const createHexagonControls = (visible: boolean): SceneControls.Control => {
 	};
 };
 
-export const registerHexagonToolbar = (): void => {
+const registerHexagonToolbar = (): void => {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	(Hooks.on as any)(
 		'getSceneControlButtons',

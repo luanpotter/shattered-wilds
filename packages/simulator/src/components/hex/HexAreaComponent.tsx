@@ -2,7 +2,7 @@ import { HexCoord, Line, Point } from '@shattered-wilds/commons';
 import { MapGrid } from '@shattered-wilds/d12';
 import React from 'react';
 
-export interface HexAreaProps {
+interface HexAreaProps {
 	hexGrid: MapGrid;
 	hexes: HexCoord[];
 	offset?: HexCoord;

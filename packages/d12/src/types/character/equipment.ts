@@ -15,7 +15,7 @@ export enum SlotType {
 	None = 'None',
 }
 
-export const Slots = {
+const Slots = {
 	/** Held items such as Weapons or Arcane Components must be either One Handed or Two Handed. */
 	heldItemSlotByTraits: (traits: Trait[]): SlotType => {
 		return traits.includes(Trait.TwoHanded) ? SlotType.TwoHands : SlotType.OneHand;

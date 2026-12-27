@@ -3,7 +3,7 @@ import { ApplicationV2Instance, Foundry, FoundryRoll } from '../foundry-shim';
 import { openDiceModal } from '../modals/dice-modal';
 import { renderDiceMessage } from './dice-message';
 
-export interface RollDiceRequest {
+interface RollDiceRequest {
 	/** The window that asks for the roll. If it is popped out, the dice popup must open in that same browser window. */
 	parent: ApplicationV2Instance;
 	characterSheet: CharacterSheet;

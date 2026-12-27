@@ -18,7 +18,7 @@ import { ParameterBoxComponent } from './ParameterBoxComponent';
 import LabeledInput from './shared/LabeledInput';
 import { RichText } from './shared/RichText';
 
-export type ActionRowComponentProps = {
+type ActionRowComponentProps = {
 	characterId: string;
 	actionRow: ActionRow;
 	setBoxParameterValue?: (actionSlug: string, boxKey: string, value: number) => void;

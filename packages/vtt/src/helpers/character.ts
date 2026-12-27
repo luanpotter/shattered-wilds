@@ -23,7 +23,7 @@ export async function importActorPropsFromShareString(actor: ActorLike, shareStr
 	}
 }
 
-export function getCharacterProps(actor: ActorLike): Record<string, string> {
+function getCharacterProps(actor: ActorLike): Record<string, string> {
 	const flags = getRawCharacterFlags(actor) as { props?: Record<string, string> } | undefined;
 	return { ...flags?.props };
 }

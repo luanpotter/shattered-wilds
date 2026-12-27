@@ -23,7 +23,7 @@ import { LabeledCheckbox } from '../shared/LabeledCheckbox';
 import LabeledDropdown from '../shared/LabeledDropdown';
 import LabeledInput from '../shared/LabeledInput';
 
-export interface DiceRollModalProps {
+interface DiceRollModalProps {
 	characterId: string;
 	check: Check;
 	onClose: () => void;

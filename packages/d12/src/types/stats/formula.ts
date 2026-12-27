@@ -46,7 +46,7 @@ export enum RoundMode {
 	round = 'round',
 }
 
-export interface FormulaFactor {
+interface FormulaFactor {
 	compute(statTree: StatTree): FormulaResult;
 }
 
@@ -55,14 +55,14 @@ export interface FormulaFactor {
  * already built into the rest of the stat tree). Level is the _only_ stat whose raw point value might be used in for
  * anything.
  */
-export class LevelFormulaFactor implements FormulaFactor {
+class LevelFormulaFactor implements FormulaFactor {
 	compute(statTree: StatTree): FormulaResult {
 		const level = statTree.level;
 		return { value: level, tooltip: `Level: ${level}` };
 	}
 }
 
-export class SimpleFormulaFactor implements FormulaFactor {
+class SimpleFormulaFactor implements FormulaFactor {
 	coefficient: number;
 	variable: StatType | DerivedStatType | undefined;
 	round: RoundMode | undefined;

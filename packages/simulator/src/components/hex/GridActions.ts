@@ -16,7 +16,7 @@ export interface GridActionSelectionData {
 	selectedWeaponModeIndex?: number;
 }
 
-export type GridActionHandler = (character: Character, data: GridActionSelectionData) => void;
+type GridActionHandler = (character: Character, data: GridActionSelectionData) => void;
 
 /**
  * Global registry for the grid action handler.

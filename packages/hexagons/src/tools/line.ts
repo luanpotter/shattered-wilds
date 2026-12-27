@@ -48,7 +48,7 @@ export const HexLine = {
 	},
 };
 
-export class HexLineTool {
+class HexLineTool {
 	private preview: PIXI.Graphics | null = null;
 	private boundStage: PIXI.Container | null = null;
 	private keyListenerBound = false;

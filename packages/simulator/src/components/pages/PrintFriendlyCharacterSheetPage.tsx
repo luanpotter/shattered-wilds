@@ -43,7 +43,7 @@ const maybeCreateArcaneSection = ({
 	return ArcaneSection.create({ characterId, sheet, inputValues });
 };
 
-export const CharacterSheetPrintContent = ({ characterId, sheet }: { characterId: string; sheet: CharacterSheet }) => {
+const CharacterSheetPrintContent = ({ characterId, sheet }: { characterId: string; sheet: CharacterSheet }) => {
 	const statTree = sheet.getStatTree();
 
 	const featsSection = FeatsSection.create(sheet);

@@ -5,7 +5,7 @@ import { Character, getCharacterInitials } from '../types/ui';
 
 import { BoxedText } from './hex/BoxedText';
 
-export interface CharacterTokenProps {
+interface CharacterTokenProps {
 	character: Character;
 	onClick?: (e: React.MouseEvent) => void;
 	onMouseEnter?: () => void;

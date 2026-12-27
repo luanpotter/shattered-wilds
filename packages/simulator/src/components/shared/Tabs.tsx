@@ -1,12 +1,12 @@
 import React from 'react';
 
-export interface TabItem<T extends string> {
+interface TabItem<T extends string> {
 	key: T;
 	label: string;
 	icon?: React.ComponentType<{ size?: number }>;
 }
 
-export interface TabsProps<T extends string> {
+interface TabsProps<T extends string> {
 	tabs: ReadonlyArray<TabItem<T>>;
 	activeKey: T;
 	onChange: (key: T) => void;
