@@ -1,20 +1,12 @@
 There are 7 humanoid races in the world of **Shattered Wilds**, all belonging to the same humanoid species. These are all the rational material Beings known to exist, and they seem to share a common ancestry, though the details have been lost to time.
 
-| Race   | Racial Modifiers   | Size | Typical Upbringings |
-|--------|--------------------|------|---------------------|
-| Human  | Neutral            | M    | Urban, Nomadic      |
-| Elf    | +[[DEX]], -[[CON]] | M    | Urban, Sylvan       |
-| Dwarf  | +[[CON]], -[[DEX]] | S    | Tribal, Telluric    |
-| Orc    | +[[STR]], -[[DEX]] | L    | Nomadic, Telluric   |
-| Fey    | +[[DEX]], -[[STR]] | S    | Tribal, Sylvan      |
-| Goliath| +[[STR]], -[[CON]] | L    | Tribal, Telluric    |
-| Goblin | +[[CON]], -[[STR]] | S    | Nomadic, Sylvan     |
+{% table "Race" %}
 
 A character's **Race** grants them a set of **Racial Modifiers** as a Core Feat (these changes will bypass level cap) and a **Size Category**. Races have _typical_ **Upbringings**, but players are absolutely free to choose any background that fits their character and backstory.
 
 The **Size Category** is mostly for flavor as effects of a creature's size are already incorporated into their stats. Notably, however, the **Size Category** determines the amount of hexes a creature occupies in the grid.
 
-{% size_table %}
+{% table "Size" %}
 
 Characters can also be half-breed. While typically peoples breed within their own, all races are compatible so you can have a double ancestry (you could theoretically be a convoluted mix, but there are no specific rules for that - eventually races even out to Human). If a character picks two races, they will be considered a Half-X Half-Y, where X is their primary race.
 

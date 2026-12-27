@@ -1,7 +1,7 @@
 import { Comparing } from 'comparrot';
 import { describe, expect, it } from 'vitest';
 
-import { ActionType, SIZES } from '../types/types.js';
+import { ActionType } from '../types/types.js';
 import { MarkdownPreProcessor } from './MarkdownPreProcessor.js';
 import { createShortcodes, Shortcode } from './shortcodes.js';
 import { WIKI } from './wiki.js';
@@ -11,14 +11,7 @@ const shortcodes: Record<string, Shortcode> = createShortcodes(WIKI, {
 	text: entry => `text of ${entry.slug}`,
 	list: items => items.join('\n'),
 	statTree: () => 'stat tree',
-	markdown: text => text,
-	classTable: ({ flavors, rows }) => {
-		const header = flavors.map(flavor => flavor.slug).join();
-		const toLine = ({ role, primaryAttribute, cells }: (typeof rows)[number]) => {
-			return `${role.slug} ${primaryAttribute.slug}: ${cells.map(cell => cell.map(c => c.slug).join('+')).join()}`;
-		};
-		return [header, ...rows.map(toLine)].join('\n');
-	},
+	table: markdown => markdown,
 });
 
 const run = (name: string, ...args: string[]) => shortcodes[name]!(...args);
@@ -53,16 +46,8 @@ describe('shortcodes', () => {
 		expect(feats).not.toContain('Source');
 	});
 
-	it('builds the class table', () => {
-		expect(run('class_table', 'Warrior').split('\n').slice(0, 2)).toEqual([
-			'martial-warrior,survivalist-warrior,scoundrel-warrior',
-			'melee-warrior str: fighter,berserker,swashbuckler',
-		]);
-	});
-
-	it('rejects unknown entries and realms', () => {
+	it('rejects unknown entries', () => {
 		expect(() => run('item', 'Nope')).toThrow('Missing lexicon entry: Nope');
-		expect(() => run('class_table', 'Nope')).toThrow('Unknown class realm: Nope');
 		expect(() => run('list_feats_for_class', 'Strike')).toThrow('Not a class: Strike');
 	});
 
@@ -93,11 +78,5 @@ describe('shortcodes', () => {
 	it('expands every shortcode in the lexicon', () => {
 		const processor = new MarkdownPreProcessor({ shortcodes });
 		WIKI.forEach(e => expect(() => processor.process(`${e.content}`), e.title).not.toThrow());
-	});
-
-	it('lists every size in the table', () => {
-		const lines = run('size_table').split('\n');
-		expect(lines).toHaveLength(2 + Object.keys(SIZES).length);
-		expect(lines.at(-1)).toBe('| Colossal | 7 |');
 	});
 });

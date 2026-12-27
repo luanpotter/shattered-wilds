@@ -1,16 +1,9 @@
-import { isEnumValue, slugify, WIKI_NAME } from '@shattered-wilds/commons';
+import { slugify, WIKI_NAME } from '@shattered-wilds/commons';
 import { Comparing } from 'comparrot';
 
-import {
-	CLASS_DEFINITIONS,
-	CLASS_FLAVORS,
-	CLASS_ROLES,
-	ClassDefinition,
-	ClassRealm,
-	FEAT_TYPE_ORDER,
-	SIZES,
-} from '../types/types.js';
-import { WikiMetadata, WikiMetadataComponent } from './metadata.js';
+import { FEAT_TYPE_ORDER } from '../types/types.js';
+import { WikiMetadata } from './metadata.js';
+import { createTable } from './tables.js';
 import { WikiDatum, WikiDatumOf } from './wiki.js';
 
 const BY_LEVEL_AND_TYPE = Comparing.by<WikiDatumOf<'feat'>>(
@@ -21,17 +14,6 @@ const BY_LEVEL_AND_TYPE = Comparing.by<WikiDatumOf<'feat'>>(
 /** The path of an entry's file, which has underscores instead of spaces. */
 const LEXICON_FILE = /^docs\/lexicon\/(\w+)\.md$/;
 
-/** The Role x Flavor matrix of classes for a given realm. */
-export interface ClassTable {
-	flavors: WikiMetadataComponent[];
-	rows: {
-		role: WikiMetadataComponent;
-		primaryAttribute: WikiMetadataComponent;
-		/** The classes for each of the flavors. */
-		cells: WikiMetadataComponent[][];
-	}[];
-}
-
 /** Defines how the content of each shortcode looks. */
 export interface ShortcodeRenderer {
 	/** A one-line summary of an entry. */
@@ -40,9 +22,9 @@ export interface ShortcodeRenderer {
 	text: (entry: WikiDatum) => string;
 	/** A list of rendered items. */
 	list: (items: string[]) => string;
-	classTable: (table: ClassTable) => string;
+	/** A table, already in Markdown. */
+	table: (markdown: string) => string;
 	statTree: () => string;
-	markdown: (text: string) => string;
 }
 
 export type Shortcode = (...args: string[]) => string;
@@ -138,13 +120,7 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 				excludedTags: ['source', ...filters],
 			});
 		},
-		class_table: realm => {
-			if (!isEnumValue(ClassRealm)(realm)) {
-				throw new Error(`Unknown class realm: ${realm}`);
-			}
-			return renderer.classTable(createClassTable(realm));
-		},
-		size_table: () => renderer.markdown(createSizeTable()),
+		table: (name, ...args) => renderer.table(createTable(name, ...args)),
 	} satisfies Record<string, Shortcode>;
 };
 
@@ -172,30 +148,4 @@ const getSortValue = (entry: WikiDatum, name: string): string | number => {
 
 const matches = (entry: WikiDatum, pairs: [string, string][]): boolean => {
 	return pairs.every(([key, value]) => getField(entry, key) === value);
-};
-
-const createSizeTable = (): string => {
-	const rows = Object.values(SIZES).map(({ name, hexGridSize }) => `| ${name} | ${hexGridSize} |`);
-	return ['| Size | Hex Grid Size |', '|------|---------------|', ...rows].join('\n');
-};
-
-const createClassTable = (realm: ClassRealm): ClassTable => {
-	const isInRealm = (def: { realm: ClassRealm }) => def.realm === realm;
-	const flavors = Object.values(CLASS_FLAVORS).filter(isInRealm);
-	const roles = Object.values(CLASS_ROLES).filter(isInRealm);
-	const classes = Object.values(CLASS_DEFINITIONS).filter(isInRealm);
-
-	const link = (text: string, page = text): WikiMetadataComponent => ({ text, slug: slugify(page) });
-	const linkClass = (def: ClassDefinition) => link(def.name);
-
-	return {
-		flavors: flavors.map(({ name }) => link(name, `${name} ${realm}`)),
-		rows: roles.map(role => ({
-			role: link(role.name, `${role.name} ${realm}`),
-			primaryAttribute: link(role.primaryAttribute.name),
-			cells: flavors.map(flavor => {
-				return classes.filter(def => def.role === role.name && def.flavor === flavor.name).map(linkClass);
-			}),
-		})),
-	};
 };

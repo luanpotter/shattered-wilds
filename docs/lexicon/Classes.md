@@ -14,7 +14,7 @@ The first major decision in picking your **Class** is whether you will be a **Wa
 
 There are 9 Warrior classes, which are divided in a `3x3` matrix of **Roles** and **Flavors**. Each **Role** will define a **Core Major Feat** while each **Flavor** will define a **Core Minor Feat**. On top of that, they will each define their own track of future **Feats** to be picked from. Starting at Level 2, a character's **Class Feats** list will include all options from both their **Role** and **Flavor** tracks.
 
-{% class_table "Warrior" %}
+{% table "Class", "Warrior" %}
 
 The **Role** will also define your **Primary Attribute** ([[STR]], [[DEX]] or [[CON]]) for the **Core Class Modifier**.
 
@@ -76,7 +76,7 @@ The **Role** will also define your **Primary Attribute** ([[STR]], [[DEX]] or [[
 
 There are a total of 12 **Caster** classes, which are divided in a 3x4 matrix depending on their **Role** (**Primary Attribute** and source of their powers) and **Flavor** (manifestation of that power).
 
-{% class_table "Caster" %}
+{% table "Class", "Caster" %}
 
 The **Core Major Feat** for all **Casters** is:
 
@@ -153,7 +153,7 @@ Unlike the **Arcane**, the **Divine** is a much softer magical system, by which 
 
 There are a total of 9 **Mystic** classes, which are divided in a 3x3 matrix depending on their **Role** (which determines their **Primary Attribute**) and **Flavor** (whether they purely dedicate to their channeling or have some mixed martial characteristics).
 
-{% class_table "Mystic" %}
+{% table "Class", "Mystic" %}
 
 The realm of the **Divine** can produce effects much different than that of the **Arcane**, such as:
 

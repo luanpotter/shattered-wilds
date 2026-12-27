@@ -1,6 +1,5 @@
 import { Prose } from '@shattered-wilds/commons';
 import {
-	ClassTable,
 	createShortcodes,
 	MarkdownPreProcessor,
 	refTo,
@@ -34,19 +33,6 @@ const renderItem = (entry: WikiDatum, metadata: WikiMetadata[]): string => {
 	return `**${link}**: ${renderMetadata(metadata)}${summary}`;
 };
 
-const renderClassTable = ({ flavors, rows }: ClassTable): string => {
-	const toRow = (cells: string[]) => `| ${cells.join(' | ')} |`;
-	const lines = [
-		toRow(['Role / Flavor', ...flavors.map(renderLink)]),
-		toRow(['---', ...flavors.map(() => '---')]),
-		...rows.map(({ role, primaryAttribute, cells }) => {
-			const title = `${renderLink(role)} (${renderLink(primaryAttribute)})`;
-			return toRow([title, ...cells.map(classes => classes.map(renderLink).join(', '))]);
-		}),
-	];
-	return renderBlock(lines.join('\n'));
-};
-
 const renderStatTree = ({ name, slug }: WikiRef, depth = 0): string => {
 	const children = WIKI.filter(e => e.kind === 'stat').find(e => e.slug === slug)?.children ?? [];
 	const line = `${'  '.repeat(depth)}* ${renderLink({ text: name, slug })}`;
@@ -58,8 +44,7 @@ const preProcessor = new MarkdownPreProcessor({
 		item: renderItem,
 		text: entry => renderBlock(toLexiconMarkdown(entry.content)),
 		list: items => renderBlock(items.map(item => `* ${item}`).join('\n')),
-		classTable: renderClassTable,
+		table: renderBlock,
 		statTree: () => renderBlock(renderStatTree(refTo('Level'))),
-		markdown: renderBlock,
 	}),
 });
