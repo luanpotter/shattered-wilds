@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { type ApplicationV2Instance, Foundry } from '../foundry-shim.js';
+import { fillBrowserWindow } from '../popped-out.js';
 import { ReactContent } from '../react-content.js';
 
 const { api, instances } = Foundry.foundry.applications;
@@ -29,7 +30,7 @@ export class ReactModal extends api.ApplicationV2 {
 
 	private constructor(options: ReactModalOptions) {
 		const { id, title, width } = options;
-		super({ id, window: { title }, position: { width } });
+		super({ id, window: { title, resizable: true }, position: { width } });
 		this.#options = options;
 	}
 
@@ -63,6 +64,11 @@ export class ReactModal extends api.ApplicationV2 {
 
 	override _replaceHTML(node: ReactNode, container: HTMLElement): void {
 		this.#content.render(node, container);
+	}
+
+	override _onDetach(from: Document, to: Document): void {
+		super._onDetach(from, to);
+		fillBrowserWindow(this, to);
 	}
 
 	override _onClose(options: Record<string, unknown>): void {

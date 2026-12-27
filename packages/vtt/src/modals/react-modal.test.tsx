@@ -36,6 +36,8 @@ class FakeApplicationV2 {
 		return undefined;
 	}
 	_replaceHTML(_result: unknown, _content: HTMLElement): void {}
+	setPosition(_position: Record<string, number>): void {}
+	_onDetach(_from: Document, _to: Document): void {}
 	_onClose(_options: Record<string, unknown>): void {}
 }
 
@@ -118,6 +120,14 @@ describe('ReactModal', () => {
 
 		expect(element.ownerDocument).toBe(otherDocument);
 		expect(find('count').textContent).toBe('2');
+	});
+
+	it('fills the browser window that it is popped out to', async () => {
+		const { modal } = await openCounter();
+		const setPosition = vi.spyOn(modal, 'setPosition');
+		const poppedOut = { defaultView: { innerWidth: 800, innerHeight: 900 } } as Document;
+		modal._onDetach(document, poppedOut);
+		expect(setPosition).toHaveBeenCalledExactlyOnceWith({ left: 0, top: 0, width: 800, height: 900 });
 	});
 
 	it('unmounts when closed', async () => {

@@ -13,9 +13,6 @@ code {
 .stat-tree-grid {
 	margin: 6px 0;
 	font-size: 0.9em;
-	min-height: 200px;
-	max-height: 500px;
-	overflow-y: auto;
 }
 
 /* Level Section */
@@ -293,8 +290,18 @@ code {
 }
 
 /* Tab System Styling */
+/* Takes the rest of the window, whatever its size is */
 .tabs-container {
-	margin-top: 15px;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+
+.tab-content {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
 }
 
 .tab-buttons {
@@ -654,8 +661,6 @@ code {
 	list-style: none;
 	padding: 0;
 	margin: 0;
-	max-height: 150px;
-	overflow-y: auto;
 }
 
 .debug-section li {
@@ -907,9 +912,6 @@ code {
 /* ===== FEATS SECTION ===== */
 
 .feats-content {
-	min-height: 200px;
-	max-height: 400px;
-	overflow-y: auto;
 	padding: 16px;
 }
 
@@ -929,6 +931,9 @@ code {
 /* ===== ACTIONS SECTION ===== */
 
 .actions-section {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
 	padding: 16px;
 }
 
@@ -994,10 +999,9 @@ code {
 	font-size: 14px;
 }
 
-/* Actions Content */
+/* Only the list scrolls; if there is no space left for it, then the whole tab does */
 .actions-content {
-	min-height: 200px;
-	max-height: 400px;
+	flex: 1 0 200px;
 	overflow-y: auto;
 }
 

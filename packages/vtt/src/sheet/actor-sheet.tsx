@@ -5,6 +5,7 @@ import { ActorLike, Foundry } from '../foundry-shim.js';
 import { parseCharacterProps, parseCharacterSheet } from '../helpers/character.js';
 import { syncConditionsToTokens } from '../helpers/conditions.js';
 import { syncResourcesToSystemData } from '../helpers/resources.js';
+import { fillBrowserWindow } from '../popped-out.js';
 import { ReactContent } from '../react-content.js';
 import { configureDefaultTokenBars } from '../token-bars.js';
 import { CharacterView, NoCharacter } from './character-view.js';
@@ -14,6 +15,12 @@ const { ActorSheet } = Foundry.foundry.applications.sheets;
 
 /** Foundry renders it again whenever the actor changes. */
 export class SWActorSheetV2 extends ActorSheet {
+	/** Foundry adds these to its own. The height is fixed so that it does not change with each tab. */
+	static readonly DEFAULT_OPTIONS = {
+		window: { resizable: true },
+		position: { width: 600, height: 760 },
+	};
+
 	/** Kept here because Foundry uses this same object if the sheet is closed and opened again. */
 	#state = INITIAL_SHEET_STATE;
 	readonly #content = new ReactContent();
@@ -49,6 +56,11 @@ export class SWActorSheetV2 extends ActorSheet {
 		if (characterSheet) {
 			void syncActor(this.actor, characterSheet); // the sheet does not need to wait for it
 		}
+	}
+
+	override _onDetach(from: Document, to: Document): void {
+		super._onDetach(from, to);
+		fillBrowserWindow(this, to);
 	}
 
 	override _onClose(options: Record<string, unknown>): void {

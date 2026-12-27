@@ -98,12 +98,15 @@ export interface ApplicationV2Instance {
 	render(force?: boolean): Promise<void>;
 	/** Opens the child in the same browser window as this one. It then moves along with it. */
 	renderChild(child: ApplicationV2Instance, options: { force: boolean }): Promise<unknown>;
+	setPosition(position: { left: number; top: number; width: number; height: number }): void;
 
 	/** The result is passed to `_replaceHTML`, which puts it in the window. */
 	_renderHTML(): Promise<unknown>;
 	_replaceHTML(result: unknown, content: HTMLElement): void;
 	/** Runs after each render. */
 	_onRender(): Promise<void>;
+	/** Runs after it is popped out to a browser window of its own. */
+	_onDetach(from: Document, to: Document): void;
 	_onClose(options: Record<string, unknown>): void;
 }
 

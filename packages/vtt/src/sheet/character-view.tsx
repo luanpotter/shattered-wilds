@@ -218,7 +218,9 @@ const Tabs = ({ props }: TabProps) => {
 				))}
 			</div>
 			<TabErrorBoundary key={activeTab}>
-				<Content props={props} />
+				<div className='tab-content'>
+					<Content props={props} />
+				</div>
 			</TabErrorBoundary>
 		</div>
 	);
