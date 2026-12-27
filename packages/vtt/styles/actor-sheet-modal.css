@@ -307,7 +307,7 @@ code {
 .tab-buttons {
 	display: flex;
 	border-bottom: 1px solid rgba(255, 255, 255, 0.3);
-	margin-bottom: 16px;
+	margin-bottom: 8px;
 	gap: 2px;
 	justify-content: center;
 	flex-wrap: wrap;
@@ -934,22 +934,10 @@ code {
 	height: 100%;
 	display: flex;
 	flex-direction: column;
-	padding: 16px;
-}
-
-.actions-header {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	margin-bottom: 32px;
-}
-
-.actions-header h3 {
-	margin: 0;
-	font-size: 1.1em;
 }
 
 .actions-show-all {
+	margin-left: auto;
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -964,16 +952,17 @@ code {
 /* Actions Sub-tabs */
 .actions-tabs {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 2px;
 	border-bottom: 1px solid var(--text);
-	margin-bottom: 16px;
+	margin-bottom: 8px;
 }
 
 .actions-tab-button {
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	padding: 8px 12px;
+	padding: 6px 12px;
 	border: none;
 	border-radius: 0;
 	border-bottom: 2px solid transparent;
@@ -1007,7 +996,6 @@ code {
 
 /* Actions Header Controls */
 .actions-header-section {
-	margin-bottom: 16px;
 	display: flex;
 	flex-direction: column;
 	gap: 8px;
@@ -1015,18 +1003,31 @@ code {
 
 .actions-header-controls {
 	display: flex;
-	gap: 10px;
+	gap: 6px 16px;
 	flex-wrap: wrap;
-	align-items: end;
+	align-items: center;
 }
 
 .header-dropdown,
 .header-input {
 	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	min-width: 100px;
+	align-items: center;
+	gap: 6px;
+}
+
+/* Their options can be long, so they share the space that is left */
+.header-dropdown {
 	flex: 1;
+	min-width: 180px;
+}
+
+.header-dropdown .sw-input {
+	flex: 1;
+	min-width: 0; /* Or a long option would make it overflow */
+}
+
+.header-input .sw-input {
+	width: 56px;
 }
 
 .header-label {
@@ -1034,24 +1035,18 @@ code {
 	font-weight: bold;
 	color: var(--text-muted);
 	text-transform: uppercase;
+	white-space: nowrap;
 }
 
 .header-value {
-	padding: 6px 8px;
-	background: var(--background-alt);
-	border: 1px solid var(--text);
-	border-radius: 4px;
 	font-size: 0.9em;
-	color: var(--text);
-	min-height: 20px;
-	display: flex;
-	align-items: center;
+	white-space: nowrap;
 }
 
 .actions-divider {
 	border: none;
 	border-top: 1px solid var(--text);
-	margin: 16px 0;
+	margin: 8px 0;
 	opacity: 0.3;
 }
 
@@ -1060,8 +1055,7 @@ code {
 	display: flex;
 	align-items: center;
 	gap: 2px;
-	margin-bottom: 6px;
-	padding-bottom: 6px;
+	padding: 6px 0;
 	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 	min-width: 0; /* Allow shrinking */
 }
@@ -1072,8 +1066,8 @@ code {
 
 /* Action Cost Box */
 .action-cost-box {
-	min-width: 60px;
-	padding: 8px;
+	min-width: 36px;
+	padding: 4px 0;
 	border: 1px solid var(--text);
 	border-radius: 4px;
 	background: var(--background-alt);
@@ -1094,7 +1088,6 @@ code {
 	font-size: 0.7em;
 	font-weight: bold;
 	text-transform: uppercase;
-	margin-bottom: 4px;
 	color: var(--text-muted);
 }
 
@@ -1113,7 +1106,7 @@ code {
 /* Action Details */
 .action-details {
 	flex: 1;
-	padding: 12px;
+	padding: 0 8px;
 	border: 1px solid var(--text);
 	border-radius: 4px;
 	background: var(--background-alt);
@@ -1124,7 +1117,7 @@ code {
 .action-header {
 	display: flex;
 	justify-content: space-between;
-	margin-bottom: 8px;
+	margin-bottom: 2px;
 	min-width: 0;
 }
 
@@ -1179,7 +1172,7 @@ code {
 
 .parameter-box {
 	min-width: 60px;
-	padding: 8px;
+	padding: 4px 8px;
 	border: 1px solid var(--text);
 	border-radius: 4px;
 	background: var(--background-alt);

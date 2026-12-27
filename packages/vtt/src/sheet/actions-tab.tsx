@@ -41,14 +41,6 @@ export const ActionsTab = () => {
 
 	return (
 		<div className='actions-section'>
-			<div className='actions-header'>
-				<h3>Actions</h3>
-				<label className='actions-show-all' title='Show actions regardless of cost or selection requirements'>
-					<input type='checkbox' checked={showAll} onChange={event => update({ showAll: event.target.checked })} />
-					Show All
-				</label>
-			</div>
-
 			<div className='actions-tabs'>
 				{getEnumKeys(ActionType).map(type => (
 					<button
@@ -60,6 +52,10 @@ export const ActionsTab = () => {
 						<i className={`fas ${ACTION_TYPE_ICONS[type]}`}></i> {type}
 					</button>
 				))}
+				<label className='actions-show-all' title='Show actions regardless of cost or selection requirements'>
+					<input type='checkbox' checked={showAll} onChange={event => update({ showAll: event.target.checked })} />
+					Show All
+				</label>
 			</div>
 
 			<div className='actions-content'>

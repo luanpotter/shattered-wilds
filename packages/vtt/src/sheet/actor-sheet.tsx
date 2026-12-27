@@ -18,7 +18,7 @@ export class SWActorSheetV2 extends ActorSheet {
 	/** Foundry adds these to its own. The height is fixed so that it does not change with each tab. */
 	static readonly DEFAULT_OPTIONS = {
 		window: { resizable: true },
-		position: { width: 600, height: 760 },
+		position: { width: 720, height: 760 },
 	};
 
 	/** Kept here because Foundry uses this same object if the sheet is closed and opened again. */
