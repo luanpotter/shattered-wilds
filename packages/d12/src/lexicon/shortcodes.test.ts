@@ -1,15 +1,17 @@
 import { Comparing } from 'comparrot';
 import { describe, expect, it } from 'vitest';
 
-import { ActionType } from '../types/types.js';
+import { ActionType, SIZES } from '../types/types.js';
 import { MarkdownPreProcessor } from './MarkdownPreProcessor.js';
 import { createShortcodes, Shortcode } from './shortcodes.js';
 import { WIKI } from './wiki.js';
 
 const shortcodes: Record<string, Shortcode> = createShortcodes(WIKI, {
 	item: (entry, metadata) => `${entry.slug}(${metadata.map(tag => tag.key.text).join()})`,
-	text: entry => `${entry.content}`,
+	text: entry => `text of ${entry.slug}`,
 	list: items => items.join('\n'),
+	statTree: () => 'stat tree',
+	markdown: text => text,
 	classTable: ({ flavors, rows }) => {
 		const header = flavors.map(flavor => flavor.slug).join();
 		const toLine = ({ role, primaryAttribute, cells }: (typeof rows)[number]) => {
@@ -81,15 +83,21 @@ describe('shortcodes', () => {
 		expect(() => run('list_feats_for_source', 'Nope')).toThrow('Empty list: Feats for source Nope');
 	});
 
-	it('supports every shortcode in the lexicon', () => {
-		const unknown = new Set<string>();
-		const processor = new MarkdownPreProcessor({
-			renderer: (name, ...args) => {
-				if (name !== 'include' && !shortcodes[name]) unknown.add(name);
-				return shortcodes[name]?.(...args) ?? null;
-			},
-		});
-		WIKI.forEach(e => processor.process(`${e.content}`));
-		expect([...unknown]).toEqual([]);
+	it('includes other entries and the stat tree', () => {
+		expect(run('include', 'docs/lexicon/Arcane_Schools.md')).toBe('text of arcane-schools');
+		expect(run('include', 'stat-tree.html')).toBe('stat tree');
+		expect(() => run('include', 'nope.html')).toThrow('Unknown include: nope.html');
+	});
+
+	// The simulator only expands them when a page is opened, so this is what fails its build
+	it('expands every shortcode in the lexicon', () => {
+		const processor = new MarkdownPreProcessor({ shortcodes });
+		WIKI.forEach(e => expect(() => processor.process(`${e.content}`), e.title).not.toThrow());
+	});
+
+	it('lists every size in the table', () => {
+		const lines = run('size_table').split('\n');
+		expect(lines).toHaveLength(2 + Object.keys(SIZES).length);
+		expect(lines.at(-1)).toBe('| Colossal | 7 |');
 	});
 });

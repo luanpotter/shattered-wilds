@@ -1,5 +1,8 @@
 import { createShortcodes, MarkdownPreProcessor, wikiPath } from '@shattered-wilds/d12';
+import { readFileSync } from 'node:fs';
 import { renderClassTable } from './classTable.js';
+
+const STAT_TREE = new URL('../_includes/stat-tree.html', import.meta.url);
 
 export class TextProcessor {
 	constructor(wiki) {
@@ -8,11 +11,11 @@ export class TextProcessor {
 			text: entry => this.processMarkdown(entry.content, { inline: false }),
 			list: items => `<ul>${items.map(item => `<li>${item}</li>`).join('')}</ul>`,
 			classTable: renderClassTable,
+			statTree: () => this.mdPreProcessor.process(readFileSync(STAT_TREE, 'utf8')),
+			markdown: text => this.processMarkdown(text, { inline: false }),
 		});
 
-		this.mdPreProcessor = new MarkdownPreProcessor({
-			renderer: (tagName, ...args) => this.shortcodes[tagName]?.(...args) ?? null,
-		});
+		this.mdPreProcessor = new MarkdownPreProcessor({ shortcodes: this.shortcodes });
 	}
 
 	renderItem = (entry, metadata) => {

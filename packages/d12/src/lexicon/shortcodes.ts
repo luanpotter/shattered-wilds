@@ -8,6 +8,7 @@ import {
 	ClassDefinition,
 	ClassRealm,
 	FEAT_TYPE_ORDER,
+	SIZES,
 } from '../types/types.js';
 import { WikiMetadata, WikiMetadataComponent } from './metadata.js';
 import { WikiDatum, WikiDatumOf } from './wiki.js';
@@ -16,6 +17,9 @@ const BY_LEVEL_AND_TYPE = Comparing.by<WikiDatumOf<'feat'>>(
 	Comparing.asc(feat => feat.level),
 	Comparing.asc(feat => feat.type, FEAT_TYPE_ORDER),
 );
+
+/** The path of an entry's file, which has underscores instead of spaces. */
+const LEXICON_FILE = /^docs\/lexicon\/(\w+)\.md$/;
 
 /** The Role x Flavor matrix of classes for a given realm. */
 export interface ClassTable {
@@ -37,6 +41,8 @@ export interface ShortcodeRenderer {
 	/** A list of rendered items. */
 	list: (items: string[]) => string;
 	classTable: (table: ClassTable) => string;
+	statTree: () => string;
+	markdown: (text: string) => string;
 }
 
 export type Shortcode = (...args: string[]) => string;
@@ -94,6 +100,13 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 			);
 		},
 		text: name => renderer.text(getEntry(name)),
+		include: path => {
+			if (path === 'stat-tree.html') return renderer.statTree();
+
+			const name = path.match(LEXICON_FILE)?.[1];
+			if (!name) throw new Error(`Unknown include: ${path}`);
+			return renderer.text(getEntry(name.replaceAll('_', ' ')));
+		},
 		list: (group, sortKey, ...filters) => {
 			const pairs = toPairs(filters);
 			return renderList({
@@ -131,6 +144,7 @@ export const createShortcodes = (wiki: WikiDatum[], renderer: ShortcodeRenderer)
 			}
 			return renderer.classTable(createClassTable(realm));
 		},
+		size_table: () => renderer.markdown(createSizeTable()),
 	} satisfies Record<string, Shortcode>;
 };
 
@@ -158,6 +172,11 @@ const getSortValue = (entry: WikiDatum, name: string): string | number => {
 
 const matches = (entry: WikiDatum, pairs: [string, string][]): boolean => {
 	return pairs.every(([key, value]) => getField(entry, key) === value);
+};
+
+const createSizeTable = (): string => {
+	const rows = Object.values(SIZES).map(({ name, hexGridSize }) => `| ${name} | ${hexGridSize} |`);
+	return ['| Size | Hex Grid Size |', '|------|---------------|', ...rows].join('\n');
 };
 
 const createClassTable = (realm: ClassRealm): ClassTable => {

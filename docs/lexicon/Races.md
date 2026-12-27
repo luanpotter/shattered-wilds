@@ -14,17 +14,7 @@ A character's **Race** grants them a set of **Racial Modifiers** as a Core Feat 
 
 The **Size Category** is mostly for flavor as effects of a creature's size are already incorporated into their stats. Notably, however, the **Size Category** determines the amount of hexes a creature occupies in the grid.
 
-| Size       | Hex Grid Size |
-|------------|---------------|
-| Fine       | 1             |
-| Diminutive | 1             |
-| Tiny       | 1             |
-| Small      | 1             |
-| Medium     | 1             |
-| Large      | 1             |
-| Huge       | 3             |
-| Gargantuan | 4             |
-| Colossal   | 7             |
+{% size_table %}
 
 Characters can also be half-breed. While typically peoples breed within their own, all races are compatible so you can have a double ancestry (you could theoretically be a convoluted mix, but there are no specific rules for that - eventually races even out to Human). If a character picks two races, they will be considered a Half-X Half-Y, where X is their primary race.
 

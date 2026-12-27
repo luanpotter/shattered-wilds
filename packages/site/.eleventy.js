@@ -103,6 +103,7 @@ export default function (eleventyConfig) {
 	eleventyConfig.addShortcode('list_feats_for_class', processor.shortcodes.list_feats_for_class);
 	eleventyConfig.addShortcode('list_feats_for_source', processor.shortcodes.list_feats_for_source);
 	eleventyConfig.addShortcode('class_table', processor.shortcodes.class_table);
+	eleventyConfig.addShortcode('size_table', processor.shortcodes.size_table);
 
 	return {
 		passthroughFileCopy: true,

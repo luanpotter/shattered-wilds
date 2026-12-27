@@ -4,7 +4,6 @@ import {
 	createShortcodes,
 	MarkdownPreProcessor,
 	refTo,
-	Shortcode,
 	WIKI,
 	WikiDatum,
 	WikiMetadata,
@@ -12,8 +11,6 @@ import {
 	wikiPath,
 	WikiRef,
 } from '@shattered-wilds/d12';
-
-const LEXICON_FILE = /^docs\/lexicon\/(\w+)\.md$/;
 
 /** Expands the shortcodes and wiki links in game text to markdown, which can include some HTML. */
 export const toLexiconMarkdown = (content: Prose): string => preProcessor.process(`${content}`);
@@ -56,33 +53,13 @@ const renderStatTree = ({ name, slug }: WikiRef, depth = 0): string => {
 	return [line, ...children.map(child => renderStatTree(child, depth + 1))].join('\n');
 };
 
-const include = (path: string): string => {
-	if (path === 'stat-tree.html') return renderBlock(renderStatTree(refTo('Level')));
-
-	const name = path.match(LEXICON_FILE)?.[1];
-	if (!name) throw new Error(`Unknown include: ${path}`);
-	return shortcodes.text(name.replaceAll('_', ' '));
-};
-
-const shortcodes = {
-	...createShortcodes(WIKI, {
+const preProcessor = new MarkdownPreProcessor({
+	shortcodes: createShortcodes(WIKI, {
 		item: renderItem,
 		text: entry => renderBlock(toLexiconMarkdown(entry.content)),
 		list: items => renderBlock(items.map(item => `* ${item}`).join('\n')),
 		classTable: renderClassTable,
+		statTree: () => renderBlock(renderStatTree(refTo('Level'))),
+		markdown: renderBlock,
 	}),
-	include,
-};
-
-const preProcessor = new MarkdownPreProcessor({
-	renderer: (tagName, ...args) => {
-		const shortcode = (shortcodes as Record<string, Shortcode>)[tagName];
-		try {
-			return shortcode?.(...args) ?? null;
-		} catch (error) {
-			// Show the shortcode as it was written, instead of breaking the whole page
-			console.error(`Failed to render shortcode: ${tagName}`, error);
-			return null;
-		}
-	},
 });

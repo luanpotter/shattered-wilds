@@ -1,19 +1,25 @@
+import { Shortcode } from './shortcodes.js';
 import { replaceWikiLinks } from './wiki-links.js';
 
-export type TextPostRenderer = (tagName: string, ...args: string[]) => string | null;
+/** The name of the shortcode, then its arguments. */
+const SHORTCODE = /\{%\s*(\w+)([^%]*)%\}/g;
 
+/** Expands shortcodes and wiki links. Any shortcode that cannot be expanded is an error, so that it never gets to a page. */
 export class MarkdownPreProcessor {
-	private renderer: TextPostRenderer;
+	private shortcodes: Record<string, Shortcode>;
 
-	constructor({ renderer }: { renderer: TextPostRenderer }) {
-		this.renderer = renderer;
+	constructor({ shortcodes }: { shortcodes: Record<string, Shortcode> }) {
+		this.shortcodes = shortcodes;
 	}
 
 	private processShortcodes = (value: string): string => {
-		return value.replace(/\{%\s*(\w+)\s+([^%]+)\s*%\}/g, (match, tagName, args) => {
-			const parsedArgs = parseLiquidArgs(args);
-			return this.renderer(tagName, ...parsedArgs) ?? match;
+		const result = value.replace(SHORTCODE, (match, name, args) => {
+			const shortcode = this.shortcodes[name];
+			if (!shortcode) throw new Error(`Unknown shortcode: ${match}`);
+			return shortcode(...parseLiquidArgs(args));
 		});
+		if (result.includes('{%')) throw new Error(`Malformed shortcode in: ${result}`);
+		return result;
 	};
 
 	process = (value: string): string => {
