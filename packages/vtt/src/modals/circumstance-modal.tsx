@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 import { ApplicationV2Instance, showNotification } from '../foundry-shim.js';
 import { CircumstanceDefinition, CircumstanceKind } from '../helpers/circumstances.js';
-import { processRichText } from '../helpers/rich-text.js';
+import { RichText } from '../helpers/rich-text-view.js';
 import { NumberField, SelectField } from './form-fields.js';
 import { ModalForm } from './modal-form.js';
 import { ReactModal } from './react-modal.js';
@@ -66,8 +66,7 @@ const CircumstanceForm = <T extends string>({ label, available, onAnswer }: Circ
 				onChange={setName}
 			/>
 			{ranked && <NumberField label='Rank' min={1} max={10} value={rank} onChange={setRank} />}
-			{/* game text is always safe to render */}
-			<div className='sw-panel sw-panel--text' dangerouslySetInnerHTML={{ __html: processRichText(description) }} />
+			<RichText className='sw-panel sw-panel--text' text={description} />
 		</ModalForm>
 	);
 };

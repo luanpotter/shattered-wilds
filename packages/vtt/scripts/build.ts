@@ -40,10 +40,6 @@ function main() {
 	// Only for run-foundry.sh, so it is kept out of the system
 	bundle('dev-world.js', join(outDir, 'dev-world.js'));
 
-	// Copy templates
-	safeMkdir(join(systemOut, 'templates'));
-	cpSync(join(root, 'templates'), join(systemOut, 'templates'), { recursive: true });
-
 	// Copy styles
 	safeMkdir(join(systemOut, 'styles'));
 	cpSync(join(root, 'styles'), join(systemOut, 'styles'), { recursive: true });

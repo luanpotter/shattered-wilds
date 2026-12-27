@@ -1,5 +1,5 @@
 import { registerActorDataModels } from './actor-data-model.js';
-import { SWActorSheetV2 } from './modals/actor-sheet-modal.js';
+import { SWActorSheetV2 } from './sheet/actor-sheet.js';
 import { registerChatCommands } from './chat-commands.js';
 import {
 	ActorLike,
@@ -12,9 +12,8 @@ import {
 import { registerInitiativeHooks } from './helpers/initiative.js';
 import { configureDefaultTokenBars } from './token-bars.js';
 import { registerConditionStatusEffects } from './helpers/conditions.js';
-import { registerHelpers, registerPartials } from './helpers/handlebars.js';
 
-Foundry.Hooks.once('init', async () => {
+Foundry.Hooks.once('init', () => {
 	registerActorDataModels();
 
 	getDocumentSheetConfig().registerSheet(Foundry.Actor, 'shattered-wilds', SWActorSheetV2, {
@@ -31,14 +30,7 @@ Foundry.Hooks.once('init', async () => {
 
 	// Register status effects for conditions
 	registerConditionStatusEffects();
-
-	await configureHandlebars();
 });
-
-const configureHandlebars = async (): Promise<void> => {
-	registerHelpers(Foundry.Handlebars);
-	await registerPartials(Foundry.Handlebars);
-};
 
 // Hook for when actors are created to set up default token bars
 Foundry.Hooks.on('createActor', async (actor: unknown) => {

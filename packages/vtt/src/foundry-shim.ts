@@ -16,9 +16,7 @@ export interface ActorLike {
 	update?: (data: Record<string, unknown>) => Promise<void>;
 
 	flags?: Record<string, unknown>;
-	getFlag?: (scope: string, key: string) => void;
 	setFlag: (scope: string, key: string, value: unknown) => Promise<void>;
-	unsetFlag?: (scope: string, key: string) => Promise<void>;
 
 	statuses: Set<string>;
 	toggleStatusEffect: (statusId: string, options?: { active?: boolean }) => Promise<boolean>;
@@ -65,6 +63,10 @@ export interface GameLike {
 		id: string;
 		name: string;
 	};
+	/** Unlike the browser's own, it also works from a popped out window, and without HTTPS. */
+	clipboard: {
+		copyPlainText: (text: string) => Promise<void>;
+	};
 }
 
 export interface HooksLike {
@@ -79,10 +81,6 @@ export interface UILike {
 		warn?: (message: string) => void;
 		error?: (message: string) => void;
 	};
-}
-
-export interface ActorSheetBaseFactory {
-	new (...args: unknown[]): unknown;
 }
 
 export interface DocumentSheetConfigLike {
@@ -100,31 +98,21 @@ export interface ApplicationV2Instance {
 	/** The result is passed to `_replaceHTML`, which puts it in the window. */
 	_renderHTML(): Promise<unknown>;
 	_replaceHTML(result: unknown, content: HTMLElement): void;
+	/** Runs after each render. */
+	_onRender(): Promise<void>;
 	_onClose(options: Record<string, unknown>): void;
-}
-
-export interface HandlebarsApplicationV2Instance extends ApplicationV2Instance {
-	_prepareContext?(): Promise<Record<string, unknown>>;
-	_onRender?(): Promise<void>;
 }
 
 export interface ApplicationV2Factory {
 	new (options?: Record<string, unknown>): ApplicationV2Instance;
-	DEFAULT_OPTIONS?: Record<string, unknown>;
 }
 
-export interface ActorSheetV2Factory extends ApplicationV2Factory {
-	new (...args: unknown[]): unknown;
-}
-
-export type HandlebarsApplicationMixinFn = <T extends ApplicationV2Factory>(
-	base: T,
-) => T & {
-	new (options?: Record<string, unknown>): HandlebarsApplicationV2Instance;
-};
-
-export interface HandlebarsActorSheetBase extends HandlebarsApplicationV2Instance {
+export interface ActorSheetV2Instance extends ApplicationV2Instance {
 	actor: ActorLike;
+}
+
+export interface ActorSheetV2Factory {
+	new (options?: Record<string, unknown>): ActorSheetV2Instance;
 }
 
 export interface CombatLike {
@@ -217,11 +205,6 @@ export interface FoundryConfig {
 	statusEffects: Record<string, StatusEffectLike>;
 }
 
-export interface Handlebars {
-	registerHelper(name: string, fn: (...args: unknown[]) => unknown): void;
-	registerPartial(name: string, template: string): void;
-}
-
 export interface TokenFactory {
 	prototype: TokenLike;
 }
@@ -255,7 +238,6 @@ interface FoundryGlobals {
 		applications: {
 			api: {
 				ApplicationV2: ApplicationV2Factory;
-				HandlebarsApplicationMixin: (base: unknown) => unknown;
 			};
 			apps: {
 				DocumentSheetConfig: DocumentSheetConfigLike;
@@ -273,9 +255,6 @@ interface FoundryGlobals {
 		};
 	};
 	CONFIG: FoundryConfig;
-	ActorSheet: ActorSheetBaseFactory;
-	DocumentSheetConfig: DocumentSheetConfigLike;
-	Handlebars: Handlebars;
 }
 
 export const Foundry = globalThis as unknown as FoundryGlobals;
@@ -286,28 +265,6 @@ export function getActorById(id: string): ActorLike | undefined {
 
 export function getDocumentSheetConfig(): DocumentSheetConfigLike {
 	return Foundry.foundry.applications.apps.DocumentSheetConfig;
-}
-
-export function getHandlebarsApplicationMixin(): HandlebarsApplicationMixinFn {
-	const mixin = Foundry.foundry.applications.api.HandlebarsApplicationMixin;
-	return (typeof mixin === 'function' ? mixin : undefined) as HandlebarsApplicationMixinFn;
-}
-
-/**
- * Creates a properly typed base class for Handlebars ActorSheetV2.
- * This eliminates the need for unsafe type casting in actor sheet implementations.
- *
- * @returns A typed base class that can be extended
- */
-export function createHandlebarsActorSheetBase(): (new (...args: unknown[]) => HandlebarsActorSheetBase) & {
-	DEFAULT_OPTIONS?: Record<string, unknown>;
-} {
-	const ActorSheetV2 = Foundry.foundry.applications.sheets.ActorSheet;
-	const HbsMixin = getHandlebarsApplicationMixin();
-
-	return HbsMixin(ActorSheetV2) as (new (...args: unknown[]) => HandlebarsActorSheetBase) & {
-		DEFAULT_OPTIONS?: Record<string, unknown>;
-	};
 }
 
 export function getTokenObjectFactory(): TokenFactory {

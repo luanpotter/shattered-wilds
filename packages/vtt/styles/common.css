@@ -14,30 +14,6 @@
 }
 
 /* Generic modal/form containers */
-.sw-modal {
-	background: var(--sw-surface);
-	color: var(--sw-text);
-	border: 1px solid var(--sw-border);
-	border-radius: 6px;
-	display: flex;
-	flex-direction: column;
-	min-width: 480px;
-}
-
-.sw-modal__header {
-	border-bottom: 1px solid var(--sw-border);
-	background: rgba(0, 0, 0, 0.25);
-}
-
-.sw-modal__title {
-	margin: 0;
-	font-size: 1.05em;
-	font-weight: 600;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
-	color: var(--sw-text);
-}
-
 .sw-modal__body {
 	padding-bottom: 12px;
 	display: flex;
@@ -232,9 +208,4 @@
 
 .sw-form-grid--cols-auto {
 	grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-}
-
-.sw-divider {
-	border-bottom: 1px solid var(--sw-border);
-	margin: 4px 0;
 }

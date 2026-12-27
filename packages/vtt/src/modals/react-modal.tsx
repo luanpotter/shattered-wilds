@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
-import { flushSync } from 'react-dom';
-import { createRoot, type Root } from 'react-dom/client';
 
 import { type ApplicationV2Instance, Foundry } from '../foundry-shim.js';
+import { ReactContent } from '../react-content.js';
 
 const { api, instances } = Foundry.foundry.applications;
 
@@ -23,15 +22,10 @@ interface QuestionOptions<T> extends Omit<ReactModalOptions, 'render' | 'onClose
 	render: (answer: (value: T | undefined) => void) => ReactNode;
 }
 
-/**
- * A Foundry window with its content rendered by React. Foundry owns the window, and React owns everything inside it.
- *
- * Foundry can move a window to a separate browser window, so its components must not use the global `document` or
- * `window`, nor render outside of it with a portal. The linter checks for that.
- */
+/** A Foundry window with its content rendered by React. */
 export class ReactModal extends api.ApplicationV2 {
 	readonly #options: ReactModalOptions;
-	#root: Root | undefined;
+	readonly #content = new ReactContent();
 
 	private constructor(options: ReactModalOptions) {
 		const { id, title, width } = options;
@@ -67,15 +61,13 @@ export class ReactModal extends api.ApplicationV2 {
 		return this.#options.render(() => void this.close(), this);
 	}
 
-	override _replaceHTML(node: ReactNode, content: HTMLElement): void {
-		const root = (this.#root ??= createRoot(content));
-		flushSync(() => root.render(node)); // Foundry measures the window right after this
+	override _replaceHTML(node: ReactNode, container: HTMLElement): void {
+		this.#content.render(node, container);
 	}
 
 	override _onClose(options: Record<string, unknown>): void {
 		super._onClose(options);
-		this.#root?.unmount();
-		this.#root = undefined;
+		this.#content.unmount();
 		this.#options.onClose?.();
 	}
 }

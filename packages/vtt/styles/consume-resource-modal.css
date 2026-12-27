@@ -148,15 +148,3 @@
 	background: #28a745;
 	border-color: #28a745;
 }
-
-/* Application-level container styles */
-.sw-consume-modal-app {
-	/* Ensure modal app container doesn't interfere with other elements */
-	position: relative;
-	z-index: 9999;
-}
-
-.sw-consume-modal-window {
-	/* Ensure modal window content doesn't interfere with other elements */
-	position: relative;
-}

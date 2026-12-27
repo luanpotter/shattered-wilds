@@ -15,9 +15,6 @@ const BASE_DEPLOY_URL = /^(https?:)?\/\/(www\.)?d12\.nexus/i;
 /** Placeholder used to resolve relative links, as `URL` requires a full address. */
 const BASE = 'http://build';
 
-/** Foundry templates, which are not pages of the site. */
-const IGNORED_DIR = 'vtt/';
-
 const MAX_PAGES_LISTED = 5;
 
 const isFile = (path: string): boolean => existsSync(path) && statSync(path).isFile();
@@ -49,7 +46,7 @@ const findProblem = (link: string, page: string): string | undefined => {
 	return isExternal || isServed(pathname) ? undefined : `${pathname} does not exist`;
 };
 
-const pages = [...new Glob('**/*.html').scanSync(BUILD_DIR)].filter(page => !page.startsWith(IGNORED_DIR)).sort();
+const pages = [...new Glob('**/*.html').scanSync(BUILD_DIR)].sort();
 if (pages.length === 0) {
 	console.error(`No pages found in ${BUILD_DIR}`);
 	process.exit(1);

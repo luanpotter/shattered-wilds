@@ -1,0 +1,153 @@
+// @vitest-environment happy-dom
+import {
+	ActionType,
+	Bonus,
+	CharacterSheet,
+	Equipment,
+	Item,
+	Resource,
+	ShieldMode,
+	ShieldType,
+	SlotType,
+} from '@shattered-wilds/d12';
+import { PREDEFINED_CHARACTERS } from '@shattered-wilds/d12/predefined';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { ActorLike, ApplicationV2Instance } from '../foundry-shim.js';
+import { parseCharacterProps } from '../helpers/character.js';
+import { createActorData } from '../helpers/resources.js';
+import { FormTesting } from '../modals/form-testing.js';
+import { INITIAL_SHEET_STATE, type SheetState, type SheetTab } from './sheet-state.js';
+
+vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+vi.stubGlobal('ui', { notifications: {} });
+
+const rollDice = vi.fn().mockResolvedValue(undefined);
+vi.doMock('../helpers/dice.js', () => ({ rollDice }));
+vi.doMock('../modals/react-modal.js', () => ({ ReactModal: {} }));
+const { CharacterView } = await import('./character-view.js');
+
+const TABS: SheetTab[] = [
+	'stats',
+	'circumstances',
+	'feats',
+	'equipment',
+	'actions',
+	'arcane',
+	'divine',
+	'personality',
+	'misc',
+	'debug',
+];
+
+const createShield = (name: string) => {
+	const mode = new ShieldMode({ type: ShieldType.SmallShield, bonus: Bonus.of(2), costs: [] });
+	return new Item({ name, slot: SlotType.OneHand, isEquipped: true, modes: [mode] });
+};
+
+const parent = {} as ApplicationV2Instance;
+
+const renderSheet = async (character: CharacterSheet, changes: Partial<SheetState> = {}) => {
+	const update = vi.fn().mockResolvedValue(undefined);
+	const onStateChange = vi.fn<(state: SheetState) => void>();
+	const actor = { id: 'actor', ...createActorData(character), update } as unknown as ActorLike;
+	const props = parseCharacterProps(actor);
+
+	const element = await FormTesting.render(
+		<CharacterView
+			parent={parent}
+			actor={actor}
+			characterSheet={CharacterSheet.from(props)}
+			props={props}
+			initialState={{ ...INITIAL_SHEET_STATE, ...changes }}
+			onStateChange={onStateChange}
+		/>,
+	);
+
+	const findByLabel = <T extends Element>(text: string): T => {
+		const label = [...element.querySelectorAll('label')].find(({ textContent }) => textContent === text);
+		return element.querySelector<T>(`[id="${label?.htmlFor}"]`)!;
+	};
+	const click = (selector: string) => FormTesting.click(element.querySelector(selector)!);
+	const getState = () => onStateChange.mock.lastCall![0];
+	const getSavedProps = () => {
+		const saved = update.mock.lastCall![0] as Record<string, Record<string, string>>;
+		return saved['flags.shattered-wilds.props']!;
+	};
+	return { element, findByLabel, click, getState, getSavedProps };
+};
+
+const withItems = (items: Item[]): CharacterSheet => {
+	const props = PREDEFINED_CHARACTERS[0]!.toProps();
+	return CharacterSheet.from({ ...props, equipment: new Equipment(items).toProp() });
+};
+
+describe('CharacterView', () => {
+	afterEach(() => rollDice.mockClear());
+
+	const cases = PREDEFINED_CHARACTERS.flatMap(character => TABS.map(tab => ({ name: character.name, tab, character })));
+	it.each(cases)('renders $tab for $name', async ({ character, tab }) => {
+		const { element } = await renderSheet(character, { tab });
+		expect(element.querySelector('.character-title')!.textContent).toContain(character.name);
+		expect(element.textContent).not.toContain('Failed to show this tab');
+	});
+
+	it.each(Object.values(ActionType))('renders the %s actions', async tab => {
+		const { element } = await renderSheet(PREDEFINED_CHARACTERS[0]!, {
+			tab: 'actions',
+			actions: { ...INITIAL_SHEET_STATE.actions, tab },
+		});
+		expect(element.querySelectorAll('.action-item').length).toBeGreaterThan(0);
+	});
+
+	it('changes tabs, and keeps the state outside of React', async () => {
+		const { element, click, getState } = await renderSheet(PREDEFINED_CHARACTERS[0]!);
+		await click('[title="Misc"]');
+		expect(element.querySelector('.misc-textarea')).not.toBeNull();
+		expect(getState().tab).toBe('misc');
+	});
+
+	it('saves the changes to a resource', async () => {
+		const character = PREDEFINED_CHARACTERS[0]!;
+		const { click, getSavedProps } = await renderSheet(character);
+		await click('[aria-label="Decrease Action Points"]');
+
+		const { current } = character.getResource(Resource.ActionPoint);
+		expect(getSavedProps()[Resource.ActionPoint]).toBe(`${current - 1}`);
+	});
+
+	it('rolls right away if Shift is held', async () => {
+		const { element } = await renderSheet(PREDEFINED_CHARACTERS[0]!);
+		const initiative = element.querySelector('.derived-stat-value.clickable')!;
+
+		await FormTesting.click(initiative);
+		expect(rollDice).toHaveBeenLastCalledWith(expect.objectContaining({ parent, useModal: true }));
+
+		initiative.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }));
+		expect(rollDice).toHaveBeenLastCalledWith(expect.objectContaining({ parent, useModal: false }));
+	});
+
+	it('keeps the selected shield, even if two are the same', async () => {
+		const { findByLabel, getState } = await renderSheet(withItems([createShield('Shield'), createShield('Shield')]), {
+			tab: 'actions',
+			actions: { ...INITIAL_SHEET_STATE.actions, tab: ActionType.Defense },
+		});
+		await FormTesting.fill(findByLabel('Shield'), '2');
+		expect(getState().actions.shieldIndex).toBe(2);
+		expect(findByLabel<HTMLSelectElement>('Shield').value).toBe('2');
+	});
+
+	it('equips an item without expanding it', async () => {
+		const { click, getState, getSavedProps } = await renderSheet(withItems([createShield('Shield')]), {
+			tab: 'equipment',
+			actions: { ...INITIAL_SHEET_STATE.actions, shieldIndex: 1 },
+		});
+		await click('.equipment-equip-btn');
+		expect(Equipment.from(getSavedProps().equipment).items[0]!.isEquipped).toBe(false);
+		expect(getState().actions.shieldIndex).toBe(0);
+		expect(getState().expandedItems.size).toBe(0);
+
+		await click('.equipment-header');
+		expect([...getState().expandedItems]).toEqual([0]);
+	});
+});

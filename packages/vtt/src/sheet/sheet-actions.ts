@@ -1,0 +1,228 @@
+import { getEnumKeys } from '@shattered-wilds/commons';
+import {
+	CharacterSheet,
+	Check,
+	CheckFactory,
+	CheckMode,
+	CheckNature,
+	Circumstances,
+	DerivedStatType,
+	Equipment,
+	Resource,
+	ResourceCost,
+	StatType,
+} from '@shattered-wilds/d12';
+
+import { Foundry, showNotification } from '../foundry-shim.js';
+import {
+	exportActorPropsToShareString,
+	importActorPropsFromShareString,
+	parseCharacterProps,
+} from '../helpers/character.js';
+import {
+	applyRestToProps,
+	CircumstanceKind,
+	getCircumstances,
+	updateCircumstances,
+	updateOtherCircumstances,
+} from '../helpers/circumstances.js';
+import { rollDice } from '../helpers/dice.js';
+import { changeActorResource, performLongRest, updateActorProps } from '../helpers/resources.js';
+import { askForCircumstance } from '../modals/circumstance-modal.js';
+import { openConsumeResourceModal } from '../modals/consume-resource-modal.js';
+import { openEquipmentModal } from '../modals/equipment-modal.js';
+import { confirmAction, promptText } from '../modals/modals.js';
+import type { Sheet, SheetTarget } from './sheet-state.js';
+
+/** The part of mouse and keyboard events that rolls care about. */
+export interface ClickModifiers {
+	shiftKey: boolean;
+}
+
+interface ConsumeRequest {
+	costs: ResourceCost[];
+	actionName: string;
+}
+
+/**
+ * Everything that a player can do in the sheet that changes the character or opens a popup. Failures are reported to the
+ * player. Foundry renders the sheet again whenever the actor changes, so there is no need to do so here.
+ */
+export const SheetActions = {
+	importCharacter: ({ parent, actor }: SheetTarget) => {
+		return attempt('import character', async () => {
+			const shareString = await promptText({ parent, title: 'Import Character', label: 'Share String' });
+			if (shareString) await importActorPropsFromShareString(actor, shareString);
+		});
+	},
+
+	exportCharacter: ({ actor }: SheetTarget) => {
+		return attempt('export character', async () => {
+			await Foundry.game.clipboard.copyPlainText(exportActorPropsToShareString(actor));
+			showNotification('info', 'Share string copied to clipboard');
+		});
+	},
+
+	changeResource: ({ actor }: SheetTarget, resource: Resource, delta: number) => {
+		return attempt('update resource', () => changeActorResource(actor, resource, delta));
+	},
+
+	consumeResources: ({ parent, actor, characterSheet }: Sheet, { costs, actionName }: ConsumeRequest) => {
+		return attempt('open resource consumption modal', () => {
+			return openConsumeResourceModal({ parent, actor, characterSheet, costs, actionName });
+		});
+	},
+
+	endTurn: ({ actor }: SheetTarget) => {
+		return attempt('end turn', async () => {
+			const props = parseCharacterProps(actor);
+			const { max } = CharacterSheet.from(props).getResource(Resource.ActionPoint);
+			await updateActorProps(actor, { ...props, [Resource.ActionPoint]: max.toString() });
+
+			showNotification('info', 'Turn ended: Action Points restored');
+		});
+	},
+
+	shortRest: ({ parent, actor }: SheetTarget) => {
+		return attempt('perform short rest', async () => {
+			const confirmed = await confirmAction({
+				parent,
+				title: 'Short Rest',
+				message: [
+					'Are you sure you want to take a Short Rest?',
+					'This will refill all points except Heroism and add 1 rank of Exhaustion.',
+				].join(' '),
+			});
+			if (!confirmed) return;
+
+			const props = parseCharacterProps(actor);
+			const characterSheet = CharacterSheet.from(props);
+			const refilled = getEnumKeys(Resource)
+				.filter(resource => resource !== Resource.HeroismPoint)
+				.map(resource => [resource, characterSheet.getResource(resource).max.toString()]);
+			await updateActorProps(actor, { ...applyRestToProps(props, 1), ...Object.fromEntries(refilled) });
+
+			showNotification(
+				'info',
+				'Short rest complete: all points refilled except heroism, cleared conditions, +1 exhaustion',
+			);
+		});
+	},
+
+	longRest: ({ parent, actor }: SheetTarget) => {
+		return attempt('perform long rest', async () => {
+			const confirmed = await confirmAction({
+				parent,
+				title: 'Long Rest',
+				message: [
+					'Are you sure you want to take a Long Rest?',
+					'This will refill all points except Heroism, add 1 Heroism Point, and clear 3 ranks of Exhaustion.',
+				].join(' '),
+			});
+			if (!confirmed) return;
+
+			await performLongRest(actor);
+			await updateActorProps(actor, applyRestToProps(parseCharacterProps(actor), -3));
+
+			showNotification(
+				'info',
+				'Long rest complete: all points refilled, +1 heroism, cleared conditions, -3 exhaustion',
+			);
+		});
+	},
+
+	addCircumstance: <T extends string>({ parent, actor }: SheetTarget, kind: CircumstanceKind<T>) => {
+		return attempt(`add ${kind.label.toLowerCase()}`, async () => {
+			const added = await askForCircumstance({ parent, kind, existing: getCircumstances(actor, kind) });
+			if (!added) return;
+
+			await updateCircumstances(actor, kind, current => [...current, added]);
+
+			const { name, rank } = added;
+			showNotification('info', `Added: ${name}${rank > 0 ? ` (Rank ${rank})` : ''}`);
+		});
+	},
+
+	removeCircumstance: <T extends string>({ actor }: SheetTarget, kind: CircumstanceKind<T>, name: T) => {
+		const label = kind.label.toLowerCase();
+		return attempt(`remove ${label}`, async () => {
+			await updateCircumstances(actor, kind, current => current.filter(c => c.name !== name));
+			showNotification('info', `Removed ${label}: ${name}`);
+		});
+	},
+
+	adjustCircumstanceRank: <T extends string>(
+		{ actor }: SheetTarget,
+		kind: CircumstanceKind<T>,
+		{ name, delta }: { name: T; delta: number },
+	) => {
+		return attempt(`adjust ${kind.label.toLowerCase()} rank`, async () => {
+			const updated = await updateCircumstances(actor, kind, current => {
+				return Circumstances.adjustRank(current, name, delta);
+			});
+
+			const adjusted = updated.find(c => c.name === name);
+			showNotification('info', adjusted ? `Updated ${name} rank to ${adjusted.rank}` : `Removed: ${name}`);
+		});
+	},
+
+	addOtherCircumstance: ({ actor }: SheetTarget, circumstance: string) => {
+		return attempt('add circumstance', async () => {
+			await updateOtherCircumstances(actor, current => [...current, circumstance]);
+			showNotification('info', 'Added circumstance');
+		});
+	},
+
+	updateOtherCircumstance: ({ actor }: SheetTarget, index: number, circumstance: string) => {
+		return attempt('update circumstance', async () => {
+			await updateOtherCircumstances(actor, current => current.with(index, circumstance));
+			showNotification('info', 'Updated circumstance');
+		});
+	},
+
+	removeOtherCircumstance: ({ actor }: SheetTarget, index: number) => {
+		return attempt('remove circumstance', async () => {
+			await updateOtherCircumstances(actor, current => current.toSpliced(index, 1));
+			showNotification('info', 'Removed circumstance');
+		});
+	},
+
+	saveMiscNotes: ({ actor }: SheetTarget, misc: string) => {
+		return attempt('update misc notes', () => updateActorProps(actor, { ...parseCharacterProps(actor), misc }));
+	},
+
+	/** Adds a new item if there is no index. */
+	editItem: ({ parent, actor }: SheetTarget, itemIndex?: number) => {
+		return attempt('open equipment editor', () => openEquipmentModal({ parent, actor, itemIndex }));
+	},
+
+	toggleEquipped: ({ actor }: SheetTarget, itemIndex: number) => {
+		return attempt('equip or unequip item', async () => {
+			const props = parseCharacterProps(actor);
+			const items = Equipment.from(props.equipment).items.map((item, index) => {
+				return index === itemIndex ? item.copyWith({ isEquipped: !item.isEquipped }) : item;
+			});
+			await updateActorProps(actor, { ...props, equipment: new Equipment(items).toProp() });
+		});
+	},
+
+	/** Opens the dice popup, or rolls right away if Shift is held. */
+	roll: ({ parent, characterSheet }: Sheet, check: Check, { shiftKey }: ClickModifiers, targetDC?: number) => {
+		return attempt('roll', () => rollDice({ parent, characterSheet, check, targetDC, useModal: !shiftKey }));
+	},
+
+	rollStat: (sheet: Sheet, statType: StatType | DerivedStatType, modifiers: ClickModifiers): Promise<void> => {
+		const checkFactory = new CheckFactory({ characterSheet: sheet.characterSheet });
+		const check = checkFactory.stat({ statType, mode: CheckMode.Static, nature: CheckNature.Active });
+		return SheetActions.roll(sheet, check, modifiers);
+	},
+};
+
+const attempt = async (action: string, run: () => Promise<unknown>): Promise<void> => {
+	try {
+		await run();
+	} catch (error) {
+		console.error(`Failed to ${action}:`, error);
+		showNotification('error', `Failed to ${action}`);
+	}
+};
