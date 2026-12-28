@@ -22,7 +22,7 @@
 	},
 	"dependencies": {
 		"@shattered-wilds/commons": "workspace:*",
-		"comparrot": "^0.1.2",
-		"emoji-lens": "^0.1.5"
+		"@shattered-wilds/emojis": "workspace:*",
+		"comparrot": "^0.1.2"
 	}
 }

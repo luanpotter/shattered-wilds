@@ -1,8 +1,9 @@
-import type { Emoji } from 'emoji-lens';
+import { type Emoji, EmojiPicker } from '@shattered-wilds/emojis';
 import React, { useState, useEffect, useRef } from 'react';
 
-import { getEmojiSuggestions, recordEmojiUsage } from '../../utils/emoji';
 import { Button } from '../shared/Button';
+
+const emojiPicker = new EmojiPicker();
 
 interface IconSelectionModalProps {
 	currentIcon: string | null;
@@ -12,7 +13,7 @@ interface IconSelectionModalProps {
 
 export const IconSelectionModal: React.FC<IconSelectionModalProps> = ({ currentIcon, onSelect, onClose }) => {
 	const [searchQuery, setSearchQuery] = useState(currentIcon ?? '');
-	const suggestions = getEmojiSuggestions(searchQuery);
+	const suggestions = emojiPicker.suggest(searchQuery);
 	const [firstSuggestion] = suggestions;
 	const inputRef = useRef<HTMLInputElement>(null);
 
@@ -22,7 +23,7 @@ export const IconSelectionModal: React.FC<IconSelectionModalProps> = ({ currentI
 	}, []);
 
 	const handleSelect = (selected: Emoji) => {
-		recordEmojiUsage(selected);
+		emojiPicker.recordUsage(selected);
 		onSelect(selected.emoji);
 		onClose();
 	};

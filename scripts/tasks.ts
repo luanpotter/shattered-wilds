@@ -23,9 +23,10 @@ interface Project {
 
 const PROJECTS: Record<string, Project> = {
 	commons: { dependsOn: [], checkAfterBuild: false },
+	emojis: { dependsOn: [], checkAfterBuild: false },
 	d12: { dependsOn: ['commons'], checkAfterBuild: true },
-	hexagons: { dependsOn: ['commons'], checkAfterBuild: false },
-	simulator: { dependsOn: ['commons', 'd12'], checkAfterBuild: false },
+	hexagons: { dependsOn: ['commons', 'emojis'], checkAfterBuild: false },
+	simulator: { dependsOn: ['commons', 'emojis', 'd12'], checkAfterBuild: false },
 	site: { dependsOn: ['commons', 'd12'], checkAfterBuild: false },
 	vtt: { dependsOn: ['commons', 'd12'], checkAfterBuild: false },
 };

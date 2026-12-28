@@ -1,0 +1,33 @@
+{
+	"name": "@shattered-wilds/emojis",
+	"private": true,
+	"version": "0.0.0",
+	"description": "Emoji search shared by the simulator and Hexagons",
+	"type": "module",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"scripts": {
+		"build": "tsc",
+		"test": "vitest run",
+		"lint": "bun lint --max-warnings 0",
+		"lint:fix": "bun run lint --fix",
+		"type-check": "tsc --noEmit --incremental false --project tsconfig.json",
+		"prettier:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx,css,html}\" --ignore-path .gitignore",
+		"prettier:fix": "prettier --write \"src/**/*.{js,jsx,ts,tsx,css,html}\" --ignore-path .gitignore",
+		"check": "bun run lint && bun run type-check && bun run test && bun run prettier:check",
+		"check:fix": "bun run lint:fix && bun run type-check && bun run test && bun run prettier:fix",
+		"clean": "rm -rf dist/ node_modules/"
+	},
+	"dependencies": {
+		"emoji-lens": "^0.1.8"
+	},
+	"devDependencies": {
+		"typescript": "^7.1.2",
+		"vitest": "^5.1.2"
+	}
+}

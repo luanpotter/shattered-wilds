@@ -1,9 +1,8 @@
 import type { Point } from '@shattered-wilds/commons';
-import type { Emoji } from 'emoji-lens';
+import { type Emoji, EmojiPicker } from '@shattered-wilds/emojis';
 import { FederatedPointerEvent } from 'pixi.js';
 import { isHexGrid, toScenePosition } from '../utils/vtt';
 import { getHexVertices } from '../utils/hexes';
-import { getEmojiSuggestions, recordEmojiUsage } from '../utils/emoji';
 
 const DIALOG_CONTENT = `
 	<div class="form-group" style="width: 360px; display: flex; flex-direction: column;">
@@ -17,6 +16,8 @@ const SUGGESTION_STYLE = [
 	'border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.06);',
 	'cursor: pointer;',
 ].join(' ');
+
+const emojiPicker = new EmojiPicker();
 
 let highlightLayer: PIXI.Graphics | null = null;
 let lastEmoji: Emoji | null = null;
@@ -106,7 +107,7 @@ const openEmojiPicker = async (vertices: Point[]): Promise<void> => {
 	const pick = async (emoji: Emoji | undefined) => {
 		if (!emoji) return;
 		lastEmoji = emoji;
-		recordEmojiUsage(emoji);
+		emojiPicker.recordUsage(emoji);
 		await stampEmoji(vertices, emoji);
 	};
 
@@ -127,7 +128,7 @@ const openEmojiPicker = async (vertices: Point[]): Promise<void> => {
 	const stampLabel = stampButton.querySelector('span')!;
 
 	const renderSuggestions = () => {
-		suggestions = getEmojiSuggestions(input.value);
+		suggestions = emojiPicker.suggest(input.value);
 		const [first] = suggestions;
 		stampButton.disabled = !first;
 		stampLabel.textContent = first ? `Stamp ${first.emoji}` : 'Stamp';

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Runs the simulator locally, reloading on changes to its code.
-# Changes to commons or d12 require running this again, as the simulator uses their built versions.
+# Changes to commons, emojis or d12 require running this again, as the simulator uses their built versions.
 #
 # Usage: ./scripts/run-simulator.sh [vite options...]
 
@@ -16,5 +16,6 @@ fi
 
 "${BUN[@]}" install --cwd "$ROOT"
 "${BUN[@]}" run --cwd "$ROOT/packages/commons" build
+"${BUN[@]}" run --cwd "$ROOT/packages/emojis" build
 "${BUN[@]}" run --cwd "$ROOT/packages/d12" build
 exec "${BUN[@]}" run --cwd "$ROOT/packages/simulator" dev "$@"

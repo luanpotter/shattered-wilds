@@ -79,7 +79,7 @@ fi
 
 echo "📦 Building..."
 quietly "${BUN[@]}" install --cwd "$ROOT"
-for package in commons d12 vtt hexagons; do
+for package in commons emojis d12 vtt hexagons; do
     quietly "${BUN[@]}" run --cwd "$ROOT/packages/$package" build
 done
 

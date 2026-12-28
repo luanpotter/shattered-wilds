@@ -33,13 +33,24 @@
         "vitest": "^5.1.2",
       },
     },
+    "packages/emojis": {
+      "name": "@shattered-wilds/emojis",
+      "version": "0.0.0",
+      "dependencies": {
+        "emoji-lens": "^0.1.8",
+      },
+      "devDependencies": {
+        "typescript": "^7.1.2",
+        "vitest": "^5.1.2",
+      },
+    },
     "packages/hexagons": {
       "name": "@shattered-wilds/hexagons",
       "version": "0.2.15",
       "dependencies": {
         "@shattered-wilds/commons": "workspace:*",
+        "@shattered-wilds/emojis": "workspace:*",
         "comparrot": "^0.1.2",
-        "emoji-lens": "^0.1.5",
       },
       "devDependencies": {
         "fvtt-types": "npm:@league-of-foundry-developers/foundry-vtt-types",
@@ -52,8 +63,8 @@
       "dependencies": {
         "@shattered-wilds/commons": "workspace:*",
         "@shattered-wilds/d12": "workspace:*",
+        "@shattered-wilds/emojis": "workspace:*",
         "comparrot": "^0.1.2",
-        "emoji-lens": "^0.1.5",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "react-icons": "^5.7.0",
@@ -309,6 +320,8 @@
 
     "@shattered-wilds/d12": ["@shattered-wilds/d12@workspace:packages/d12"],
 
+    "@shattered-wilds/emojis": ["@shattered-wilds/emojis@workspace:packages/emojis"],
+
     "@shattered-wilds/hexagons": ["@shattered-wilds/hexagons@workspace:packages/hexagons"],
 
     "@shattered-wilds/simulator": ["@shattered-wilds/simulator@workspace:packages/simulator"],
@@ -521,7 +534,7 @@
 
     "ee-first": ["ee-first@1.1.1", "", {}, "sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow=="],
 
-    "emoji-lens": ["emoji-lens@0.1.5", "", { "dependencies": { "emojilib": "^4.0.3", "match-sorter": "^8.4.3" } }, "sha512-VFT6xqV63rBAfZX23dZdEkoaXJ/LZy5NsY6ZAV3giEkiVO21mbP2V/miIzJ6Hqa/OBbexAuBVDds5fT+pj/ayw=="],
+    "emoji-lens": ["emoji-lens@0.1.8", "", { "dependencies": { "emojilib": "^4.0.3", "match-sorter": "^8.4.3", "unicode-emoji-json": "^0.9.0" } }, "sha512-vqVwk6/owJ9xOwJPXZ8ao30V+f7GPM/zBbhW1nX1ektMzP4mL/e7h/ECfMtSxo7gIQ5ivnswRx+GCt77WB3DHw=="],
 
     "emojilib": ["emojilib@4.0.3", "", {}, "sha512-KbWiYre9aRSaPbHrHZIz9zmoM+21LAsK1VFJtnTh1VCtWE/rNMDviGhQTmselFl95dhqtGlY22iH0leG5BuW0g=="],
 
@@ -1034,6 +1047,8 @@
     "uglify-js": ["uglify-js@3.19.3", "", { "bin": { "uglifyjs": "bin/uglifyjs" } }, "sha512-v3Xu+yuwBXisp6QYTcH4UbH+xYJXqnq2m/LtQVWKWzYc1iehYnLixoQDN9FH6/j9/oybfd6W9Ghwkl8+UMKTKQ=="],
 
     "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
+
+    "unicode-emoji-json": ["unicode-emoji-json@0.9.0", "", {}, "sha512-HdrQW/7SdbXUsTd8uTATv7LvQJkCSgbAgRCDCtOhQ6xn3EAx+xZHQtRniOXWJK3ywIqPegkNhP4U4EbuFsiQng=="],
 
     "unified": ["unified@11.0.5", "", { "dependencies": { "@types/unist": "^3.0.0", "bail": "^2.0.0", "devlop": "^1.0.0", "extend": "^3.0.0", "is-plain-obj": "^4.0.0", "trough": "^2.0.0", "vfile": "^6.0.0" } }, "sha512-xKvGhPWw3k84Qjh8bI3ZeJjqnyadK+GEFtazSfZv/rKeTkTjOJho6mFqh2SM96iIcZokxiOpg78GazTSg8+KHA=="],
 

@@ -2,11 +2,7 @@ import { Box, HexGrid, Point } from '@shattered-wilds/commons';
 import { MapDrawing, MapGrid } from '@shattered-wilds/d12';
 import React from 'react';
 
-import { findEmoji } from '../../utils/emoji';
-
 import { HexAreaComponent } from './HexAreaComponent';
-
-const UNKNOWN_ICON = '❓';
 
 const computeHexCenterLatticeOffset = ({ hexGrid, dragBox }: { hexGrid: HexGrid; dragBox: Box | null }) => {
 	if (!dragBox) {
@@ -109,7 +105,7 @@ export const DrawingComponent: React.FC<{
 					opacity={dragBox ? 0.6 : 1}
 					style={{ pointerEvents: 'none', userSelect: 'none' }}
 				>
-					{findEmoji(drawing.icon)?.emoji ?? UNKNOWN_ICON}
+					{drawing.icon}
 				</text>
 			</g>
 		);
