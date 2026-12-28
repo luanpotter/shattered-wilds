@@ -1507,11 +1507,10 @@ export const FEATS: Record<Feat, FeatDefinition> = {
 			You can use your [[Devotion]] instead of [[Discipline]] when resisting the temptation of your **Vices**.
 		`,
 	}),
-	// TODO: make this a Major feat after current adventure
 	[Feat.PersonalizedBlessing]: new FeatDefinition({
 		key: Feat.PersonalizedBlessing,
 		name: 'Personalized Blessing',
-		type: FeatType.Minor,
+		type: FeatType.Major,
 		sources: [ClassFlavor.Devout],
 		level: 5,
 		description: prose`
