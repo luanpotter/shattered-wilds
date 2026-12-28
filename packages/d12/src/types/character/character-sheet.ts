@@ -1,3 +1,4 @@
+import { Comparing, Ordering } from 'comparrot';
 import { Feat, FeatDefinition, FeatInfo, FeatSlot, FeatSource, FeatStatModifier, FeatType } from '../core/feats.js';
 import { Size } from '../core/size.js';
 import { ShareString } from '../share-string.js';
@@ -259,8 +260,13 @@ export class CharacterSheet {
 		return { ...props, name: props['name'] || 'Imported Character' };
 	}
 
+	/** In the order of the sheet, no matter the order in which they were set. */
+	static sortProps(props: Record<string, string>): [string, string][] {
+		return Object.entries(props).toSorted(Comparing.asc(([key]) => key, Ordering.from(BY_KEY)));
+	}
+
 	static toShareString(props: Record<string, string>): string {
-		const keyValuePairs = Object.entries(props)
+		const keyValuePairs = CharacterSheet.sortProps(props)
 			.filter(([key, value]) => !StatType.values.some(stat => stat.name === key) || value !== '0')
 			.map(([key, value]) => `${key}: ${value.replaceAll('\n', '\n\t')}`)
 			.join('\n');
@@ -268,29 +274,39 @@ export class CharacterSheet {
 	}
 }
 
-/** Every prop that a character can have, other than the ones for feats. */
-const KNOWN_KEYS = new Set<string>([
+/** Stands for all the feats, as there is no fixed list of slots. */
+const ANY_FEAT = 'feat.*';
+
+/** Every prop that a character can have, in the order that they are shown and exported. */
+const KNOWN_KEYS: string[] = [
 	'name',
-	'misc',
-	'equipment',
-	...ClassInfo.propKeys,
 	...RaceInfo.propKeys,
 	...UpbringingInfo.propKeys,
+	...ClassInfo.propKeys,
+	ANY_FEAT,
+	...Object.values(StatTypeName),
+	'equipment',
+	...Object.values(Resource),
 	...Circumstances.propKeys,
 	...Personality.propKeys,
-	...Object.values(StatTypeName),
-	...Object.values(Resource),
-]);
+	'misc',
+];
+
+const BY_KEY = Comparing.by<string>(
+	Comparing.asc(key => (KNOWN_KEYS.includes(key) ? key : ANY_FEAT), Ordering.list(KNOWN_KEYS)),
+	// Only feats get here; numeric so that level 10 goes after level 2
+	Comparing.asc(key => key, Ordering.text('en', { numeric: true })),
+);
 
 const validateKeys = (keys: string[]): void => {
 	for (const key of keys) {
-		if (!KNOWN_KEYS.has(key) && !FeatInfo.isPropKey(key)) {
+		if (!KNOWN_KEYS.includes(key) && !FeatInfo.isPropKey(key)) {
 			throw new Error(`Unknown prop: ${key}`);
 		}
 
 		// Such as a `race.half` without a `race`, which would otherwise be ignored
 		const parent = key.split('.').slice(0, -1).join('.');
-		if (KNOWN_KEYS.has(parent) && !keys.includes(parent)) {
+		if (KNOWN_KEYS.includes(parent) && !keys.includes(parent)) {
 			throw new Error(`Missing prop: ${parent}, needed by ${key}`);
 		}
 	}

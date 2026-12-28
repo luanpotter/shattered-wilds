@@ -1,4 +1,4 @@
-import { Comparing, Ordering } from 'comparrot';
+import { CharacterSheet } from '@shattered-wilds/d12';
 import React from 'react';
 
 import { useStore } from '../../store';
@@ -14,16 +14,13 @@ export const DebugSection: React.FC<DebugSectionProps> = ({ characterId }) => {
 		return <div style={{ color: 'var(--error-color)', textAlign: 'center', padding: '1rem' }}>Character not found</div>;
 	}
 
-	const props = character.props || {};
-	const propEntries = Object.entries(props).sort(Comparing.asc(([key]) => key, Ordering.text()));
+	const propEntries = CharacterSheet.sortProps(character.props);
 
 	return (
 		<>
 			<h3 style={{ margin: '0 0 1rem 0', fontSize: '1.1rem', color: 'var(--text)' }}>Debug Information</h3>
 			<div
 				style={{
-					maxHeight: '400px',
-					overflowY: 'auto',
 					border: '1px solid var(--border)',
 					borderRadius: '4px',
 					background: 'var(--background-alt)',
@@ -46,6 +43,7 @@ export const DebugSection: React.FC<DebugSectionProps> = ({ characterId }) => {
 									padding: '0.25rem 0',
 									borderBottom: '1px solid var(--border)',
 									wordBreak: 'break-all',
+									whiteSpace: 'pre-wrap',
 								}}
 							>
 								<code

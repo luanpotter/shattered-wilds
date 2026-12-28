@@ -85,6 +85,27 @@ describe('character share strings', () => {
 		expect(CharacterSheet.parsePropsFromShareString(CharacterSheet.toShareString(props))).toEqual(props);
 	});
 
+	it('always writes the props in the order of the sheet', () => {
+		const props = {
+			name: 'Test',
+			race: 'Elf',
+			class: 'Wizard',
+			'core.SignatureSpell': 'Fireball',
+			'feat.2.Major.0': 'ReactiveCasting',
+			'feat.10.Minor.0': 'LipReading',
+			Level: '10',
+			INT: '1',
+			equipment: '{"name":"Torch","slot":"None"}',
+			FocusPoint: '2',
+			conditions: 'Prone',
+			backstory: 'Born at sea.',
+			misc: 'Owes 5 gold.',
+		};
+		const reversed = Object.fromEntries(Object.entries(props).toReversed());
+		const imported = CharacterSheet.parsePropsFromShareString(CharacterSheet.toShareString(reversed));
+		expect(Object.entries(imported)).toEqual(Object.entries(props));
+	});
+
 	it('allows any character in what is typed by the player', () => {
 		const text = String.raw`a, b#c: "d" \, \n {e} _f.g_ 🦤`;
 		const domains = [
