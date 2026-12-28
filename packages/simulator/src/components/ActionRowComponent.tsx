@@ -6,7 +6,6 @@ import {
 	ActionRowValueBox,
 	ActionRowVariableBox,
 	ARCANE_SCHOOLS,
-	wikiPath,
 } from '@shattered-wilds/d12';
 import React from 'react';
 import { FaDice } from 'react-icons/fa';
@@ -15,8 +14,9 @@ import { useModals } from '../hooks/useModals';
 
 import { CostBoxComponent } from './CostBoxComponent';
 import { ParameterBoxComponent } from './ParameterBoxComponent';
+import { ExpandableText } from './shared/ExpandableText';
 import LabeledInput from './shared/LabeledInput';
-import { RichText } from './shared/RichText';
+import { WikiLink } from './shared/WikiLink';
 
 type ActionRowComponentProps = {
 	characterId: string;
@@ -48,24 +48,20 @@ export const ActionRowComponent: React.FC<ActionRowComponentProps> = ({
 				<div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
 					<div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
 						<span style={{ fontWeight: 'bold' }}>
-							<a href={wikiPath(actionRow.slug)} target='_blank' rel='noreferrer'>
-								{actionRow.title}
-							</a>
+							<WikiLink slug={actionRow.slug} title={actionRow.title} />
 						</span>
 						{actionRow.traits.map(trait => {
 							const className = Object.hasOwn(ARCANE_SCHOOLS, trait) ? 'school' : 'trait';
 							return (
 								<span key={trait} className={className}>
-									<a href={wikiPath(slugify(trait))} target='_blank' rel='noreferrer'>
-										{trait}
-									</a>
+									<WikiLink slug={slugify(trait)} title={trait} />
 								</span>
 							);
 						})}
 					</div>
 				</div>
 				<div style={{ fontSize: '0.9em' }}>
-					<RichText>{actionRow.description}</RichText>
+					<ExpandableText>{actionRow.description}</ExpandableText>
 				</div>
 			</div>
 

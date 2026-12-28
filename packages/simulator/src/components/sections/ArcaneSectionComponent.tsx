@@ -23,6 +23,7 @@ import LabeledDropdown from '../shared/LabeledDropdown';
 import LabeledInput from '../shared/LabeledInput';
 import { RichText } from '../shared/RichText';
 import { Warning } from '../shared/Warning';
+import { WikiLink } from '../shared/WikiLink';
 
 interface ArcaneSectionProps {
 	characterId: string;
@@ -228,7 +229,9 @@ const ArcaneSectionInner: React.FC<{
 				>
 					<div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
 						<div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
-							<span style={{ fontWeight: 'bold' }}>Fundamental Arcane Spell</span>
+							<span style={{ fontWeight: 'bold' }}>
+								<WikiLink slug='fundamental-arcane-spell' title='Fundamental Arcane Spell' />
+							</span>
 						</div>
 					</div>
 					<div style={{ fontSize: '0.9em' }}>

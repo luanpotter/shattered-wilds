@@ -2,16 +2,18 @@ import React, { useState } from 'react';
 import { FaBan, FaCheck, FaTimes } from 'react-icons/fa';
 
 import { Bar } from '../shared/Bar';
+import { WikiLink } from '../shared/WikiLink';
 
 interface RemovableCardProps {
 	title: string;
 	tooltip: string;
 	children: React.ReactNode;
 	onRemove?: () => void;
-	href?: string;
+	/** The lexicon entry that the title opens. */
+	slug: string;
 }
 
-export const RemovableCard: React.FC<RemovableCardProps> = ({ title, tooltip, children, onRemove, href }) => {
+export const RemovableCard: React.FC<RemovableCardProps> = ({ title, tooltip, children, onRemove, slug }) => {
 	const [showConfirm, setShowConfirm] = useState(false);
 
 	const handleRemoveClick = () => {
@@ -43,13 +45,7 @@ export const RemovableCard: React.FC<RemovableCardProps> = ({ title, tooltip, ch
 			<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
 				<div style={{ flex: 1, display: 'flex', justifyContent: 'start' }}>
 					<div style={{ fontWeight: 'bold' }} title={tooltip}>
-						{href ? (
-							<a href={href} target='_blank' rel='noreferrer'>
-								{title}
-							</a>
-						) : (
-							title
-						)}
+						<WikiLink slug={slug} title={title} />
 					</div>
 				</div>
 				{onRemove && !showConfirm && (

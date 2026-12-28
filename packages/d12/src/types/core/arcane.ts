@@ -27,12 +27,6 @@ export type ArcaneSpellSchoolDefinition = {
 	description: Prose;
 };
 
-export const FUNDAMENTAL_ARCANE_SPELL_DESCRIPTION = prose`
-	The **Fundamental Arcane Spell** is the basic spell that all other spells are based on. In the most broad form, it can be used as a **Mind Attack** against **Body** ([[Rock Smash]]), **Mind** ([[Confuse Mind]]) or **Soul Defenses** ([[Erode Will]]).
-
-	Selecting a specific **School** will provide more details about the **Fundamental Arcane Spell** tailored to that school.
-`;
-
 export const ARCANE_SCHOOLS: Record<ArcaneSpellSchool, ArcaneSpellSchoolDefinition> = {
 	[ArcaneSpellSchool.Conjuration]: {
 		name: 'Conjuration',

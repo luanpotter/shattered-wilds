@@ -1,12 +1,5 @@
 import { prose, slugify } from '@shattered-wilds/commons';
-import {
-	CharacterSheet,
-	Circumstances,
-	CircumstancesSection,
-	Consequence,
-	Resource,
-	wikiPath,
-} from '@shattered-wilds/d12';
+import { CharacterSheet, Circumstances, CircumstancesSection, Consequence, Resource } from '@shattered-wilds/d12';
 import React, { useState } from 'react';
 import { FaCoffee, FaHourglassEnd, FaMinus, FaMoon, FaPlus, FaTrash } from 'react-icons/fa';
 
@@ -149,7 +142,7 @@ export const CircumstancesSectionComponent: React.FC<{ characterId: string }> = 
 						cards={items.map(item => ({
 							title: `${item.name}${item.ranked ? ` (${item.rank})` : ''}`,
 							tooltip: `${item.description}`,
-							href: wikiPath(slugify(item.name)),
+							slug: slugify(item.name),
 							onRemove: item.remove,
 							children: (
 								<div style={{ textAlign: 'justify' }}>

@@ -8,7 +8,7 @@ You can think of Arcane as a spell system where the Player chooses the desired e
 
 Within the domain of the **Arcane**, the bodies of **Beings** are not just material; as they are tied to their Spark (or Soul). Think of Beings having an impenetrable aura that prevents Matter and Energy manipulation inside. However, the Being can still be manipulated directly, via **Transfiguration** or **Command**. While **Telekinesis** cannot be used directly on beings, the air around them can be controlled in the form of gusts of wind for pushes and pulls.
 
-Casting a spell typically will require (see **Fundamental Arcane Spell** below):
+Casting a spell typically will require (see [[Fundamental Arcane Spell]]):
 
 * a certain amount of **AP** ([[Action Points]]) and **FP** ([[Focus Points]]) to be spent;
 * executing some non-zero amount of **Spell Components**;

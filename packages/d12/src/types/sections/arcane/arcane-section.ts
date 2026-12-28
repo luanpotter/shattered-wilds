@@ -1,14 +1,12 @@
-import { joinHumanReadableList, numberToOrdinal, Prose, slugify } from '@shattered-wilds/commons';
+import { joinHumanReadableList, numberToOrdinal, Prose, prose, slugify } from '@shattered-wilds/commons';
 import { CharacterSheet } from '../../character/character-sheet.js';
 import {
 	ARCANE_COMPONENT_ITEMS,
-	ARCANE_SCHOOLS,
 	ARCANE_SPELL_COMPONENTS,
 	ArcaneSpellComponentOption,
 	ArcaneSpellComponentType,
 	ArcaneSpellDefinition,
 	ArcaneSpellSchool,
-	FUNDAMENTAL_ARCANE_SPELL_DESCRIPTION,
 	PREDEFINED_ARCANE_SPELLS,
 } from '../../core/arcane.js';
 import { ClassDefinition } from '../../core/classes.js';
@@ -265,9 +263,10 @@ export class ArcaneSection {
 		return { value, description, rangeIncrementModifier };
 	};
 
-	private static describeSchool = (school: ArcaneSectionSchoolOption): Prose => {
-		if (school === 'All Schools') return FUNDAMENTAL_ARCANE_SPELL_DESCRIPTION;
-		return ARCANE_SCHOOLS[school].description;
+	/** A short reminder, as the lexicon has the full descriptions of the spell and of each school. */
+	private static describeFundamentalSpell = (school: ArcaneSectionSchoolOption): Prose => {
+		if (school === 'All Schools') return prose`The basic **Arcane** spell that all others are based on.`;
+		return prose`The basic **Arcane** spell that all other [[${school}]] spells are based on.`;
 	};
 
 	private static filterSpells = (inputValues: ArcaneSectionInputValues): ArcaneSpellDefinition[] => {
@@ -338,7 +337,7 @@ export class ArcaneSection {
 				slug,
 				title: spell.name,
 				traits: [spell.school, ...spell.traits],
-				description: spell.description.firstParagraph(),
+				description: spell.description,
 				cost: undefined, // we only show the cost boxes on the fundamental spell row
 				boxes: [
 					...augmentations.map(aug => aug.toBox()),
@@ -480,7 +479,7 @@ export class ArcaneSection {
 			influenceRange,
 			baseModifier,
 			combinedModifier,
-			fundamentalDescription: ArcaneSection.describeSchool(inputValues.selectedSchool),
+			fundamentalDescription: ArcaneSection.describeFundamentalSpell(inputValues.selectedSchool),
 			fundamentalCheck,
 			fundamentalSpellCost,
 			spells,
