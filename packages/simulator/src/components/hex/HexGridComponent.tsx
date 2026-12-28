@@ -3,6 +3,7 @@ import {
 	ACTIONS,
 	Action,
 	ActionDefinition,
+	ActionType,
 	ActionValueParameter,
 	ActionValueUnit,
 	AttackPlan,
@@ -38,6 +39,7 @@ import {
 	MapTool,
 	SelectToolState,
 } from '../../types/ui';
+import { ACTION_TYPE_COLORS } from '../../utils/actionColors';
 import { CharacterToken } from '../CharacterToken';
 import { OmniBoxOptionType } from '../omni/OmniBoxOption';
 import { TokenContextMenu } from '../TokenContextMenu';
@@ -58,28 +60,13 @@ const LEFT_CLICK_BUTTON = 0;
 const MIDDLE_CLICK_BUTTON = 1;
 const RIGHT_CLICK_BUTTON = 2;
 
-enum OverlayType {
-	Movement,
-	Attack,
-}
-
-// TODO: unify action-related colors with print-friendly character sheet
-const OVERLAY_TYPES: Record<OverlayType, { color: string }> = {
-	[OverlayType.Movement]: {
-		color: '#0daa15ff',
-	},
-	[OverlayType.Attack]: {
-		color: '#c62828ff',
-	},
-};
-
 interface AreaOverlay {
-	type: OverlayType;
+	type: ActionType;
 	range?: Distance;
 }
 
 interface PathOverlay {
-	type: OverlayType;
+	type: ActionType;
 	from: HexCoord;
 	to: HexCoord;
 }
@@ -395,7 +382,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 
 				if (attackerPos && targetPos) {
 					setActionState(null);
-					setOverlayState({ type: OverlayType.Attack, from: attackerPos, to: targetPos });
+					setOverlayState({ type: ActionType.Attack, from: attackerPos, to: targetPos });
 					openAttackActionModal({
 						encounterId,
 						attackerId: actionState.character.id,
@@ -616,17 +603,17 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 		if (attackStart) {
 			const sheet = CharacterSheet.from(character.props);
 			const { reach } = new AttackPlan(sheet, AttackPlan.start(sheet, attackStart));
-			return { type: OverlayType.Attack, ...(reach !== undefined && { range: Distance.of(reach) }) };
+			return { type: ActionType.Attack, ...(reach !== undefined && { range: Distance.of(reach) }) };
 		}
 		const actionDef = findActionDefinition(data);
 		const distanceParameter = actionDef ? getValueForDistance(actionDef, character) : undefined;
 		if (distanceParameter) {
-			return { type: OverlayType.Movement, range: distanceParameter };
+			return { type: ActionType.Movement, range: distanceParameter };
 		}
 
 		switch (data.action) {
 			case GridActionTool.MeasureDistance: {
-				return { type: OverlayType.Movement };
+				return { type: ActionType.Movement };
 			}
 			default:
 				fail(`No overlay defined for action type: ${data.action}`);
@@ -723,9 +710,13 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 		}
 	};
 
-	const highlight = (overlayType: OverlayType, hexes: HexCoord[]) => {
-		const overlayColor = OVERLAY_TYPES[overlayType].color;
-		return <HexAreaComponent hexGrid={hexGrid} hexes={hexes} color={overlayColor} isSelected={true} />;
+	const highlight = (type: ActionType, hexes: HexCoord[]) => {
+		return <HexAreaComponent hexGrid={hexGrid} hexes={hexes} color={ACTION_TYPE_COLORS[type]} isSelected={true} />;
+	};
+
+	const getCursor = (): string => {
+		if (isLineTool || isAreaTool || actionState) return 'crosshair';
+		return dragState.type === 'character' ? 'grabbing' : 'default';
 	};
 
 	const renderActionStateOverlay = (actionState: ActionState): React.ReactNode => {
@@ -775,7 +766,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 		switch (actionType) {
 			case GridActionTool.MeasureDistance: {
 				const distance = hexGrid.hexDistance(from, target);
-				setOverlayState({ type: OverlayType.Movement, from, to: target });
+				setOverlayState({ type: ActionType.Movement, from, to: target });
 				setActionState(null);
 				openMeasureModal({
 					fromCharacterId: character.id,
@@ -822,15 +813,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 				height: '100%',
 				overflow: 'hidden',
 				position: 'relative',
-				cursor:
-					// TODO: simplify this logic
-					isLineTool || isAreaTool
-						? 'crosshair'
-						: actionState
-							? 'crosshair'
-							: dragState.type === 'character'
-								? 'grabbing'
-								: 'default',
+				cursor: getCursor(),
 			}}
 			onWheel={handleWheel}
 			onMouseMove={handleMouseMove}
@@ -869,7 +852,7 @@ export const HexGridComponent: React.FC<HexGridComponentProps> = ({
 					getCharacterPosition(hoveredCharacter.id) &&
 					!actionState &&
 					highlight(
-						OverlayType.Movement,
+						ActionType.Movement,
 						hexGrid.getHexesInRange(getCharacterPosition(hoveredCharacter.id)!, getStrideRange(hoveredCharacter).value),
 					)}
 
