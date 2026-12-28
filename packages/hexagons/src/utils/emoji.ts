@@ -16,12 +16,8 @@ export function getEmojiSuggestions(query: string, limit = 5): Emoji[] {
 	return lens.search(query, { limit });
 }
 
-/** Moves the emoji to the front of the recent ones. Any other text is ignored. */
-export function recordEmojiUsage(value: string): void {
-	const used = lens.findByEmoji(value);
-	if (!used) {
-		return;
-	}
+/** Moves the emoji to the front of the recent ones. */
+export function recordEmojiUsage(used: Emoji): void {
 	const others = recentEmojis.filter(({ emoji }) => emoji !== used.emoji);
 	recentEmojis = [used, ...others].slice(0, MAX_RECENTS);
 }

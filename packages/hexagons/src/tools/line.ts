@@ -126,8 +126,7 @@ class HexLineTool {
 			points.push(vertex.x - minX, vertex.y - minY);
 		}
 
-		const lineColor = HexagonsSettings.get('lineColor');
-		const lineWidth = HexagonsSettings.get('lineWidth');
+		const { lineColor, lineWidth } = HexagonsSettings.get();
 
 		// Create the drawing document
 		const drawingData = {
@@ -156,8 +155,7 @@ class HexLineTool {
 		};
 
 		try {
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			await canvas.scene.createEmbeddedDocuments('Drawing', [drawingData as any]);
+			await canvas.scene.createEmbeddedDocuments('Drawing', [drawingData]);
 		} catch (error) {
 			console.error('Failed to create drawing:', error);
 		}
@@ -307,8 +305,8 @@ class HexLineTool {
 
 		// Draw the path
 		if (path.length > 1) {
-			const width = HexagonsSettings.get('lineWidth');
-			preview.lineStyle?.(width, 0xff8800, 0.9);
+			const { lineWidth } = HexagonsSettings.get();
+			preview.lineStyle?.(lineWidth, 0xff8800, 0.9);
 			preview.moveTo?.(path[0]!.x, path[0]!.y);
 			for (let i = 1; i < path.length; i++) {
 				preview.lineTo?.(path[i]!.x, path[i]!.y);

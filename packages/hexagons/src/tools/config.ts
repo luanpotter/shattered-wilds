@@ -4,9 +4,7 @@ import { SelectTool } from './select';
 
 export const ConfigModal = {
 	open(): void {
-		const lineColor = HexagonsSettings.get('lineColor');
-		const fillColor = HexagonsSettings.get('fillColor');
-		const lineWidth = HexagonsSettings.get('lineWidth');
+		const { lineColor, fillColor, lineWidth } = HexagonsSettings.get();
 		void new foundry.applications.api.DialogV2({
 			window: {
 				title: 'Hexagons Configuration',
@@ -27,29 +25,26 @@ export const ConfigModal = {
 			</div>`,
 			buttons: [
 				{
-					icon: '<i class="fas fa-check"></i>',
+					icon: 'fas fa-check',
 					label: 'Save',
 					action: 'save',
 					callback: async (_, button: HTMLButtonElement): Promise<void> => {
 						const form = button.closest('form') as HTMLFormElement;
 
 						const lineColorInput = form.lineColor as HTMLInputElement;
-						const lineColor = lineColorInput.value;
-						HexagonsSettings.set('lineColor', lineColor);
-
-						const lineWidthInput = form.lineWidth as HTMLInputElement;
-						const lineWidth = sanitizeLineWidth(lineWidthInput.value);
-						HexagonsSettings.set('lineWidth', lineWidth);
-
 						const fillColorInput = form.fillColor as HTMLInputElement;
-						const fillColor = fillColorInput.value;
-						HexagonsSettings.set('fillColor', fillColor);
-
-						await updateSelectedDrawings({ lineColor, fillColor, lineWidth });
+						const lineWidthInput = form.lineWidth as HTMLInputElement;
+						const values = {
+							lineColor: lineColorInput.value,
+							fillColor: fillColorInput.value,
+							lineWidth: sanitizeLineWidth(lineWidthInput.value),
+						};
+						await HexagonsSettings.set(values);
+						await updateSelectedDrawings(values);
 					},
 				},
 				{
-					icon: '<i class="fas fa-times"></i>',
+					icon: 'fas fa-times',
 					label: 'Cancel',
 					action: 'cancel',
 				},

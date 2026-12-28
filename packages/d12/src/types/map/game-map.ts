@@ -11,11 +11,14 @@ const HexSchema = z.object({ q: CoordinateSchema, r: CoordinateSchema });
 /** Same as `HexVertex` from commons. */
 const HexVertexSchema = z.object({ q: CoordinateSchema, r: CoordinateSchema, vertex: z.enum(VERTEX_NAMES) });
 const ColorSchema = z.string().check(z.regex(HEX_COLOR, 'Invalid color'));
+/** A single emoji; `z.emoji` would also allow several of them. */
+const EMOJI = /^\p{RGI_Emoji}$/v;
+const StampSchema = z.string().check(z.regex(EMOJI, 'Not an emoji'));
 
 const MapDrawingSchema = z.discriminatedUnion('type', [
 	z.object({ type: z.literal('line'), start: HexVertexSchema, end: HexVertexSchema, color: ColorSchema }),
 	z.object({ type: z.literal('area'), hexes: z.array(HexSchema), color: ColorSchema }),
-	z.object({ type: z.literal('stamp'), hex: HexSchema, icon: z.emoji() }),
+	z.object({ type: z.literal('stamp'), hex: HexSchema, icon: StampSchema }),
 ]);
 
 /**

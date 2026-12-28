@@ -48,7 +48,7 @@ class HexPaintTool {
 		}
 		highlightLayer.clear();
 		highlightLayer.lineStyle(2, 0x00aaff, 0.7);
-		const fillColor = HexagonsSettings.get('fillColor');
+		const { fillColor } = HexagonsSettings.get();
 		highlightLayer.beginFill(fillColor, 0.2);
 		highlightLayer.drawPolygon(vertices.map(v => [v.x, v.y]).flat());
 		highlightLayer.endFill();
@@ -71,8 +71,7 @@ class HexPaintTool {
 		const points = vertices.map(v => [v.x - minX, v.y - minY]).flat();
 		const width = Math.max(...vertices.map(v => v.x)) - minX;
 		const height = Math.max(...vertices.map(v => v.y)) - minY;
-		const fillColor = HexagonsSettings.get('fillColor');
-		const lineWidth = HexagonsSettings.get('lineWidth');
+		const { fillColor, lineWidth } = HexagonsSettings.get();
 		const drawingData = {
 			shape: {
 				type: 'p' as const,
@@ -97,7 +96,6 @@ class HexPaintTool {
 				},
 			},
 		};
-		// eslint-disable-next-line @typescript-eslint/no-explicit-any
-		await canvas!.scene!.createEmbeddedDocuments('Drawing', [drawingData as any]);
+		await canvas!.scene!.createEmbeddedDocuments('Drawing', [drawingData]);
 	};
 }

@@ -48,7 +48,16 @@ describe('map share strings', () => {
 			shareDrawing({ type: 'stamp', hex: { q: 0.5, r: 0 }, icon: '🌲' }),
 			'(at map.drawings[0].hex.q)',
 		],
-		['text stamp', shareDrawing({ type: 'stamp', hex: { q: 0, r: 0 }, icon: 'tree' }), '(at map.drawings[0].icon)'],
+		[
+			'text stamp',
+			shareDrawing({ type: 'stamp', hex: { q: 0, r: 0 }, icon: 'tree' }),
+			'Not an emoji (at map.drawings[0].icon)',
+		],
+		[
+			'stamp with several emojis',
+			shareDrawing({ type: 'stamp', hex: { q: 0, r: 0 }, icon: '🌲🌲' }),
+			'Not an emoji (at map.drawings[0].icon)',
+		],
 		[
 			'CSS variable',
 			shareDrawing({ type: 'area', hexes: [], color: 'var(--accent)' }),

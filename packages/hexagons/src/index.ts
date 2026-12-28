@@ -69,15 +69,9 @@ const createHexagonControls = (visible: boolean): SceneControls.Control => {
 };
 
 const registerHexagonToolbar = (): void => {
-	// eslint-disable-next-line @typescript-eslint/no-explicit-any
-	(Hooks.on as any)(
-		'getSceneControlButtons',
-		(controls: Record<string, foundry.applications.ui.SceneControls.Control>) => {
-			const hexScene = isHexGrid();
-			const hexagons = createHexagonControls(hexScene);
-			controls.hexagons = hexagons;
-		},
-	);
+	Hooks.on('getSceneControlButtons', controls => {
+		controls.hexagons = createHexagonControls(isHexGrid());
+	});
 
 	Hooks.on('canvasReady', () => {
 		const isHexScene = isHexGrid();

@@ -1,16 +1,12 @@
 import { MODULE_ID } from '../consts';
 
-// TODO: figure out how to make this type-safe
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const settings = (): any => game.settings as any;
-
-type HexagonsSettingKey = 'lineColor' | 'fillColor' | 'lineWidth';
-
-type HexagonsSettingValues = {
+interface HexagonsSettingValues {
 	lineColor: string;
 	fillColor: string;
 	lineWidth: number;
-};
+}
+
+const settings = () => game.settings!;
 
 export const HexagonsSettings = {
 	register(): void {
@@ -40,11 +36,17 @@ export const HexagonsSettings = {
 		});
 	},
 
-	get<K extends HexagonsSettingKey>(key: K): HexagonsSettingValues[K] {
-		return settings().get(MODULE_ID, key) as HexagonsSettingValues[K];
+	get(): HexagonsSettingValues {
+		return {
+			lineColor: settings().get(MODULE_ID, 'lineColor'),
+			fillColor: settings().get(MODULE_ID, 'fillColor'),
+			lineWidth: settings().get(MODULE_ID, 'lineWidth'),
+		};
 	},
 
-	set<K extends HexagonsSettingKey>(key: K, value: HexagonsSettingValues[K]): void {
-		settings().set(MODULE_ID, key, value);
+	async set({ lineColor, fillColor, lineWidth }: HexagonsSettingValues): Promise<void> {
+		await settings().set(MODULE_ID, 'lineColor', lineColor);
+		await settings().set(MODULE_ID, 'fillColor', fillColor);
+		await settings().set(MODULE_ID, 'lineWidth', lineWidth);
 	},
 };

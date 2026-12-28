@@ -13,6 +13,7 @@ interface IconSelectionModalProps {
 export const IconSelectionModal: React.FC<IconSelectionModalProps> = ({ currentIcon, onSelect, onClose }) => {
 	const [searchQuery, setSearchQuery] = useState(currentIcon ?? '');
 	const suggestions = getEmojiSuggestions(searchQuery);
+	const [firstSuggestion] = suggestions;
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	useEffect(() => {
@@ -27,7 +28,6 @@ export const IconSelectionModal: React.FC<IconSelectionModalProps> = ({ currentI
 	};
 
 	const handleConfirm = () => {
-		const [firstSuggestion] = suggestions;
 		if (firstSuggestion) {
 			handleSelect(firstSuggestion);
 		}
@@ -87,7 +87,12 @@ export const IconSelectionModal: React.FC<IconSelectionModalProps> = ({ currentI
 			{/* Action buttons */}
 			<div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: 'auto' }}>
 				<Button variant='inline' onClick={onClose} title='Cancel' />
-				<Button variant='inline' onClick={handleConfirm} title='Stamp' disabled={suggestions.length === 0} />
+				<Button
+					variant='inline'
+					onClick={handleConfirm}
+					title={firstSuggestion ? `Stamp ${firstSuggestion.emoji}` : 'Stamp'}
+					disabled={!firstSuggestion}
+				/>
 			</div>
 		</div>
 	);
