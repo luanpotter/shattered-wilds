@@ -1,13 +1,13 @@
 {
-  "compilerOptions": {
-    "module": "ESNext",
-    "moduleResolution": "bundler",
-    "target": "ESNext",
-    "allowSyntheticDefaultImports": true,
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "checkJs": true,
-    "allowImportingTsExtensions": true
-  },
-  "include": ["vite.config.ts"]
+	"compilerOptions": {
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"target": "ESNext",
+		"allowSyntheticDefaultImports": true,
+		"resolveJsonModule": true,
+		"isolatedModules": true,
+		"checkJs": true,
+		"allowImportingTsExtensions": true
+	},
+	"include": ["vite.config.ts"]
 }

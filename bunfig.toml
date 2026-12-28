@@ -1,3 +1,11 @@
+[fmt]
+ignorePatterns = ["**/*.md"] # these are covered by markdownlint
+printWidth = 120
+useTabs = true
+singleQuote = true
+jsxSingleQuote = true
+arrowParens = "avoid"
+
 # This is the only lint config for the TypeScript and JavaScript code of all packages.
 # Do not add a [lint] section to the bunfig.toml of a package, as that replaces these rules instead of adding to them.
 [lint]
@@ -14,7 +22,10 @@ files = ["packages/simulator/**", "scripts/**"]
 
 [lint.overrides.rules]
 "import/no-duplicates" = ["error", { considerQueryString = true }]
-"import/order" = ["error", { groups = ["builtin", "external", "internal", "parent", "sibling", "index"], "newlines-between" = "always", alphabetize = { order = "asc", caseInsensitive = true } }]
+"import/order" = [
+	"error",
+	{ groups = ["builtin", "external", "internal", "parent", "sibling", "index"], "newlines-between" = "always", alphabetize = { order = "asc", caseInsensitive = true } },
+]
 
 [[lint.overrides]]
 files = ["packages/simulator/**", "packages/vtt/src/**"]
@@ -91,8 +102,17 @@ files = ["packages/simulator/**", "packages/vtt/src/**"]
 files = ["packages/vtt/src/**/*.tsx"]
 
 [lint.overrides.rules]
-"no-restricted-globals" = ["error", { name = "document", message = "Use the ownerDocument of an element instead." }, { name = "window", message = "Use the ownerDocument.defaultView of an element instead." }]
-"no-restricted-imports" = ["error", { paths = [{ name = "react-dom", importNames = ["createPortal"], message = "Render inside of the Foundry window instead." }] }]
+"no-restricted-globals" = [
+	"error",
+	{ name = "document", message = "Use the ownerDocument of an element instead." },
+	{ name = "window", message = "Use the ownerDocument.defaultView of an element instead." },
+]
+"no-restricted-imports" = [
+	"error",
+	{ paths = [
+		{ name = "react-dom", importNames = ["createPortal"], message = "Render inside of the Foundry window instead." },
+	] },
+]
 "react/only-export-components" = "off" # this is for fast refresh, which Foundry does not have
 
 [[lint.overrides]]

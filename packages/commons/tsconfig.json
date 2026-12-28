@@ -1,19 +1,19 @@
 {
-  "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "outDir": "./dist",
-    "rootDir": "./src",
-    "declaration": true,
-    "declarationMap": true,
-    "sourceMap": true,
-    "noEmit": false,
-    "allowImportingTsExtensions": false,
-    "moduleResolution": "bundler",
-    "module": "ESNext",
-    "verbatimModuleSyntax": false,
-    "moduleDetection": "force",
-    "isolatedModules": true
-  },
-  "include": ["src/**/*"],
-  "exclude": ["dist", "node_modules"]
+	"extends": "../../tsconfig.json",
+	"compilerOptions": {
+		"outDir": "./dist",
+		"rootDir": "./src",
+		"declaration": true,
+		"declarationMap": true,
+		"sourceMap": true,
+		"noEmit": false,
+		"allowImportingTsExtensions": false,
+		"moduleResolution": "bundler",
+		"module": "ESNext",
+		"verbatimModuleSyntax": false,
+		"moduleDetection": "force",
+		"isolatedModules": true
+	},
+	"include": ["src/**/*"],
+	"exclude": ["dist", "node_modules"]
 }

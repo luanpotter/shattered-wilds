@@ -15,7 +15,7 @@
 		"isolatedModules": true,
 		"lib": ["ES2024", "DOM", "DOM.Iterable"],
 		"types": ["fvtt-types"],
-        "target": "esnext",
+		"target": "esnext"
 	},
 	"include": ["src/**/*", "module.json"],
 	"exclude": ["dist", "node_modules"]

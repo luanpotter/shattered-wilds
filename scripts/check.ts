@@ -1,5 +1,5 @@
 /**
- * Builds, lints, type-checks and tests all packages in parallel. Run it via ./scripts/check.sh
+ * Builds, formats, lints, type-checks and tests all packages in parallel. Run it via ./scripts/check.sh
  *
  * When running for all projects, also assembles the deployable site into build/, and checks it for dead links. That only
  * requires the builds to pass, so that it can be used locally on work in progress; the script still fails if any of the
@@ -61,14 +61,25 @@ const runRootChecks = async (runner: TaskRunner, isFix: boolean): Promise<void> 
 	await Promise.all([runner.run('root', steps), runMarkdownLint(runner, isFix)]);
 };
 
+/** Covers the whole repository at once, no matter which projects are selected, as it is almost instant. */
+const runFormatter = async (runner: TaskRunner, isFix: boolean): Promise<void> => {
+	await runner.run('format', [{ label: 'bun fmt', command: ['bun', 'fmt', ...(isFix ? [] : ['--check'])] }]);
+};
+
 /** Runs everything for the given projects. Returns whether they all built. */
 const runAll = async (runner: TaskRunner, { isFix, projects }: Args): Promise<boolean> => {
 	if (isFix) {
 		// these can modify files that the builds read (e.g. docs/), so they cannot run at the same time
 		await runRootChecks(runner, isFix);
-		return runner.runProjects(projects, FIX);
+		const isBuilt = await runner.runProjects(projects, FIX);
+		await runFormatter(runner, isFix); // last, as the fixes from the linter are not always formatted
+		return isBuilt;
 	}
-	const [isBuilt] = await Promise.all([runner.runProjects(projects, CHECK), runRootChecks(runner, isFix)]);
+	const [isBuilt] = await Promise.all([
+		runner.runProjects(projects, CHECK),
+		runRootChecks(runner, isFix),
+		runFormatter(runner, isFix),
+	]);
 	return isBuilt;
 };
 

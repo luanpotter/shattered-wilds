@@ -1,11 +1,10 @@
 {
-  "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "outDir": "./_site",
-    "lib": ["ES2024", "DOM"],
-    "noEmit": true,
-
-  },
-  "include": ["src/**/*"],
-  "exclude": ["_site", "node_modules", ".eleventy.js"]
-} 
+	"extends": "../../tsconfig.json",
+	"compilerOptions": {
+		"outDir": "./_site",
+		"lib": ["ES2024", "DOM"],
+		"noEmit": true
+	},
+	"include": ["src/**/*"],
+	"exclude": ["_site", "node_modules", ".eleventy.js"]
+}

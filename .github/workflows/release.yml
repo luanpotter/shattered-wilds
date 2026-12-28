@@ -2,7 +2,7 @@ name: Release VTT
 
 on:
   push:
-    tags: ["vtt-v*"]
+    tags: ['vtt-v*']
 
 permissions:
   contents: write
@@ -45,7 +45,7 @@ jobs:
       - name: Upload Artifacts
         uses: softprops/action-gh-release@v3
         with:
-          name: "Shattered Wilds & Hexagons v${{ github.ref_name }}"
+          name: 'Shattered Wilds & Hexagons v${{ github.ref_name }}'
           tag_name: ${{ github.ref_name }}
           files: |
             _release/shattered-wilds.json

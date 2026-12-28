@@ -20,5 +20,3 @@
 	"include": ["src/**/*", "system.json"],
 	"exclude": ["dist", "node_modules"]
 }
-
-

@@ -1,35 +1,33 @@
 {
-  "name": "@shattered-wilds/commons",
-  "version": "0.1.0",
-  "description": "Shared types and utilities for Shattered Wilds",
-  "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
-  },
-  "files": [
-    "dist"
-  ],
-  "scripts": {
-    "build": "tsc",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "lint": "bun lint --max-warnings 0",
-    "lint:fix": "bun run lint --fix",
-    "type-check": "tsc --noEmit --incremental false --project tsconfig.json",
-    "prettier:check": "prettier --check \"src/**/*.{js,jsx,ts,tsx,css,html}\" --ignore-path .gitignore",
-    "prettier:fix": "prettier --write \"src/**/*.{js,jsx,ts,tsx,css,html}\" --ignore-path .gitignore",
-    "check": "bun run lint && bun run type-check && bun run test && bun run prettier:check",
-    "check:fix": "bun run lint:fix && bun run type-check && bun run test && bun run prettier:fix",
-    "clean": "rm -rf build/ dist/ node_modules/"
-  },
-  "devDependencies": {
-    "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
-  }
+	"name": "@shattered-wilds/commons",
+	"version": "0.1.0",
+	"description": "Shared types and utilities for Shattered Wilds",
+	"type": "module",
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "tsc",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"lint": "bun lint --max-warnings 0",
+		"lint:fix": "bun run lint --fix",
+		"type-check": "tsc --noEmit --incremental false --project tsconfig.json",
+		"check": "bun run lint && bun run type-check && bun run test",
+		"check:fix": "bun run lint:fix && bun run type-check && bun run test",
+		"clean": "rm -rf build/ dist/ node_modules/"
+	},
+	"devDependencies": {
+		"typescript": "^7.1.2",
+		"vitest": "^5.1.2"
+	}
 }
