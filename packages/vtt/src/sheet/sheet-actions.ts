@@ -1,5 +1,6 @@
 import { getEnumKeys, prose } from '@shattered-wilds/commons';
 import {
+	AppliedCircumstance,
 	AttackPlan,
 	AttackStart,
 	CharacterSheet,
@@ -140,15 +141,17 @@ export const SheetActions = {
 			await updateCircumstances(actor, kind, current => [...current, added]);
 
 			const { name, rank } = added;
-			showNotification('info', `Added: ${name}${rank > 0 ? ` (Rank ${rank})` : ''}`);
+			await postToChat(
+				actor,
+				rank > 0 ? prose`**Gained:** [[${name}]] (rank ${rank})` : prose`**Gained:** [[${name}]]`,
+			);
 		});
 	},
 
 	removeCircumstance: <T extends string>({ actor }: SheetTarget, kind: CircumstanceKind<T>, name: T) => {
-		const label = kind.label.toLowerCase();
-		return attempt(`remove ${label}`, async () => {
+		return attempt(`remove ${kind.label.toLowerCase()}`, async () => {
 			await updateCircumstances(actor, kind, current => current.filter(c => c.name !== name));
-			showNotification('info', `Removed ${label}: ${name}`);
+			await postToChat(actor, prose`**Removed:** [[${name}]]`);
 		});
 	},
 
@@ -158,33 +161,39 @@ export const SheetActions = {
 		{ name, delta }: { name: T; delta: number },
 	) => {
 		return attempt(`adjust ${kind.label.toLowerCase()} rank`, async () => {
+			const findRank = (circumstances: AppliedCircumstance<T>[]) => circumstances.find(c => c.name === name)?.rank ?? 0;
+
+			const before = findRank(getCircumstances(actor, kind));
 			const updated = await updateCircumstances(actor, kind, current => {
 				return Circumstances.adjustRank(current, name, delta);
 			});
+			const after = findRank(updated);
 
-			const adjusted = updated.find(c => c.name === name);
-			showNotification('info', adjusted ? `Updated ${name} rank to ${adjusted.rank}` : `Removed: ${name}`);
+			await postToChat(
+				actor,
+				after > 0 ? prose`**[[${name}]]:** rank ${before} → ${after}` : prose`**Removed:** [[${name}]]`,
+			);
 		});
 	},
 
 	addOtherCircumstance: ({ actor }: SheetTarget, circumstance: string) => {
 		return attempt('add circumstance', async () => {
 			await updateOtherCircumstances(actor, current => [...current, circumstance]);
-			showNotification('info', 'Added circumstance');
+			await postToChat(actor, prose`**Gained:** ${circumstance}`);
 		});
 	},
 
-	updateOtherCircumstance: ({ actor }: SheetTarget, index: number, circumstance: string) => {
+	updateOtherCircumstance: ({ actor }: SheetTarget, index: number, { from, to }: { from: string; to: string }) => {
 		return attempt('update circumstance', async () => {
-			await updateOtherCircumstances(actor, current => current.with(index, circumstance));
-			showNotification('info', 'Updated circumstance');
+			await updateOtherCircumstances(actor, current => current.with(index, to));
+			await postToChat(actor, prose`**Changed:** ${from} → ${to}`);
 		});
 	},
 
-	removeOtherCircumstance: ({ actor }: SheetTarget, index: number) => {
+	removeOtherCircumstance: ({ actor }: SheetTarget, index: number, circumstance: string) => {
 		return attempt('remove circumstance', async () => {
 			await updateOtherCircumstances(actor, current => current.toSpliced(index, 1));
-			showNotification('info', 'Removed circumstance');
+			await postToChat(actor, prose`**Removed:** ${circumstance}`);
 		});
 	},
 

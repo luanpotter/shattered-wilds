@@ -27,6 +27,9 @@ vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
 const replace = vi.fn((value: object) => value);
 vi.stubGlobal('_replace', replace);
 vi.stubGlobal('ui', { notifications: {} });
+const createMessage = vi.fn().mockResolvedValue(undefined);
+vi.stubGlobal('ChatMessage', { create: createMessage });
+vi.stubGlobal('game', { settings: { get: () => 'public' } });
 
 const rollDice = vi.fn().mockResolvedValue(undefined);
 const openAttackModal = vi.fn().mockResolvedValue(undefined);
@@ -165,6 +168,28 @@ describe('CharacterView', () => {
 		await click('[aria-label="Remove Prone"]');
 		expect(getSavedProps()).not.toHaveProperty('conditions');
 		expect(replace).toHaveBeenLastCalledWith(getSavedProps()); // or else Foundry would keep the condition
+	});
+
+	it('posts the changes to circumstances to the chat', async () => {
+		const changes = { conditions: Circumstances.serialize([PRONE])!, consequences: 'Exhaustion#1' };
+		const props = { ...PREDEFINED_CHARACTERS[0]!.toProps(), ...changes };
+		const { element, click } = await renderSheet(CharacterSheet.from(props), { tab: 'circumstances' });
+		const getMessage = () => {
+			const { content } = createMessage.mock.lastCall![0] as { content: string };
+			return content.replace(/<[^>]+>/g, '');
+		};
+
+		await click('[aria-label="Increase Exhaustion rank"]');
+		expect(getMessage()).toBe('Exhaustion: rank 1 → 2');
+		await click('.circumstance-card [title="Remove"]');
+		expect(getMessage()).toBe('Removed: Prone');
+
+		await FormTesting.fill(element.querySelector('[aria-label="New circumstance"]')!, '<b>On fire</b>');
+		await click('[title="Add circumstance"]');
+		expect(createMessage.mock.lastCall![0]).toHaveProperty(
+			'content',
+			'<strong>Gained:</strong> &#60;b&#62;On fire&#60;/b&#62;',
+		);
 	});
 
 	it('rolls right away if Shift is held', async () => {

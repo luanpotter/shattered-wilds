@@ -167,9 +167,13 @@ const OtherCircumstances = ({ circumstances }: { circumstances: string[] }) => {
 		setAdded('');
 		void SheetActions.addOtherCircumstance(sheet, circumstance);
 	};
-	const update = (index: number, circumstance: string) => {
-		if (circumstance === circumstances[index]) return;
-		void SheetActions.updateOtherCircumstance(sheet, index, circumstance);
+	const remove = (index: number, circumstance: string) => {
+		void SheetActions.removeOtherCircumstance(sheet, index, circumstance);
+	};
+	const update = (index: number, from: string, to: string) => {
+		if (from === to) return;
+		if (!to) return remove(index, from);
+		void SheetActions.updateOtherCircumstance(sheet, index, { from, to });
 	};
 
 	return (
@@ -198,14 +202,14 @@ const OtherCircumstances = ({ circumstances }: { circumstances: string[] }) => {
 						<TextInput
 							aria-label={`Circumstance ${index + 1}`}
 							defaultValue={circumstance}
-							onBlur={event => update(index, event.target.value.trim())}
+							onBlur={event => update(index, circumstance, event.target.value.trim())}
 							onKeyDown={event => onEnter(event, () => event.currentTarget.blur())}
 						/>
 						<button
 							type='button'
 							className='circumstance-remove-btn'
 							title='Remove circumstance'
-							onClick={() => SheetActions.removeOtherCircumstance(sheet, index)}
+							onClick={() => remove(index, circumstance)}
 						>
 							<i className='fas fa-trash'></i>
 						</button>
