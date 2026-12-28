@@ -159,6 +159,7 @@ const IdentityRow = ({ character, sheet }: { character: Character; sheet: Charac
 	const editMode = useStore(state => state.editMode);
 	const { openRaceSetupModal, openClassSetupModal, openFeatsSetupModal } = useModals();
 	const characterId = character.id;
+	const raceAndUpbringing = describeRaceAndUpbringing(sheet);
 
 	const rename = (value: string) => {
 		const name = value.trim();
@@ -171,7 +172,8 @@ const IdentityRow = ({ character, sheet }: { character: Character; sheet: Charac
 			<LabeledInput
 				variant='inline'
 				label='Race'
-				value={sheet.race?.toString() ?? 'None'}
+				value={raceAndUpbringing}
+				tooltip={raceAndUpbringing} // it might not fit
 				disabled
 				onClick={() => openRaceSetupModal({ characterId })}
 			/>
@@ -196,4 +198,9 @@ const IdentityRow = ({ character, sheet }: { character: Character; sheet: Charac
 			/>
 		</div>
 	);
+};
+
+const describeRaceAndUpbringing = ({ race, upbringing }: CharacterSheet): string => {
+	if (!race && !upbringing) return 'None';
+	return `${race ?? 'None'} (${upbringing ?? 'no upbringing'})`;
 };

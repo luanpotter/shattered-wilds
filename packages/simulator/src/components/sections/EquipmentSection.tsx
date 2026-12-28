@@ -57,6 +57,13 @@ export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ characterId 
 		onUpdateEquipment(equipment);
 	};
 
+	const rename = (item: Item, value: string) => {
+		const name = value.trim();
+		if (!name) return;
+		item.name = name;
+		onUpdateEquipment(equipment);
+	};
+
 	// Only those equipped, as others cannot be used
 	const weapons = equipment.weaponOptions();
 	const hasWeapon = (item: Item) => weapons.some(weapon => weapon.item === item);
@@ -146,10 +153,7 @@ export const EquipmentSection: React.FC<EquipmentSectionProps> = ({ characterId 
 					<LabeledInput
 						variant='inline'
 						value={item.name}
-						onBlur={value => {
-							item.name = value;
-							onUpdateEquipment(equipment);
-						}}
+						onBlur={value => rename(item, value)}
 						onClick={!editMode ? () => openViewItemModal({ characterId, itemIndex: idx }) : undefined}
 						disabled={!editMode}
 					/>
