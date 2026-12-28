@@ -18,6 +18,11 @@ export enum FeatType {
 /** From the most to the least important. */
 export const FEAT_TYPE_ORDER = Ordering.list([FeatType.Core, FeatType.Major, FeatType.Minor]);
 
+/** The type of the slot that characters get at each level. */
+const slotTypeAt = (level: number): FeatType => {
+	return level % 2 === 1 ? FeatType.Minor : FeatType.Major;
+};
+
 export enum FeatCategory {
 	Racial = 'Racial',
 	Upbringing = 'Upbringing',
@@ -158,6 +163,11 @@ export class FeatDefinition {
 		description: Prose;
 		parameter?: FeatParameter;
 	}) {
+		// Otherwise, the feat would only become available at a different level than the one it shows.
+		if (type !== FeatType.Core && type !== slotTypeAt(level)) {
+			throw new Error(`${name} is a ${type} Feat, but level ${level} gives a ${slotTypeAt(level)} Feat slot`);
+		}
+
 		this.key = key;
 		this.name = name;
 		this.type = type;
@@ -868,7 +878,7 @@ export const FEATS: Record<Feat, FeatDefinition> = {
 		name: 'Rapid Fire',
 		type: FeatType.Major,
 		sources: [ClassRole.Ranged],
-		level: 3,
+		level: 4,
 		description: prose`
 			Spend 2 [[Spirit Points | SP]] (and the [[Action Points | AP]] that it would cost) to perform a ranged [[Strike]] as a reaction, ignoring the [[Concentrate]] trait of the weapon.
 		`,
@@ -1065,7 +1075,7 @@ export const FEATS: Record<Feat, FeatDefinition> = {
 		name: 'Instinctive Tracking',
 		type: FeatType.Minor,
 		sources: [ClassFlavor.Survivalist, ClassFlavor.Naturalist],
-		level: 2,
+		level: 3,
 		description: prose`
 			You get a \`+3\` [[Circumstance Modifier | CM]] to Checks you make related to tracking creatures (following footprints, etc), and you can spend 1 [[Focus Points | FP]] to gain an additional \`+3\` [[Circumstance Modifier | CM]] (must be decided before rolling).
 		`,
@@ -1118,7 +1128,7 @@ export const FEATS: Record<Feat, FeatDefinition> = {
 		name: 'Thieves Fingers',
 		type: FeatType.Minor,
 		sources: [ClassFlavor.Scoundrel],
-		level: 2,
+		level: 3,
 		description: prose`
 			You get a \`+3\` [[Circumstance Modifier | CM]] to any Checks you perform associated with lock picking or trap disarming. You can spend 1 [[Focus Points | FP]] to get an additional \`+3\` [[Circumstance Modifier | CM]] (must be decided before rolling).
 		`,
@@ -1512,7 +1522,7 @@ export const FEATS: Record<Feat, FeatDefinition> = {
 		name: 'Personalized Blessing',
 		type: FeatType.Major,
 		sources: [ClassFlavor.Devout],
-		level: 5,
+		level: 4,
 		description: prose`
 			When [Divine Channeling](/rules/divine) with the intent of [[Blessed | blessing]] others, you can pay 1 [[Focus Points | FP]] to include a personalized inspirational speech related to the targets. Choose one **Skill** related to your speech; while they are [[Blessed]] by you, the targets can use that **Skill** instead of [[Fortune]] for their free [[Luck Die]].
 		`,
@@ -1609,7 +1619,7 @@ export class FeatSlot {
 			slots.push(
 				new FeatSlot({
 					level: level,
-					type: level % 2 === 1 ? FeatType.Minor : FeatType.Major,
+					type: slotTypeAt(level),
 				}),
 			);
 			if (level === 1 && hasSpecializedTraining) {
