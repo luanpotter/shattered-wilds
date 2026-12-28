@@ -24,6 +24,8 @@ import { FormTesting } from '../modals/form-testing.js';
 import { INITIAL_SHEET_STATE, type SheetState, type SheetTab } from './sheet-state.js';
 
 vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+const replace = vi.fn((value: object) => value);
+vi.stubGlobal('_replace', replace);
 vi.stubGlobal('ui', { notifications: {} });
 
 const rollDice = vi.fn().mockResolvedValue(undefined);
@@ -87,7 +89,7 @@ const renderSheet = async (character: CharacterSheet, changes: Partial<SheetStat
 
 const withItems = (items: Item[]): CharacterSheet => {
 	const props = PREDEFINED_CHARACTERS[0]!.toProps();
-	return CharacterSheet.from({ ...props, equipment: new Equipment(items).toProp() });
+	return CharacterSheet.from({ ...props, ...new Equipment(items).toProps() });
 };
 
 describe('CharacterView', () => {
@@ -137,13 +139,14 @@ describe('CharacterView', () => {
 	});
 
 	it('shows the conditions in the header, no matter the tab', async () => {
-		const props = { ...PREDEFINED_CHARACTERS[0]!.toProps(), conditions: Circumstances.serialize([PRONE]) };
+		const props = { ...PREDEFINED_CHARACTERS[0]!.toProps(), conditions: Circumstances.serialize([PRONE])! };
 		const { click, getState, getSavedProps } = await renderSheet(CharacterSheet.from(props), { tab: 'misc' });
 
 		await click('.circumstance-chip [title="See details"]');
 		expect(getState().tab).toBe('circumstances');
 		await click('[aria-label="Remove Prone"]');
-		expect(getSavedProps().conditions).toBe('');
+		expect(getSavedProps()).not.toHaveProperty('conditions');
+		expect(replace).toHaveBeenLastCalledWith(getSavedProps()); // or else Foundry would keep the condition
 	});
 
 	it('rolls right away if Shift is held', async () => {

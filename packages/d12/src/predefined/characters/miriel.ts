@@ -12,6 +12,7 @@ import {
 	StatTree,
 	StatType,
 	Upbringing,
+	UpbringingInfo,
 } from '../../index.js';
 import { ItemBuilder } from './items.js';
 
@@ -19,9 +20,12 @@ const { item } = ItemBuilder;
 
 const race = new RaceInfo({
 	primaryRace: Race.Human,
+});
+
+const upbringing = new UpbringingInfo({
 	upbringing: Upbringing.Urban,
-	upbringingPlusModifier: StatType.INT,
-	upbringingMinusModifier: StatType.CHA,
+	plusModifier: StatType.INT,
+	minusModifier: StatType.CHA,
 });
 
 const characterClass = new ClassInfo({
@@ -31,6 +35,7 @@ const characterClass = new ClassInfo({
 export const Miriel = new CharacterSheet({
 	name: 'Miriel Starweaver',
 	race,
+	upbringing,
 	characterClass,
 	feats: CharacterFeats.from(
 		{
@@ -40,8 +45,7 @@ export const Miriel = new CharacterSheet({
 			'feat.2.Major.0': 'ReactiveCasting',
 			'feat.3.Minor.0': 'CantripCasting',
 		},
-		race,
-		characterClass,
+		{ race, upbringing, characterClass },
 	),
 	attributeRoot: StatTree.buildRootNode({
 		Level: '3',

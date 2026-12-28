@@ -172,7 +172,7 @@ const IdentityRow = ({ character, sheet }: { character: Character; sheet: Charac
 			<LabeledInput
 				variant='inline'
 				label='Race'
-				value={sheet.race.toString()}
+				value={sheet.race?.toString() ?? 'None'}
 				disabled
 				onClick={() => openRaceSetupModal({ characterId })}
 			/>

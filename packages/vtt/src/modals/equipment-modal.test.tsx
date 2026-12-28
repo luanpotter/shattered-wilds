@@ -9,6 +9,7 @@ import { createActorData } from '../helpers/resources.js';
 import { FormTesting } from './form-testing.js';
 
 vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+vi.stubGlobal('_replace', (value: object) => value);
 vi.stubGlobal('ui', { notifications: {} });
 
 const open = vi.fn();
@@ -22,8 +23,7 @@ const SWORD = new Item({ name: 'Sword', slot: SlotType.None });
 const TORCH = new Item({ name: 'Torch', slot: SlotType.None });
 
 const createActor = () => {
-	const equipment = new Equipment([SWORD, TORCH]).toProp();
-	const props = { ...PREDEFINED_CHARACTERS[0]!.toProps(), equipment };
+	const props = { ...PREDEFINED_CHARACTERS[0]!.toProps(), ...new Equipment([SWORD, TORCH]).toProps() };
 	const update = vi.fn().mockResolvedValue(undefined);
 	const getSavedItems = () => {
 		const saved = update.mock.lastCall![0] as Record<string, Record<string, string>>;

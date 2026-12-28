@@ -150,7 +150,7 @@ describe('equipment serialization and rehydration', () => {
 		const [rehydratedRope] = Equipment.from(new Equipment([rope]).toProp()).items;
 		expect(rehydratedRope).toEqual(rope);
 
-		const savedWithoutDescription = JSON.stringify([JSON.stringify({ name: 'Torch', slot: SlotType.None })]);
+		const savedWithoutDescription = JSON.stringify({ name: 'Torch', slot: SlotType.None });
 		expect(Equipment.from(savedWithoutDescription).items[0]!.description).toBe('');
 	});
 

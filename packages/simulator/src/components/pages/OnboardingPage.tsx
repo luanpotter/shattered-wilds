@@ -32,6 +32,8 @@ type OnboardingOptions = {
 	class: CharacterClass;
 	race: Race;
 	upbringing: Upbringing;
+	plusModifier: StatTypeName;
+	minusModifier: StatTypeName;
 };
 
 /** Other than the name, these are all replaced along the way, as each step requires a choice. */
@@ -42,6 +44,8 @@ const INITIAL_OPTIONS: OnboardingOptions = {
 	class: CharacterClass.Fighter,
 	race: Race.Human,
 	upbringing: Upbringing.Urban,
+	plusModifier: StatTypeName.INT,
+	minusModifier: StatTypeName.WIS,
 };
 
 interface OnboardingPageProps {
@@ -61,8 +65,17 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 	};
 
 	const createCharacter = () => {
-		const character = createNewCharacter({ props: options });
-		addCharacter(character);
+		// the realm and attribute are only used to choose the class
+		const { name, class: characterClass, race, upbringing, plusModifier, minusModifier } = options;
+		const props = {
+			name,
+			class: characterClass,
+			race,
+			upbringing,
+			'upbringing.plus': plusModifier,
+			'upbringing.minus': minusModifier,
+		};
+		addCharacter(createNewCharacter({ props }));
 		onNavigateToCharacterSheets();
 	};
 
@@ -157,6 +170,21 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 			</Columns>
 		);
 	};
+
+	const renderModifierChoices = (key: 'plusModifier' | 'minusModifier', attributes: StatTypeName[]) => (
+		<Columns amount={3}>
+			{attributes.map((attribute, idx) => (
+				<Column key={attribute} idx={idx % 3}>
+					<Bold>{attribute}</Bold>
+					<RichText>{StatType.fromName(attribute).description}</RichText>
+					<StepButton
+						onClick={nextStep({ [key]: attribute })}
+						text={`${key === 'plusModifier' ? '+1' : '-1'} ${attribute}`}
+					/>
+				</Column>
+			))}
+		</Columns>
+	);
 
 	const steps = [
 		<div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', alignItems: 'center' }} key={1}>
@@ -365,9 +393,26 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 			</Columns>
 		</>,
 		<>
+			<p>
+				Your <strong>{options.upbringing}</strong> upbringing made you better at something. Choose an attribute to get a{' '}
+				<strong>+1</strong>:
+			</p>
+			{renderModifierChoices('plusModifier', StatType.mindOrSoulAttributes)}
+		</>,
+		<>
+			<p>
+				But it left something else behind. Choose another attribute to get a <strong>-1</strong>:
+			</p>
+			{renderModifierChoices(
+				'minusModifier',
+				StatType.mindOrSoulAttributes.filter(attribute => attribute !== options.plusModifier),
+			)}
+		</>,
+		<>
 			<p>Perfect! Here&apos;s your character summary:</p>
 			<div style={{ textAlign: 'center', margin: '2rem 0' }}>
 				<RichText>{prose`Level 0 [[${options.race}]] ([[${options.upbringing}]]) [[${options.class}]]`}</RichText>
+				<RichText>{prose`+1 [[${options.plusModifier}]] / -1 [[${options.minusModifier}]]`}</RichText>
 			</div>
 			<div>
 				Now you just have to name your character! You can always change it later:

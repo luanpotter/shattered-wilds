@@ -6,6 +6,7 @@ import { Character, Encounter, Modal, GridState } from './types/ui';
 
 type AddCharacter = (character: Character) => void;
 type UpdateCharacterName = (character: Character, newName: string) => void;
+/** Deletes the prop if the value is undefined. */
 type UpdateCharacterProp = (character: Character, prop: string, value: string | undefined) => void;
 type UpdateCharacterAutomaticMode = (character: Character, automaticMode: boolean) => void;
 type RemoveCharacter = (id: string) => void;
@@ -82,16 +83,14 @@ export const useStore = create<AppState>()(
 			updateCharacterProp: (character, prop, value) =>
 				set(state => ({
 					characters: state.characters.map(c => {
-						if (c.id === character.id) {
-							const updatedProps = { ...c.props };
-							if (value === undefined) {
-								delete updatedProps[prop];
-							} else {
-								updatedProps[prop] = value;
-							}
-							return { ...c, props: updatedProps };
+						if (c.id !== character.id) return c;
+						const props = { ...c.props };
+						if (value === undefined) {
+							delete props[prop];
+						} else {
+							props[prop] = value;
 						}
-						return c;
+						return { ...c, props };
 					}),
 				})),
 			updateCharacterAutomaticMode: (character, automaticMode) =>

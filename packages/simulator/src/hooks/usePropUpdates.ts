@@ -19,7 +19,7 @@ export const usePropUpdates = (character: Character, sheet: CharacterSheet): Pro
 export class PropUpdater {
 	private character: Character;
 	private sheet: CharacterSheet;
-	private updateCharacterProp: (character: Character, prop: string, value: string) => void;
+	private updateCharacterProp: (character: Character, prop: string, value: string | undefined) => void;
 
 	constructor({
 		character,
@@ -28,7 +28,7 @@ export class PropUpdater {
 	}: {
 		character: Character;
 		sheet: CharacterSheet;
-		updateCharacterProp: (character: Character, prop: string, value: string) => void;
+		updateCharacterProp: (character: Character, prop: string, value: string | undefined) => void;
 	}) {
 		this.character = character;
 		this.sheet = sheet;

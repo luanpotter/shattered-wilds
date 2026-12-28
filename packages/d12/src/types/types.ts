@@ -4,6 +4,7 @@ export * from './character/class-info.js';
 export * from './character/equipment.js';
 export * from './character/personality.js';
 export * from './character/race-info.js';
+export * from './character/upbringing-info.js';
 export * from './core/actions.js';
 export * from './core/arcane.js';
 export * from './core/attack-setups.js';

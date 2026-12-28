@@ -1,4 +1,6 @@
 import { Prose, prose } from '@shattered-wilds/commons';
+import { Schemas } from '../../schemas.js';
+import { z } from '../../zod.js';
 import { F, Formula } from './formula.js';
 import { StatType } from './stat-type.js';
 
@@ -10,17 +12,13 @@ export enum Resource {
 	ActionPoint = 'ActionPoint',
 }
 
-export class ResourceCost {
-	resource: Resource;
-	amount: number;
-	variable: boolean;
+const ResourceCostSchema = z.object({
+	resource: Schemas.enumOf(Resource),
+	amount: z.number(),
+	variable: z._default(z.boolean(), false),
+});
 
-	constructor({ resource, amount, variable = false }: { resource: Resource; amount: number; variable?: boolean }) {
-		this.resource = resource;
-		this.amount = amount;
-		this.variable = variable;
-	}
-
+export class ResourceCost extends Schemas.classOf(ResourceCostSchema) {
 	/** Adds up the costs of each resource, so that it is only listed once. */
 	static combine(costs: ResourceCost[]): ResourceCost[] {
 		const resources = [...new Set(costs.map(cost => cost.resource))];

@@ -12,6 +12,7 @@ import {
 	StatTree,
 	StatType,
 	Upbringing,
+	UpbringingInfo,
 } from '../../index.js';
 import { ItemBuilder } from './items.js';
 
@@ -19,9 +20,12 @@ const { item } = ItemBuilder;
 
 const race = new RaceInfo({
 	primaryRace: Race.Human,
+});
+
+const upbringing = new UpbringingInfo({
 	upbringing: Upbringing.Urban,
-	upbringingPlusModifier: StatType.DIV,
-	upbringingMinusModifier: StatType.INT,
+	plusModifier: StatType.DIV,
+	minusModifier: StatType.INT,
 });
 
 const characterClass = new ClassInfo({
@@ -31,6 +35,7 @@ const characterClass = new ClassInfo({
 export const Cedric = new CharacterSheet({
 	name: 'Cedric deVale',
 	race,
+	upbringing,
 	characterClass,
 	feats: CharacterFeats.from(
 		{
@@ -40,8 +45,7 @@ export const Cedric = new CharacterSheet({
 			'feat.2.Major.0': 'SacredCalm',
 			'feat.3.Minor.0': 'ReligiousRites',
 		},
-		race,
-		characterClass,
+		{ race, upbringing, characterClass },
 	),
 	attributeRoot: StatTree.buildRootNode({
 		Level: '3',

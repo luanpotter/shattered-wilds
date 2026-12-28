@@ -29,7 +29,7 @@ const bow = WeaponMode.simple({
 	range: Distance.of(8),
 });
 bow.isEquipped = true;
-const props = { name: 'Test', equipment: new Equipment([bow]).toProp() };
+const props = { name: 'Test', ...new Equipment([bow]).toProps() };
 const UNARMED = 0;
 const BOW = 1;
 

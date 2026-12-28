@@ -8,7 +8,7 @@ import { Defenses } from './defenses.js';
 
 const buildSheet = (...types: BasicEquipmentType[]) => {
 	const items = types.map(type => BASIC_EQUIPMENT[type].generator().copyWith({ isEquipped: true }));
-	return CharacterSheet.from({ name: 'Defender', equipment: new Equipment(items).toProp() });
+	return CharacterSheet.from({ name: 'Defender', ...new Equipment(items).toProps() });
 };
 
 const getNames = (action: Action, traits: Trait[], sheet = buildSheet()) => {

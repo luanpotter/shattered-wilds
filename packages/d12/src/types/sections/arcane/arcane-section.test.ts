@@ -17,7 +17,7 @@ const focusCosts = (castingTimeName: string): string[] => {
 
 const withItems = (...types: BasicEquipmentType[]): CharacterSheet => {
 	const items = types.map(type => BASIC_EQUIPMENT[type].generator().copyWith({ isEquipped: true }));
-	return CharacterSheet.from({ ...wizard.toProps(), equipment: new Equipment(items).toProp() });
+	return CharacterSheet.from({ ...wizard.toProps(), ...new Equipment(items).toProps() });
 };
 
 const getDefaults = (sheet: CharacterSheet) => ArcaneSectionDefaults.createDefaultInputValues(sheet);

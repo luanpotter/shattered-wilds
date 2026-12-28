@@ -1,7 +1,13 @@
+import { Schemas } from '../../schemas.js';
+import { z } from '../../zod.js';
 import { CharacterClass, CLASS_DEFINITIONS, ClassDefinition } from '../core/classes.js';
 import { FeatInfo, FEATS, FeatType } from '../core/feats.js';
 
+const ClassPropsSchema = z.object({ class: z.optional(Schemas.enumOf(CharacterClass)) });
+
 export class ClassInfo {
+	static readonly propKeys = Object.keys(ClassPropsSchema.shape);
+
 	characterClass: CharacterClass;
 
 	constructor({ characterClass }: { characterClass: CharacterClass }) {
@@ -10,9 +16,8 @@ export class ClassInfo {
 
 	/** Heroes always have a class, but others might not, such as villagers. */
 	static from(props: Record<string, string>): ClassInfo | undefined {
-		const characterClass = props['class'];
-		if (!characterClass) return undefined;
-		return new ClassInfo({ characterClass: characterClass as CharacterClass });
+		const { class: characterClass } = Schemas.parse(ClassPropsSchema, props);
+		return characterClass && new ClassInfo({ characterClass });
 	}
 
 	get definition(): ClassDefinition {
@@ -21,7 +26,7 @@ export class ClassInfo {
 
 	getCoreFeats(customCoreFeatParameters: Record<string, string>): FeatInfo<string | void>[] {
 		const classFeats = Object.values(FEATS)
-			.filter(feat => feat.fitsClass(this.definition))
+			.filter(feat => feat.fits({ classDef: this.definition }))
 			.filter(feat => feat.type === FeatType.Core);
 
 		const classDefinition = CLASS_DEFINITIONS[this.characterClass];

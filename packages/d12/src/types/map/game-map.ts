@@ -1,4 +1,5 @@
 import { HEX_COLOR, VERTEX_NAMES } from '@shattered-wilds/commons';
+import { Schemas } from '../../schemas.js';
 import { z } from '../../zod.js';
 import { ShareString } from '../share-string.js';
 
@@ -55,12 +56,7 @@ export const NamedMap = {
 
 	/** Throws an error meant for the user if the string is invalid. */
 	fromShareString(shareString: string): NamedMap {
-		const { success, data, error } = NamedMapSchema.safeParse(parseJson(shareString));
-		if (!success) {
-			const { message, path } = error.issues[0]!;
-			throw new Error(`${message} (at ${z.core.toDotPath(path) || 'root'})`);
-		}
-		return data;
+		return Schemas.parse(NamedMapSchema, parseJson(shareString));
 	},
 };
 

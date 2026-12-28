@@ -24,14 +24,14 @@ const buildWeapon = (type: PrimaryWeaponType, range: number) => {
 const equipment = new Equipment([
 	buildWeapon(PrimaryWeaponType.HeavyMelee, 1),
 	buildWeapon(PrimaryWeaponType.Ranged, 12),
-]).toProp();
+]).toProps();
 const UNARMED = 0;
 const SWORD = 1;
 const BOW = 2;
 
-const fighter = CharacterSheet.from({ name: 'Fighter', class: CharacterClass.Fighter, equipment });
+const fighter = CharacterSheet.from({ name: 'Fighter', class: CharacterClass.Fighter, ...equipment });
 // Has the Refined Aiming feat, and a Finesse of +1
-const marksman = CharacterSheet.from({ name: 'Marksman', class: CharacterClass.Marksman, equipment });
+const marksman = CharacterSheet.from({ name: 'Marksman', class: CharacterClass.Marksman, ...equipment });
 
 const plan = (choices: Partial<AttackChoices>, sheet = fighter) => {
 	return new AttackPlan(sheet, {

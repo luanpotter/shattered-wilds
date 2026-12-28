@@ -589,17 +589,6 @@ export class StatType {
 
 	static readonly values: StatType[] = Object.values(StatType).filter(stat => stat.description);
 
-	static fromString(name: string | undefined, fallback: StatType): StatType {
-		if (!name) {
-			return fallback;
-		}
-		const stat = StatType.values.find(stat => stat.name === name);
-		if (!stat) {
-			throw new Error(`Stat type ${name} not found`);
-		}
-		return stat;
-	}
-
 	static fromName(name: StatTypeName): StatType {
 		return StatType.values.find(stat => stat.name === name)!;
 	}

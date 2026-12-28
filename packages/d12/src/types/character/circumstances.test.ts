@@ -11,9 +11,10 @@ describe('Circumstances', () => {
 			{ name: Poisoned, rank: 2 },
 			{ name: Death, rank: 0 },
 		];
-		expect(Circumstances.serialize(consequences)).toBe('Poisoned:2,Death:0');
-		expect(Circumstances.parse('Poisoned:2,Death:0')).toEqual(consequences);
-		expect(Circumstances.parse(Circumstances.serialize([]))).toEqual([]);
+		expect(Circumstances.serialize(consequences)).toBe('Poisoned#2, Death');
+		expect(Circumstances.from({ consequences: 'Poisoned#2, Death' }).consequences).toEqual(consequences);
+		expect(Circumstances.serialize([])).toBeUndefined();
+		expect(Circumstances.from({}).consequences).toEqual([]);
 	});
 
 	describe('adjustRank', () => {

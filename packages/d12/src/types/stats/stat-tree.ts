@@ -1,8 +1,14 @@
+import { mapEnumToRecord } from '@shattered-wilds/commons';
+import { Schemas } from '../../schemas.js';
+import { z } from '../../zod.js';
 import { DERIVED_STATS, DerivedStatType } from './derived-stat.js';
 import { FormulaResult } from './formula.js';
 import { Resource, RESOURCES } from './resources.js';
 import { StatHierarchy, StatHierarchyProperties, StatType, StatTypeName } from './stat-type.js';
 import { Bonus, Distance } from './value.js';
+
+/** The points of each stat. */
+const StatPropsSchema = z.object(mapEnumToRecord(StatTypeName, () => z._default(Schemas.Int, 0)));
 
 export enum ModifierSource {
 	Feat = 'Feat',
@@ -79,10 +85,9 @@ export class StatTree {
 	}
 
 	static buildRootNode = (props: Record<string, string> = {}): StatNode => {
+		const points = Schemas.parse(StatPropsSchema, props);
 		const attr = (type: StatType, children: StatNode[] = []): StatNode => {
-			const parsed = parseInt(props[type.name] || '0', 10);
-			const value = isNaN(parsed) ? 0 : parsed;
-			return new StatNode(type, value, children);
+			return new StatNode(type, points[type.name], children);
 		};
 
 		return attr(StatType.Level, [

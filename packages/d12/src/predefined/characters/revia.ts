@@ -13,6 +13,7 @@ import {
 	StatTree,
 	StatType,
 	Upbringing,
+	UpbringingInfo,
 } from '../../index.js';
 import { ItemBuilder } from './items.js';
 
@@ -20,9 +21,11 @@ const { item } = ItemBuilder;
 
 const race = new RaceInfo({
 	primaryRace: Race.Elf,
+});
+const upbringing = new UpbringingInfo({
 	upbringing: Upbringing.Sylvan,
-	upbringingPlusModifier: StatType.LCK,
-	upbringingMinusModifier: StatType.DIV,
+	plusModifier: StatType.LCK,
+	minusModifier: StatType.DIV,
 });
 const characterClass = new ClassInfo({
 	characterClass: CharacterClass.Marksman,
@@ -31,6 +34,7 @@ const characterClass = new ClassInfo({
 export const Revia = new CharacterSheet({
 	name: 'Revia Moonlarn',
 	race,
+	upbringing,
 	characterClass,
 	feats: CharacterFeats.from(
 		{
@@ -38,8 +42,7 @@ export const Revia = new CharacterSheet({
 			'feat.2.Major.0': 'PinningShot',
 			'feat.3.Minor.0': 'WeaponHoning',
 		},
-		race,
-		characterClass,
+		{ race, upbringing, characterClass },
 	),
 	attributeRoot: StatTree.buildRootNode({
 		Level: '3',

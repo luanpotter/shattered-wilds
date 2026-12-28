@@ -40,8 +40,4 @@ export class CircumstancesSection {
 			otherCircumstances,
 		});
 	}
-
-	static serializeOtherCircumstances(circumstances: string[]): string {
-		return circumstances.join('\n');
-	}
 }

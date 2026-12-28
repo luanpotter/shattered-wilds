@@ -22,6 +22,7 @@ import {
 	StatType,
 	Trait,
 	Upbringing,
+	UpbringingInfo,
 	WeaponMode,
 } from '../../index.js';
 import { ItemBuilder } from './items.js';
@@ -30,9 +31,12 @@ const { item } = ItemBuilder;
 
 const race = new RaceInfo({
 	primaryRace: Race.Goblin,
+});
+
+const upbringing = new UpbringingInfo({
 	upbringing: Upbringing.Sylvan,
-	upbringingPlusModifier: StatType.WIS,
-	upbringingMinusModifier: StatType.CHA,
+	plusModifier: StatType.WIS,
+	minusModifier: StatType.CHA,
 });
 
 const characterClass = new ClassInfo({
@@ -63,6 +67,7 @@ const druidicStaff = new Item({
 export const Bikk = new CharacterSheet({
 	name: 'Bikk Rattlefix',
 	race,
+	upbringing,
 	characterClass,
 	feats: CharacterFeats.from(
 		{
@@ -70,8 +75,7 @@ export const Bikk = new CharacterSheet({
 			'feat.2.Major.0': 'NaturalAffinity',
 			'feat.3.Minor.0': 'InstinctiveTracking',
 		},
-		race,
-		characterClass,
+		{ race, upbringing, characterClass },
 	),
 	attributeRoot: StatTree.buildRootNode({
 		Level: '3',

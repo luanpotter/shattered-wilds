@@ -16,11 +16,7 @@ import {
 } from '@shattered-wilds/d12';
 
 import { Foundry, showNotification } from '../foundry-shim.js';
-import {
-	exportActorPropsToShareString,
-	importActorPropsFromShareString,
-	parseCharacterProps,
-} from '../helpers/character.js';
+import { exportActorPropsToShareString, parseCharacterProps } from '../helpers/character.js';
 import { postToChat } from '../helpers/chat.js';
 import {
 	applyRestToProps,
@@ -31,7 +27,12 @@ import {
 } from '../helpers/circumstances.js';
 import { executeEnhancedRoll, rollDice } from '../helpers/dice.js';
 import { payCosts, type Payment } from '../helpers/payment.js';
-import { changeActorResource, performLongRest, updateActorProps } from '../helpers/resources.js';
+import {
+	changeActorResource,
+	importActorPropsFromShareString,
+	performLongRest,
+	updateActorProps,
+} from '../helpers/resources.js';
 import { openAttackModal } from '../modals/attack-modal.js';
 import { askForCircumstance } from '../modals/circumstance-modal.js';
 import { openConsumeResourceModal } from '../modals/consume-resource-modal.js';

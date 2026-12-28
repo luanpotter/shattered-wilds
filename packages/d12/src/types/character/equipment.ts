@@ -1,11 +1,13 @@
 import { filterInstanceOf } from '@shattered-wilds/commons';
+import { PropFormat } from '../../prop-format.js';
+import { Schemas } from '../../schemas.js';
+import { z } from '../../zod.js';
 import { ARCANE_COMPONENT_ITEMS, ArcaneSpellComponentOption, ArcaneSpellComponentType } from '../core/arcane.js';
 import { Trait } from '../core/traits.js';
 import { Resource, ResourceCost } from '../stats/resources.js';
 import { CircumstanceModifier, ModifierSource } from '../stats/stat-tree.js';
 import { StatType } from '../stats/stat-type.js';
 import { Bonus, Distance } from '../stats/value.js';
-import { EquipmentSerializer } from './equipment-serializer.js';
 
 export enum SlotType {
 	Armor = 'Armor',
@@ -122,33 +124,26 @@ interface BaseItemMode {
 
 export type ItemMode = WeaponMode | ArmorMode | ShieldMode | ArcaneComponentMode;
 
-interface WeaponModeProps {
-	type: PrimaryWeaponType;
-	bonus: Bonus;
-	range?: Distance | undefined;
-	costs?: ResourceCost[];
-	traits?: Trait[];
-}
+const BonusSchema = Schemas.instanceOf(Bonus);
+const CostsSchema = z._default(z.array(Schemas.instanceOf(ResourceCost)), () => []);
+const TraitsSchema = z._default(z.array(Schemas.enumOf(Trait)), () => []);
 
-export class WeaponMode implements BaseItemMode {
-	readonly modeType = ModeType.Weapon;
-	type: PrimaryWeaponType;
-	bonus: Bonus;
-	range: Distance;
-	costs: ResourceCost[];
+/** Tells the modes apart when saved. */
+const modeName = <T extends string>(name: T) => z._default(z.literal(name), () => name);
+
+const WeaponModeSchema = z.object({
+	__type: modeName('WeaponMode'),
+	type: Schemas.enumOf(PrimaryWeaponType),
+	bonus: BonusSchema,
+	range: z._default(Schemas.instanceOf(Distance), () => Distance.melee()),
+	costs: CostsSchema,
 	/** Given to the attacks made with it. Not on the item, as throwing a weapon can differ from wielding it. */
-	traits: Trait[];
+	traits: TraitsSchema,
+});
 
-	constructor({ type, bonus, range, costs = [], traits = [] }: WeaponModeProps) {
-		this.type = type;
-		this.bonus = bonus;
-		this.range = range ?? Distance.melee();
-		this.costs = costs;
-		this.traits = traits;
-	}
-
-	copyWith(changes: Partial<WeaponModeProps>): WeaponMode {
-		return new WeaponMode({ ...this, ...changes });
+export class WeaponMode extends Schemas.classOf(WeaponModeSchema) implements BaseItemMode {
+	get modeType(): ModeType.Weapon {
+		return ModeType.Weapon;
 	}
 
 	get statType(): StatType {
@@ -185,28 +180,21 @@ export class WeaponMode implements BaseItemMode {
 	}
 }
 
-interface ArmorModeProps {
-	type: ArmorType;
-	bonus: Bonus;
-	dexPenalty: Bonus;
-}
+const ArmorModeSchema = z.object({
+	__type: modeName('ArmorMode'),
+	type: Schemas.enumOf(ArmorType),
+	bonus: BonusSchema,
+	dexPenalty: BonusSchema,
+});
 
-export class ArmorMode implements BaseItemMode {
-	readonly modeType = ModeType.Armor;
-	type: ArmorType;
-	bonus: Bonus;
-	dexPenalty: Bonus;
-	// can't image an armor mode having costs!
-	costs: ResourceCost[] = [];
-
-	constructor({ type, bonus, dexPenalty }: ArmorModeProps) {
-		this.type = type;
-		this.bonus = bonus;
-		this.dexPenalty = dexPenalty;
+export class ArmorMode extends Schemas.classOf(ArmorModeSchema) implements BaseItemMode {
+	get modeType(): ModeType.Armor {
+		return ModeType.Armor;
 	}
 
-	copyWith(changes: Partial<ArmorModeProps>): ArmorMode {
-		return new ArmorMode({ ...this, ...changes });
+	// can't imagine an armor mode having costs!
+	get costs(): ResourceCost[] {
+		return [];
 	}
 
 	get description(): string {
@@ -233,26 +221,16 @@ export class ArmorMode implements BaseItemMode {
 	}
 }
 
-interface ShieldModeProps {
-	type: ShieldType;
-	bonus: Bonus;
-	costs: ResourceCost[];
-}
+const ShieldModeSchema = z.object({
+	__type: modeName('ShieldMode'),
+	type: Schemas.enumOf(ShieldType),
+	bonus: BonusSchema,
+	costs: CostsSchema,
+});
 
-export class ShieldMode implements BaseItemMode {
-	readonly modeType = ModeType.Shield;
-	type: ShieldType;
-	bonus: Bonus;
-	costs: ResourceCost[];
-
-	constructor({ type, bonus, costs }: ShieldModeProps) {
-		this.type = type;
-		this.bonus = bonus;
-		this.costs = costs;
-	}
-
-	copyWith(changes: Partial<ShieldModeProps>): ShieldMode {
-		return new ShieldMode({ ...this, ...changes });
+export class ShieldMode extends Schemas.classOf(ShieldModeSchema) implements BaseItemMode {
+	get modeType(): ModeType.Shield {
+		return ModeType.Shield;
 	}
 
 	get description(): string {
@@ -276,30 +254,18 @@ export class ShieldMode implements BaseItemMode {
 	}
 }
 
-interface ArcaneComponentModeProps {
-	category: string;
-	component: ArcaneSpellComponentType;
-	bonus: Bonus;
-	costs: ResourceCost[];
-}
-
-export class ArcaneComponentMode implements BaseItemMode {
-	readonly modeType = ModeType.Arcane;
+const ArcaneComponentModeSchema = z.object({
+	__type: modeName('ArcaneComponentMode'),
 	/** Typed by the player, can be empty. */
-	category: string;
-	component: ArcaneSpellComponentType;
-	bonus: Bonus;
-	costs: ResourceCost[];
+	category: z._default(z.string(), ''),
+	component: Schemas.enumOf(ArcaneSpellComponentType),
+	bonus: BonusSchema,
+	costs: CostsSchema,
+});
 
-	constructor({ category, component, bonus, costs }: ArcaneComponentModeProps) {
-		this.category = category;
-		this.component = component;
-		this.bonus = bonus;
-		this.costs = costs;
-	}
-
-	copyWith(changes: Partial<ArcaneComponentModeProps>): ArcaneComponentMode {
-		return new ArcaneComponentMode({ ...this, ...changes });
+export class ArcaneComponentMode extends Schemas.classOf(ArcaneComponentModeSchema) implements BaseItemMode {
+	get modeType(): ModeType.Arcane {
+		return ModeType.Arcane;
 	}
 
 	get spCost(): number {
@@ -356,37 +322,24 @@ export const createDefaultItemMode = (modeType: ModeType): ItemMode => {
 	}
 };
 
-interface ItemProps {
-	name: string;
-	description?: string;
-	slot: SlotType;
-	isEquipped?: boolean;
-	traits?: Trait[];
-	modes?: ItemMode[];
-}
+const ItemModeSchema = z.discriminatedUnion('__type', [
+	Schemas.instanceOf(WeaponMode),
+	Schemas.instanceOf(ArmorMode),
+	Schemas.instanceOf(ShieldMode),
+	Schemas.instanceOf(ArcaneComponentMode),
+]);
 
-export class Item {
-	name: string;
+const ItemSchema = z.object({
+	name: z.string(),
 	/** Typed by the player, can be empty. */
-	description: string;
-	slot: SlotType;
-	isEquipped: boolean;
-	traits: Trait[];
-	modes: ItemMode[];
+	description: z._default(z.string(), ''),
+	slot: Schemas.enumOf(SlotType),
+	isEquipped: z._default(z.boolean(), false),
+	traits: TraitsSchema,
+	modes: z._default(z.array(ItemModeSchema), () => []),
+});
 
-	constructor({ name, description = '', slot, isEquipped = false, traits = [], modes = [] }: ItemProps) {
-		this.name = name;
-		this.description = description;
-		this.slot = slot;
-		this.isEquipped = isEquipped;
-		this.traits = traits;
-		this.modes = modes;
-	}
-
-	copyWith(changes: Partial<ItemProps>): Item {
-		return new Item({ ...this, ...changes });
-	}
-
+export class Item extends Schemas.classOf(ItemSchema) {
 	get isEquippable(): boolean {
 		return this.slot !== SlotType.None;
 	}
@@ -501,6 +454,9 @@ export class ArcaneComponentModeOption extends ItemModeOption<ArcaneComponentMod
 	}
 }
 
+/** One item per line. They are the only props with JSON, as they are the only ones with several levels. */
+const EquipmentSchema = PropFormat.lines.schemaOf(Schemas.jsonOf(Schemas.instanceOf(Item)));
+
 export class Equipment {
 	items: Item[];
 
@@ -599,21 +555,20 @@ export class Equipment {
 	}
 
 	static from(prop: string | undefined): Equipment {
-		if (!prop) {
+		if (prop === undefined) {
 			return new Equipment();
 		}
-		const items = EquipmentSerializer.deserialize(prop);
-		return new Equipment(items);
+		return new Equipment(Schemas.parse(EquipmentSchema, prop, 'equipment'));
 	}
 
 	toProps(): Record<string, string> {
-		return {
-			equipment: this.toProp(),
-		};
+		const equipment = this.toProp();
+		return equipment ? { equipment } : {};
 	}
 
-	toProp(): string {
-		return EquipmentSerializer.serialize(this.items);
+	/** Returns undefined if there are no items, as then the prop must not exist. */
+	toProp(): string | undefined {
+		return PropFormat.lines.write(this.items.map(item => JSON.stringify(item)));
 	}
 }
 

@@ -4,6 +4,8 @@ import { NamedMap } from '@shattered-wilds/d12';
 
 import { Encounter, createNewEncounter } from '../types/ui';
 
+import { readClipboard } from './clipboard';
+
 export function createEncounterFromMap({ name, map }: NamedMap): Encounter {
 	return createNewEncounter({ name, characterIds: [], map });
 }
@@ -17,18 +19,11 @@ export function copyEncounterToClipboard(encounter: Encounter): void {
 
 /** Returns either the encounter or an error message. */
 export async function importEncounterFromClipboard(): Promise<Encounter | string> {
-	let clipboardText: string;
-	try {
-		clipboardText = await window.navigator.clipboard.readText();
-	} catch {
-		return 'Failed to read the clipboard. Make sure you have clipboard permissions.';
-	}
-	if (!clipboardText.trim()) {
-		return 'Clipboard is empty';
-	}
+	const clipboard = await readClipboard();
+	if (typeof clipboard === 'string') return clipboard;
 
 	try {
-		return createEncounterFromMap(NamedMap.fromShareString(clipboardText));
+		return createEncounterFromMap(NamedMap.fromShareString(clipboard.text));
 	} catch (error) {
 		return `Failed to import encounter: ${(error as Error).message}`;
 	}

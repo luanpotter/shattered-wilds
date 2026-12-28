@@ -13,6 +13,7 @@ import {
 	StatTree,
 	StatType,
 	Upbringing,
+	UpbringingInfo,
 } from '../../index.js';
 import { ItemBuilder } from './items.js';
 
@@ -20,9 +21,11 @@ const { item } = ItemBuilder;
 
 const race = new RaceInfo({
 	primaryRace: Race.Dwarf,
+});
+const upbringing = new UpbringingInfo({
 	upbringing: Upbringing.Telluric,
-	upbringingPlusModifier: StatType.LCK,
-	upbringingMinusModifier: StatType.INT,
+	plusModifier: StatType.LCK,
+	minusModifier: StatType.INT,
 });
 const characterClass = new ClassInfo({
 	characterClass: CharacterClass.Barbarian,
@@ -31,6 +34,7 @@ const characterClass = new ClassInfo({
 export const Hank = new CharacterSheet({
 	name: 'Hank Blackhammer',
 	race,
+	upbringing,
 	characterClass,
 	feats: CharacterFeats.from(
 		{
@@ -38,8 +42,7 @@ export const Hank = new CharacterSheet({
 			'feat.2.Major.0': 'BulkyFrame',
 			'feat.3.Minor.0': 'ArmorFamiliarity',
 		},
-		race,
-		characterClass,
+		{ race, upbringing, characterClass },
 	),
 	attributeRoot: StatTree.buildRootNode({
 		Level: '3',

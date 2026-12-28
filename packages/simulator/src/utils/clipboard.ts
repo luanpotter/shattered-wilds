@@ -7,17 +7,26 @@ export const copyCharacterDataToClipboard = (character: Character) => {
 	exportDataToClipboard(shareString);
 };
 
-export const importCharacterDataFromClipboard = async (): Promise<Character | string> => {
+/** Returns either the text or an error message. */
+export const readClipboard = async (): Promise<{ text: string } | string> => {
 	try {
-		const clipboardText = await window.navigator.clipboard.readText();
-		if (!clipboardText.trim()) {
-			return 'Clipboard is empty';
-		}
-
-		const props = CharacterSheet.parsePropsFromShareString(clipboardText);
-		return createNewCharacter({ props });
+		const text = await window.navigator.clipboard.readText();
+		return text.trim() ? { text } : 'Clipboard is empty';
 	} catch {
-		return 'Failed to import from clipboard. Make sure you have clipboard permissions.';
+		return 'Failed to read the clipboard. Make sure you have clipboard permissions.';
+	}
+};
+
+/** Returns either the character or an error message. */
+export const importCharacterDataFromClipboard = async (): Promise<Character | string> => {
+	const clipboard = await readClipboard();
+	if (typeof clipboard === 'string') return clipboard;
+
+	try {
+		const props = CharacterSheet.parsePropsFromShareString(clipboard.text);
+		return createNewCharacter({ props });
+	} catch (error) {
+		return `Failed to import character: ${(error as Error).message}`;
 	}
 };
 

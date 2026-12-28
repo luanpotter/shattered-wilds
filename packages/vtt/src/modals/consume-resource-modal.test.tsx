@@ -11,6 +11,7 @@ import { FormTesting } from './form-testing.js';
 const createMessage = vi.fn();
 const notifyError = vi.fn();
 vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+vi.stubGlobal('_replace', (value: object) => value);
 vi.stubGlobal('ui', { notifications: { error: notifyError } });
 vi.stubGlobal('ChatMessage', { create: createMessage });
 vi.stubGlobal('game', { settings: { get: () => 'gm' } });

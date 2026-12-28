@@ -16,6 +16,7 @@ import {
 	StatType,
 	Trait,
 	Upbringing,
+	UpbringingInfo,
 	WeaponMode,
 } from '../../index.js';
 import { ItemBuilder } from './items.js';
@@ -24,9 +25,12 @@ const { item } = ItemBuilder;
 
 const race = new RaceInfo({
 	primaryRace: Race.Fey,
+});
+
+const upbringing = new UpbringingInfo({
 	upbringing: Upbringing.Tribal,
-	upbringingPlusModifier: StatType.LCK,
-	upbringingMinusModifier: StatType.FOW,
+	plusModifier: StatType.LCK,
+	minusModifier: StatType.FOW,
 });
 
 const characterClass = new ClassInfo({
@@ -44,6 +48,7 @@ const bo = WeaponMode.simple({
 export const Aelric = new CharacterSheet({
 	name: 'Aelric Mistsong',
 	race,
+	upbringing,
 	characterClass,
 	feats: CharacterFeats.from(
 		{
@@ -51,8 +56,7 @@ export const Aelric = new CharacterSheet({
 			'feat.2.Major.0': 'LesserDivineChanneling',
 			'feat.3.Minor.0': 'LuckyRelentlessness',
 		},
-		race,
-		characterClass,
+		{ race, upbringing, characterClass },
 	),
 	attributeRoot: StatTree.buildRootNode({
 		Level: '3',

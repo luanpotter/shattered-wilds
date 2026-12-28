@@ -1,5 +1,8 @@
 import { Prose, prose } from '@shattered-wilds/commons';
 import { Ordering } from 'comparrot';
+import { PropFormat } from '../../prop-format.js';
+import { Schemas } from '../../schemas.js';
+import { z } from '../../zod.js';
 import { CLASS_ROLES, ClassDefinition, ClassFlavor, ClassRealm, ClassRole } from './classes.js';
 import { Race, RACE_DEFINITIONS, RacialStatModifier, Upbringing } from './races.js';
 import { InherentModifier, ModifierSource } from '../stats/stat-tree.js';
@@ -170,54 +173,32 @@ export class FeatDefinition<T extends string | void> {
 		}
 	}
 
-	fitsClass(classDef: ClassDefinition): boolean {
-		return this.sources.some(source => FeatDefinition.doesSourceFitClass(source, classDef));
+	fits(eligibility: FeatEligibility): boolean {
+		return this.sources.some(source => FeatDefinition.doesSourceFit(source, eligibility));
 	}
 
-	fitsRace(race: Race, upbringing: Upbringing): boolean {
-		return this.sources.some(source => FeatDefinition.doesSourceFitRace(source, race, upbringing));
-	}
-
-	fitsCharacter(classDef: ClassDefinition | undefined, race: Race, upbringing: Upbringing): boolean {
-		return this.sources.some(source => FeatDefinition.doesSourceFitCharacter(source, classDef, race, upbringing));
-	}
-
-	static doesSourceFitCharacter(
-		source: FeatSource,
-		classDef: ClassDefinition | undefined,
-		raceDef: Race,
-		upbringingDef: Upbringing,
-	): boolean {
-		return (
-			source === StaticFeatSource.General ||
-			(classDef !== undefined && FeatDefinition.doesSourceFitClass(source, classDef)) ||
-			FeatDefinition.doesSourceFitRace(source, raceDef, upbringingDef)
-		);
-	}
-
-	private static doesSourceFitClass(source: FeatSource, classDef: ClassDefinition): boolean {
-		const category = FeatDefinition.categoryFromSource(source);
-		switch (category) {
+	static doesSourceFit(source: FeatSource, { race, upbringing, classDef }: FeatEligibility): boolean {
+		switch (FeatDefinition.categoryFromSource(source)) {
+			case FeatCategory.General:
+				return true;
+			case FeatCategory.Racial:
+				return !!race && (source === race || source === StaticFeatSource.Race);
+			case FeatCategory.Upbringing:
+				return !!upbringing && (source === upbringing || source === StaticFeatSource.Upbringing);
 			case FeatCategory.ClassRole:
+				if (!classDef) return false;
 				return source === classDef.role || source === classDef.realm || source === StaticFeatSource.ClassRole;
 			case FeatCategory.ClassFlavor:
-				return source === classDef.flavor;
-			default:
-				return false;
+				return source === classDef?.flavor;
 		}
 	}
+}
 
-	private static doesSourceFitRace(source: FeatSource, race: Race, upbringing: Upbringing): boolean {
-		const category = FeatDefinition.categoryFromSource(source);
-		switch (category) {
-			case FeatCategory.Racial:
-				return source === race || source === StaticFeatSource.Race;
-			case FeatCategory.Upbringing:
-				return source === upbringing || source === StaticFeatSource.Upbringing;
-			default:
-				return false;
-		}
-	}
+/** What decides which feats a character can have, besides the general ones. They can have any of these, or none. */
+interface FeatEligibility {
+	race?: Race | undefined;
+	upbringing?: Upbringing | undefined;
+	classDef?: ClassDefinition | undefined;
 }
 
 export interface FeatParameter<T extends string | void> {
@@ -276,28 +257,29 @@ export class FeatInfo<T extends string | void> {
 	}
 
 	private encodeValue(): string {
-		if (this.parameter) {
-			// Always encode as key#parameter, even for custom
-			return `${this.feat.key}#${this.parameter}`;
-		} else {
-			return this.feat.key;
-		}
+		return PropFormat.detail.write(this.feat.key, this.parameter || undefined);
 	}
 
 	static fromProp([key, value]: [string, string]): FeatInfo<string | void> {
 		const slot = FeatSlot.fromProp(key);
-		const [feat, parameter] = this.decodeFeatValue(value);
-		const def = FEATS[feat];
-		return new FeatInfo({ feat: def, slot, parameter });
+		const { name, detail } = PropFormat.detail.read(value);
+		const feat = FEATS[Schemas.parse(Schemas.enumOf(Feat), name, key)];
+		const parameter = FeatInfo.validateParameter(feat, detail, key);
+		return new FeatInfo({ feat, slot, parameter });
 	}
 
-	private static decodeFeatValue(value: string): [Feat, string | null] {
-		if (!value.includes('#')) {
-			return [value as Feat, null];
+	private static validateParameter(
+		{ name, parameter }: FeatDefinition<string | void>,
+		value: string | undefined,
+		key: string,
+	): string | undefined {
+		if (!parameter) {
+			return Schemas.parse(z.undefined({ error: `${name} has no parameter` }), value, key);
 		}
-		// Support custom values: always treat after # as parameter
-		const [feat, ...rest] = value.split('#');
-		return [feat as Feat, rest.join('#')];
+		if (!value) {
+			throw new Error(`${name} needs a ${parameter.name} (at ${key})`);
+		}
+		return parameter.exact ? Schemas.parse(Schemas.oneOf(parameter.values), value, key) : value;
 	}
 
 	private static parseParameter = (
@@ -344,9 +326,10 @@ export class FeatInfo<T extends string | void> {
 	): string | undefined {
 		// For core feats with user parameter, allow parameter from core prop
 		if (def.type === FeatType.Core && def.parameter?.independentlyChosen && !slot) {
-			const coreParameter = parameters[FeatInfo.coreFeatPropKey(def.key)];
+			const key = FeatInfo.coreFeatPropKey(def.key);
+			const coreParameter = parameters[key];
 			if (coreParameter !== undefined) {
-				return coreParameter;
+				return FeatInfo.validateParameter(def, coreParameter, key);
 			}
 		}
 		return FeatInfo.parseParameter(def, parameters);
@@ -358,6 +341,14 @@ export class FeatInfo<T extends string | void> {
 	): FeatInfo<string | void>[] => {
 		return defs.map(def => FeatInfo.hydrateFeatDefinition(def, parameters));
 	};
+
+	/** Whether it is for a feat slot, which is validated along with its feat, or for a user-parametrized core feat. */
+	static isPropKey(key: string): boolean {
+		const isCore = ({ key: feat, type, parameter }: FeatDefinition<string | void>): boolean => {
+			return type === FeatType.Core && !!parameter?.independentlyChosen && FeatInfo.coreFeatPropKey(feat) === key;
+		};
+		return key.startsWith('feat.') || Object.values(FEATS).some(isCore);
+	}
 
 	/**
 	 * Returns the prop key for a user-parametrized core feat (e.g., core.SignatureSpell)
@@ -1597,6 +1588,9 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 	}),
 };
 
+/** Such as `feat.3.Minor.0`; the last part is only needed for extra slots. */
+const FEAT_SLOT_PROP = /^feat\.(\d+)\.(\w+)(?:\.(\d+))?$/;
+
 export class FeatSlot {
 	level: number;
 	type: FeatType;
@@ -1621,14 +1615,16 @@ export class FeatSlot {
 	}
 
 	static fromProp(prop: string): FeatSlot {
-		const match = prop.match(/^feat\.(\d+)\.(\w+)(?:\.(\d+))?$/);
+		const match = prop.match(FEAT_SLOT_PROP);
 		if (!match) {
-			throw new Error(`Invalid feat slot property: ${prop}`);
+			throw new Error(`Invalid feat slot: ${prop}`);
 		}
-		const level = parseInt(match[1]!, 10);
-		const type = match[2]! as FeatType;
-		const order = parseInt(match[3]!, 10);
-		return new FeatSlot({ level, type, order });
+		const [, level, type, order = '0'] = match;
+		return new FeatSlot({
+			level: Number(level),
+			type: Schemas.parse(Schemas.enumOf(FeatType), type, prop),
+			order: Number(order),
+		});
 	}
 
 	static generateSlots({

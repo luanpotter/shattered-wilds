@@ -1,38 +1,65 @@
-export class Personality {
-	calling: string | undefined;
-	vice: string | undefined;
-	aversion: string | undefined;
-	tenet: string | undefined;
-	leanings: string | undefined;
+import { PropFormat } from '../../prop-format.js';
+import { Schemas } from '../../schemas.js';
+import { z } from '../../zod.js';
 
-	protean: Protean | undefined;
-	backstory: string | undefined;
+const TextSchema = z.optional(z.string().check(z.trim()));
 
-	constructor({
-		calling,
-		vice,
-		aversion,
-		tenet,
-		leanings,
-		protean,
-		backstory,
-	}: {
-		calling: string | undefined;
-		vice: string | undefined;
-		aversion: string | undefined;
-		tenet: string | undefined;
-		leanings: string | undefined;
-		protean: Protean | undefined;
-		backstory: string | undefined;
-	}) {
-		this.calling = calling;
-		this.vice = vice;
-		this.aversion = aversion;
-		this.tenet = tenet;
-		this.leanings = leanings;
-		this.protean = protean;
-		this.backstory = backstory;
+const ProteanDomainSchema = z.object({
+	name: z.string().check(z.minLength(1)),
+	details: z.optional(z.string()),
+});
+
+export class ProteanDomain extends Schemas.classOf(ProteanDomainSchema) {}
+
+const readDomain = (value: string): unknown => {
+	const { name, detail: details } = PropFormat.detail.read(value);
+	return { name, details };
+};
+
+/** One per line, such as `Storms#Only at sea`. */
+const DomainsSchema = PropFormat.lines.schemaOf(z.pipe(z.transform(readDomain), Schemas.instanceOf(ProteanDomain)));
+
+const ProteanSchema = z.object({
+	name: z.string().check(z.trim()),
+	connection: TextSchema,
+	domains: z._default(DomainsSchema, () => []),
+});
+
+export class Protean extends Schemas.classOf(ProteanSchema) {
+	static readonly propKeys = Object.keys(ProteanSchema.shape).map(key => `protean.${key}`);
+
+	toProps(): Record<string, string> {
+		const domains = this.domains.map(({ name, details }) => PropFormat.detail.write(name, details));
+		const domainsProp = PropFormat.lines.write(domains);
+		return {
+			'protean.name': this.name,
+			...(this.connection ? { 'protean.connection': this.connection } : {}),
+			...(domainsProp ? { 'protean.domains': domainsProp } : {}),
+		};
 	}
+
+	static fromProps(props: Record<string, string>): Protean | undefined {
+		const name = props['protean.name'];
+		if (!name) return undefined;
+
+		const data = { name, connection: props['protean.connection'], domains: props['protean.domains'] };
+		return Schemas.parse(Schemas.instanceOf(Protean), data, 'protean');
+	}
+}
+
+const PersonalityPropsSchema = z.object({
+	calling: TextSchema,
+	vice: TextSchema,
+	aversion: TextSchema,
+	tenet: TextSchema,
+	leanings: TextSchema,
+	backstory: TextSchema,
+});
+
+const PersonalitySchema = z.extend(PersonalityPropsSchema, { protean: z.optional(z.instanceof(Protean)) });
+
+export class Personality extends Schemas.classOf(PersonalitySchema) {
+	static readonly propKeys = [...Object.keys(PersonalityPropsSchema.shape), ...Protean.propKeys];
 
 	toProps(): Record<string, string> {
 		return {
@@ -47,15 +74,7 @@ export class Personality {
 	}
 
 	static from(props: Record<string, string>): Personality {
-		return new Personality({
-			calling: parse(props, 'calling'),
-			vice: parse(props, 'vice'),
-			aversion: parse(props, 'aversion'),
-			tenet: parse(props, 'tenet'),
-			leanings: parse(props, 'leanings'),
-			protean: Protean.fromProps(props),
-			backstory: parse(props, 'backstory'),
-		});
+		return Schemas.parse(Schemas.instanceOf(Personality), { ...props, protean: Protean.fromProps(props) });
 	}
 
 	hasAny(): boolean {
@@ -70,73 +89,3 @@ export class Personality {
 		);
 	}
 }
-
-export class Protean {
-	name: string;
-	connection: string | undefined;
-	domains: ProteanDomain[];
-
-	constructor({
-		name,
-		connection,
-		domains,
-	}: {
-		name: string;
-		connection: string | undefined;
-		domains: ProteanDomain[];
-	}) {
-		this.name = name;
-		this.connection = connection;
-		this.domains = domains;
-	}
-
-	toProps(): Record<string, string> {
-		return {
-			'name.protean': this.name,
-			...(this.connection ? { 'protean.connection': this.connection } : {}),
-			'protean.domains': JSON.stringify(
-				this.domains.map(domain => ({
-					name: domain.name,
-					details: domain.details,
-				})),
-			),
-		};
-	}
-
-	static fromProps(props: Record<string, string>): Protean | undefined {
-		const proteanName = parse(props, 'protean.name');
-		if (!proteanName) {
-			return undefined;
-		}
-
-		const connection = parse(props, 'protean.connection');
-		const domains = JSON.parse(parse(props, 'protean.domains') ?? '[]') as {
-			name: string;
-			details?: string;
-		}[];
-
-		return new Protean({
-			name: proteanName,
-			connection,
-			domains: domains.map(d => new ProteanDomain({ name: d.name, details: d.details })),
-		});
-	}
-}
-
-export class ProteanDomain {
-	name: string;
-	details: string | undefined;
-
-	constructor({ name, details }: { name: string; details: string | undefined }) {
-		this.name = name;
-		this.details = details;
-	}
-}
-
-const parse = (props: Record<string, string>, key: string): string | undefined => {
-	const value = props[key]?.trim();
-	if (value === '' || value === undefined || value === null) {
-		return undefined;
-	}
-	return value;
-};

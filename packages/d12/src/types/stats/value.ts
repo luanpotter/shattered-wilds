@@ -1,15 +1,14 @@
+import { Schemas } from '../../schemas.js';
+import { z } from '../../zod.js';
+
 export interface Value {
 	value: number;
 	description: string;
 }
 
-export class Bonus implements Value {
-	value: number;
+const ValueSchema = z.object({ value: z.number() });
 
-	constructor({ value }: { value: number }) {
-		this.value = value;
-	}
-
+export class Bonus extends Schemas.classOf(ValueSchema) implements Value {
 	get isZero(): boolean {
 		return this.value === 0;
 	}
@@ -41,11 +40,9 @@ export class Bonus implements Value {
 	}
 }
 
-export class Distance implements Value {
-	value: number;
-
+export class Distance extends Schemas.classOf(ValueSchema) implements Value {
 	constructor({ value }: { value: number }) {
-		this.value = Math.max(value, 1);
+		super({ value: Math.max(value, 1) });
 	}
 
 	get description(): string {

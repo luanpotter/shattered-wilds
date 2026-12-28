@@ -12,7 +12,7 @@ import { useStore } from '../../store';
 import { FeatBox } from '../FeatBox';
 import { Button } from '../shared/Button';
 import { LabeledCheckbox } from '../shared/LabeledCheckbox';
-import LabeledDropdown from '../shared/LabeledDropdown';
+import { OptionalDropdown } from '../shared/OptionalDropdown';
 
 interface RaceSetupModalProps {
 	characterId: string;
@@ -23,188 +23,112 @@ const RaceSetupModal: React.FC<RaceSetupModalProps> = ({ characterId, onClose })
 	const characters = useStore(state => state.characters);
 	const updateCharacterProp = useStore(state => state.updateCharacterProp);
 
-	// Find the character by ID
 	const character = characters.find(c => c.id === characterId);
 	if (!character) {
 		return null;
 	}
 
-	const sheet = CharacterSheet.from(character.props);
-
-	// Get current values directly from character props
-	const currentRace = sheet.race;
-
-	// Get modifiers for the preview using current values
+	const { race, upbringing, size } = CharacterSheet.from(character.props);
 	const customCoreFeatParameters = extractCustomCoreParameters(character.props);
-	const coreFeats = currentRace.getCoreFeats(customCoreFeatParameters);
+	const coreFeats = [race, upbringing].flatMap(source => source?.getCoreFeats(customCoreFeatParameters) ?? []);
 
-	// Handle immediate updates
-	const handlePrimaryRaceChange = (value: Race) => {
-		updateCharacterProp(character, 'race', value);
+	const setProp = (prop: string, value: string | undefined) => updateCharacterProp(character, prop, value);
 
-		// If half breed is the same as the new primary race, change it to something else
-		if (currentRace.halfRace === value) {
-			const alternativeRace = Object.values(Race).find(r => r !== value);
-			if (alternativeRace) {
-				updateCharacterProp(character, 'race.half', alternativeRace);
-			}
+	const handleHalfRaceChange = (value: Race | undefined) => {
+		if (!value) {
+			setProp('race.half.combinedStats', undefined);
 		}
+		setProp('race.half', value);
 	};
 
-	const handleHalfRaceToggle = (showHalfRace: boolean) => {
-		if (showHalfRace) {
-			// Enable half race with first available option
-			const alternativeRace = Object.values(Race).find(r => r !== currentRace.primaryRace);
-			if (alternativeRace) {
-				updateCharacterProp(character, 'race.half', alternativeRace);
-			}
-		} else {
-			// Clear half race
-			updateCharacterProp(character, 'race.half', '');
+	const handleRaceChange = (value: Race | undefined) => {
+		if (!value || value === race?.halfRace) {
+			handleHalfRaceChange(undefined);
 		}
+		setProp('race', value);
 	};
 
-	const handleHalfRaceChange = (value: Race) => {
-		updateCharacterProp(character, 'race.half', value);
-	};
-
-	const handleCombineStatsChange = (combineStats: boolean) => {
-		updateCharacterProp(character, 'race.half.combined-stats', combineStats ? 'true' : 'false');
-	};
-
-	const handleUpbringingChange = (value: Upbringing) => {
-		updateCharacterProp(character, 'upbringing', value);
-	};
-
-	const handleUpbringingPlusChange = (value: string) => {
-		const attributeType = Object.values(StatType).find(type => type.name === value);
-		if (attributeType) {
-			updateCharacterProp(character, 'upbringing.plus', attributeType.name);
+	const handleUpbringingChange = (value: Upbringing | undefined) => {
+		if (!value) {
+			setProp('upbringing.plus', undefined);
+			setProp('upbringing.minus', undefined);
 		}
+		setProp('upbringing', value);
 	};
 
-	const handleUpbringingMinusChange = (value: string) => {
-		const attributeType = Object.values(StatType).find(type => type.name === value);
-		if (attributeType) {
-			updateCharacterProp(character, 'upbringing.minus', attributeType.name);
-		}
-	};
+	const plus = upbringing?.plusModifier?.name;
+	const minus = upbringing?.minusModifier?.name;
 
 	return (
-		<div style={{ padding: '10px' }}>
-			<h3 style={{ margin: '0 0 15px 0' }}>Race Setup</h3>
+		<div style={{ padding: '10px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+			<h3 style={{ margin: 0 }}>Race Setup</h3>
 
-			{/* Race Selection - First Row */}
 			<div style={{ display: 'flex', gap: '8px' }}>
-				<div style={{ flex: 1 }}>
-					<LabeledDropdown
-						variant='normal'
-						label='Primary Race'
-						options={Object.values(Race)}
-						value={currentRace.primaryRace}
-						onChange={handlePrimaryRaceChange}
+				<OptionalDropdown
+					label='Race'
+					options={Object.values(Race)}
+					value={race?.primaryRace}
+					onChange={handleRaceChange}
+				/>
+				{race && (
+					<OptionalDropdown
+						label='Second Race (Half Breed)'
+						options={Object.values(Race).filter(r => r !== race.primaryRace)}
+						value={race.halfRace}
+						onChange={handleHalfRaceChange}
 					/>
-				</div>
-				<div style={{ flex: 1, display: 'flex', alignItems: 'start', flexDirection: 'column' }}>
-					<LabeledCheckbox
-						label='Half Breed'
-						checked={currentRace.halfRace !== null}
-						onChange={() => handleHalfRaceToggle(currentRace.halfRace === null)}
-					/>
-					{currentRace.halfRace !== null && (
-						<LabeledDropdown
-							variant='normal'
-							options={Object.values(Race).filter(r => r !== currentRace.primaryRace)}
-							value={currentRace.halfRace}
-							onChange={handleHalfRaceChange}
-						/>
-					)}
-				</div>
+				)}
 			</div>
 
-			{/* Combine racial stats toggle */}
-			{currentRace.halfRace !== null && (
+			{race?.halfRace && (
 				<LabeledCheckbox
 					label='Combine racial attribute bonuses from both races'
-					checked={currentRace.combineHalfRaceStats}
-					onChange={() => handleCombineStatsChange(!currentRace.combineHalfRaceStats)}
+					checked={race.combineHalfRaceStats}
+					onChange={() => setProp('race.half.combinedStats', race.combineHalfRaceStats ? undefined : 'true')}
 				/>
 			)}
 
-			{/* Upbringing Selection - Second Row */}
-			<div style={{ marginBottom: '15px' }}>
-				<LabeledDropdown
-					variant='normal'
+			<div style={{ display: 'flex', gap: '8px' }}>
+				<OptionalDropdown
 					label='Upbringing'
 					options={Object.values(Upbringing)}
-					value={currentRace.upbringing}
+					value={upbringing?.upbringing}
 					onChange={handleUpbringingChange}
 				/>
+				{upbringing && (
+					<>
+						<OptionalDropdown
+							label='+1 Modifier'
+							options={StatType.mindOrSoulAttributes.filter(name => name !== minus)}
+							value={plus}
+							onChange={value => setProp('upbringing.plus', value)}
+						/>
+						<OptionalDropdown
+							label='-1 Modifier'
+							options={StatType.mindOrSoulAttributes.filter(name => name !== plus)}
+							value={minus}
+							onChange={value => setProp('upbringing.minus', value)}
+						/>
+					</>
+				)}
 			</div>
 
-			{/* Upbringing Modifiers - Third Row */}
-			<div style={{ marginBottom: '15px', display: 'flex', gap: '8px' }}>
-				<div style={{ flex: 1 }}>
-					<LabeledDropdown
-						variant='normal'
-						options={StatType.mindOrSoulAttributes}
-						value={currentRace.upbringingPlusModifier.name}
-						onChange={handleUpbringingPlusChange}
-						label='Upbringing +1 Modifier'
-					/>
-				</div>
-				<div style={{ flex: 1 }}>
-					<LabeledDropdown
-						variant='normal'
-						options={StatType.mindOrSoulAttributes}
-						value={currentRace.upbringingMinusModifier.name}
-						onChange={handleUpbringingMinusChange}
-						label='Upbringing -1 Modifier'
-					/>
-				</div>
+			<div>
+				<strong>Size</strong>: {size} (from the {race ? 'primary race' : 'species, as there is no race'})
 			</div>
 
-			{/* Character Size Display */}
-			<div
-				style={{
-					marginBottom: '15px',
-					padding: '8px',
-					backgroundColor: 'var(--background-alt)',
-					borderRadius: '4px',
-				}}
-			>
-				<h3 style={{ margin: '0 0 8px 0', fontSize: '1em' }}>Character Size</h3>
-				<div
-					style={{
-						display: 'flex',
-						justifyContent: 'space-between',
-						fontSize: '0.9em',
-						padding: '2px 0',
-					}}
-				>
-					<span>Size is determined by your primary race</span>
-					<span style={{ fontWeight: 'bold' }}>{sheet.size}</span>
+			{coreFeats.length > 0 && (
+				<div>
+					<h3 style={{ margin: '0 0 8px 0', fontSize: '1em' }}>Core Feats (Level 0) [{coreFeats.length} feats]</h3>
+					<div style={{ maxHeight: '200px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+						{coreFeats.map(feat => (
+							<FeatBox key={feat.name} featOrSlot={new FeatOrSlot({ info: feat })} character={character} />
+						))}
+					</div>
 				</div>
-			</div>
+			)}
 
-			{/* Core Feats Display */}
-			<div
-				style={{
-					marginBottom: '15px',
-					padding: '8px',
-					backgroundColor: 'var(--background-alt)',
-					borderRadius: '4px',
-				}}
-			>
-				<h3 style={{ margin: '0 0 8px 0', fontSize: '1em' }}>Core Feats (Level 0) [{coreFeats.length} feats]</h3>
-				<div style={{ maxHeight: '200px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-					{coreFeats.map(feat => (
-						<FeatBox key={feat.name} featOrSlot={new FeatOrSlot({ info: feat })} character={character} />
-					))}
-				</div>
-			</div>
-
-			<div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
+			<div style={{ display: 'flex', justifyContent: 'flex-end' }}>
 				<Button onClick={onClose} title='Close' />
 			</div>
 		</div>

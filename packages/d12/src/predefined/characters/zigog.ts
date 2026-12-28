@@ -12,6 +12,7 @@ import {
 	StatTree,
 	StatType,
 	Upbringing,
+	UpbringingInfo,
 } from '../../index.js';
 import { ItemBuilder } from './items.js';
 
@@ -19,9 +20,11 @@ const { item } = ItemBuilder;
 
 const race = new RaceInfo({
 	primaryRace: Race.Orc,
+});
+const upbringing = new UpbringingInfo({
 	upbringing: Upbringing.Nomadic,
-	upbringingPlusModifier: StatType.CHA,
-	upbringingMinusModifier: StatType.WIS,
+	plusModifier: StatType.CHA,
+	minusModifier: StatType.WIS,
 });
 const characterClass = new ClassInfo({
 	characterClass: CharacterClass.Swashbuckler,
@@ -30,6 +33,7 @@ const characterClass = new ClassInfo({
 export const Zigog = new CharacterSheet({
 	name: 'Zigog Il-kat',
 	race,
+	upbringing,
 	characterClass,
 	feats: CharacterFeats.from(
 		{
@@ -37,8 +41,7 @@ export const Zigog = new CharacterSheet({
 			'feat.2.Major.0': 'OpportunityWindow',
 			'feat.3.Minor.0': 'BeginnersLuck',
 		},
-		race,
-		characterClass,
+		{ race, upbringing, characterClass },
 	),
 	attributeRoot: StatTree.buildRootNode({
 		Level: '3',

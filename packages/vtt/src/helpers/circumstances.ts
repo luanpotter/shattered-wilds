@@ -2,7 +2,6 @@ import { Prose } from '@shattered-wilds/commons';
 import {
 	AppliedCircumstance,
 	Circumstances,
-	CircumstancesSection,
 	Condition,
 	CONDITIONS,
 	Consequence,
@@ -23,25 +22,28 @@ export interface CircumstanceKind<T extends string> {
 	label: string;
 	prop: 'conditions' | 'consequences';
 	definitions: Record<T, CircumstanceDefinition<T>>;
+	getFrom: (circumstances: Circumstances) => AppliedCircumstance<T>[];
 }
 
 export const CONDITION_KIND: CircumstanceKind<Condition> = {
 	label: 'Condition',
 	prop: 'conditions',
 	definitions: CONDITIONS,
+	getFrom: ({ conditions }) => conditions,
 };
 
 export const CONSEQUENCE_KIND: CircumstanceKind<Consequence> = {
 	label: 'Consequence',
 	prop: 'consequences',
 	definitions: CONSEQUENCES,
+	getFrom: ({ consequences }) => consequences,
 };
 
 export const getCircumstances = <T extends string>(
 	actor: ActorLike,
-	{ prop }: CircumstanceKind<T>,
+	kind: CircumstanceKind<T>,
 ): AppliedCircumstance<T>[] => {
-	return Circumstances.parse<T>(parseCharacterProps(actor)[prop]);
+	return kind.getFrom(Circumstances.from(parseCharacterProps(actor)));
 };
 
 /** Saves the result of `update` to the actor and returns it. */
@@ -67,16 +69,16 @@ export const updateOtherCircumstances = async (
 	const updated = update(Circumstances.from(props).otherCircumstances);
 	await updateActorProps(actor, {
 		...props,
-		otherCircumstances: CircumstancesSection.serializeOtherCircumstances(updated),
+		otherCircumstances: Circumstances.serializeOthers(updated),
 	});
 };
 
 /** Clears all conditions and adjusts the Exhaustion rank. */
-export const applyRestToProps = (props: Record<string, string>, exhaustionDelta: number): Record<string, string> => {
-	const consequences = Circumstances.parse<Consequence>(props.consequences);
+export const applyRestToProps = (props: Record<string, string>, exhaustionDelta: number) => {
+	const { consequences } = Circumstances.from(props);
 	return {
 		...props,
-		conditions: '',
+		conditions: undefined,
 		consequences: Circumstances.serialize(
 			Circumstances.adjustRank(consequences, Consequence.Exhaustion, exhaustionDelta),
 		),

@@ -1,5 +1,6 @@
-import { ActorLike } from '../foundry-shim.js';
+import { ActorLike, Foundry, showNotification } from '../foundry-shim.js';
 import { CharacterSheet, Resource } from '@shattered-wilds/d12';
+import { configureDefaultTokenBars } from '../token-bars.js';
 import { parseCharacterProps, sanitizeProps } from './character.js';
 
 /** The resources by their name in the actor's `system` data, which is where token bars read them from. */
@@ -19,18 +20,39 @@ export const createActorData = (character: CharacterSheet) => ({
 	flags: { 'shattered-wilds': { props: sanitizeProps(character.toProps()) } },
 });
 
-/** Saves the character in its actor. Foundry then refreshes its open sheets and linked tokens. */
-export async function updateActorProps(actor: ActorLike, updatedProps: Record<string, string>): Promise<void> {
+/**
+ * Saves the character in its actor, deleting the props that are undefined. Foundry then refreshes its open sheets and
+ * linked tokens.
+ */
+export async function updateActorProps(
+	actor: ActorLike,
+	updatedProps: Record<string, string | undefined>,
+): Promise<void> {
 	if (!actor) return;
 
 	try {
+		const isDefined = (prop: [string, string | undefined]): prop is [string, string] => prop[1] !== undefined;
+		const props = Object.fromEntries(Object.entries(updatedProps).filter(isDefined));
 		await actor.update?.({
-			'flags.shattered-wilds.props': sanitizeProps(updatedProps),
-			'system.resources': getSystemResourceData(CharacterSheet.from(updatedProps)),
+			// by default, Foundry merges objects, so it would keep the props that were removed
+			'flags.shattered-wilds.props': Foundry._replace(sanitizeProps(props)),
+			'system.resources': getSystemResourceData(CharacterSheet.from(props)),
 		});
 	} catch (error) {
 		console.error('Failed to update actor resources:', error);
 		throw error;
+	}
+}
+
+/** Replaces the whole character. The player is told whether it worked. */
+export async function importActorPropsFromShareString(actor: ActorLike, shareString: string): Promise<void> {
+	try {
+		await updateActorProps(actor, CharacterSheet.parsePropsFromShareString(shareString));
+		await configureDefaultTokenBars(actor);
+		showNotification('info', 'Character imported');
+	} catch (err) {
+		console.error('Failed to import character', err);
+		showNotification('error', `Failed to import character: ${(err as Error).message}`);
 	}
 }
 

@@ -20,7 +20,13 @@ export const DerivedStatsRowComponent: React.FC<{ characterId: string; sheet: Ch
 
 	return (
 		<div style={{ display: 'flex', gap: '8px' }}>
-			<LabeledInput variant='inline' label='Size' value={sheet.size} tooltip={sheet.race.toString()} disabled />
+			<LabeledInput
+				variant='inline'
+				label='Size'
+				value={sheet.size}
+				tooltip={sheet.race?.toString() ?? 'No race'}
+				disabled
+			/>
 			<LabeledInput
 				variant='inline'
 				label='Movement'

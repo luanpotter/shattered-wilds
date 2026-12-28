@@ -16,7 +16,6 @@ export interface ActorLike {
 	update?: (data: Record<string, unknown>) => Promise<void>;
 
 	flags?: Record<string, unknown>;
-	setFlag: (scope: string, key: string, value: unknown) => Promise<void>;
 
 	statuses: Set<string>;
 	toggleStatusEffect: (statusId: string, options?: { active?: boolean }) => Promise<boolean>;
@@ -227,6 +226,8 @@ interface FoundryGlobals {
 	Combat: CombatFactory;
 	Roll: FoundryRollFactory;
 	ChatMessage: FoundryChatMessage;
+	/** Makes an update replace an object, instead of merging it with the current one. */
+	_replace: <T extends object>(value: T) => T;
 	foundry: {
 		abstract: {
 			TypeDataModel: TypeDataModelFactory;
