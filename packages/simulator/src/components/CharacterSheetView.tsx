@@ -160,15 +160,14 @@ const IdentityRow = ({ character, sheet }: { character: Character; sheet: Charac
 	const { openRaceSetupModal, openClassSetupModal, openFeatsSetupModal } = useModals();
 	const characterId = character.id;
 
+	const rename = (value: string) => {
+		const name = value.trim();
+		if (name) updateCharacterName(character, name);
+	};
+
 	return (
 		<div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-			<LabeledInput
-				variant='inline'
-				label='Name'
-				value={character.props.name}
-				onBlur={value => updateCharacterName(character, value)}
-				disabled={!editMode}
-			/>
+			<LabeledInput variant='inline' label='Name' value={character.props.name} onBlur={rename} disabled={!editMode} />
 			<LabeledInput
 				variant='inline'
 				label='Race'

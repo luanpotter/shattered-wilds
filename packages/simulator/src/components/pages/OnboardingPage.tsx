@@ -68,7 +68,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 		// the realm and attribute are only used to choose the class
 		const { name, class: characterClass, race, upbringing, plusModifier, minusModifier } = options;
 		const props = {
-			name,
+			name: name.trim(),
 			class: characterClass,
 			race,
 			upbringing,
@@ -419,7 +419,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({ onNavigateToChar
 				<LabeledInput label='Character Name' value={options.name} onChange={name => setOptions({ ...options, name })} />
 			</div>
 			<p>
-				<StepButton onClick={createCharacter} text='Create Character' />
+				<StepButton onClick={createCharacter} text='Create Character' disabled={!options.name.trim()} />
 			</p>
 		</>,
 	];
@@ -508,7 +508,14 @@ const Columns = ({ amount, children }: { amount: number; children: React.ReactNo
 	);
 };
 
-const StepButton = ({ text, onClick, style }: { text: string; onClick: () => void; style?: React.CSSProperties }) => {
+interface StepButtonProps {
+	text: string;
+	onClick: () => void;
+	disabled?: boolean;
+	style?: React.CSSProperties;
+}
+
+const StepButton = ({ text, onClick, disabled, style }: StepButtonProps) => {
 	return (
 		<button
 			style={{
@@ -516,9 +523,11 @@ const StepButton = ({ text, onClick, style }: { text: string; onClick: () => voi
 				textTransform: 'uppercase',
 				backgroundColor: 'var(--primary)',
 				color: 'var(--text)',
+				...(disabled ? { opacity: 0.5, cursor: 'not-allowed' } : {}),
 				...style,
 			}}
 			onClick={onClick}
+			disabled={disabled}
 		>
 			<div style={{ padding: '2rem', width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
 				{text}
