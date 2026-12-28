@@ -2,7 +2,6 @@ import { Prose, prose } from '@shattered-wilds/commons';
 import { Ordering } from 'comparrot';
 import { PropFormat } from '../../prop-format.js';
 import { Schemas } from '../../schemas.js';
-import { z } from '../../zod.js';
 import { CLASS_ROLES, ClassDefinition, ClassFlavor, ClassRealm, ClassRole } from './classes.js';
 import { Race, RACE_DEFINITIONS, RacialStatModifier, Upbringing } from './races.js';
 import { InherentModifier, ModifierSource } from '../stats/stat-tree.js';
@@ -44,7 +43,7 @@ export class FeatStatModifier {
 		public value: Bonus,
 	) {}
 
-	toModifier(feat: FeatDefinition<string | void>): InherentModifier {
+	toModifier(feat: FeatDefinition): InherentModifier {
 		return new InherentModifier({
 			source: ModifierSource.Feat,
 			name: feat.name,
@@ -58,7 +57,79 @@ export class FeatStatModifier {
 	}
 }
 
-export class FeatDefinition<T extends string | void> {
+/** What depends on the parameter of a feat, once it is chosen. */
+interface ParameterRules<T extends string> {
+	/** Replaces the general description of the feat. */
+	describe?: ((value: T) => Prose) | undefined;
+	effects?: ((value: T) => FeatEffect[]) | undefined;
+}
+
+interface ParameterData extends ParameterRules<string> {
+	id: string;
+	name: string;
+	values: readonly string[];
+	/** Whether it must be one of the values, which otherwise are only suggestions. */
+	exact: boolean;
+	/** For Core Feats only, as their parameters are usually decided by something else, such as the race. */
+	independentlyChosen?: boolean;
+}
+
+type ParameterOptions<T extends string> = Omit<ParameterData, 'exact' | 'values' | keyof ParameterRules<T>> &
+	ParameterRules<T> & { values: readonly T[] };
+
+/** Something to choose along with a feat, such as which skill to specialize in. */
+export class FeatParameter {
+	readonly id: string;
+	readonly name: string;
+	readonly values: readonly string[];
+	readonly exact: boolean;
+	readonly independentlyChosen: boolean;
+	private readonly rules: ParameterRules<string>;
+
+	private constructor({ id, name, values, exact, independentlyChosen = false, describe, effects }: ParameterData) {
+		this.id = id;
+		this.name = name;
+		this.values = values;
+		this.exact = exact;
+		this.independentlyChosen = independentlyChosen;
+		this.rules = { describe, effects };
+	}
+
+	/** Must be one of the values. */
+	static oneOf<T extends string>({ describe, effects, ...options }: ParameterOptions<T>): FeatParameter {
+		const find = (value: string): T => {
+			const match = options.values.find(option => option === value);
+			if (match === undefined) throw new Error(`Unknown ${options.name}: ${value}`);
+			return match;
+		};
+		return new FeatParameter({
+			...options,
+			exact: true,
+			describe: describe && (value => describe(find(value))),
+			effects: effects && (value => effects(find(value))),
+		});
+	}
+
+	/** Can be any text, with the values as suggestions. */
+	static anyText(options: ParameterOptions<string>): FeatParameter {
+		return new FeatParameter({ ...options, exact: false });
+	}
+
+	/** Throws an error meant for the user if the value is invalid. The key is the prop that it came from. */
+	validate(value: string, key: string): string {
+		return this.exact ? Schemas.parse(Schemas.oneOf(this.values), value, key) : value;
+	}
+
+	describe(value: string): Prose | undefined {
+		return this.rules.describe?.(value);
+	}
+
+	getEffects(value: string): FeatEffect[] {
+		return this.rules.effects?.(value) ?? [];
+	}
+}
+
+export class FeatDefinition {
 	key: Feat;
 	name: string;
 	type: FeatType;
@@ -66,9 +137,7 @@ export class FeatDefinition<T extends string | void> {
 	level: number;
 	hideForPrint: boolean;
 	description: Prose;
-	parameter: FeatParameter<T> | undefined;
-	fullDescription: ((info: FeatInfo<T>) => Prose) | undefined;
-	effects: ((info: FeatInfo<T>) => FeatEffect[]) | undefined;
+	parameter: FeatParameter | undefined;
 
 	constructor({
 		key,
@@ -79,8 +148,6 @@ export class FeatDefinition<T extends string | void> {
 		hideForPrint,
 		description,
 		parameter,
-		fullDescription,
-		effects,
 	}: {
 		key: Feat;
 		name: string;
@@ -89,9 +156,7 @@ export class FeatDefinition<T extends string | void> {
 		level: number;
 		hideForPrint?: boolean;
 		description: Prose;
-		parameter?: FeatParameter<T>;
-		fullDescription?: (info: FeatInfo<T>) => Prose;
-		effects?: (info: FeatInfo<T>) => FeatEffect[];
+		parameter?: FeatParameter;
 	}) {
 		this.key = key;
 		this.name = name;
@@ -100,18 +165,7 @@ export class FeatDefinition<T extends string | void> {
 		this.level = level;
 		this.hideForPrint = hideForPrint ?? false;
 		this.description = description;
-		this.parameter = parameter ?? undefined;
-		this.fullDescription = fullDescription;
-		this.effects = effects;
-	}
-
-	computeEffects(parameter: T): FeatEffect[] {
-		const info = new FeatInfo<T>({
-			feat: this,
-			slot: undefined,
-			parameter,
-		});
-		return this.effects?.(info) ?? [];
+		this.parameter = parameter;
 	}
 
 	get categories(): FeatCategory[] {
@@ -201,21 +255,19 @@ interface FeatEligibility {
 	classDef?: ClassDefinition | undefined;
 }
 
-export interface FeatParameter<T extends string | void> {
-	id: string;
-	name: string;
-	exact: boolean;
-	// for Core feats only; sometimes the parameter can be independently chosen
-	independentlyChosen?: boolean;
-	values: T[];
+interface FeatInfoData {
+	feat: FeatDefinition;
+	slot: FeatSlot | undefined;
+	parameter: string | undefined;
 }
 
-export class FeatInfo<T extends string | void> {
-	feat: FeatDefinition<T>;
+export class FeatInfo {
+	feat: FeatDefinition;
 	slot: FeatSlot | undefined;
-	parameter: T;
+	/** Undefined if the feat has none, or if it was not chosen yet. */
+	parameter: string | undefined;
 
-	constructor({ feat, slot, parameter }: { feat: FeatDefinition<T>; slot: FeatSlot | undefined; parameter: T }) {
+	constructor({ feat, slot, parameter }: FeatInfoData) {
 		this.feat = feat;
 		this.slot = slot;
 		this.parameter = parameter;
@@ -225,15 +277,8 @@ export class FeatInfo<T extends string | void> {
 		if (!this.parameter) {
 			return '';
 		}
-		if (
-			this.feat.parameter &&
-			!this.feat.parameter.exact &&
-			typeof this.parameter === 'string' &&
-			!this.feat.parameter.values.includes(this.parameter)
-		) {
-			return ` (Other: ${this.parameter})`;
-		}
-		return ` (${this.parameter})`;
+		const isKnown = this.feat.parameter?.values.includes(this.parameter);
+		return isKnown ? ` (${this.parameter})` : ` (Other: ${this.parameter})`;
 	}
 
 	get name(): string {
@@ -241,11 +286,13 @@ export class FeatInfo<T extends string | void> {
 	}
 
 	get description(): Prose {
-		// The parameter might not have been chosen yet
-		if (this.parameter && this.feat.fullDescription) {
-			return this.feat.fullDescription(this);
-		}
-		return prose`${this.feat.description}${this.parameterSuffix()}`;
+		const fullDescription = this.parameter ? this.feat.parameter?.describe(this.parameter) : undefined;
+		return fullDescription ?? prose`${this.feat.description}${this.parameterSuffix()}`;
+	}
+
+	get modifiers(): InherentModifier[] {
+		const effects = this.parameter ? this.feat.parameter?.getEffects(this.parameter) : undefined;
+		return (effects ?? []).map(effect => effect.toModifier(this.feat));
 	}
 
 	toProp(): [string, string] | undefined {
@@ -260,7 +307,7 @@ export class FeatInfo<T extends string | void> {
 		return PropFormat.detail.write(this.feat.key, this.parameter || undefined);
 	}
 
-	static fromProp([key, value]: [string, string]): FeatInfo<string | void> {
+	static fromProp([key, value]: [string, string]): FeatInfo {
 		const slot = FeatSlot.fromProp(key);
 		const { name, detail } = PropFormat.detail.read(value);
 		const feat = FEATS[Schemas.parse(Schemas.enumOf(Feat), name, key)];
@@ -269,82 +316,48 @@ export class FeatInfo<T extends string | void> {
 	}
 
 	private static validateParameter(
-		{ name, parameter }: FeatDefinition<string | void>,
+		{ name, parameter }: FeatDefinition,
 		value: string | undefined,
 		key: string,
 	): string | undefined {
 		if (!parameter) {
-			return Schemas.parse(z.undefined({ error: `${name} has no parameter` }), value, key);
+			if (value !== undefined) throw new Error(`${name} has no parameter (at ${key})`);
+			return undefined;
 		}
 		if (!value) {
 			throw new Error(`${name} needs a ${parameter.name} (at ${key})`);
 		}
-		return parameter.exact ? Schemas.parse(Schemas.oneOf(parameter.values), value, key) : value;
+		return parameter.validate(value, key);
 	}
 
-	private static parseParameter = (
-		def: FeatDefinition<string | void>,
-		parameters: Record<string, string>,
-	): string | undefined => {
-		const parameterType = def.parameter?.id;
-		if (parameterType) {
-			const parameterValue = parameters[parameterType];
-			if (parameterValue === undefined) {
-				// For independentlyChosen core feats, do not fallback to 'N/A'
-				if (def.parameter?.independentlyChosen) {
-					return undefined;
-				}
-				throw new Error(`Parameter value for ${parameterType} is not defined for feat ${def.key}.`);
-			}
-			// If not exact, allow any string
-			if (!def.parameter?.exact) {
-				return parameterValue;
-			}
-			// If exact, must be in values
-			if (!def.parameter.values.includes(parameterValue)) {
-				throw new Error(`Parameter value '${parameterValue}' is not valid for feat ${def.key}.`);
-			}
-			return parameterValue;
-		} else {
-			return undefined;
-		}
-	};
-
 	static hydrateFeatDefinition = (
-		def: FeatDefinition<string | void>,
+		def: FeatDefinition,
 		parameters: Record<string, string>,
 		slot: FeatSlot | undefined = undefined,
-	): FeatInfo<string | void> => {
-		const parameter = FeatInfo.resolveParameter(def, parameters, slot);
+	): FeatInfo => {
+		const parameter = FeatInfo.resolveParameter(def, parameters);
 		return new FeatInfo({ feat: def, slot, parameter });
 	};
 
-	private static resolveParameter(
-		def: FeatDefinition<string | void>,
-		parameters: Record<string, string>,
-		slot: FeatSlot | undefined,
-	): string | undefined {
-		// For core feats with user parameter, allow parameter from core prop
-		if (def.type === FeatType.Core && def.parameter?.independentlyChosen && !slot) {
-			const key = FeatInfo.coreFeatPropKey(def.key);
-			const coreParameter = parameters[key];
-			if (coreParameter !== undefined) {
-				return FeatInfo.validateParameter(def, coreParameter, key);
-			}
-		}
-		return FeatInfo.parseParameter(def, parameters);
+	/** Finds the parameter of the feat by its id, or by its own prop if it is independently chosen. */
+	private static resolveParameter(def: FeatDefinition, parameters: Record<string, string>): string | undefined {
+		const { key, parameter } = def;
+		if (!parameter) return undefined;
+
+		const { id, independentlyChosen } = parameter;
+		if (!independentlyChosen) return FeatInfo.validateParameter(def, parameters[id], id);
+
+		const propKey = [FeatInfo.coreFeatPropKey(key), id].find(propKey => parameters[propKey] !== undefined);
+		return propKey && FeatInfo.validateParameter(def, parameters[propKey], propKey);
 	}
 
-	static hydrateFeatDefinitions = (
-		defs: FeatDefinition<string | void>[],
-		parameters: Record<string, string>,
-	): FeatInfo<string | void>[] => {
+	static hydrateFeatDefinitions = (defs: FeatDefinition[], parameters: Record<string, string>): FeatInfo[] => {
 		return defs.map(def => FeatInfo.hydrateFeatDefinition(def, parameters));
 	};
 
 	/** Whether it is for a feat slot, which is validated along with its feat, or for a user-parametrized core feat. */
 	static isPropKey(key: string): boolean {
-		const isCore = ({ key: feat, type, parameter }: FeatDefinition<string | void>): boolean => {
+		const isCore = ({ key: feat, type, parameter }: FeatDefinition): boolean => {
 			return type === FeatType.Core && !!parameter?.independentlyChosen && FeatInfo.coreFeatPropKey(feat) === key;
 		};
 		return key.startsWith('feat.') || Object.values(FEATS).some(isCore);
@@ -361,7 +374,7 @@ export class FeatInfo<T extends string | void> {
 	 * Returns the prop key/value tuple for a user-parametrized core feat,
 	 * or undefined if not applicable.
 	 */
-	static toCoreProp(info: FeatInfo<string | void>): [string, string] | undefined {
+	static toCoreProp(info: FeatInfo): [string, string] | undefined {
 		if (
 			info.feat.type === FeatType.Core &&
 			info.feat.parameter &&
@@ -374,12 +387,6 @@ export class FeatInfo<T extends string | void> {
 		return undefined;
 	}
 }
-
-type MindAttributes = (typeof StatType.mindAttributes)[number];
-type MindOrSoulAttributes = (typeof StatType.mindOrSoulAttributes)[number];
-
-const skills = StatType.skills.map(stat => stat.name);
-type Skills = (typeof skills)[number];
 
 export enum Feat {
 	// General
@@ -525,10 +532,8 @@ export enum Tool {
 	HealersKit = "Healer's Kit",
 }
 
-// NOTE: typescript does not support generic type parameters
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const FEATS: Record<Feat, FeatDefinition<any>> = {
-	[Feat.TradeSpecialization]: new FeatDefinition<Trade>({
+export const FEATS: Record<Feat, FeatDefinition> = {
+	[Feat.TradeSpecialization]: new FeatDefinition({
 		key: Feat.TradeSpecialization,
 		name: 'Trade Specialization',
 		type: FeatType.Minor,
@@ -537,17 +542,16 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		description: prose`
 			You are acquainted with a specific trade, allowing you to perform basic tasks associated with it, such as a Blacksmith, Bookbinder, Carpenter, Cartographer, Chandler, Clothier, Cook, Farmer, Fisher, Fletcher, Herbalist, Jeweler, Locksmith, Mason, Miner, Potter, Tanner, Weaver,Woodcutter, etc. You can pick this Feat multiple times for different trades.
 		`,
-		fullDescription: info => {
-			return prose`You are acquainted with the **${info.parameter}** trade, allowing you to perform basic tasks associated with it.`;
-		},
-		parameter: {
+		parameter: FeatParameter.anyText({
 			id: 'trade',
 			name: 'Trade',
-			exact: false,
 			values: Object.values(Trade),
-		},
+			describe: trade => {
+				return prose`You are acquainted with the **${trade}** trade, allowing you to perform basic tasks associated with it.`;
+			},
+		}),
 	}),
-	[Feat.ToolProficiency]: new FeatDefinition<Tool>({
+	[Feat.ToolProficiency]: new FeatDefinition({
 		key: Feat.ToolProficiency,
 		name: 'Tool Proficiency',
 		type: FeatType.Minor,
@@ -556,17 +560,16 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		description: prose`
 			You are proficient with a specific tool, granting you a \`+3\` [[Circumstance Modifier | CM]] when performing appropriate tasks using it. You can pick this Feat multiple times for different tools.
 		`,
-		fullDescription: info => {
-			return prose`You are proficient with a **${info.parameter}**, granting you a \`+3\` Circumstance Modifier (CM) when performing appropriate tasks using it.`;
-		},
-		parameter: {
+		parameter: FeatParameter.anyText({
 			id: 'tool',
 			name: 'Tool',
-			exact: false,
 			values: Object.values(Tool),
-		},
+			describe: tool => {
+				return prose`You are proficient with a **${tool}**, granting you a \`+3\` Circumstance Modifier (CM) when performing appropriate tasks using it.`;
+			},
+		}),
 	}),
-	[Feat.LipReading]: new FeatDefinition<void>({
+	[Feat.LipReading]: new FeatDefinition({
 		key: Feat.LipReading,
 		name: 'Lip Reading',
 		type: FeatType.Minor,
@@ -576,7 +579,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can read lips to understand what people are saying when you can see them clearly.
 		`,
 	}),
-	[Feat.AnimalMimicry]: new FeatDefinition<void>({
+	[Feat.AnimalMimicry]: new FeatDefinition({
 		key: Feat.AnimalMimicry,
 		name: 'Animal Mimicry',
 		type: FeatType.Minor,
@@ -586,7 +589,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You have an uncanny knack for mimicking animal sounds. If you are familiar with it, and a humanoid could conceivably reproduce it, you can make a good-enough impression that an untrained ear could not distinguish it. An expert (such as someone with the Sylvan Upbringing) could run an [[Intuition]] Check (or [[Knowledge]] if they have reason to suspect) to try to assess the veracity of the sound.
 		`,
 	}),
-	[Feat.Numberphile]: new FeatDefinition<void>({
+	[Feat.Numberphile]: new FeatDefinition({
 		key: Feat.Numberphile,
 		name: 'Numberphile',
 		type: FeatType.Minor,
@@ -596,7 +599,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You are particularly good at basic (up to triple-digit) arithmetic in your head, and you can quickly estimate the number of items in a reasonably-sized group with relative accuracy at only a glance.
 		`,
 	}),
-	[Feat.UnreliableMemory]: new FeatDefinition<void>({
+	[Feat.UnreliableMemory]: new FeatDefinition({
 		key: Feat.UnreliableMemory,
 		name: 'Unreliable Memory',
 		type: FeatType.Minor,
@@ -606,7 +609,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You gain a \`+6\` [[Circumstance Modifier | CM]] to all [[Memory]] Checks attempting to recall information; however, your rolls will be done in secret by the DM, and, if you fail, you will confidently remember incorrect (or half-correct) versions of the truth.
 		`,
 	}),
-	[Feat.GirthCompensation]: new FeatDefinition<void>({
+	[Feat.GirthCompensation]: new FeatDefinition({
 		key: Feat.GirthCompensation,
 		name: 'Girth Compensation',
 		type: FeatType.Minor,
@@ -616,7 +619,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can use [[STR]] as the **Primary Attribute** for **Light Melee** weapons.
 		`,
 	}),
-	[Feat.SavvyBarterer]: new FeatDefinition<void>({
+	[Feat.SavvyBarterer]: new FeatDefinition({
 		key: Feat.SavvyBarterer,
 		name: 'Savvy Barterer',
 		type: FeatType.Minor,
@@ -626,7 +629,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You have a knack for getting good deals. When you are buying or selling goods or services and engage in haggling, you can have your target roll a contested [[Resolve]] check against your [[Presence]] to get a better deal. You can spend 1 [[Focus Points | FP]] to gain a \`+3\` [[Circumstance Modifier | CM]] to your [[Presence]] check for this purpose.
 		`,
 	}),
-	[Feat.UnassumingPresence]: new FeatDefinition<void>({
+	[Feat.UnassumingPresence]: new FeatDefinition({
 		key: Feat.UnassumingPresence,
 		name: 'Unassuming Presence',
 		type: FeatType.Minor,
@@ -636,7 +639,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You often pass unnoticed in a crowd. You gain a +3 [[Circumstance Modifier | CM]] to [[Finesse]] checks made to avoid being noticed in a crowd when you are not causing any disturbance.
 		`,
 	}),
-	[Feat.BlindSense]: new FeatDefinition<void>({
+	[Feat.BlindSense]: new FeatDefinition({
 		key: Feat.BlindSense,
 		name: 'Blind Sense',
 		type: FeatType.Major,
@@ -646,7 +649,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			Your strong connection to your Soul Realm allows you to expand your sense of hearing and smell. You can spend 1 [[Action Points | AP]] and 2 [[Spirit Points | SP]] to know the positions of any creature you are aware of within \`6 Hexes\` as well as if you could see them clearly. If they are explicitly trying to sneak, you get \`+6\` [[Circumstance Modifier | CM]] to your [[Perception]] Check.
 		`,
 	}),
-	[Feat.SkillSpecialization]: new FeatDefinition<Skills>({
+	[Feat.SkillSpecialization]: new FeatDefinition({
 		key: Feat.SkillSpecialization,
 		name: 'Skill Specialization',
 		type: FeatType.Minor,
@@ -655,28 +658,22 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		description: prose`
 			You have specialized into one of the three [[Skill | Skills]] for a given [[Attribute]]. You get +1 in that Skill and -1 on the other two.
 		`,
-		parameter: {
+		parameter: FeatParameter.oneOf({
 			id: 'skill',
 			name: 'Skill',
-			exact: true,
-			values: skills,
-		},
-		effects: info => {
-			const skill = StatType.fromName(info.parameter);
-			const siblings = StatType.skills.filter(s => s !== skill && s.parent === skill.parent);
-			return [new FeatStatModifier(skill, Bonus.of(1)), ...siblings.map(s => new FeatStatModifier(s, Bonus.of(-1)))];
-		},
-		fullDescription: info => {
-			const skill = StatType.fromName(info.parameter);
-			const effects = info.feat.computeEffects(info.parameter);
-			return prose`
-				You have specialized into ${skill.name} within ${skill.parent!.name}. You get:
-				${effects.map(e => prose`* ${e.statType.name}: ${e.value.description}`)}
-			`;
-		},
+			values: StatType.skills.map(({ name }) => name),
+			describe: name => {
+				const skill = StatType.fromName(name);
+				return prose`
+					You have specialized into ${skill.name} within ${skill.parent!.name}. You get:
+					${specializeIn(skill).map(e => prose`* ${e.statType.name}: ${e.value.description}`)}
+				`;
+			},
+			effects: name => specializeIn(StatType.fromName(name)),
+		}),
 	}),
 	// Class
-	[Feat.ClassSpecialization]: new FeatDefinition<ClassRole>({
+	[Feat.ClassSpecialization]: new FeatDefinition({
 		key: Feat.ClassSpecialization,
 		name: 'Class Specialization',
 		type: FeatType.Core,
@@ -686,23 +683,18 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		description: prose`
 			+1 Attribute Modifier to the class's primary attribute
 		`,
-		parameter: {
+		parameter: FeatParameter.oneOf({
 			id: 'class-role',
 			name: 'Class Role',
-			exact: true,
 			values: Object.values(ClassRole),
-		},
-		fullDescription: info => {
-			const primaryAttribute = CLASS_ROLES[info.parameter].primaryAttribute;
-			return prose`Class Specialization modifier for ${info.parameter}: +1 ${primaryAttribute.name}.`;
-		},
-		effects: info => {
-			const primaryAttribute = CLASS_ROLES[info.parameter].primaryAttribute;
-			return [new FeatStatModifier(primaryAttribute, Bonus.of(1))];
-		},
+			describe: role => {
+				return prose`Class Specialization modifier for ${role}: +1 ${CLASS_ROLES[role].primaryAttribute.name}.`;
+			},
+			effects: role => [new FeatStatModifier(CLASS_ROLES[role].primaryAttribute, Bonus.of(1))],
+		}),
 	}),
 	// Race
-	[Feat.RacialModifier]: new FeatDefinition<Race>({
+	[Feat.RacialModifier]: new FeatDefinition({
 		key: Feat.RacialModifier,
 		name: 'Racial Modifier',
 		type: FeatType.Core,
@@ -712,26 +704,19 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		description: prose`
 			+1/-1 Racial Modifiers
 		`,
-		parameter: {
+		parameter: FeatParameter.oneOf({
 			id: 'race',
 			name: 'Race',
-			exact: true,
 			values: Object.values(Race),
-		},
-		fullDescription: info => {
-			const raceDefinition = RACE_DEFINITIONS[info.parameter];
-			const modifiers = raceDefinition.modifiers.map(e => `${e.statType}: ${e.value.description}`).join(' / ');
-			if (!modifiers) {
-				return prose`Racial Modifiers for ${raceDefinition.name}: Neutral.`;
-			}
-			return prose`Racial Modifiers for ${raceDefinition.name}: ${modifiers}.`;
-		},
-		effects: info => {
-			const raceDefinition = RACE_DEFINITIONS[info.parameter];
-			return raceDefinition.modifiers.map(FeatStatModifier.from);
-		},
+			describe: race => {
+				const { name, modifiers } = RACE_DEFINITIONS[race];
+				const list = modifiers.map(e => `${e.statType}: ${e.value.description}`).join(' / ');
+				return prose`Racial Modifiers for ${name}: ${list || 'Neutral'}.`;
+			},
+			effects: race => RACE_DEFINITIONS[race].modifiers.map(FeatStatModifier.from),
+		}),
 	}),
-	[Feat.UpbringingFavoredModifier]: new FeatDefinition<MindOrSoulAttributes>({
+	[Feat.UpbringingFavoredModifier]: new FeatDefinition({
 		key: Feat.UpbringingFavoredModifier,
 		name: 'Upbringing Favored Modifier',
 		type: FeatType.Core,
@@ -741,22 +726,15 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		description: prose`
 			+1 Upbringing Modifier
 		`,
-		parameter: {
+		parameter: FeatParameter.oneOf({
 			id: 'upbringing-favored-modifier',
 			name: 'Upbringing Favored Modifier',
-			exact: true,
 			values: StatType.mindOrSoulAttributes,
-		},
-		fullDescription: info => {
-			const statName = info.parameter;
-			return prose`Upbringing Favored Modifier: +1 ${statName}.`;
-		},
-		effects: info => {
-			const statName = info.parameter;
-			return [new FeatStatModifier(StatType.fromName(statName), Bonus.of(1))];
-		},
+			describe: attribute => prose`Upbringing Favored Modifier: +1 ${attribute}.`,
+			effects: attribute => [new FeatStatModifier(StatType.fromName(attribute), Bonus.of(1))],
+		}),
 	}),
-	[Feat.UpbringingDisfavoredModifier]: new FeatDefinition<MindOrSoulAttributes>({
+	[Feat.UpbringingDisfavoredModifier]: new FeatDefinition({
 		key: Feat.UpbringingDisfavoredModifier,
 		name: 'Upbringing Disfavored Modifier',
 		type: FeatType.Core,
@@ -766,22 +744,15 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		description: prose`
 			-1 Upbringing Modifier
 		`,
-		parameter: {
+		parameter: FeatParameter.oneOf({
 			id: 'upbringing-disfavored-modifier',
 			name: 'Upbringing Disfavored Modifier',
-			exact: true,
 			values: StatType.mindOrSoulAttributes,
-		},
-		fullDescription: info => {
-			const statName = info.parameter;
-			return prose`Upbringing Disfavored Modifier: -1 ${statName}.`;
-		},
-		effects: info => {
-			const stat = info.parameter;
-			return [new FeatStatModifier(StatType.fromName(stat), Bonus.of(-1))];
-		},
+			describe: attribute => prose`Upbringing Disfavored Modifier: -1 ${attribute}.`,
+			effects: attribute => [new FeatStatModifier(StatType.fromName(attribute), Bonus.of(-1))],
+		}),
 	}),
-	[Feat.SpecializedKnowledge]: new FeatDefinition<Upbringing>({
+	[Feat.SpecializedKnowledge]: new FeatDefinition({
 		key: Feat.SpecializedKnowledge,
 		name: 'Specialized Knowledge',
 		type: FeatType.Core,
@@ -790,17 +761,16 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		description: prose`
 			You have \`+3\` to [[Knowledge]] or [[Intuition]] Checks about aspects related to a specific area of expertise.
 		`,
-		fullDescription: info => {
-			return prose`You have \`+3\` to **Knowledge** or **Intuition** Checks about aspects related to **${info.parameter}** Knowledge.`;
-		},
-		parameter: {
+		parameter: FeatParameter.oneOf({
 			id: 'upbringing',
 			name: 'Upbringing',
-			exact: true,
 			values: Object.values(Upbringing),
-		},
+			describe: upbringing => {
+				return prose`You have \`+3\` to **Knowledge** or **Intuition** Checks about aspects related to **${upbringing}** Knowledge.`;
+			},
+		}),
 	}),
-	[Feat.SpecializedTraining]: new FeatDefinition<void>({
+	[Feat.SpecializedTraining]: new FeatDefinition({
 		key: Feat.SpecializedTraining,
 		name: 'Specialized Training',
 		type: FeatType.Core,
@@ -811,7 +781,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You gain two additional **Minor Feat** slots at Level 1.
 		`,
 	}),
-	[Feat.NomadicAlertness]: new FeatDefinition<void>({
+	[Feat.NomadicAlertness]: new FeatDefinition({
 		key: Feat.NomadicAlertness,
 		name: 'Nomadic Alertness',
 		type: FeatType.Core,
@@ -821,7 +791,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			Can make [[Awareness]] Checks to spot danger while sleeping in the Wilds with no [[Circumstance Modifier | CM]] penalty.
 		`,
 	}),
-	[Feat.TribalEndurance]: new FeatDefinition<void>({
+	[Feat.TribalEndurance]: new FeatDefinition({
 		key: Feat.TribalEndurance,
 		name: 'Tribal Endurance',
 		type: FeatType.Core,
@@ -831,7 +801,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			Pay 1 [[Heroism Points | Heroism Point]] to reduce your [[Exhaustion]] _rank_ by 1 if you can directly tie a current task to your personal sense of duty towards your tribe.
 		`,
 	}),
-	[Feat.LightFeet]: new FeatDefinition<void>({
+	[Feat.LightFeet]: new FeatDefinition({
 		key: Feat.LightFeet,
 		name: 'Light Feet',
 		type: FeatType.Core,
@@ -841,7 +811,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			Ignore **Difficult Terrain** due to natural vegetation, forest growth, etc.
 		`,
 	}),
-	[Feat.DarkVision]: new FeatDefinition<void>({
+	[Feat.DarkVision]: new FeatDefinition({
 		key: Feat.DarkVision,
 		name: 'Dark Vision',
 		type: FeatType.Core,
@@ -852,7 +822,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Melee
-	[Feat.SweepAttack]: new FeatDefinition<void>({
+	[Feat.SweepAttack]: new FeatDefinition({
 		key: Feat.SweepAttack,
 		name: 'Sweep Attack',
 		type: FeatType.Core,
@@ -862,7 +832,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend \`3\` [[Action Points | AP]] and \`1\` [[Focus Points | FP]] to perform an advanced **Melee Strike** against up to three adjacent enemies within your reach. You roll once for all targets, but they resist separately.
 		`,
 	}),
-	[Feat.OpportunityWindow]: new FeatDefinition<void>({
+	[Feat.OpportunityWindow]: new FeatDefinition({
 		key: Feat.OpportunityWindow,
 		name: 'Opportunity Window',
 		type: FeatType.Major,
@@ -872,7 +842,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend \`1\` [[Spirit Points | SP]] to reduce by \`1\` (min \`1\`) the amount of [[Action Points | AP]] you would spend on the attack of an [[Opportunity Attack]].
 		`,
 	}),
-	[Feat.SpinAttack]: new FeatDefinition<void>({
+	[Feat.SpinAttack]: new FeatDefinition({
 		key: Feat.SpinAttack,
 		name: 'Spin Attack',
 		type: FeatType.Minor,
@@ -883,7 +853,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Ranged
-	[Feat.RefinedAiming]: new FeatDefinition<void>({
+	[Feat.RefinedAiming]: new FeatDefinition({
 		key: Feat.RefinedAiming,
 		name: 'Refined Aiming',
 		type: FeatType.Core,
@@ -893,7 +863,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			When you [[Aim]], you can increase the base range of your **Ranged Weapon** by your [[Finesse]] modifier.
 		`,
 	}),
-	[Feat.RapidFire]: new FeatDefinition<void>({
+	[Feat.RapidFire]: new FeatDefinition({
 		key: Feat.RapidFire,
 		name: 'Rapid Fire',
 		type: FeatType.Major,
@@ -903,7 +873,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			Spend 2 [[Spirit Points | SP]] (and the [[Action Points | AP]] that it would cost) to perform a ranged [[Strike]] as a reaction, ignoring the [[Concentrate]] trait of the weapon.
 		`,
 	}),
-	[Feat.PinningShot]: new FeatDefinition<void>({
+	[Feat.PinningShot]: new FeatDefinition({
 		key: Feat.PinningShot,
 		name: 'Pinning Shot',
 		type: FeatType.Major,
@@ -913,7 +883,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can perform the [[Stun]] action with **Ranged Attacks**.
 		`,
 	}),
-	[Feat.QuickDraw]: new FeatDefinition<void>({
+	[Feat.QuickDraw]: new FeatDefinition({
 		key: Feat.QuickDraw,
 		name: 'Quick Draw',
 		type: FeatType.Minor,
@@ -923,7 +893,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			If you have at least one hand free, you can spend 1 [[Focus Points | FP]] to draw a **Light Melee Weapon** without spending an action.
 		`,
 	}),
-	[Feat.DoubleShot]: new FeatDefinition<void>({
+	[Feat.DoubleShot]: new FeatDefinition({
 		key: Feat.DoubleShot,
 		name: 'Double Shot',
 		type: FeatType.Major,
@@ -933,7 +903,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend 3 [[Spirit Points | SP]] to shoot two projectiles with a single [[Strike]] action. Roll for each separately, one after the other.
 		`,
 	}),
-	[Feat.SecondNatureShot]: new FeatDefinition<void>({
+	[Feat.SecondNatureShot]: new FeatDefinition({
 		key: Feat.SecondNatureShot,
 		name: 'Second-Nature Shot',
 		type: FeatType.Major,
@@ -945,7 +915,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You are "familiar" with a weapon that you have used at least twice each in at least two encounters in at least two distinct days; or you can spend 1 hour during your daily downtime for at least a few days getting accustomed to it - at the DM's discretion.
 		`,
 	}),
-	[Feat.BallisticReconstruction]: new FeatDefinition<void>({
+	[Feat.BallisticReconstruction]: new FeatDefinition({
 		key: Feat.BallisticReconstruction,
 		name: 'Ballistic Reconstruction',
 		type: FeatType.Minor,
@@ -956,7 +926,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Tank
-	[Feat.ImprovedTaunt]: new FeatDefinition<void>({
+	[Feat.ImprovedTaunt]: new FeatDefinition({
 		key: Feat.ImprovedTaunt,
 		name: 'Improved Taunt',
 		type: FeatType.Core,
@@ -966,7 +936,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend an additional 1 [[Spirit Points | SP]] as you perform a [[Taunt]] action to get a +6 [[Circumstance Modifier | CM]] to your [[Presence]] Check.
 		`,
 	}),
-	[Feat.QuickBash]: new FeatDefinition<void>({
+	[Feat.QuickBash]: new FeatDefinition({
 		key: Feat.QuickBash,
 		name: 'Quick Bash',
 		type: FeatType.Major,
@@ -976,7 +946,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You only need to spend 1 [[Action Points | AP]] (instead of 2) to perform a **Shield Bash**.
 		`,
 	}),
-	[Feat.ArmorFamiliarity]: new FeatDefinition<void>({
+	[Feat.ArmorFamiliarity]: new FeatDefinition({
 		key: Feat.ArmorFamiliarity,
 		name: 'Armor Familiarity',
 		type: FeatType.Minor,
@@ -986,7 +956,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You reduce your [[DEX]] penalty from wearing Armor by \`1\` (min \`0\`).
 		`,
 	}),
-	[Feat.BulkyFrame]: new FeatDefinition<void>({
+	[Feat.BulkyFrame]: new FeatDefinition({
 		key: Feat.BulkyFrame,
 		name: 'Bulky Frame',
 		type: FeatType.Major,
@@ -996,7 +966,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You have a \`+6\` [[Circumstance Modifier | CM]] to your [[Stance]] Checks to resist opponents of your size or larger attempting to [[Pass Through]] you.
 		`,
 	}),
-	[Feat.ToughSkin]: new FeatDefinition<void>({
+	[Feat.ToughSkin]: new FeatDefinition({
 		key: Feat.ToughSkin,
 		name: 'Tough Skin',
 		type: FeatType.Major,
@@ -1006,7 +976,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can use your [[CON]] modifier instead of [[Body]] for Basic Body Defenses against **Melee Attacks**.
 		`,
 	}),
-	[Feat.GreaterCoverUp]: new FeatDefinition<void>({
+	[Feat.GreaterCoverUp]: new FeatDefinition({
 		key: Feat.GreaterCoverUp,
 		name: 'Greater Cover-Up',
 		type: FeatType.Major,
@@ -1016,7 +986,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			When a creature performs a **Ranged Attack** involving firing a projectile at a target other than you, you can pay 1 [[Action Points | AP]] to react by jumping (at most \`1 Hex\`) onto the path of the incoming projectile. The original target gains [[Cover Greater | Greater Cover]] against the attack, but if it misses by no more than -1 Shifts, you are hit instead.
 		`,
 	}),
-	[Feat.StoutMetabolism]: new FeatDefinition<void>({
+	[Feat.StoutMetabolism]: new FeatDefinition({
 		key: Feat.StoutMetabolism,
 		name: 'Stout Metabolism',
 		type: FeatType.Minor,
@@ -1027,7 +997,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Martial
-	[Feat.ExertAuthority]: new FeatDefinition<void>({
+	[Feat.ExertAuthority]: new FeatDefinition({
 		key: Feat.ExertAuthority,
 		name: 'Exert Authority',
 		type: FeatType.Core,
@@ -1037,7 +1007,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			Spend 1 [[Action Points | AP]] and 1 [[Spirit Points | SP]] to authoritatively command a creature that can see and hear you clearly to perform a specific 1 [[Action Points | AP]] action of your choice. If the creature wishes to follow your command, they can perform the action immediately without spending the [[Action Points | AP]].
 		`,
 	}),
-	[Feat.DistributedShifts]: new FeatDefinition<void>({
+	[Feat.DistributedShifts]: new FeatDefinition({
 		key: Feat.DistributedShifts,
 		name: 'Distributed Shifts',
 		type: FeatType.Major,
@@ -1047,7 +1017,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			When you would inflict additional damage through a melee [[Strike]] to an enemy via **Crit Shifts**, you can instead attempt to distribute that additional Shift damage to any other adjacent creatures that would have been valid targets for this attack; they have to resist as if they were the target of the attack, but **Shifts** are not considered for this second roll.
 		`,
 	}),
-	[Feat.WeaponHoning]: new FeatDefinition<void>({
+	[Feat.WeaponHoning]: new FeatDefinition({
 		key: Feat.WeaponHoning,
 		name: 'Weapon Honing',
 		type: FeatType.Minor,
@@ -1057,7 +1027,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend an hour and 1 [[Spirit Points | SP]] to hone and carefully refine your weapon to your personal style, preferences and needs, creating a unique connection between you and it. This connection will last until the end of the day, as it fades away in your memory, but while it lasts, the weapon will concede an additional \`+1\` Equipment Modifier bonus to your [[Strike]] actions. You can do this as a downtime activity during a [[Long Rest]].
 		`,
 	}),
-	[Feat.OpportuneRetaliation]: new FeatDefinition<void>({
+	[Feat.OpportuneRetaliation]: new FeatDefinition({
 		key: Feat.OpportuneRetaliation,
 		name: 'Opportune Retaliation',
 		type: FeatType.Major,
@@ -1069,7 +1039,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			For example, if you choose a [[Strike]] as your attack, you will pay 2 [[Action Points | AP]] and 1 [[Focus Points | FP]] in total.
 		`,
 	}),
-	[Feat.KnowThyEnemy]: new FeatDefinition<void>({
+	[Feat.KnowThyEnemy]: new FeatDefinition({
 		key: Feat.KnowThyEnemy,
 		name: 'Know Thy Enemy',
 		type: FeatType.Minor,
@@ -1080,7 +1050,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Survivalist
-	[Feat.Rage]: new FeatDefinition<void>({
+	[Feat.Rage]: new FeatDefinition({
 		key: Feat.Rage,
 		name: 'Rage',
 		type: FeatType.Core,
@@ -1090,7 +1060,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend 1 [[Action Points | AP]] and 1 [[Spirit Points | SP]] to become **Enraged**: reduce your [[Focus Points]] to \`1\`, and it cannot be further reduced while you are **Enraged**; you cannot [[Concentrate]] while **Enraged**; and you gain a [[Circumstance Modifier | CM]] to your [[Strike | Strikes]] while **Enraged** that starts with \`+6\` and is reduced by \`1\` each time it is used. When the bonus reaches \`0\`, or you fail to perform at least one [[Strike]] in your turn, you are no longer **Enraged**.
 		`,
 	}),
-	[Feat.InstinctiveTracking]: new FeatDefinition<void>({
+	[Feat.InstinctiveTracking]: new FeatDefinition({
 		key: Feat.InstinctiveTracking,
 		name: 'Instinctive Tracking',
 		type: FeatType.Minor,
@@ -1100,7 +1070,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You get a \`+3\` [[Circumstance Modifier | CM]] to Checks you make related to tracking creatures (following footprints, etc), and you can spend 1 [[Focus Points | FP]] to gain an additional \`+3\` [[Circumstance Modifier | CM]] (must be decided before rolling).
 		`,
 	}),
-	[Feat.DisregardCover]: new FeatDefinition<void>({
+	[Feat.DisregardCover]: new FeatDefinition({
 		key: Feat.DisregardCover,
 		name: 'Disregard Cover',
 		type: FeatType.Major,
@@ -1110,7 +1080,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can consider **Passive Cover** for your **Ranged Attacks** to be of one degree less than it would otherwise be.
 		`,
 	}),
-	[Feat.Potioneer]: new FeatDefinition<void>({
+	[Feat.Potioneer]: new FeatDefinition({
 		key: Feat.Potioneer,
 		name: 'Potioneer',
 		type: FeatType.Minor,
@@ -1120,7 +1090,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend a few hours to forage for ingredients in the appropriate environment with an [[Intuition]] Check. You can also spend a few hours and 1 [[Spirit Points | SP]] to brew a salve that can be used to heal an amount of points (determined by a [[Knowledge]] Check) of either [[Vitality Points | VP]], [[Focus Points | FP]] or [[Spirit Points | SP]] (your choice). The salve will lose potency and expire after a few days.
 		`,
 	}),
-	[Feat.ControlledRage]: new FeatDefinition<void>({
+	[Feat.ControlledRage]: new FeatDefinition({
 		key: Feat.ControlledRage,
 		name: 'Controlled Rage',
 		type: FeatType.Major,
@@ -1133,7 +1103,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Scoundrel
-	[Feat.FancyFootwork]: new FeatDefinition<void>({
+	[Feat.FancyFootwork]: new FeatDefinition({
 		key: Feat.FancyFootwork,
 		name: 'Fancy Footwork',
 		type: FeatType.Core,
@@ -1143,7 +1113,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			If you make a **Melee Body Attack** against a target, you do not provoke [[Opportunity Attack | Opportunity Attacks]] from that target until the end of the turn.
 		`,
 	}),
-	[Feat.ThievesFingers]: new FeatDefinition<void>({
+	[Feat.ThievesFingers]: new FeatDefinition({
 		key: Feat.ThievesFingers,
 		name: 'Thieves Fingers',
 		type: FeatType.Minor,
@@ -1153,7 +1123,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You get a \`+3\` [[Circumstance Modifier | CM]] to any Checks you perform associated with lock picking or trap disarming. You can spend 1 [[Focus Points | FP]] to get an additional \`+3\` [[Circumstance Modifier | CM]] (must be decided before rolling).
 		`,
 	}),
-	[Feat.Leverage]: new FeatDefinition<void>({
+	[Feat.Leverage]: new FeatDefinition({
 		key: Feat.Leverage,
 		name: 'Leverage',
 		type: FeatType.Major,
@@ -1165,7 +1135,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			For example, if you get 2 **Shifts** for an attack (normal damage of 3), you can spend 2 [[Spirit Points | SP]] to inflict 2 additional [[Vitality Points | VP]] of damage (total damage of 5).
 		`,
 	}),
-	[Feat.BeginnersLuck]: new FeatDefinition<void>({
+	[Feat.BeginnersLuck]: new FeatDefinition({
 		key: Feat.BeginnersLuck,
 		name: 'Beginners Luck',
 		type: FeatType.Minor,
@@ -1176,7 +1146,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Caster
-	[Feat.ArcaneCasting]: new FeatDefinition<MindAttributes>({
+	[Feat.ArcaneCasting]: new FeatDefinition({
 		key: Feat.ArcaneCasting,
 		name: 'Arcane Casting',
 		type: FeatType.Core,
@@ -1185,15 +1155,10 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		description: prose`
 			Unlocks Arcane Casting. See [Rules: Arcane](/rules/arcane) for details on how the **Arcane** magic system works.
 		`,
-		parameter: {
-			id: 'stat',
-			name: 'Stat',
-			exact: true,
-			values: StatType.mindAttributes,
-		},
+		parameter: FeatParameter.oneOf({ id: 'stat', name: 'Stat', values: StatType.mindAttributes }),
 	}),
 	// Arcanist
-	[Feat.SignatureSpell]: new FeatDefinition<PredefinedArcaneSpell>({
+	[Feat.SignatureSpell]: new FeatDefinition({
 		key: Feat.SignatureSpell,
 		name: 'Signature Spell',
 		type: FeatType.Core,
@@ -1202,18 +1167,17 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		description: prose`
 			You have fully committed all the details of a specific form of the Fundamental Arcane Spell (such as from the [[Predefined Arcane Spells | Predefined Spells]] list); you have a \`+3\` to cast that exact spell.
 		`,
-		fullDescription: info => {
-			return prose`You have fully committed all the details of **${info.parameter}**; you have a \`+3\` to cast that exact spell without any additional augmentations.`;
-		},
-		parameter: {
+		parameter: FeatParameter.anyText({
 			id: 'spell',
 			name: 'Spell',
-			exact: false,
 			independentlyChosen: true,
 			values: Object.values(PredefinedArcaneSpell),
-		},
+			describe: spell => {
+				return prose`You have fully committed all the details of **${spell}**; you have a \`+3\` to cast that exact spell without any additional augmentations.`;
+			},
+		}),
 	}),
-	[Feat.ReactiveCasting]: new FeatDefinition<void>({
+	[Feat.ReactiveCasting]: new FeatDefinition({
 		key: Feat.ReactiveCasting,
 		name: 'Reactive Casting',
 		type: FeatType.Major,
@@ -1223,7 +1187,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend 1 [[Heroism Points | Heroism Point]] to cast a standard 2 [[Action Points | AP]] / 1 [[Focus Points | FP]] spell as a reaction.
 		`,
 	}),
-	[Feat.CantripCasting]: new FeatDefinition<void>({
+	[Feat.CantripCasting]: new FeatDefinition({
 		key: Feat.CantripCasting,
 		name: 'Cantrip Casting',
 		type: FeatType.Minor,
@@ -1234,7 +1198,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Mechanist
-	[Feat.ToolAssistedCasting]: new FeatDefinition<void>({
+	[Feat.ToolAssistedCasting]: new FeatDefinition({
 		key: Feat.ToolAssistedCasting,
 		name: 'Tool-Assisted Casting',
 		type: FeatType.Core,
@@ -1244,7 +1208,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can create and use **One-Handed** (\`+2\`) and **Two-Handed** (\`+3\`) tools, crazy mechanical contraptions to assist you with the execution of **Somatic Spell Components**. You can use these tools to execute a **Somatic Component** of any spell, but you cannot use any other type of **Spell Component**.
 		`,
 	}),
-	[Feat.MechanisticAffinity]: new FeatDefinition<void>({
+	[Feat.MechanisticAffinity]: new FeatDefinition({
 		key: Feat.MechanisticAffinity,
 		name: 'Mechanistic Affinity',
 		type: FeatType.Major,
@@ -1254,7 +1218,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend a few hours and 1+ [[Focus Points | FP]] to attempt to concoct a mechanical contraption to achieve any specific simple goal (use a Check of your primary attribute). Think gears, belts, pulleys, etc in a small pocket sized creation. As an example, you could craft a music box, a clock, a small mechanical hinge to open a door. The DM will adjudicate the complexity and feasibility of the project.
 		`,
 	}),
-	[Feat.EyeForContraptions]: new FeatDefinition<void>({
+	[Feat.EyeForContraptions]: new FeatDefinition({
 		key: Feat.EyeForContraptions,
 		name: 'Eye for Contraptions',
 		type: FeatType.Minor,
@@ -1265,7 +1229,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Naturalist
-	[Feat.FocalConnection]: new FeatDefinition<void>({
+	[Feat.FocalConnection]: new FeatDefinition({
 		key: Feat.FocalConnection,
 		name: 'Focal Connection',
 		type: FeatType.Core,
@@ -1275,7 +1239,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can create and use a personal **Custom Focus** (\`+4\`) that is bound to you. You can use this **Custom Focus** to execute the **Focal Component** of any spell, but you cannot use any other type of **Spell Component**.
 		`,
 	}),
-	[Feat.NaturalAffinity]: new FeatDefinition<void>({
+	[Feat.NaturalAffinity]: new FeatDefinition({
 		key: Feat.NaturalAffinity,
 		name: 'Natural Affinity',
 		type: FeatType.Major,
@@ -1286,7 +1250,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Musicist
-	[Feat.LyricResonance]: new FeatDefinition<void>({
+	[Feat.LyricResonance]: new FeatDefinition({
 		key: Feat.LyricResonance,
 		name: 'Lyric Resonance',
 		type: FeatType.Core,
@@ -1296,7 +1260,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can use **One-Handed** (\`+2\`) and **Two-Handed** (\`+3\`) instruments to assist you with the execution of **Verbal Spell Components**. You can use these instruments to execute a **Verbal Component** of any spell, but you cannot use any other type of **Spell Component**.
 		`,
 	}),
-	[Feat.InspiringPerformance]: new FeatDefinition<void>({
+	[Feat.InspiringPerformance]: new FeatDefinition({
 		key: Feat.InspiringPerformance,
 		name: 'Inspiring Performance',
 		type: FeatType.Major,
@@ -1306,7 +1270,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			As a reaction to an ally that can hear you performing an action, you can spend 1 [[Action Points | AP]] and 1 [[Spirit Points | SP]] to give them a +1 [[Circumstance Modifier | CM]] to a Check associated with their action. You can only do this once per action, the action must not be a reaction, and you cannot do this to yourself.
 		`,
 	}),
-	[Feat.TheresMoreToThisSong]: new FeatDefinition<void>({
+	[Feat.TheresMoreToThisSong]: new FeatDefinition({
 		key: Feat.TheresMoreToThisSong,
 		name: "There's More to This Song",
 		type: FeatType.Minor,
@@ -1317,7 +1281,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Erudite
-	[Feat.OtherworldlyFocus]: new FeatDefinition<void>({
+	[Feat.OtherworldlyFocus]: new FeatDefinition({
 		key: Feat.OtherworldlyFocus,
 		name: 'Otherworldly Focus',
 		type: FeatType.Major,
@@ -1327,7 +1291,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			Whenever you would spend [[Spirit Points | SP]] to activate a wand or staff, you can spend [[Focus Points | FP]] instead (the action still has the [[Channel]] trait).
 		`,
 	}),
-	[Feat.CognitiveResilience]: new FeatDefinition<void>({
+	[Feat.CognitiveResilience]: new FeatDefinition({
 		key: Feat.CognitiveResilience,
 		name: 'Cognitive Resilience',
 		type: FeatType.Major,
@@ -1337,7 +1301,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			Whenever you become [[Distracted]] while you are concentrating, you can spend 1 [[Focus Points | FP]] to avoid losing your concentration. You still become [[Distracted]], which affects any future actions.
 		`,
 	}),
-	[Feat.IReadAboutThat]: new FeatDefinition<void>({
+	[Feat.IReadAboutThat]: new FeatDefinition({
 		key: Feat.IReadAboutThat,
 		name: 'I Read About That',
 		type: FeatType.Minor,
@@ -1348,7 +1312,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Intuitive
-	[Feat.IntuitiveBlasting]: new FeatDefinition<void>({
+	[Feat.IntuitiveBlasting]: new FeatDefinition({
 		key: Feat.IntuitiveBlasting,
 		name: 'Intuitive Blasting',
 		type: FeatType.Major,
@@ -1359,7 +1323,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Innate
-	[Feat.InnateEmpathy]: new FeatDefinition<void>({
+	[Feat.InnateEmpathy]: new FeatDefinition({
 		key: Feat.InnateEmpathy,
 		name: 'Innate Empathy',
 		type: FeatType.Major,
@@ -1370,7 +1334,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	//Disciple
-	[Feat.DivineChanneling]: new FeatDefinition<void>({
+	[Feat.DivineChanneling]: new FeatDefinition({
 		key: Feat.DivineChanneling,
 		name: 'Divine Channeling',
 		type: FeatType.Core,
@@ -1380,7 +1344,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			Unlocks Divine Channeling. See [Rules: Divine](/rules/divine) for details on how the **Divine** magic system works.
 		`,
 	}),
-	[Feat.SacredCalm]: new FeatDefinition<void>({
+	[Feat.SacredCalm]: new FeatDefinition({
 		key: Feat.SacredCalm,
 		name: 'Sacred Calm',
 		type: FeatType.Major,
@@ -1390,7 +1354,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can perform the [[Calm]] action on an ally that you can touch. You can spend an additional 1 [[Focus Points | FP]] to get a \`+6\` [[Circumstance Modifier | CM]] when performing the [[Calm]] action.
 		`,
 	}),
-	[Feat.FocusedReach]: new FeatDefinition<void>({
+	[Feat.FocusedReach]: new FeatDefinition({
 		key: Feat.FocusedReach,
 		name: 'Focused Reach',
 		type: FeatType.Major,
@@ -1400,7 +1364,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend 1 [[Action Points | AP]] and 1 [[Focus Points | FP]] to double your [[Influence Range]] until the start of your next turn.
 		`,
 	}),
-	[Feat.ReligiousRites]: new FeatDefinition<void>({
+	[Feat.ReligiousRites]: new FeatDefinition({
 		key: Feat.ReligiousRites,
 		name: 'Religious Rites',
 		type: FeatType.Minor,
@@ -1410,7 +1374,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You are particularly knowledgeable about the specific rites, rituals, the nature of your contract, or whatever are the details of your connection with your Protean. You get a \`+3\` to [[Knowledge]] Checks related to these topics, and can spend \`1\` [[Focus Points | FP]] to get an additional \`+3\` [[Circumstance Modifier | CM]] (must be decided before rolling).
 		`,
 	}),
-	[Feat.DivineInspiration]: new FeatDefinition<void>({
+	[Feat.DivineInspiration]: new FeatDefinition({
 		key: Feat.DivineInspiration,
 		name: 'Divine Inspiration',
 		type: FeatType.Major,
@@ -1421,7 +1385,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	//Adept
-	[Feat.FlurryOfBlows]: new FeatDefinition<void>({
+	[Feat.FlurryOfBlows]: new FeatDefinition({
 		key: Feat.FlurryOfBlows,
 		name: 'Flurry of Blows',
 		type: FeatType.Core,
@@ -1431,7 +1395,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend 1 [[Spirit Points | SP]] to make an unarmed [[Strike]] cost only 1 [[Action Points | AP]].
 		`,
 	}),
-	[Feat.ChannelingFists]: new FeatDefinition<void>({
+	[Feat.ChannelingFists]: new FeatDefinition({
 		key: Feat.ChannelingFists,
 		name: 'Channeling Fists',
 		type: FeatType.Major,
@@ -1441,7 +1405,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend 1 [[Spirit Points | SP]] to get a +1 [[Circumstance Modifier | CM]] to an unarmed Attack Check. You _can_ stack this effect on the same attack.
 		`,
 	}),
-	[Feat.CallousFists]: new FeatDefinition<void>({
+	[Feat.CallousFists]: new FeatDefinition({
 		key: Feat.CallousFists,
 		name: 'Callous Fists',
 		type: FeatType.Minor,
@@ -1451,7 +1415,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can use [[CON]] instead of [[STR]] to perform unarmed attacks.
 		`,
 	}),
-	[Feat.SpiritToFlesh]: new FeatDefinition<void>({
+	[Feat.SpiritToFlesh]: new FeatDefinition({
 		key: Feat.SpiritToFlesh,
 		name: 'Spirit to Flesh',
 		type: FeatType.Minor,
@@ -1462,7 +1426,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Inspired
-	[Feat.BountifulLuck]: new FeatDefinition<void>({
+	[Feat.BountifulLuck]: new FeatDefinition({
 		key: Feat.BountifulLuck,
 		name: 'Bountiful Luck',
 		type: FeatType.Core,
@@ -1472,7 +1436,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend [[Spirit Points | SP]] instead of [[Heroism Points]] to use the [[Karmic Resistance]], [[Write History]] and [[Luck Die]] actions.
 		`,
 	}),
-	[Feat.LuckyRelentlessness]: new FeatDefinition<void>({
+	[Feat.LuckyRelentlessness]: new FeatDefinition({
 		key: Feat.LuckyRelentlessness,
 		name: 'Lucky Relentlessness',
 		type: FeatType.Minor,
@@ -1482,7 +1446,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			Your DC for the [[Heroic Relentlessness]] action is \`10\`.
 		`,
 	}),
-	[Feat.FavorableMovement]: new FeatDefinition<void>({
+	[Feat.FavorableMovement]: new FeatDefinition({
 		key: Feat.FavorableMovement,
 		name: 'Favorable Movement',
 		type: FeatType.Major,
@@ -1493,7 +1457,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// Devout
-	[Feat.LesserDivineChanneling]: new FeatDefinition<void>({
+	[Feat.LesserDivineChanneling]: new FeatDefinition({
 		key: Feat.LesserDivineChanneling,
 		name: 'Lesser Divine Channeling',
 		type: FeatType.Major,
@@ -1503,7 +1467,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			Unlocks **Divine Channeling** for non-Adepts; this probably represents a much more indirect connection to some higher (possibly unknown) force. See [Rules: Divine](/rules/divine) for details on how the **Divine** magic system works.
 		`,
 	}),
-	[Feat.EffortlessAttuning]: new FeatDefinition<void>({
+	[Feat.EffortlessAttuning]: new FeatDefinition({
 		key: Feat.EffortlessAttuning,
 		name: 'Effortless Attuning',
 		type: FeatType.Core,
@@ -1513,7 +1477,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			Whenever you would spend [[Spirit Points]] to use an **Imbued Item** that would otherwise not require an [[Attunement]] Check, you can make an [[Attunement]] Check (DC 15) to spend one (plus any **Shifts**) less [[Spirit Points | SP]] (min 0).
 		`,
 	}),
-	[Feat.FocusedChanneling]: new FeatDefinition<void>({
+	[Feat.FocusedChanneling]: new FeatDefinition({
 		key: Feat.FocusedChanneling,
 		name: 'Focused Channeling',
 		type: FeatType.Major,
@@ -1523,7 +1487,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend 1 [[Focus Points | FP]] (and add the [[Concentrate]] trait, if it didn't have it already) when doing an action with the [[Channel]] trait to get a +3 [[Circumstance Modifier | CM]].
 		`,
 	}),
-	[Feat.PiousModesty]: new FeatDefinition<void>({
+	[Feat.PiousModesty]: new FeatDefinition({
 		key: Feat.PiousModesty,
 		name: 'Pious Modesty',
 		type: FeatType.Major,
@@ -1533,7 +1497,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You gain a +6 [[Circumstance Modifier | CM]] to [[Resolve]] contested checks resisting the [[Demoralize]] or other actions attempting to cause the [[Distraught]] condition by targeting your self-esteem.
 		`,
 	}),
-	[Feat.FervorousDevotion]: new FeatDefinition<void>({
+	[Feat.FervorousDevotion]: new FeatDefinition({
 		key: Feat.FervorousDevotion,
 		name: 'Fervorous Devotion',
 		type: FeatType.Minor,
@@ -1544,7 +1508,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 		`,
 	}),
 	// TODO: make this a Major feat after current adventure
-	[Feat.PersonalizedBlessing]: new FeatDefinition<void>({
+	[Feat.PersonalizedBlessing]: new FeatDefinition({
 		key: Feat.PersonalizedBlessing,
 		name: 'Personalized Blessing',
 		type: FeatType.Minor,
@@ -1556,7 +1520,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 	}),
 	// Mixed - WIP
 	// Crusader
-	[Feat.DivineSmite]: new FeatDefinition<void>({
+	[Feat.DivineSmite]: new FeatDefinition({
 		key: Feat.DivineSmite,
 		name: 'Divine Smite',
 		type: FeatType.Core,
@@ -1566,7 +1530,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can spend 2 [[Spirit Points | SP]] when striking with a weapon to get a \`+3\` [[Circumstance Modifier | CM]] as you channel raw power into it, making it acquire a distinct glow as you lift it to strike. The attack gains the [[Channel]] trait.
 		`,
 	}),
-	[Feat.SpiritualArmor]: new FeatDefinition<void>({
+	[Feat.SpiritualArmor]: new FeatDefinition({
 		key: Feat.SpiritualArmor,
 		name: 'Spiritual Armor',
 		type: FeatType.Major,
@@ -1576,7 +1540,7 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			You can roll the [[Shrug Off]] action using your **Primary Attribute** instead of [[Toughness]].
 		`,
 	}),
-	[Feat.MoralAuthority]: new FeatDefinition<void>({
+	[Feat.MoralAuthority]: new FeatDefinition({
 		key: Feat.MoralAuthority,
 		name: 'Moral Authority',
 		type: FeatType.Minor,
@@ -1586,6 +1550,12 @@ export const FEATS: Record<Feat, FeatDefinition<any>> = {
 			If you witness someone performing an action that directly contradicts your (or your Protean's) **Tenets**, you get a \`+3\` to any [[CHA]]-based Checks attempting to stop or dissuade this behavior (such as intimidation, persuasion, deception, etc), and can spend \`1\` [[Focus Points | FP]] to get an additional \`+3\` [[Circumstance Modifier | CM]] (must be decided before rolling).
 		`,
 	}),
+};
+
+/** Improves the skill at the expense of the others from the same attribute. */
+const specializeIn = (skill: StatType): FeatStatModifier[] => {
+	const siblings = StatType.skills.filter(s => s !== skill && s.parent === skill.parent);
+	return [new FeatStatModifier(skill, Bonus.of(1)), ...siblings.map(s => new FeatStatModifier(s, Bonus.of(-1)))];
 };
 
 /** Such as `feat.3.Minor.0`; the last part is only needed for extra slots. */

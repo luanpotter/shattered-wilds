@@ -42,7 +42,7 @@ export class UpbringingInfo {
 		});
 	}
 
-	getCoreFeats(customCoreFeatParameters: Record<string, string>): FeatInfo<string | void>[] {
+	getCoreFeats(customCoreFeatParameters: Record<string, string>): FeatInfo[] {
 		const parameters = {
 			upbringing: this.upbringing,
 			...(this.plusModifier ? { 'upbringing-favored-modifier': this.plusModifier.name } : {}),

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
 	ClassRole,
 	FEATS,
+	FeatInfo,
 	FeatStatModifier,
 	InherentModifier,
 	Race,
@@ -49,9 +50,7 @@ describe('StatTree', () => {
 		};
 
 		const classModifier = (role: ClassRole): InherentModifier[] => {
-			return FEATS.ClassSpecialization.computeEffects(role)
-				.filter(m => m instanceof FeatStatModifier)
-				.map(m => m.toModifier(FEATS.ClassSpecialization));
+			return FeatInfo.hydrateFeatDefinition(FEATS.ClassSpecialization, { 'class-role': role }).modifiers;
 		};
 
 		it('level 0', () => {

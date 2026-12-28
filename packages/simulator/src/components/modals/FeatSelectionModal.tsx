@@ -26,7 +26,7 @@ export const FeatSelectionModal: React.FC<FeatSelectionModalProps> = ({ characte
 	const sheet = CharacterSheet.from(character.props);
 	const featsSection = FeatsSection.create(sheet);
 
-	const handleFeatSelect = (selectedFeat: FeatDefinition<string | void> | null) => {
+	const handleFeatSelect = (selectedFeat: FeatDefinition | null) => {
 		const slotKey = slot.toProp();
 
 		if (!selectedFeat) {

@@ -1,5 +1,5 @@
 import { Comparing, Ordering } from 'comparrot';
-import { Feat, FeatDefinition, FeatInfo, FeatSlot, FeatSource, FeatStatModifier, FeatType } from '../core/feats.js';
+import { Feat, FeatDefinition, FeatInfo, FeatSlot, FeatSource, FeatType } from '../core/feats.js';
 import { Size } from '../core/size.js';
 import { ShareString } from '../share-string.js';
 import { Resource, ResourceValue } from '../stats/resources.js';
@@ -23,40 +23,22 @@ interface CoreFeatSources {
 const HUMANOID = { name: 'Humanoid', size: Size.M };
 
 export class CharacterFeats {
-	featInfos: FeatInfo<string | void>[];
+	featInfos: FeatInfo[];
 
-	constructor(coreFeats: FeatInfo<string | void>[], feats: FeatInfo<string | void>[]) {
+	constructor(coreFeats: FeatInfo[], feats: FeatInfo[]) {
 		this.featInfos = [...coreFeats, ...feats];
 	}
 
-	getCoreFeats(): FeatInfo<string | void>[] {
+	getCoreFeats(): FeatInfo[] {
 		return this.featInfos.filter(info => info.feat.type === FeatType.Core);
 	}
 
-	getSlottedFeats(): FeatInfo<string | void>[] {
+	getSlottedFeats(): FeatInfo[] {
 		return this.featInfos.filter(info => info.slot);
 	}
 
 	getFeatModifiers(): InherentModifier[] {
-		const modifiers: InherentModifier[] = [];
-
-		for (const info of this.featInfos) {
-			const feat = info.feat;
-			const effects = feat.effects?.(info) || [];
-			const featModifiers = effects
-				.filter(e => e instanceof FeatStatModifier)
-				.map(e => {
-					return new InherentModifier({
-						source: ModifierSource.Feat,
-						name: feat.name,
-						statType: e.statType,
-						value: e.value,
-					});
-				});
-			modifiers.push(...featModifiers);
-		}
-
-		return modifiers;
+		return this.featInfos.flatMap(info => info.modifiers);
 	}
 
 	get hasSpecializedTraining(): boolean {
@@ -149,11 +131,11 @@ export class CharacterSheet {
 		return this.primaryAttribute !== undefined && StatType.soulAttributes.includes(this.primaryAttribute.name);
 	}
 
-	fitsFeat(feat: FeatDefinition<string | void>): boolean {
+	fitsFeat(feat: FeatDefinition): boolean {
 		return this.applicableSource(feat) !== undefined;
 	}
 
-	applicableSource(feat: FeatDefinition<string | void>): FeatSource | undefined {
+	applicableSource(feat: FeatDefinition): FeatSource | undefined {
 		const eligibility = {
 			race: this.race?.primaryRace,
 			upbringing: this.upbringing?.upbringing,

@@ -1,21 +1,18 @@
 import { describe, it, expect } from 'vitest';
-import { Feat, FEATS, FeatDefinition, FeatInfo } from './feats.js';
+import { Feat, FEATS, FeatInfo } from './feats.js';
 
 describe('FEATS parameter binding and hydration', () => {
 	it('every feat can be hydrated', () => {
-		const feats = Object.entries(FEATS) as Array<[string, FeatDefinition<string | void>]>;
-		for (const [, def] of feats) {
+		for (const def of Object.values(FEATS)) {
 			const param = def.parameter;
 
 			if (param) {
-				expect(typeof param.id).toBe('string');
-				expect(param.id.length).toBeGreaterThan(0);
-				expect(Array.isArray(param.values)).toBe(true);
-				expect(param.values.length).toBeGreaterThan(0);
+				expect(param.id).not.toBe('');
+				expect(param.values).not.toEqual([]);
 
-				for (const possibleValue of param.values) {
-					const info = FeatInfo.hydrateFeatDefinition(def, { [param.id]: String(possibleValue) });
-					expect(info.parameter).toBe(String(possibleValue));
+				for (const value of param.values) {
+					const info = FeatInfo.hydrateFeatDefinition(def, { [param.id]: value });
+					expect(info.parameter).toBe(value);
 					expect(info.feat).toBe(def);
 				}
 			} else {
@@ -24,6 +21,28 @@ describe('FEATS parameter binding and hydration', () => {
 				expect(info.feat).toBe(def);
 			}
 		}
+	});
+
+	it('has modifiers and a description that depend on the parameter', () => {
+		const info = FeatInfo.hydrateFeatDefinition(FEATS.SkillSpecialization, { skill: 'Finesse' });
+		expect(info.modifiers.map(({ statType, value }) => `${statType}: ${value.description}`)).toEqual([
+			'Finesse: +1',
+			'Evasiveness: -1',
+			'Agility: -1',
+		]);
+		expect(`${info.description}`).toContain('* Evasiveness: -1');
+	});
+
+	it('only accepts other values if the parameter can be any text', () => {
+		const trade = FeatInfo.hydrateFeatDefinition(FEATS.TradeSpecialization, { trade: 'Herbalist' });
+		expect(trade.name).toBe('Trade Specialization (Other: Herbalist)');
+		expect(`${trade.description}`).toContain('**Herbalist**');
+
+		const hydrateRace = (parameters: Record<string, string>) => {
+			return () => FeatInfo.hydrateFeatDefinition(FEATS.RacialModifier, parameters);
+		};
+		expect(hydrateRace({ race: 'Banana' })).toThrow('Unknown value: "Banana" (at race)');
+		expect(hydrateRace({})).toThrow('Racial Modifier needs a Race (at race)');
 	});
 
 	it('uses the general description until the parameter is chosen', () => {

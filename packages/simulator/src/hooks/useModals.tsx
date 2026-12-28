@@ -393,7 +393,7 @@ export const useModals = () => {
 		// note: typically core feats (no slots) are not configurable,
 		//       except if they have a independentlyChosen parameter
 		slot: FeatSlot | undefined;
-		baseFeat: FeatDefinition<string | void>;
+		baseFeat: FeatDefinition;
 	}) => {
 		const character = characters.find(c => c.id === characterId);
 		if (!character) {

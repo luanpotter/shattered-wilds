@@ -1,4 +1,4 @@
-import { FeatDefinition, FeatParameter, FeatSlot, FeatInfo, FeatType } from '@shattered-wilds/d12';
+import { FeatDefinition, FeatSlot, FeatInfo } from '@shattered-wilds/d12';
 import React, { useState } from 'react';
 
 import { useStore } from '../../store';
@@ -12,7 +12,7 @@ const OTHER_OPTION = 'Other...';
 interface FeatParameterSetupModalProps {
 	characterId: string;
 	slot: FeatSlot | undefined;
-	baseFeat: FeatDefinition<string | void>;
+	baseFeat: FeatDefinition;
 	onClose: () => void;
 }
 
@@ -43,7 +43,7 @@ export const FeatParameterSetupModal: React.FC<FeatParameterSetupModalProps> = (
 
 	const handleConfirm = () => {
 		// Validate all required parameters are filled
-		const param = baseFeat.parameter as FeatParameter<string> | undefined;
+		const param = baseFeat.parameter;
 		let finalParameter: string | null | undefined = parameter;
 		if (param && !param.exact && parameter === OTHER_OPTION) {
 			if (!customParameter?.trim()) {
@@ -58,19 +58,9 @@ export const FeatParameterSetupModal: React.FC<FeatParameterSetupModalProps> = (
 		}
 		setParameterError(null);
 		const info = FeatInfo.hydrateFeatDefinition(baseFeat, { [param.id]: finalParameter }, slot);
-		// If this is a user-parametrized core feat, use core prop key
-		if (baseFeat.type === FeatType.Core && baseFeat.parameter && !slot) {
-			const coreProp = FeatInfo.toCoreProp(info);
-			if (coreProp) {
-				updateCharacterProp(character, coreProp[0], coreProp[1]);
-				onClose();
-				return;
-			}
-		}
-		// Otherwise, use slot-based prop
-		const slotProp = info.toProp();
-		if (slotProp) {
-			updateCharacterProp(character, slotProp[0], slotProp[1]);
+		const prop = info.toProp() ?? FeatInfo.toCoreProp(info);
+		if (prop) {
+			updateCharacterProp(character, ...prop);
 		}
 		onClose();
 	};
@@ -82,13 +72,13 @@ export const FeatParameterSetupModal: React.FC<FeatParameterSetupModalProps> = (
 	};
 
 	const renderFeatParameterPicker = () => {
-		const param = baseFeat?.parameter as FeatParameter<string>;
+		const param = baseFeat.parameter;
 		if (!param) {
 			return <></>;
 		}
 		const hasError = parameterError!;
 		// If not exact, add Other option
-		const options = param.exact ? param.values : [...param.values, OTHER_OPTION];
+		const options = [...param.values, ...(param.exact ? [] : [OTHER_OPTION])];
 		return (
 			<div key={param.id}>
 				<LabeledDropdown

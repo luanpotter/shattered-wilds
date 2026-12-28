@@ -7,7 +7,7 @@ import { CharacterSheet } from '../../character/character-sheet.js';
 /// - a slotted feat (which has a slot)
 /// - a feat slot (which has no info, just a slot)
 export class FeatOrSlot {
-	info: FeatInfo<string | void> | undefined;
+	info: FeatInfo | undefined;
 	slot: FeatSlot | undefined;
 	warning: FeatSlotWarning | undefined;
 
@@ -16,7 +16,7 @@ export class FeatOrSlot {
 		slot,
 		warning,
 	}: {
-		info?: FeatInfo<string | void> | undefined;
+		info?: FeatInfo | undefined;
 		slot?: FeatSlot | undefined;
 		warning?: FeatSlotWarning | undefined;
 	}) {
@@ -90,13 +90,13 @@ export class FeatsSection {
 		return this.featsOrSlotsByLevel.length === 0;
 	}
 
-	hasFeat(feat: FeatDefinition<string | void>): boolean {
+	hasFeat(feat: FeatDefinition): boolean {
 		return this.featsOrSlotsByLevel.some(section =>
 			section.featsOrSlots.some(featOrSlot => featOrSlot.info?.feat?.key === feat.key),
 		);
 	}
 
-	availableFeatsForSlot(slot: FeatSlot, sheet: CharacterSheet): FeatDefinition<string | void>[] {
+	availableFeatsForSlot(slot: FeatSlot, sheet: CharacterSheet): FeatDefinition[] {
 		return (
 			Object.values(FEATS)
 				// fits the slot
@@ -152,7 +152,7 @@ export class FeatsSection {
 	};
 
 	private static computeWarningsForFeatAndSlot = (
-		feat: FeatInfo<string | void>,
+		feat: FeatInfo,
 		slot: FeatSlot | undefined,
 		sheet: CharacterSheet,
 	): FeatSlotWarning | undefined => {

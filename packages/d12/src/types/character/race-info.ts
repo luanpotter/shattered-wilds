@@ -45,7 +45,7 @@ export class RaceInfo {
 		return RACE_DEFINITIONS[this.primaryRace].size;
 	}
 
-	getCoreFeats(customCoreFeatParameters: Record<string, string>): FeatInfo<string | void>[] {
+	getCoreFeats(customCoreFeatParameters: Record<string, string>): FeatInfo[] {
 		const feats = Object.values(FEATS)
 			.filter(feat => feat.fits({ race: this.primaryRace }))
 			.filter(feat => feat.type === FeatType.Core);

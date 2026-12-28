@@ -131,7 +131,7 @@ export type Modal = BaseModal &
 				{
 					characterId: string;
 					slot: FeatSlot | undefined;
-					baseFeat: FeatDefinition<string | void>;
+					baseFeat: FeatDefinition;
 				}
 		  >
 		| TransientModal<

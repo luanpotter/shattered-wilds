@@ -51,7 +51,7 @@ export const Schemas = {
 	enumOf,
 
 	/** Any of the values, for when they are not an enum. */
-	oneOf: (values: unknown[]) => {
+	oneOf: (values: readonly unknown[]) => {
 		const isKnown = z.refine(value => values.includes(value), { error: describeError });
 		return z.string({ error: describeError }).check(isKnown);
 	},

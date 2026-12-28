@@ -24,7 +24,7 @@ export class ClassInfo {
 		return CLASS_DEFINITIONS[this.characterClass];
 	}
 
-	getCoreFeats(customCoreFeatParameters: Record<string, string>): FeatInfo<string | void>[] {
+	getCoreFeats(customCoreFeatParameters: Record<string, string>): FeatInfo[] {
 		const classFeats = Object.values(FEATS)
 			.filter(feat => feat.fits({ classDef: this.definition }))
 			.filter(feat => feat.type === FeatType.Core);
