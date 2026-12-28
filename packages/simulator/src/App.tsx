@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { FaArrowAltCircleLeft, FaEdit, FaHome, FaPlay, FaTimes } from 'react-icons/fa';
+import { FaArrowAltCircleLeft, FaEdit, FaPlay, FaTimes } from 'react-icons/fa';
 
 import { ModalRenderer } from './components/ModalRenderer';
 import { CharacterSheetsPage } from './components/pages/CharacterSheetsPage';
@@ -177,7 +177,15 @@ const AppContent = (): React.ReactElement => {
 								alignItems: 'center',
 							}}
 						>
-							<h1 style={{ margin: 0 }}>D12 Simulator</h1>
+							<h1 style={{ margin: 0 }}>
+								<a
+									href={`#${Navigator.getPath(Route.Home)}`}
+									title='Home'
+									style={{ color: 'inherit', textDecoration: 'none' }}
+								>
+									D12 Simulator
+								</a>
+							</h1>
 							<div style={{ display: 'flex', gap: '1rem' }}>
 								<Button
 									onClick={toggleEditMode}
@@ -185,7 +193,6 @@ const AppContent = (): React.ReactElement => {
 									title={editMode ? 'To Play Mode' : 'To Edit Mode'}
 								/>
 								<Button onClick={closeAllModals} icon={FaTimes} title='Close All' />
-								<Button onClick={() => Navigator.to(Route.Home)} icon={FaHome} title='Home' />
 								<Button onClick={Navigator.toSite} icon={FaArrowAltCircleLeft} title='Site' />
 							</div>
 						</div>
