@@ -7,7 +7,8 @@ set -euo pipefail
 #
 # Requires the Node.js version of Foundry, from https://foundryvtt.com, with its main.js symlinked as `foundry` on the PATH.
 #
-# Usage: ./scripts/run-foundry.sh [foundry options...]
+# Usage: ./scripts/run-foundry.sh [--reset] [foundry options...]
+#   --reset  deletes the test world with everything in it, so that it is created again
 #
 # Environment variables:
 #   FOUNDRY_DATA  where to keep license, worlds, etc, with a folder per major version (default: ~/foundry-data)
@@ -17,6 +18,12 @@ WORLD="dev"
 READY_MESSAGE="Server started and listening on port"
 DICE_SO_NICE_VERSION="6.4.6"
 DICE_SO_NICE_URL="https://gitlab.com/riccisi/foundryvtt-dice-so-nice/-/jobs/artifacts/$DICE_SO_NICE_VERSION/raw/dist/dice-so-nice.zip?job=build"
+
+RESET=false
+if [[ "${1:-}" == "--reset" ]]; then
+    RESET=true
+    shift
+fi
 
 # Runs a command, showing its output only if it fails
 quietly() {
@@ -85,6 +92,14 @@ mkdir -p "$DATA/Data/systems" "$DATA/Data/modules" "$DATA/Logs"
 ln -sfnT "$ROOT/packages/vtt/dist/system" "$DATA/Data/systems/shattered-wilds"
 ln -sfnT "$ROOT/packages/hexagons/dist/module" "$DATA/Data/modules/hexagons"
 
+if "$RESET"; then
+    if pgrep -f -- "--dataPath=$DATA " >/dev/null; then
+        echo "❌ Foundry is still running, stop it before deleting its world" >&2
+        exit 1
+    fi
+    echo "🗑️  Deleting world '$WORLD'..."
+    rm -rf "$DATA/Data/worlds/$WORLD"
+fi
 if [[ ! -d "$DATA/Data/worlds/$WORLD" ]]; then
     echo "🌍 Creating world '$WORLD'..."
     create_world "$DATA/Data/worlds/$WORLD"
