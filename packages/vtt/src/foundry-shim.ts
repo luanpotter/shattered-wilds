@@ -175,6 +175,19 @@ export interface FoundryChatMessage {
 	create(data: { content: string; speaker?: { alias?: string } }, options?: { messageMode?: string }): Promise<unknown>;
 }
 
+/** Who sends a message. The alias is the name of the selected token, or else of the user's character or the user. */
+export interface ChatSpeaker {
+	alias: string;
+}
+
+export interface ChatCommand {
+	rgx: RegExp;
+	/** Matches the text of the message, instead of its HTML. */
+	isRoll?: boolean;
+	/** Returns false to not post the command itself. Foundry shows any error to the user, and keeps what they typed. */
+	fn: (command: string, match: RegExpMatchArray, chatData: { speaker: ChatSpeaker }) => Promise<false | void>;
+}
+
 export interface StatusEffectLike {
 	id: string;
 	name: string;
@@ -252,6 +265,11 @@ interface FoundryGlobals {
 			};
 			sheets: {
 				ActorSheet: ActorSheetV2Factory;
+			};
+			sidebar: {
+				tabs: {
+					ChatLog: { CHAT_COMMANDS: Record<string, ChatCommand> };
+				};
 			};
 			/** The windows that are open, by id. */
 			instances: Map<string, ApplicationV2Instance>;

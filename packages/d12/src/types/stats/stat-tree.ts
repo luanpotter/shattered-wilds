@@ -18,28 +18,15 @@ export enum ModifierSource {
 	Circumstance = 'Circumstance',
 }
 
-export class CircumstanceModifier {
-	source: ModifierSource;
-	name: string;
-	value: Bonus;
+const CircumstanceModifierSchema = z.object({
+	source: Schemas.enumOf(ModifierSource),
+	name: z.string(),
+	value: Schemas.instanceOf(Bonus),
+});
 
-	constructor({ source, name, value }: { source: ModifierSource; name: string; value: Bonus }) {
-		this.source = source;
-		this.name = name;
-		this.value = value;
-	}
-
+export class CircumstanceModifier extends Schemas.classOf(CircumstanceModifierSchema) {
 	get description(): string {
 		return `${this.value.description} from ${this.source} ${this.name}`;
-	}
-
-	static fromJSON(data: { source: ModifierSource; name: string; value: { value: number } }): CircumstanceModifier {
-		if (data instanceof CircumstanceModifier) return data;
-		return new CircumstanceModifier({
-			source: data.source,
-			name: data.name,
-			value: Bonus.fromJSON(data.value),
-		});
 	}
 }
 
@@ -318,33 +305,15 @@ export class StatNode {
 	}
 }
 
-export class StatModifier {
-	statType: StatType | DerivedStatType;
-	baseValue: Bonus;
-	appliedModifiers: CircumstanceModifier[];
-	value: Bonus;
-	overrideDescription: string | undefined;
+const StatModifierSchema = z.object({
+	statType: z.union([Schemas.StatType, Schemas.enumOf(DerivedStatType)]),
+	baseValue: Schemas.instanceOf(Bonus),
+	appliedModifiers: z.array(Schemas.instanceOf(CircumstanceModifier)),
+	value: Schemas.instanceOf(Bonus),
+	overrideDescription: z.optional(z.string()),
+});
 
-	constructor({
-		statType,
-		baseValue,
-		appliedModifiers,
-		value,
-		overrideDescription,
-	}: {
-		statType: StatType | DerivedStatType;
-		baseValue: Bonus;
-		appliedModifiers: CircumstanceModifier[];
-		value: Bonus;
-		overrideDescription?: string | undefined;
-	}) {
-		this.statType = statType;
-		this.baseValue = baseValue;
-		this.appliedModifiers = appliedModifiers;
-		this.value = value;
-		this.overrideDescription = overrideDescription;
-	}
-
+export class StatModifier extends Schemas.classOf(StatModifierSchema) {
 	get inherentModifier(): Bonus {
 		const inherentModifiers = Bonus.add(
 			this.appliedModifiers.filter(mod => mod instanceof InherentModifier).map(e => e.value),
@@ -394,39 +363,6 @@ export class StatModifier {
 			appliedModifiers: [...this.appliedModifiers, cm],
 			value: Bonus.add([this.value, cm.value]),
 			overrideDescription: this.overrideDescription,
-		});
-	}
-
-	static fromJSON(data: {
-		statType: StatType | DerivedStatType | string | { name: string };
-		baseValue: { value: number };
-		appliedModifiers: { source: ModifierSource; name: string; value: { value: number } }[];
-		value: { value: number };
-		overrideDescription?: string | undefined;
-	}): StatModifier {
-		if (data instanceof StatModifier) return data;
-
-		// Rehydrate statType
-		let statType: StatType | DerivedStatType;
-		if (data.statType instanceof StatType) {
-			statType = data.statType;
-		} else if (typeof data.statType === 'string') {
-			// Could be a StatTypeName (from StatType.toJSON) or a DerivedStatType
-			const foundStatType = StatType.values.find(s => s.name === data.statType);
-			statType = foundStatType ?? (data.statType as DerivedStatType);
-		} else if ('name' in data.statType && typeof data.statType.name === 'string') {
-			// It's a serialized StatType object, look it up by name
-			statType = StatType.fromName(data.statType.name as StatTypeName);
-		} else {
-			throw new Error('Unable to rehydrate statType');
-		}
-
-		return new StatModifier({
-			statType,
-			baseValue: Bonus.fromJSON(data.baseValue),
-			appliedModifiers: data.appliedModifiers.map(cm => CircumstanceModifier.fromJSON(cm)),
-			value: Bonus.fromJSON(data.value),
-			overrideDescription: data.overrideDescription,
 		});
 	}
 }

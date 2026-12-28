@@ -217,7 +217,7 @@ export const SheetActions = {
 		const execute = ({ check, costs, name }: AttackPlan, isPaying: boolean, useModal: boolean): Promise<void> => {
 			const onRoll = async (roll: DiceRoll) => {
 				const isPaid = !isPaying || (await payCosts(actor, { costs, actionName: name }));
-				if (isPaid) await executeEnhancedRoll(roll);
+				if (isPaid) await executeEnhancedRoll(characterSheet.name, roll);
 			};
 			return rollDice({ parent, characterSheet, check, targetDC: undefined, isAttack: true, useModal, onRoll });
 		};

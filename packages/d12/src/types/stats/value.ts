@@ -33,11 +33,6 @@ export class Bonus extends Schemas.classOf(ValueSchema) implements Value {
 	static zero(): Bonus {
 		return Bonus.of(0);
 	}
-
-	static fromJSON(data: { value: number }): Bonus {
-		if (data instanceof Bonus) return data;
-		return Bonus.of(data.value);
-	}
 }
 
 export class Distance extends Schemas.classOf(ValueSchema) implements Value {

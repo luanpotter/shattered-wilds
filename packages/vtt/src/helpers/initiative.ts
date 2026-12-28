@@ -1,4 +1,4 @@
-import { CheckFactory, DiceRoll } from '@shattered-wilds/d12';
+import { CheckFactory } from '@shattered-wilds/d12';
 import { executeEnhancedRoll } from './dice.js';
 import { ActorLike, Foundry } from '../foundry-shim.js';
 import { parseCharacterSheet } from './character.js';
@@ -71,15 +71,7 @@ async function rollShatteredWildsInitiative(actor: ActorLike): Promise<number | 
 		if (!characterSheet) return undefined;
 
 		const checkFactory = new CheckFactory({ characterSheet });
-		const rollRequest: DiceRoll = {
-			characterName: characterSheet.name ?? 'Unknown',
-			check: checkFactory.initiative(),
-			extra: undefined,
-			luck: undefined,
-			targetDC: undefined,
-		};
-
-		return await executeEnhancedRoll(rollRequest);
+		return await executeEnhancedRoll(characterSheet.name, { check: checkFactory.initiative() });
 	} catch (err) {
 		console.warn('Failed to roll Shattered Wilds initiative:', err);
 		return undefined;

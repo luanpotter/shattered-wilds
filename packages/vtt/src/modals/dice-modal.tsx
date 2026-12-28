@@ -85,7 +85,6 @@ const DiceForm = ({ characterSheet, check, initialTargetDC, isAttack, onCancel, 
 	const getAttribute = (name: string) => extraAttributes.find(attribute => attribute.name === name)!;
 
 	const buildRoll = (): DiceRoll => ({
-		characterName: characterSheet.name,
 		check: addCircumstanceModifier(typedCheck, circumstanceModifier),
 		extra:
 			useExtra && extraAttribute

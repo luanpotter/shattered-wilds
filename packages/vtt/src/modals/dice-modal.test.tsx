@@ -46,13 +46,7 @@ const openFor = async (statType: StatType) => {
 describe('openDiceModal', () => {
 	it('rolls the check as is by default, and closes', async () => {
 		const { check, close, submit } = await openFor(StatType.Finesse);
-		expect(await submit()).toEqual({
-			characterName: characterSheet.name,
-			check,
-			extra: undefined,
-			luck: undefined,
-			targetDC: 15,
-		});
+		expect(await submit()).toEqual({ check, targetDC: 15 });
 		expect(close).toHaveBeenCalledOnce();
 	});
 

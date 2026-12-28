@@ -8,6 +8,4 @@ const entropyProvider: EntropyProvider<void> = async (count: number) => ({
 export const diceRoller = new DiceRoller(entropyProvider);
 
 /** Rolls a check without any bonus dice, for when the full modal is not needed. */
-export const rollCheck = (check: Check, characterName: string): Promise<ContestedRoll> => {
-	return diceRoller.roll({ characterName, check, targetDC: undefined, extra: undefined, luck: undefined });
-};
+export const rollCheck = (check: Check): Promise<ContestedRoll> => diceRoller.roll({ check });

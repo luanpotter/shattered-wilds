@@ -10,7 +10,7 @@ import { useTurnTrackerHooks } from '../../hooks/useTurnTrackerHooks';
 import { useStore } from '../../store';
 import { Character, TurnTracker } from '../../types/ui';
 import { semanticClick } from '../../utils';
-import { diceRoller } from '../../utils/dice-roller';
+import { rollCheck } from '../../utils/dice-roller';
 import { DiamondIcon } from '../circumstances/DiamondIcon';
 import { Button } from '../shared/Button';
 
@@ -21,15 +21,8 @@ interface TurnTrackerModalProps {
 const rollInitiative = async (character: Character): Promise<number> => {
 	const characterSheet = CharacterSheet.from(character.props);
 	const checkFactory = new CheckFactory({ characterSheet });
-	const check = checkFactory.initiative();
-	const results = await diceRoller.roll({
-		characterName: characterSheet.name,
-		check,
-		extra: undefined,
-		luck: undefined,
-		targetDC: undefined,
-	});
-	return results.total;
+	const { total } = await rollCheck(checkFactory.initiative());
+	return total;
 };
 
 interface CharacterWithInitiative {

@@ -14,9 +14,7 @@ const check = new Check({
 const roll = async ({ values, extra, luck }: { values: number[]; extra?: number; luck?: number }) => {
 	const roller = new DiceRoller(async () => ({ values, context: undefined }));
 	return roller.roll({
-		characterName: 'Test',
 		check,
-		targetDC: undefined,
 		extra: extra === undefined ? undefined : { name: 'WIS', value: extra },
 		luck: luck === undefined ? undefined : { value: luck },
 	});

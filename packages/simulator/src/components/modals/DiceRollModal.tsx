@@ -7,7 +7,7 @@ import {
 	CheckType,
 	ContestedRoll,
 	DiceRoll,
-	DiceRollEncoder,
+	DiceRollCommand,
 	RollResults,
 	StatType,
 } from '@shattered-wilds/d12';
@@ -159,7 +159,6 @@ const DiceRollModalContent: React.FC<{
 
 	const buildDiceRoll = useCallback(
 		(): DiceRoll => ({
-			characterName: sheet.name,
 			check: currentCheck,
 			targetDC: currentCheck.hasTargetDC ? (dc ?? undefined) : undefined,
 			extra:
@@ -176,7 +175,7 @@ const DiceRollModalContent: React.FC<{
 						}
 					: undefined,
 		}),
-		[canUseLuck, currentCheck, dc, extraAttribute, sheet.name, tree, useExtra, useLuck],
+		[canUseLuck, currentCheck, dc, extraAttribute, tree, useExtra, useLuck],
 	);
 
 	// Memoized calculations that update when dependencies change (e.g., DC or check type)
@@ -195,8 +194,7 @@ const DiceRollModalContent: React.FC<{
 	const handleDcInputChange = (value: string) => setDc(value ? parseInt(value) : null);
 
 	const handleCopyToVTT = () => {
-		const d12Command = DiceRollEncoder.encode(buildDiceRoll());
-		exportDataToClipboard(d12Command);
+		exportDataToClipboard(DiceRollCommand.encode(buildDiceRoll()));
 		onClose();
 	};
 

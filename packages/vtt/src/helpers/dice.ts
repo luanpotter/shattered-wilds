@@ -36,30 +36,20 @@ const foundryEntropyProvider: EntropyProvider<FoundryRoll> = async (count: numbe
 	return { values, context: foundryRoll };
 };
 
-export const rollDice = async ({
-	useModal,
-	onRoll = executeEnhancedRoll,
-	...request
-}: RollDiceRequest): Promise<void> => {
+export const rollDice = async ({ useModal, ...request }: RollDiceRequest): Promise<void> => {
+	const { characterSheet, check, targetDC } = request;
+	const { onRoll = roll => executeEnhancedRoll(characterSheet.name, roll) } = request;
 	if (useModal) {
 		return openDiceModal({ ...request, onRoll });
 	}
-
-	const { characterSheet, check, targetDC } = request;
-	await onRoll({
-		characterName: characterSheet.name,
-		check,
-		extra: undefined,
-		luck: undefined,
-		targetDC,
-	});
+	await onRoll({ check, targetDC });
 };
 
-export const executeEnhancedRoll = async (roll: DiceRoll): Promise<number> => {
+export const executeEnhancedRoll = async (characterName: string, roll: DiceRoll): Promise<number> => {
 	const diceRoller = new DiceRoller(foundryEntropyProvider);
 	const results = await diceRoller.roll(roll);
 
-	const { characterName, check } = roll;
+	const { check } = roll;
 	await results.context.toMessage({
 		speaker: {
 			alias: `${check.name} Check [${check.modifierValue.description}] - ${characterName}`,

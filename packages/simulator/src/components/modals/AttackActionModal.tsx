@@ -139,8 +139,8 @@ export const AttackActionModal: React.FC<AttackActionModalProps> = ({
 	};
 
 	const handleRollBoth = async () => {
-		setRolledDefense(await rollCheck(defenseCheck, defender.props.name));
-		setRolledAttack(await rollCheck(attackCheck, attacker.props.name));
+		setRolledDefense(await rollCheck(defenseCheck));
+		setRolledAttack(await rollCheck(attackCheck));
 	};
 
 	const canResolve = !plan.error && defenseResult && attackResult;

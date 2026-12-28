@@ -27,7 +27,7 @@ const buildRoll = ({ weapon = 'Dagger', ...others }: Partial<DiceRoll> & { weapo
 		descriptor: weapon,
 		statModifier: StatTree.build({}, []).getModifier(StatType.DEX, [weaponModifier]),
 	});
-	return { characterName: 'Test', check, extra: undefined, luck: undefined, targetDC: undefined, ...others };
+	return { check, ...others };
 };
 
 const render = (roll: DiceRoll, dice: DieResult[]): string => {
