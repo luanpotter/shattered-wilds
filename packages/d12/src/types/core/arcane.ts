@@ -225,6 +225,14 @@ export class ArcaneSpellAugmentation {
 		return this.bonus;
 	}
 
+	toModifier(amount: number): CircumstanceModifier {
+		return new CircumstanceModifier({
+			source: ModifierSource.Augmentation,
+			name: `Augmentation [${this.type}: ${this.shortDescription}]`,
+			value: this.computeBonus(amount),
+		});
+	}
+
 	getTooltip(amount: number): string {
 		if (this.variable) {
 			const total = this.computeBonus(amount).description;

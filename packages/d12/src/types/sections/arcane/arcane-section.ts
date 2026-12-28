@@ -3,6 +3,7 @@ import { CharacterSheet } from '../../character/character-sheet.js';
 import {
 	ARCANE_COMPONENT_ITEMS,
 	ARCANE_SPELL_COMPONENTS,
+	ArcaneSpellAugmentation,
 	ArcaneSpellComponentOption,
 	ArcaneSpellComponentType,
 	ArcaneSpellDefinition,
@@ -91,70 +92,6 @@ export class ArcaneSectionDefaults {
 			selectedFocalComponent: getComponent(ArcaneSpellComponentType.Focal),
 			spellAugmentationValues: {},
 		};
-	}
-}
-
-// TODO: we should remove this once the migration is complete
-export class ArcaneSectionSpellAugmentation {
-	key: string;
-	type: string;
-	typeValue: string;
-	shortDescription: string;
-	variable: boolean;
-	value: number;
-	bonus: Bonus;
-	tooltip: string;
-
-	constructor({
-		key,
-		type,
-		typeValue,
-		shortDescription,
-		variable,
-		value,
-		bonus,
-		tooltip,
-	}: {
-		key: string;
-		type: string;
-		typeValue: string;
-		shortDescription: string;
-		variable: boolean;
-		value: number;
-		bonus: Bonus;
-		tooltip: string;
-	}) {
-		this.key = key;
-		this.type = type;
-		this.typeValue = typeValue;
-		this.shortDescription = shortDescription;
-		this.variable = variable;
-		this.value = value;
-		this.bonus = bonus;
-		this.tooltip = tooltip;
-	}
-
-	get description(): string {
-		return `Augmentation [${this.type}: ${this.shortDescription}]`;
-	}
-
-	toModifier(): CircumstanceModifier {
-		return new CircumstanceModifier({
-			source: ModifierSource.Augmentation,
-			name: this.description,
-			value: this.bonus,
-		});
-	}
-
-	toBox(): ActionRowBox {
-		return new ActionRowBox({
-			key: this.key,
-			labels: [`${this.type}:`, this.typeValue],
-			tooltip: this.tooltip,
-			data: this.variable
-				? new ActionRowVariableBox({ value: this.bonus, inputValue: this.value })
-				: new ActionRowValueBox({ value: this.bonus }),
-		});
 	}
 }
 
@@ -311,21 +248,11 @@ export class ArcaneSection {
 		return filteredSpells.map(spell => {
 			const slug = slugify(spell.name);
 			const augmentations = spell.augmentations.map(augmentation => {
-				const value = inputValues.spellAugmentationValues[slug]?.[augmentation.key] ?? 1;
-				const bonus = augmentation.computeBonus(value);
-				return new ArcaneSectionSpellAugmentation({
-					key: augmentation.key,
-					type: augmentation.type,
-					typeValue: augmentation.value,
-					shortDescription: augmentation.shortDescription,
-					variable: augmentation.variable,
-					value,
-					bonus,
-					tooltip: augmentation.getTooltip(value),
-				});
+				const amount = inputValues.spellAugmentationValues[slug]?.[augmentation.key] ?? 1;
+				return { modifier: augmentation.toModifier(amount), box: createAugmentationBox(augmentation, amount) };
 			});
 
-			const spellModifiers = [...fundamentalModifiers, ...augmentations.map(aug => aug.toModifier())];
+			const spellModifiers = [...fundamentalModifiers, ...augmentations.map(({ modifier }) => modifier)];
 
 			const finalModifier = tree.getModifier(primaryAttribute, spellModifiers);
 			const checkFactory = new CheckFactory({ characterSheet: sheet });
@@ -341,7 +268,7 @@ export class ArcaneSection {
 				description: spell.description,
 				cost: undefined, // we only show the cost boxes on the fundamental spell row
 				boxes: [
-					...augmentations.map(aug => aug.toBox()),
+					...augmentations.map(({ box }) => box),
 					ActionRowBox.fromCheck({
 						key: 'check',
 						check,
@@ -488,3 +415,16 @@ export class ArcaneSection {
 		});
 	}
 }
+
+const createAugmentationBox = (augmentation: ArcaneSpellAugmentation, amount: number): ActionRowBox => {
+	const { key, type, value, variable } = augmentation;
+	const bonus = augmentation.computeBonus(amount);
+	return new ActionRowBox({
+		key,
+		labels: [`${type}:`, value],
+		tooltip: augmentation.getTooltip(amount),
+		data: variable
+			? new ActionRowVariableBox({ value: bonus, inputValue: amount })
+			: new ActionRowValueBox({ value: bonus }),
+	});
+};
