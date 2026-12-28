@@ -26,7 +26,7 @@ export const CircumstancesTab = () => {
 	const { conditions, consequences, otherCircumstances } = CircumstancesSection.create({ characterSheet });
 
 	return (
-		<div className='circumstances-section'>
+		<>
 			<RestButtons />
 			<hr />
 			<CircumstanceCards
@@ -42,7 +42,7 @@ export const CircumstancesTab = () => {
 			/>
 			<hr />
 			<OtherCircumstances circumstances={otherCircumstances} />
-		</div>
+		</>
 	);
 };
 

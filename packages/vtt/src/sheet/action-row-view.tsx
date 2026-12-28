@@ -11,6 +11,7 @@ import { Fragment, useState } from 'react';
 
 import { NumberInput } from '../helpers/number-input.js';
 import { RichText } from '../helpers/rich-text-view.js';
+import { useIsCut } from '../helpers/use-is-cut.js';
 import { type ClickModifiers, SheetActions } from './sheet-actions.js';
 import { Clickable, ROLL_HINT } from './sheet-fields.js';
 import { useSheet } from './sheet-state.js';
@@ -23,38 +24,62 @@ interface ActionRowViewProps {
 
 /** An action, spell or divine channeling. */
 export const ActionRowView = ({ row, onVariableChange }: ActionRowViewProps) => {
-	const { cost, title, traits, description, boxes } = row;
-	const [isExpanded, setIsExpanded] = useState(false);
+	const { cost, title, boxes } = row;
 	return (
 		<div className='action-item'>
 			{cost && cost.actionCosts.length > 0 && <CostBox cost={cost} actionName={title} />}
-			<Clickable
-				className='action-details clickable'
-				title={isExpanded ? 'Click to show less' : 'Click to show the full description'}
-				aria-expanded={isExpanded}
-				onClick={() => setIsExpanded(!isExpanded)}
-			>
-				<div className='action-header'>
-					<div className='action-name-traits'>
-						<span className='action-name'>{title}</span>
-						{traits.map(trait => (
-							<span key={trait} className={Object.hasOwn(ARCANE_SCHOOLS, trait) ? 'school' : 'trait'}>
-								{trait}
-							</span>
-						))}
-					</div>
-				</div>
-				<RichText
-					className={`action-description ${isExpanded ? '' : 'collapsed'}`}
-					text={isExpanded ? description : description.firstParagraph()}
-				/>
-			</Clickable>
+			<ActionDetails row={row} />
 			{boxes.map(box => (
 				<div key={box.key} className='action-parameter'>
 					<ParameterBox box={box} onChange={value => onVariableChange?.(box.key, value)} />
 				</div>
 			))}
 		</div>
+	);
+};
+
+/** Expands when clicked, if there is anything else to show. */
+const ActionDetails = ({ row: { title, traits, description } }: { row: ActionRow }) => {
+	const [isExpanded, setIsExpanded] = useState(false);
+	const { isCut, ref } = useIsCut();
+
+	const content = (
+		<>
+			<div className='action-header'>
+				<div className='action-name-traits'>
+					<span className='action-name'>{title}</span>
+					{traits.map(trait => (
+						<span key={trait} className={Object.hasOwn(ARCANE_SCHOOLS, trait) ? 'school' : 'trait'}>
+							{trait}
+						</span>
+					))}
+				</div>
+			</div>
+			{isExpanded ? (
+				<RichText key='full' className='action-description' text={description} />
+			) : (
+				<RichText
+					key='summary'
+					ref={ref}
+					className='action-description collapsed'
+					text={description.firstParagraph()}
+				/>
+			)}
+		</>
+	);
+
+	const canExpand = isExpanded || isCut || description.hasMoreParagraphs();
+	if (!canExpand) return <div className='action-details'>{content}</div>;
+
+	return (
+		<Clickable
+			className='action-details clickable'
+			title={isExpanded ? 'Click to show less' : 'Click to show the full description'}
+			aria-expanded={isExpanded}
+			onClick={() => setIsExpanded(!isExpanded)}
+		>
+			{content}
+		</Clickable>
 	);
 };
 

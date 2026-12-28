@@ -391,7 +391,7 @@ code {
 .feat-level-title {
 	margin: 0 0 12px 0;
 	font-size: 1.1rem;
-	color: var(--text-color, #ddd);
+	color: var(--sw-text);
 	border-bottom: 1px solid #444;
 	padding-bottom: 4px;
 }
@@ -481,7 +481,6 @@ code {
 
 /* Personality Tab Styling */
 .personality-traits {
-	padding: 12px;
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
@@ -528,7 +527,6 @@ code {
 
 /* Misc Tab Styling */
 .misc-section {
-	padding: 12px;
 	height: 100%;
 	display: flex;
 	flex-direction: column;
@@ -941,10 +939,6 @@ code {
 
 /* ===== FEATS SECTION ===== */
 
-.feats-content {
-	padding: 16px;
-}
-
 .feats-warnings {
 	display: flex;
 	align-items: center;
@@ -984,7 +978,7 @@ code {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 2px;
-	border-bottom: 1px solid var(--text);
+	border-bottom: 1px solid var(--sw-border);
 	margin-bottom: 8px;
 }
 
@@ -997,7 +991,7 @@ code {
 	border-radius: 0;
 	border-bottom: 2px solid transparent;
 	background: transparent;
-	color: var(--text);
+	color: var(--sw-text);
 	cursor: pointer;
 	font-size: 0.9em;
 	font-weight: normal;
@@ -1009,8 +1003,8 @@ code {
 }
 
 .actions-tab-button.active {
-	background: var(--background-alt);
-	border-bottom-color: var(--text);
+	background: var(--sw-surface);
+	border-bottom-color: var(--sw-text);
 	font-weight: bold;
 }
 
@@ -1063,7 +1057,7 @@ code {
 .header-label {
 	font-size: 0.8em;
 	font-weight: bold;
-	color: var(--text-muted);
+	color: var(--sw-text-muted);
 	text-transform: uppercase;
 	white-space: nowrap;
 }
@@ -1075,9 +1069,8 @@ code {
 
 .actions-divider {
 	border: none;
-	border-top: 1px solid var(--text);
+	border-top: 1px solid var(--sw-border);
 	margin: 8px 0;
-	opacity: 0.3;
 }
 
 /* Action Items */
@@ -1098,9 +1091,9 @@ code {
 .action-cost-box {
 	min-width: 36px;
 	padding: 4px 0;
-	border: 1px solid var(--text);
+	border: 1px solid var(--sw-border);
 	border-radius: 4px;
-	background: var(--background-alt);
+	background: var(--sw-surface);
 	text-align: center;
 	transition: background-color 0.2s ease;
 	flex-shrink: 0;
@@ -1118,7 +1111,7 @@ code {
 	font-size: 0.7em;
 	font-weight: bold;
 	text-transform: uppercase;
-	color: var(--text-muted);
+	color: var(--sw-text-muted);
 }
 
 .action-cost-value {
@@ -1137,9 +1130,6 @@ code {
 .action-details {
 	flex: 1;
 	padding: 0 8px;
-	border: 1px solid var(--text);
-	border-radius: 4px;
-	background: var(--background-alt);
 	min-width: 0; /* Allow shrinking */
 	width: 0; /* Force flex to calculate from content */
 }
@@ -1215,9 +1205,9 @@ code {
 .parameter-box {
 	min-width: 60px;
 	padding: 4px 8px;
-	border: 1px solid var(--text);
+	border: 1px solid var(--sw-border);
 	border-radius: 4px;
-	background: var(--background-alt);
+	background: var(--sw-surface);
 	text-align: center;
 	font-size: 0.8em;
 }
@@ -1251,7 +1241,7 @@ code {
 	font-weight: bold;
 	text-transform: uppercase;
 	margin-bottom: 4px;
-	color: var(--text-muted);
+	color: var(--sw-text-muted);
 }
 
 .parameter-value {
@@ -1264,7 +1254,7 @@ code {
 	padding: 0.1rem 0.3rem;
 	border-radius: 3px;
 	border: 1px solid white;
-	background-color: var(--background-alt);
+	background-color: var(--sw-surface);
 	margin-left: 4px;
 	display: inline-block;
 }
@@ -1324,10 +1314,6 @@ code {
 }
 
 /* ===== CIRCUMSTANCES SECTION STYLES ===== */
-.circumstances-section {
-	padding: 12px;
-}
-
 .circumstances-section-header {
 	display: flex;
 	justify-content: space-between;

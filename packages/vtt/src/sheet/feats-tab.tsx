@@ -17,18 +17,16 @@ export const FeatsTab = () => {
 					<span>{warnings.length} warnings</span>
 				</div>
 			)}
-			<div className='feats-content'>
-				{featsOrSlotsByLevel.map(({ level, featsOrSlots }) => (
-					<div key={level} className='feat-level'>
-						<h3 className='feat-level-title'>Level {level}</h3>
-						<div className='feats-grid'>
-							{featsOrSlots.map((featOrSlot, index) => (
-								<FeatBox key={index} featOrSlot={featOrSlot} />
-							))}
-						</div>
+			{featsOrSlotsByLevel.map(({ level, featsOrSlots }) => (
+				<div key={level} className='feat-level'>
+					<h3 className='feat-level-title'>Level {level}</h3>
+					<div className='feats-grid'>
+						{featsOrSlots.map((featOrSlot, index) => (
+							<FeatBox key={index} featOrSlot={featOrSlot} />
+						))}
 					</div>
-				))}
-			</div>
+				</div>
+			))}
 		</>
 	);
 };

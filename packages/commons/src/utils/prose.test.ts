@@ -53,6 +53,11 @@ Second paragraph:
 		expect(first('First.\nSecond line.\n \nSecond.')).toBe('First.  \nSecond line.');
 		expect(first('')).toBe('');
 	});
+
+	it('knows if there is more than one paragraph', () => {
+		expect(Prose.fromPlayer('Only paragraph.\nSecond line.').hasMoreParagraphs()).toBe(false);
+		expect(Prose.fromPlayer('First.\n\nSecond.').hasMoreParagraphs()).toBe(true);
+	});
 });
 
 describe('Prose.fromPlayer', () => {

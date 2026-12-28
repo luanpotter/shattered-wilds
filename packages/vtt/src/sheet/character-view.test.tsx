@@ -87,6 +87,15 @@ const renderSheet = async (character: CharacterSheet, changes: Partial<SheetStat
 	return { element, findByLabel, click, getState, getSavedProps };
 };
 
+/** The DOM used by tests has no layout, so elements have no size, and observers are never called. */
+const mockTextSize = ({ isCut }: { isCut: boolean }) => {
+	vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockReturnValue(isCut ? 1 : 0);
+	const ResizeObserver = function (onResize: () => void) {
+		return { observe: onResize, disconnect: () => {} };
+	};
+	Object.assign(document.defaultView!, { ResizeObserver });
+};
+
 const withItems = (items: Item[]): CharacterSheet => {
 	const props = PREDEFINED_CHARACTERS[0]!.toProps();
 	return CharacterSheet.from({ ...props, ...new Equipment(items).toProps() });
@@ -110,7 +119,16 @@ describe('CharacterView', () => {
 		expect(element.querySelectorAll('.action-item').length).toBeGreaterThan(0);
 	});
 
+	it.each([true, false])('lets a short action be expanded only if its text is cut: %s', async isCut => {
+		mockTextSize({ isCut });
+		const { element } = await renderSheet(PREDEFINED_CHARACTERS[0]!, { tab: 'actions' });
+		const names = [...element.querySelectorAll('.action-name')];
+		const stride = names.find(({ textContent }) => textContent === 'Stride')!;
+		expect(stride.closest('.action-details')!.matches('[role="button"]')).toBe(isCut);
+	});
+
 	it('expands the description of an action, unless a link in it is clicked', async () => {
+		mockTextSize({ isCut: true });
 		const { element, click } = await renderSheet(PREDEFINED_CHARACTERS[0]!, { tab: 'actions' });
 		const details = element.querySelector('.action-details:has(a)')!;
 		const isExpanded = () => details.getAttribute('aria-expanded');

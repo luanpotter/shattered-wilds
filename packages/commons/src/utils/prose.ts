@@ -31,6 +31,10 @@ export class Prose {
 		return new Prose(first.trim());
 	}
 
+	hasMoreParagraphs(): boolean {
+		return this.firstParagraph().text !== this.text.trim();
+	}
+
 	toString(): string {
 		return this.text;
 	}

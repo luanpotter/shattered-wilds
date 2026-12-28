@@ -9,13 +9,10 @@ import { RichText } from './RichText';
 export const ExpandableText: React.FC<{ children: Prose }> = ({ children }) => {
 	const [isExpanded, setIsExpanded] = useState(false);
 
-	const summary = children.firstParagraph();
-	const hasMore = `${summary}` !== `${children}`;
-
 	return (
 		<>
-			<RichText>{isExpanded ? children : summary}</RichText>
-			{hasMore && (
+			<RichText>{isExpanded ? children : children.firstParagraph()}</RichText>
+			{children.hasMoreParagraphs() && (
 				<a
 					{...semanticClick('button', () => setIsExpanded(!isExpanded))}
 					aria-expanded={isExpanded}

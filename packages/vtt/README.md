@@ -21,15 +21,14 @@ A **WIP** Foundry VTT system implementation for the Shattered Wilds and D12 RPG 
 
 ### Manual Installation
 
-1. Download the latest [system.json](https://github.com/luanpotter/shattered-wilds/releases/latest/download/system.json)
-2. In Foundry, go to "Game Systems" → "Install System"
-3. Paste this URL in "Manifest URL":
+1. In Foundry, go to "Game Systems" → "Install System"
+2. Paste this URL in "Manifest URL":
 
    ```text
-   https://github.com/luanpotter/shattered-wilds/releases/latest/download/system.json
+   https://github.com/luanpotter/shattered-wilds/releases/latest/download/shattered-wilds.json
    ```
 
-4. Click "Install"
+3. Click "Install"
 
 ### Direct Download
 

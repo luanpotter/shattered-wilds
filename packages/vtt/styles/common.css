@@ -1,6 +1,7 @@
 /* Shared by all modals and the sheet. Foundry already styles inputs and buttons, so this only adjusts them. */
 
 :root {
+	--sw-surface: rgba(255, 255, 255, 0.05);
 	--sw-border: rgba(255, 255, 255, 0.18);
 	--sw-text: #f3f3f7;
 	--sw-text-muted: rgba(243, 243, 247, 0.7);
