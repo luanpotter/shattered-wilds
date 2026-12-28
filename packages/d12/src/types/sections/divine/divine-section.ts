@@ -5,7 +5,6 @@ import { CheckFactory } from '../../engine/check-factory.js';
 import { DerivedStatType } from '../../stats/derived-stat.js';
 import { Resource, ResourceCost } from '../../stats/resources.js';
 import { StatModifier } from '../../stats/stat-tree.js';
-import { StatType } from '../../stats/stat-type.js';
 import { Distance } from '../../stats/value.js';
 import { ActionRow, ActionRowBox, ActionRowCost } from '../common/action-row.js';
 
@@ -35,10 +34,8 @@ export class DivineSection {
 		characterId: string;
 		characterSheet: CharacterSheet;
 	}): DivineSection | undefined {
-		const { primaryAttribute } = characterSheet.characterClass.definition;
-		if (!StatType.soulAttributes.includes(primaryAttribute.name)) {
-			return undefined; // not a mystic
-		}
+		const { primaryAttribute, isMystic } = characterSheet;
+		if (!primaryAttribute || !isMystic) return undefined;
 
 		const tree = characterSheet.getStatTree();
 		const influenceRange = tree.getDistance(DerivedStatType.InfluenceRange);

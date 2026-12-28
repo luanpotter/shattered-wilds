@@ -55,11 +55,11 @@ export class CharacterFeats {
 		return this.featInfos.some(info => info.feat.key === feat);
 	}
 
-	static from(props: Record<string, string>, race: RaceInfo, characterClass: ClassInfo): CharacterFeats {
+	static from(props: Record<string, string>, race: RaceInfo, characterClass: ClassInfo | undefined): CharacterFeats {
 		const customCoreFeatParameters = extractCustomCoreParameters(props);
 		const coreFeats = [
 			...race.getCoreFeats(customCoreFeatParameters),
-			...characterClass.getCoreFeats(customCoreFeatParameters),
+			...(characterClass?.getCoreFeats(customCoreFeatParameters) ?? []),
 		];
 		const feats = Object.entries(props)
 			.filter(([key]) => key.startsWith('feat.'))
@@ -71,7 +71,7 @@ export class CharacterFeats {
 export class CharacterSheet {
 	name: string;
 	race: RaceInfo;
-	characterClass: ClassInfo;
+	characterClass: ClassInfo | undefined;
 	feats: CharacterFeats;
 	attributeRoot: StatNode;
 	circumstances: Circumstances;
@@ -90,7 +90,7 @@ export class CharacterSheet {
 	}: {
 		name: string;
 		race: RaceInfo;
-		characterClass: ClassInfo;
+		characterClass: ClassInfo | undefined;
 		feats: CharacterFeats;
 		attributeRoot: StatNode;
 		equipment: Equipment;
@@ -115,15 +115,34 @@ export class CharacterSheet {
 		return this.getStatTree().root.points;
 	}
 
+	/** Such as `Elf Wizard`, or just `Elf` if they have no class. */
+	get raceAndClass(): string {
+		return [this.race, this.characterClass].filter(info => info !== undefined).join(' ');
+	}
+
+	get primaryAttribute(): StatType | undefined {
+		return this.characterClass?.definition.primaryAttribute;
+	}
+
+	/** Whether they can use Arcane magic. */
+	get isCaster(): boolean {
+		return this.primaryAttribute !== undefined && StatType.mindAttributes.includes(this.primaryAttribute.name);
+	}
+
+	/** Whether they can use Divine magic. */
+	get isMystic(): boolean {
+		return this.primaryAttribute !== undefined && StatType.soulAttributes.includes(this.primaryAttribute.name);
+	}
+
 	fitsFeat(feat: FeatDefinition<string | void>): boolean {
-		return feat.fitsCharacter(this.characterClass.definition, this.race.primaryRace, this.race.upbringing);
+		return feat.fitsCharacter(this.characterClass?.definition, this.race.primaryRace, this.race.upbringing);
 	}
 
 	applicableSource(feat: FeatDefinition<string | void>): FeatSource | undefined {
 		return feat.sources.find(source =>
 			FeatDefinition.doesSourceFitCharacter(
 				source,
-				this.characterClass.definition,
+				this.characterClass?.definition,
 				this.race.primaryRace,
 				this.race.upbringing,
 			),
@@ -188,7 +207,7 @@ export class CharacterSheet {
 		return {
 			name: this.name,
 			...this.race.toProps(),
-			...this.characterClass.toProps(),
+			...this.characterClass?.toProps(),
 			...this.feats.featInfos
 				.map(info => info.toProp())
 				.filter(e => e !== undefined)

@@ -1,5 +1,5 @@
 import { getRecordKeys } from '@shattered-wilds/commons';
-import { CharacterSheet, FeatsSection, StatType } from '@shattered-wilds/d12';
+import { CharacterSheet, FeatsSection } from '@shattered-wilds/d12';
 import React from 'react';
 import {
 	FaBolt,
@@ -86,17 +86,13 @@ const SECTIONS: Record<SectionKey, SectionDefinition> = {
 		label: 'Arcane',
 		icon: FaMagic,
 		Content: ArcaneSectionComponent,
-		isAvailable: ({ characterClass }) => {
-			return StatType.mindAttributes.includes(characterClass.definition.primaryAttribute.name);
-		},
+		isAvailable: ({ isCaster }) => isCaster,
 	},
 	divine: {
 		label: 'Divine',
 		icon: FaSun,
 		Content: DivineSectionComponent,
-		isAvailable: ({ characterClass }) => {
-			return StatType.soulAttributes.includes(characterClass.definition.primaryAttribute.name);
-		},
+		isAvailable: ({ isMystic }) => isMystic,
 	},
 	personality: { label: 'Personality', icon: FaBrain, Content: PersonalitySectionComponent },
 	misc: { label: 'Misc', icon: FaPen, Content: MiscSectionComponent },
@@ -183,7 +179,7 @@ const IdentityRow = ({ character, sheet }: { character: Character; sheet: Charac
 			<LabeledInput
 				variant='inline'
 				label='Class'
-				value={sheet.characterClass.characterClass}
+				value={sheet.characterClass?.toString() ?? 'None'}
 				disabled
 				onClick={() => openClassSetupModal({ characterId })}
 			/>

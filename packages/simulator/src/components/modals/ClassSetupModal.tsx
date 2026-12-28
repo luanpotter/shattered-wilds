@@ -26,15 +26,14 @@ export const ClassSetupModal: React.FC<ClassSetupModalProps> = ({ character, onC
 	const updateCharacterProp = useStore(state => state.updateCharacterProp);
 
 	const currentClassInfo = ClassInfo.from(character.props);
-	const currentClassRealm = currentClassInfo.definition.realm;
-	const [selectedTab, setSelectedTab] = useState<ClassRealm>(currentClassRealm);
+	const [selectedTab, setSelectedTab] = useState(currentClassInfo?.definition.realm ?? ClassRealm.Warrior);
 
-	const handleClassSelect = (characterClass: CharacterClass) => {
+	const handleClassSelect = (characterClass: CharacterClass | undefined) => {
 		updateCharacterProp(character, 'class', characterClass);
 	};
 
 	const isSelected = (characterClass: CharacterClass) => {
-		return currentClassInfo.characterClass === characterClass;
+		return currentClassInfo?.characterClass === characterClass;
 	};
 
 	const baseButtonStyle: React.CSSProperties = {
@@ -116,16 +115,15 @@ export const ClassSetupModal: React.FC<ClassSetupModalProps> = ({ character, onC
 	};
 
 	const renderSelectedClassInfo = () => {
-		const definition = currentClassInfo.characterClass ? CLASS_DEFINITIONS[currentClassInfo.characterClass] : null;
-
-		if (!definition) {
+		if (!currentClassInfo) {
 			return (
-				<div style={{ color: 'gray', fontStyle: 'italic' }}>
-					No class selected yet. Choose a class from the tabs above.
+				<div style={{ marginTop: '16px', color: 'gray', fontStyle: 'italic' }}>
+					No class. Heroes need one, but others might not, such as villagers.
 				</div>
 			);
 		}
 
+		const { definition } = currentClassInfo;
 		const customCoreFeatParameters = extractCustomCoreParameters(character.props);
 		const coreFeats = currentClassInfo.getCoreFeats(customCoreFeatParameters);
 
@@ -146,28 +144,23 @@ export const ClassSetupModal: React.FC<ClassSetupModalProps> = ({ character, onC
 					border: '1px solid var(--text)',
 				}}
 			>
-				{definition ? (
-					<>
-						<h4 style={{ margin: '0 0 8px 0' }}>Selected: {currentClassInfo.characterClass}</h4>
-						<p className='desc-line' style={{ fontSize: '0.9em' }}>
-							{description.map(([label, value]) => (
-								<span key={label}>
-									<strong>{label}:</strong> {value}
-								</span>
-							))}
-						</p>
-						<div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-							<strong>Core Class Feats (Level 1):</strong>
-							{coreFeats.map(coreFeat => (
-								<FeatBox key={coreFeat.name} featOrSlot={new FeatOrSlot({ info: coreFeat })} character={character} />
-							))}
-						</div>
-					</>
-				) : (
-					<div style={{ color: 'gray', fontStyle: 'italic' }}>
-						No class selected yet. Choose a class from the tabs above.
-					</div>
-				)}
+				<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+					<h4 style={{ margin: 0 }}>Selected: {currentClassInfo.characterClass}</h4>
+					<Button variant='inline' title='Remove Class' onClick={() => handleClassSelect(undefined)} />
+				</div>
+				<p className='desc-line' style={{ fontSize: '0.9em' }}>
+					{description.map(([label, value]) => (
+						<span key={label}>
+							<strong>{label}:</strong> {value}
+						</span>
+					))}
+				</p>
+				<div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+					<strong>Core Class Feats (Level 1):</strong>
+					{coreFeats.map(coreFeat => (
+						<FeatBox key={coreFeat.name} featOrSlot={new FeatOrSlot({ info: coreFeat })} character={character} />
+					))}
+				</div>
 			</div>
 		);
 	};

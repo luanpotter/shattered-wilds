@@ -178,19 +178,19 @@ export class FeatDefinition<T extends string | void> {
 		return this.sources.some(source => FeatDefinition.doesSourceFitRace(source, race, upbringing));
 	}
 
-	fitsCharacter(classDef: ClassDefinition, race: Race, upbringing: Upbringing): boolean {
+	fitsCharacter(classDef: ClassDefinition | undefined, race: Race, upbringing: Upbringing): boolean {
 		return this.sources.some(source => FeatDefinition.doesSourceFitCharacter(source, classDef, race, upbringing));
 	}
 
 	static doesSourceFitCharacter(
 		source: FeatSource,
-		classDef: ClassDefinition,
+		classDef: ClassDefinition | undefined,
 		raceDef: Race,
 		upbringingDef: Upbringing,
 	): boolean {
 		return (
 			source === StaticFeatSource.General ||
-			FeatDefinition.doesSourceFitClass(source, classDef) ||
+			(classDef !== undefined && FeatDefinition.doesSourceFitClass(source, classDef)) ||
 			FeatDefinition.doesSourceFitRace(source, raceDef, upbringingDef)
 		);
 	}

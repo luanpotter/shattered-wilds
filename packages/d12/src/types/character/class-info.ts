@@ -8,10 +8,11 @@ export class ClassInfo {
 		this.characterClass = characterClass;
 	}
 
-	static from(props: Record<string, string>): ClassInfo {
-		const characterClass = (props['class'] as CharacterClass) ?? CharacterClass.Fighter;
-
-		return new ClassInfo({ characterClass });
+	/** Heroes always have a class, but others might not, such as villagers. */
+	static from(props: Record<string, string>): ClassInfo | undefined {
+		const characterClass = props['class'];
+		if (!characterClass) return undefined;
+		return new ClassInfo({ characterClass: characterClass as CharacterClass });
 	}
 
 	get definition(): ClassDefinition {

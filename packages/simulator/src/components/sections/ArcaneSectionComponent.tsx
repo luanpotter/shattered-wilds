@@ -7,7 +7,6 @@ import {
 	CharacterSheet,
 	Check,
 	Distance,
-	StatType,
 } from '@shattered-wilds/d12';
 import React, { useMemo } from 'react';
 import { FaDice } from 'react-icons/fa';
@@ -33,11 +32,7 @@ export const ArcaneSectionComponent: React.FC<ArcaneSectionProps> = ({ character
 	const character = useStore(state => state.characters.find(c => c.id === characterId))!;
 	const sheet = CharacterSheet.from(character.props);
 
-	const { primaryAttribute } = sheet.characterClass.definition;
-	if (!StatType.mindAttributes.includes(primaryAttribute.name)) {
-		return null; // not a caster
-	}
-
+	if (!sheet.isCaster) return null;
 	return <ArcaneSectionInner character={character} sheet={sheet} />;
 };
 

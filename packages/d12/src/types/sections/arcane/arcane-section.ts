@@ -11,6 +11,7 @@ import {
 	FUNDAMENTAL_ARCANE_SPELL_DESCRIPTION,
 	PREDEFINED_ARCANE_SPELLS,
 } from '../../core/arcane.js';
+import { ClassDefinition } from '../../core/classes.js';
 import { Trait } from '../../core/traits.js';
 import { CheckFactory } from '../../engine/check-factory.js';
 import { Check } from '../../stats/check.js';
@@ -49,6 +50,12 @@ export type ArcaneSectionInputValues = {
 	spellAugmentationValues: Record<string, Record<string, number>>;
 };
 
+/** The apps only show this section to casters, and those always have a class. */
+const getCasterClass = ({ name, characterClass }: CharacterSheet): ClassDefinition => {
+	if (!characterClass) throw new Error(`Not a caster: ${name}`);
+	return characterClass.definition;
+};
+
 export class ArcaneSectionDefaults {
 	static readonly INITIAL_RANGE = Distance.of(0);
 	static readonly INITIAL_SCHOOL: ArcaneSectionSchoolOption = 'All Schools';
@@ -66,7 +73,7 @@ export class ArcaneSectionDefaults {
 
 	/** The last one that the character can use, as those from the equipment come after the basic ones. */
 	static getComponentIndex(sheet: CharacterSheet, options: readonly ArcaneSpellComponentOption[]): number {
-		const { flavor } = sheet.characterClass.definition;
+		const { flavor } = getCasterClass(sheet);
 		return options.findLastIndex(({ flavors }) => flavors.includes(flavor));
 	}
 
@@ -199,7 +206,7 @@ export class ArcaneSection {
 	}: {
 		sheet: CharacterSheet;
 	}): Partial<Record<ArcaneSpellComponentType, readonly ArcaneSpellComponentOption[]>> => {
-		const flavor = sheet.characterClass.definition.flavor;
+		const { flavor } = getCasterClass(sheet);
 		const intrinsicComponents = ARCANE_SPELL_COMPONENTS.filter(component => component.flavors.includes(flavor));
 		const equipmentComponents = sheet.equipment.arcaneComponentModes().map(item => item.toOption());
 		const allComponents = [...intrinsicComponents, ...equipmentComponents];
@@ -224,7 +231,7 @@ export class ArcaneSection {
 		sheet: CharacterSheet,
 		components: readonly ArcaneSpellComponentOption[],
 	): string[] => {
-		const { flavor } = sheet.characterClass.definition;
+		const { flavor } = getCasterClass(sheet);
 		if (components.length === 0) {
 			return ['Every spell needs at least one component'];
 		}
@@ -298,7 +305,7 @@ export class ArcaneSection {
 		fundamentalModifiers: CircumstanceModifier[];
 	}): ActionRow[] => {
 		const tree = sheet.getStatTree();
-		const primaryAttribute = sheet.characterClass.definition.primaryAttribute;
+		const { primaryAttribute } = getCasterClass(sheet);
 		const filteredSpells = ArcaneSection.filterSpells(inputValues);
 
 		return filteredSpells.map(spell => {
@@ -413,7 +420,7 @@ export class ArcaneSection {
 		inputValues: ArcaneSectionInputValues;
 	}): ArcaneSection {
 		const tree = sheet.getStatTree();
-		const primaryAttribute = sheet.characterClass.definition.primaryAttribute;
+		const { primaryAttribute } = getCasterClass(sheet);
 		const influenceRange = ArcaneSection.computeInfluenceRange({ sheet, inputValues });
 
 		const components = ArcaneSection.getUsedComponents(inputValues);

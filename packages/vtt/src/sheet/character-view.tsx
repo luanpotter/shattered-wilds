@@ -1,5 +1,5 @@
 import { getEnumKeys, getRecordKeys } from '@shattered-wilds/commons';
-import { CharacterSheet, DerivedStatType, Resource, RESOURCES, StatType } from '@shattered-wilds/d12';
+import { CharacterSheet, DerivedStatType, Resource, RESOURCES } from '@shattered-wilds/d12';
 import { Component, type ComponentType, type ReactNode, useEffect, useState } from 'react';
 
 import { ActionsTab } from './actions-tab.js';
@@ -40,22 +40,14 @@ const DebugTab = ({ props }: TabProps) => (
 	</div>
 );
 
-const isCaster = ({ characterClass }: CharacterSheet): boolean => {
-	return StatType.mindAttributes.includes(characterClass.definition.primaryAttribute.name);
-};
-
-const isMystic = ({ characterClass }: CharacterSheet): boolean => {
-	return StatType.soulAttributes.includes(characterClass.definition.primaryAttribute.name);
-};
-
 const TABS: Record<SheetTab, TabDefinition> = {
 	stats: { title: 'Stats', icon: 'fa-sitemap', Content: StatsTab },
 	circumstances: { title: 'Circumstances', icon: 'fa-sliders', Content: CircumstancesTab },
 	feats: { title: 'Feats', icon: 'fa-star', Content: FeatsTab },
 	equipment: { title: 'Equipment', icon: 'fa-sword', Content: EquipmentTab },
 	actions: { title: 'Actions', icon: 'fa-fist-raised', Content: ActionsTab },
-	arcane: { title: 'Arcane', icon: 'fa-magic', Content: ArcaneTab, isAvailable: isCaster },
-	divine: { title: 'Divine', icon: 'fa-praying-hands', Content: DivineTab, isAvailable: isMystic },
+	arcane: { title: 'Arcane', icon: 'fa-magic', Content: ArcaneTab, isAvailable: ({ isCaster }) => isCaster },
+	divine: { title: 'Divine', icon: 'fa-praying-hands', Content: DivineTab, isAvailable: ({ isMystic }) => isMystic },
 	personality: { title: 'Personality', icon: 'fa-theater-masks', Content: PersonalityTab },
 	misc: { title: 'Misc', icon: 'fa-sticky-note', Content: MiscTab },
 	debug: { title: 'Debug', icon: 'fa-bug', Content: DebugTab },
@@ -100,13 +92,12 @@ const ImportButton = (target: SheetTarget) => (
 
 const CharacterHeader = () => {
 	const { parent, actor, characterSheet } = useSheet();
-	const { name, race, characterClass, level } = characterSheet;
-	const races = [race.primaryRace, race.halfRace].filter(Boolean).join(' / ');
+	const { name, raceAndClass, level } = characterSheet;
 
 	return (
 		<div className='character-header'>
 			<div className='character-title'>
-				<strong>{name}</strong> - {races} {characterClass.characterClass} (Level {level})
+				<strong>{name}</strong> - {raceAndClass} (Level {level})
 			</div>
 			<div className='header-controls'>
 				<ImportButton parent={parent} actor={actor} />

@@ -255,8 +255,7 @@ export const CharacterSheetsPage: React.FC<CharacterSheetsPageProps> = ({
 										}}
 									>
 										<span style={{ fontSize: '1.1rem' }}>
-											<strong>{sheet.name}</strong> / Level {sheet.level} {sheet.race.toString()}{' '}
-											{sheet.characterClass.toString()}
+											<strong>{sheet.name}</strong> / Level {sheet.level} {sheet.raceAndClass}
 										</span>
 										<div style={{ display: 'flex', gap: '0.5rem' }}>
 											<Button onClick={() => handleViewCharacter(character)} icon={FaEye} title='View' />

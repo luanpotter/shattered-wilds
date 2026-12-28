@@ -6,7 +6,6 @@ import {
 	DivineSection,
 	Exhaustion,
 	FeatsSection,
-	StatType,
 } from '@shattered-wilds/d12';
 import { Comparing } from 'comparrot';
 
@@ -34,10 +33,7 @@ const maybeCreateArcaneSection = ({
 	characterId: string;
 	sheet: CharacterSheet;
 }): ArcaneSection | null => {
-	const { primaryAttribute } = sheet.characterClass.definition;
-	if (!StatType.mindAttributes.includes(primaryAttribute.name)) {
-		return null; // not a caster
-	}
+	if (!sheet.isCaster) return null;
 
 	const inputValues = ArcaneSectionDefaults.createDefaultInputValues(sheet);
 	return ArcaneSection.create({ characterId, sheet, inputValues });
@@ -70,7 +66,7 @@ const CharacterSheetPrintContent = ({ characterId, sheet }: { characterId: strin
 				<div style={{ borderBottom: '1px solid black' }}>
 					<Bold>{sheet.name}</Bold>
 					<span style={{ float: 'right' }}>
-						Level {sheet.level} {sheet.race.toString()} {sheet.characterClass.toString()}
+						Level {sheet.level} {sheet.raceAndClass}
 					</span>
 				</div>
 				<div
