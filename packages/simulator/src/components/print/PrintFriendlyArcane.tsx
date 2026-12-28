@@ -30,7 +30,7 @@ export const PrintFriendlyArcane = ({ arcaneSection }: { arcaneSection: ArcaneSe
 					<span>=</span>
 					<PartialComponent label='Total' value={arcaneSection.fundamentalCheck.statModifier.value} />
 					<span>(&ge;</span>
-					<PartialComponent label='Base DC' value='15' />
+					<PartialComponent label='Base DC' value={`${ArcaneSection.BASE_DC}`} />
 					<span>or Contested)</span>
 				</div>
 				<div style={{ display: 'flex', gap: '0.5rem', margin: '8px', justifyContent: 'stretch' }}>

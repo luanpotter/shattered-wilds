@@ -325,11 +325,13 @@ const SpellCheckBox: React.FC<{
 				openDiceRollModal({
 					characterId: character.id,
 					check,
+					initialTargetDC: ArcaneSection.BASE_DC,
 				});
 			}}
 		>
 			{modifier.value.description}
 			<FaDice size={12} />
+			<span> | DC: {ArcaneSection.BASE_DC}</span>
 		</ParameterBoxComponent>
 	);
 };

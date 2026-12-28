@@ -260,6 +260,10 @@ export class ArcaneSpellDefinition {
 		this.augmentations = augmentations;
 		this.traits = traits;
 	}
+
+	get isAttack(): boolean {
+		return this.traits.includes(Trait.BasicAttack) || this.traits.includes(Trait.SpecialAttack);
+	}
 }
 
 export enum PredefinedArcaneSpell {

@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { CharacterSheet } from '../../character/character-sheet.js';
 import { BASIC_EQUIPMENT, BasicEquipmentType, Equipment } from '../../character/equipment.js';
+import { PredefinedArcaneSpell } from '../../core/arcane.js';
 import { CharacterClass } from '../../core/classes.js';
 import { Resource } from '../../stats/resources.js';
+import { ActionRowCheckBox } from '../common/action-row.js';
 import { ArcaneSection, ArcaneSectionDefaults, ArcaneSectionInputValues } from './arcane-section.js';
 
 // Has a Mind of +2, and so 6 FP
@@ -54,6 +56,17 @@ describe('ArcaneSection', () => {
 		expect(getWarnings(sheet, { selectedSomaticComponent: gearBox })).toEqual([
 			'Puzzle Gear Box: only Mechanists can use tools',
 		]);
+	});
+
+	it('has a DC for all spells but the attacks', () => {
+		const { spells } = ArcaneSection.create({ characterId: 'wizard', sheet: wizard, inputValues: getDefaults(wizard) });
+		const getDC = (name: PredefinedArcaneSpell): number | undefined => {
+			const { data } = spells.find(({ title }) => title === name)!.boxes.at(-1)!;
+			return (data as ActionRowCheckBox).targetDC;
+		};
+		expect(getDC(PredefinedArcaneSpell.MageHand)).toBe(15);
+		expect(getDC(PredefinedArcaneSpell.MagicShove)).toBeUndefined();
+		expect(getDC(PredefinedArcaneSpell.RockSmash)).toBeUndefined();
 	});
 
 	it('warns about spells without any component', () => {

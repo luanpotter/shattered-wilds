@@ -15,7 +15,6 @@ import { Clickable, HeaderNumber, HeaderSelect, HeaderValue, OptionSelect, ROLL_
 import { type ArcaneState, useSheet } from './sheet-state.js';
 
 const SPELL_NAME = 'Fundamental Arcane Spell';
-const SPELL_DC = 15; // TODO: reconsider
 
 export const ArcaneTab = () => {
 	const { characterSheet, state, updateState } = useSheet();
@@ -195,13 +194,13 @@ const FundamentalSpell = ({ section, update }: FundamentalSpellProps) => {
 				<Clickable
 					className='parameter-box check-parameter'
 					title={`${statModifier.description} • ${ROLL_HINT}`}
-					onClick={modifiers => SheetActions.roll(sheet, fundamentalCheck, modifiers, SPELL_DC)}
+					onClick={modifiers => SheetActions.roll(sheet, fundamentalCheck, modifiers, ArcaneSection.BASE_DC)}
 				>
 					<div className='parameter-title'>
 						{statModifier.name} ({statModifier.baseValue.description})
 					</div>
 					<div className='parameter-value'>
-						{statModifier.value.description} <i className='fas fa-dice-d12 dice-icon'></i>
+						{statModifier.value.description} | DC {ArcaneSection.BASE_DC} <i className='fas fa-dice-d12 dice-icon'></i>
 					</div>
 				</Clickable>
 			</div>

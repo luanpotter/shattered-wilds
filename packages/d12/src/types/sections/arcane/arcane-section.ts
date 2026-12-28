@@ -10,7 +10,6 @@ import {
 	PREDEFINED_ARCANE_SPELLS,
 } from '../../core/arcane.js';
 import { ClassDefinition } from '../../core/classes.js';
-import { Trait } from '../../core/traits.js';
 import { CheckFactory } from '../../engine/check-factory.js';
 import { Check } from '../../stats/check.js';
 import { DerivedStatType } from '../../stats/derived-stat.js';
@@ -181,6 +180,9 @@ export class ArcaneSection {
 
 	static readonly EXTRA_FOCUS_MODIFIER = Bonus.of(1);
 
+	/** The minimum for any spell to work, even if no one resists it. */
+	static readonly BASE_DC = 15;
+
 	/** The first FP is the basic cost, each extra one adds to the modifier. */
 	static focusCostOption(amount: number): ArcaneSectionFocusCostOption {
 		const modifier = Bonus.of((amount - 1) * ArcaneSection.EXTRA_FOCUS_MODIFIER.value);
@@ -271,7 +273,6 @@ export class ArcaneSection {
 
 	private static filterSpells = (inputValues: ArcaneSectionInputValues): ArcaneSpellDefinition[] => {
 		const { selectedSchool, selectedAttackOption } = inputValues;
-		const attackTraits = [Trait.BasicAttack, Trait.SpecialAttack];
 
 		return Object.values(PREDEFINED_ARCANE_SPELLS)
 			.filter(spell => {
@@ -285,9 +286,9 @@ export class ArcaneSection {
 					case 'All Spells':
 						return true;
 					case 'Only Attacks':
-						return spell.traits.some(trait => attackTraits.includes(trait));
+						return spell.isAttack;
 					case 'Only Utility':
-						return spell.traits.every(trait => !attackTraits.includes(trait));
+						return !spell.isAttack;
 					default:
 						throw selectedAttackOption satisfies never;
 				}
@@ -344,7 +345,8 @@ export class ArcaneSection {
 					ActionRowBox.fromCheck({
 						key: 'check',
 						check,
-						targetDC: undefined, // TODO: reconsider
+						// beating the Base DC is not enough for an attack, as the target can still resist
+						targetDC: spell.isAttack ? undefined : ArcaneSection.BASE_DC,
 						errors: [],
 					}),
 				],
